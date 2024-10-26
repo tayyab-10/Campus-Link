@@ -16,8 +16,7 @@ export const getSocieties = () => async (dispatch) => {
         `${backendUrl}/api/societies/getAllSocieties`,
         config
       );
-      console.log("Fetched Societies: ", data);
-  
+      
       dispatch({
         type: GET_SOCIETY_SUCCESS,
         payload: data.societies,

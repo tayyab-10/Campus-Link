@@ -9,14 +9,12 @@ const initialState = {
 export const SocietyReducer = (state = initialState, action) => {
     switch (action.type) {
         case GET_SOCIETY_REQUEST:
-            console.log("GET_SOCIETY_REQUEST dispatched");
             return {
                 ...state,
                 loading: true,
             };
         
         case GET_SOCIETY_SUCCESS:
-            console.log("Societies received in reducer: ", action.payload);
             return {
                 ...state,
                 loading: false,
@@ -24,7 +22,6 @@ export const SocietyReducer = (state = initialState, action) => {
             };
 
         case GET_SOCIETY_FAIL:
-            console.log("GET_SOCIETY_FAIL: Error received", action.payload);
             return {
                 ...state,
                 loading: false,
@@ -32,7 +29,6 @@ export const SocietyReducer = (state = initialState, action) => {
             };
         
         case CLEAR_ERRORS:
-            console.log("CLEAR_ERRORS dispatched");
             return {
                 ...state,
                 error: null,

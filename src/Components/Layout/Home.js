@@ -15,7 +15,7 @@ const LandingPage = () => {
     loading,
     societies = [],
   } = useSelector((state) => state.GetSocieties);
-  console.log("Societies in component: ", societies);
+  
   
   useEffect(() => {
     if (error) {
@@ -32,7 +32,7 @@ const LandingPage = () => {
         <Loader />
       ) : (
         <div className="min-h-screen bg-gray-50 p-6 md:p-12 lg:p-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="">
             {console.log(societies)}
             {societies && societies.length > 0 ? (
               societies.map((society) => (
