@@ -1,8 +1,11 @@
-import React from 'react';
+import React,{useState} from 'react';
 import img from "../../Assets/Images/ProfilePic.jpg";
 import dummyimg from "../../Assets/Images/Profile.jpg";
+import FormComponent from './FormComponent';
 
 const SocietyCard = ({ society }) => {
+
+  const [showForm, setShowForm] = useState(false);
   // Hardcoded team leads data (replace with actual data from the database in the future)
   const hardcodedTeamLeads = [
     { name: "John Doe", image: dummyimg },
@@ -11,6 +14,10 @@ const SocietyCard = ({ society }) => {
     { name: "Michael Brown", image: dummyimg },
   ];
 
+  const handlejoinButton=()=>{
+    setShowForm(true)
+  }
+  
   return (
     <div className="relative flex mb-10 flex-col group h-64 md:h-80 lg:h-96 overflow-hidden rounded-lg" style={{ width: "70rem" }}>
       {/* Society picture */}
@@ -100,9 +107,11 @@ const SocietyCard = ({ society }) => {
       </div>
 
       {/* Join Button at Bottom */}
-      <button className="absolute left-1/2 transform -translate-x-1/2 bottom-4 bg-blue-600 text-white px-6 py-2 rounded-lg transition-transform duration-300 group-hover:scale-105">
+      <button className="absolute left-1/2 transform -translate-x-1/2 bottom-4 bg-blue-600 text-white px-6 py-2 rounded-lg transition-transform duration-300 group-hover:scale-105" onClick={handlejoinButton}>
         Join Now
       </button>
+       {/* Conditionally render InductionForm */}
+       {showForm && <FormComponent formid={formid}/>}
     </div>
   );
 };

@@ -1,0 +1,84 @@
+import React, { useEffect } from "react";
+import ReusableForm from "../ReusableForm/ReusableForm";
+import { useDispatch, useSelector} from "react-redux";
+import { clearError, createSociety } from "../../Actions/societyactions";
+import { useNavigate } from "react-router-dom";
+import Loader from "../Loader/Loader";
+import { useAlert } from "react-alert";
+
+const SocietyForm = () => {
+
+  const dispatch = useDispatch(); 
+  const navigate=useNavigate();
+  const alert=useAlert()
+  
+  const { error, loading, isAuthenticated } = useSelector(
+    (state) => state.GetSocieties
+  );
+
+  useEffect(() => {
+    if (error) {
+      alert.error(error);
+      dispatch(clearError());
+    }
+
+    if (isAuthenticated) {
+      alert.success("Society Created Successfully");
+      navigate("society/:id");
+    }
+  }, [dispatch, error, alert, navigate, isAuthenticated]);
+  const inputs = [
+    {
+      name: "name",
+      placeholder: "Society Name",
+      type: "text",
+    },
+    {
+      name: "email",
+      placeholder: "Email",
+      type: "email",
+    },
+    {
+      name: "description",
+      placeholder: "Description",
+      type: "text",
+    },
+    {
+      name: "social_links",
+      placeholder: "Social Links (JSON format)",
+      type: "text", 
+    },
+    {
+      name: "picture",
+      type: "upload",
+    },
+  ];
+
+  // Function to handle form submission
+  const onSubmit = async (data) => {
+    // Dispatch the create society action with form data
+    await dispatch(createSociety(data));
+    navigate("/")
+  };
+
+  return (
+    <>
+    {loading ? 
+        (<Loader/>)
+        :(
+    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-gray-100">
+      <div className="bg-white rounded-lg shadow-md p-6 w-full max-w-md">
+        <h1 className="text-2xl font-semibold text-center mb-4">Create a New Society</h1>
+        <ReusableForm
+          inputs={inputs}
+          butttonTxt="Create Society"
+          onSubmit={onSubmit}
+        />
+      </div>
+      </div>
+    )}
+    </>
+  );
+};
+
+export default SocietyForm;

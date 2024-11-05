@@ -6,11 +6,11 @@ import Home from "./Components/Layout/Home";
 import ForgotPassword from "./Components/User/ForgotPassword";
 import ResetPassword from "./Components/User/ResetPassword";
 import UserProfile from "./Components/User/UserProfile";
-import Dashboard from "./Components/Layout/Dashboard";
-import InductionForm from "./Components/Societies/InductionForm";
-import FieldBuilder from "./Components/Societies/InductionForm";
 import FormComponent from "./Components/Societies/FormComponent";
 import ProtectedRoute from "./Components/Route/ProtectedRoute";
+import UserDashboard from "./Components/User/UserDashboard";
+import SocietyForm from "./Components/Societies/createSociety";
+import InductionForm from "./Components/Societies/InductionForm";
 function App() {
   return (
 
@@ -22,8 +22,11 @@ function App() {
         <Route path='/forgotpassword' element={<ForgotPassword />} />
         <Route path='/password/reset/:token' element={<ResetPassword />} />
         <Route element={<ProtectedRoute />}>
-        <Route path='/userprofile' element={<UserProfile/>}/>
+        <Route path='/user/Profile' element={<UserProfile/>}/>
         </Route>
+        <Route path='/user/dashboard' element={<UserDashboard/>} />
+        <Route path='/createSociety' element={<SocietyForm/>} />
+        <Route path='/Inductionform' element={<InductionForm/>} />
         <Route path="/form/:formId" element={<FormComponent />} />
       </Routes>
     </Router>
