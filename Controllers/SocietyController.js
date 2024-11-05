@@ -6,7 +6,8 @@ const SocietyMember = require("../Model/SocietyMember");
 exports.createSociety = async (req, res) => {
   const userID = req.user._id;
   try {
-    const { name, email, description, social_links } = req.body;
+    const { name, email, description, social_links, formId } =
+      req.body;
     const parsedSocialLinks = JSON.parse(social_links);
     const foundSociety = await Society.findOne({ email });
     if (foundSociety) {
@@ -21,6 +22,7 @@ exports.createSociety = async (req, res) => {
       description,
       picture: req.filesUploaded[0].url,
       social_links: parsedSocialLinks,
+      formId,
     });
 
     await newSociety.save();

@@ -1,28 +1,36 @@
-const catchAsyncErrors = require('../Middleware/catchAsyncErrors');
-const Form = require('../Model/FormModel'); 
-const ErrorHandler = require('../utiles/Errorhandler');
+const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
+const Form = require("../Model/FormModel");
+const ErrorHandler = require("../utiles/Errorhandler");
 
 // Create a form
 exports.createForm = catchAsyncErrors(async (req, res, next) => {
-    const { societyType, societyName, universityName,societybanner,socialLinks,description, fields } = req.body;
+  const {
+    societyType,
+    societyName,
+    universityName,
+    societybanner,
+    socialLinks,
+    description,
+    fields,
+  } = req.body;
 
-    const form = new Form({ 
-      societyType,
-      societyName,
-      universityName,
-      description,
-      societybanner,
-      socialLinks,
-      fields,
-    });
-
-    const savedForm = await form.save();
-
-    res.status(201).json({
-      success: true,
-      formId: savedForm._id,
-    });
+  const form = new Form({
+    societyType,
+    societyName,
+    universityName,
+    description,
+    societybanner,
+    socialLinks,
+    fields,
   });
+
+  const savedForm = await form.save();
+
+  res.status(201).json({
+    success: true,
+    formId: savedForm._id,
+  });
+});
 
 // Get form by ID
 exports.getFormById = catchAsyncErrors(async (req, res, next) => {
@@ -38,6 +46,12 @@ exports.getFormById = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+//For Testing Purpusoes
+exports.getAllForms = catchAsyncErrors(async (req, res, next) => {
+  const forms = await Form.find();
 
-
-
+  res.status(200).json({
+    success: true,
+    forms,
+  });
+});
