@@ -5,6 +5,7 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const fileUpload = require("express-fileupload");
 const http = require("http");
+const cookieParser = require("cookie-parser");
 const { initSocket } = require("./socket");
 const cookieParser = require("cookie-parser");
 
@@ -18,6 +19,10 @@ const server = http.createServer(app);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+<<<<<<< HEAD
+=======
+
+>>>>>>> c1cdfbd0a1eac2149864a843fe66026d528f7a11
 
 app.get("/", (req, res) => {
   res.send("Hello World");
