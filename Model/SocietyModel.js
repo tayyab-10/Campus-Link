@@ -17,7 +17,11 @@ const SocietySchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
-
+  formId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Form",
+    required: true,
+  },
   name: {
     type: String,
     required: true,

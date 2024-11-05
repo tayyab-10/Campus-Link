@@ -93,17 +93,13 @@ exports.deleteSociety = async (req, res) => {
   }
 };
 
-// LIST all Societies (for admin or search)
 exports.getAllSocieties = async (req, res) => {
   try {
     const societies = await Society.find().populate("founder");
-    res
-      .status(200)
-      .json({
-        status: "success",
-        societies,
-        message: "All societies fetched successfully",
-      });
+    res.status(201).json({
+      success: true,
+      societies,
+    });
   } catch (error) {
     res.status(500).json({ message: "Error fetching societies", error });
   }
