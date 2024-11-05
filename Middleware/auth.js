@@ -5,8 +5,8 @@ const user = require("../Model/userModel");
 
 exports.isAuthenticatedUser = (userRole)=>catchAsyncErrors(async (req, res, next) => {
   //it gets the id of the user
+  console.log(req.cookies);
   const { token } = req.cookies; //we have dowloaded the cookie-parcer to get the token
-
   if (!token) {
     return next(new ErrorHandler("PLease login to access this resource", 401));
   }
