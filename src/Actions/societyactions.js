@@ -1,9 +1,20 @@
 import axios from "axios";
-import { CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
+import {
+  CLEAR_ERRORS,
+  CREATE_SOCIETY_FAIL,
+  CREATE_SOCIETY_REQUEST,
+  CREATE_SOCIETY_SUCCESS,
+  GET_SOCIETY_FAIL,
+  GET_SOCIETY_REQUEST,
+  GET_SOCIETY_SUCCESS,
+} from "../Constants/SocietyConstants";
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
+// const backendUrl = "http://localhost:4001";
 
-// Create Society action  
+// Create Society action
+
+axios.defaults.withCredentials = true;
 
 export const createSociety = (formdata) => async (dispatch) => {
   try {
@@ -11,7 +22,8 @@ export const createSociety = (formdata) => async (dispatch) => {
 
     const config = {
       headers: { "Content-Type": "application/json" },
-      withCredentials:true
+      withCredentials: true,
+      credentials: "include",
     };
 
     const { data } = await axios.post(
@@ -19,7 +31,7 @@ export const createSociety = (formdata) => async (dispatch) => {
       formdata,
       config
     );
-    
+
     dispatch({
       type: CREATE_SOCIETY_SUCCESS,
       payload: data.newSociety,
@@ -27,47 +39,47 @@ export const createSociety = (formdata) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: CREATE_SOCIETY_FAIL,
-      payload: error.response && error.response.data
-        ? error.response.data.error
-        : error.message, 
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message,
     });
   }
 };
 
 export const getSocieties = () => async (dispatch) => {
-    try {
-      dispatch({ type: GET_SOCIETY_REQUEST });
-  
-      const config = {
-        headers: { "Content-Type": "application/json" },
-        withCredentials:true
-      };
-  
-      const { data } = await axios.get(
-        `${backendUrl}/api/societies/getAllSocieties`,
-        config
-      );
-      
-      dispatch({
-        type: GET_SOCIETY_SUCCESS,
-        payload: data.societies,
-      });
-    } catch (error) {
-      dispatch({
-        type: GET_SOCIETY_FAIL,
-        payload: error.response && error.response.data
+  try {
+    dispatch({ type: GET_SOCIETY_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${backendUrl}/api/societies/getAllSocieties`,
+      config
+    );
+
+    dispatch({
+      type: GET_SOCIETY_SUCCESS,
+      payload: data.societies,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_SOCIETY_FAIL,
+      payload:
+        error.response && error.response.data
           ? error.response.data.error
           : error.message, // Fallback to error message if response is undefined
-      });
-    }
-  };
-  
-
-
-  //Clearing Errors
-  export const clearError = () => async (dispatch) => {
-    dispatch({
-      type: CLEAR_ERRORS,
     });
-  };
-  
+  }
+};
+
+//Clearing Errors
+export const clearError = () => async (dispatch) => {
+  dispatch({
+    type: CLEAR_ERRORS,
+  });
+};

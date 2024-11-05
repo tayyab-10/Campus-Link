@@ -34,6 +34,8 @@ const Login = () => {
     if (isAuthenticated) {
       // dispatch(LoadUser());
       message["success"]("Login Successfully");
+    console.log(document.cookie?true:false);
+
       navigate("/createSociety");
     }
   }, [dispatch, error, alert, navigate, isAuthenticated]);
@@ -42,7 +44,9 @@ const Login = () => {
     dispatch(LoginUser(data.email, data.password));
   };
   const handleGoogleSignIn = () => {
+
     dispatch(googleSignIn());
+
   };
 
   const extraInputs = () => {
