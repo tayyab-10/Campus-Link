@@ -13,17 +13,17 @@ const {
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 
-router.route("/createSociety").post(isAuthenticatedUser,uploadFileToCloudinary("picture","societies",false),createSociety);
-router.route("/updateSociety/:societyId").patch(isAuthenticatedUser, uploadFileToCloudinary("picture","societies",false),updateSociety);
-router.route("/deleteSociety/:societyId").delete(isAuthenticatedUser, deleteSociety);
+router.route("/createSociety").post(isAuthenticatedUser("admin"),uploadFileToCloudinary("picture","societies",false),createSociety);
+router.route("/updateSociety/:societyId").patch(isAuthenticatedUser("admin"), uploadFileToCloudinary("picture","societies",false),updateSociety);
+router.route("/deleteSociety/:societyId").delete(isAuthenticatedUser("admin"), deleteSociety);
 router.route("/getAllSocieties").get( getAllSocieties);
-router.route("/getSocietyById/:societyId").get(isAuthenticatedUser, getSocietyById);
-router.route("/getMembersOfSociety/:societyId").get(isAuthenticatedUser, getMembersOfSociety);
+router.route("/getSocietyById/:societyId").get(isAuthenticatedUser("admin"), getSocietyById);
+router.route("/getMembersOfSociety/:societyId").get(isAuthenticatedUser("admin"), getMembersOfSociety);
 router
   .route("/addMemberToSociety/:societyId/:memberId")
-  .post(isAuthenticatedUser, addMemberToSociety);
+  .post(isAuthenticatedUser("admin"), addMemberToSociety);
 router
   .route("/removeMemberFromSociety/:societyId/:memberId")
-  .delete(isAuthenticatedUser, removeMemberFromSociety);
+  .delete(isAuthenticatedUser("admin"), removeMemberFromSociety);
 
 module.exports = router;
