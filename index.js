@@ -6,6 +6,7 @@ const cors = require("cors");
 const fileUpload = require("express-fileupload");
 const http = require("http");
 const { initSocket } = require("./socket");
+const cookieParser = require("cookie-parser");
 
 connectToMongo();
 
@@ -16,6 +17,7 @@ const app = express();
 const server = http.createServer(app);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 app.get("/", (req, res) => {
   res.send("Hello World");
