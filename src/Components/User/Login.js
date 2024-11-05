@@ -34,7 +34,7 @@ const Login = () => {
     if (isAuthenticated) {
       // dispatch(LoadUser());
       message["success"]("Login Successfully");
-      navigate("/userprofile");
+      navigate("/createSociety");
     }
   }, [dispatch, error, alert, navigate, isAuthenticated]);
 

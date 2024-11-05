@@ -33,7 +33,7 @@ const Signup = () => {
     if (isAuthenticated) {
       dispatch(LoadUser());
       alert.success("Signup Successfully");
-      navigate("/userprofile");
+      navigate("/user/Profile");
     }
   }, [dispatch, error, alert, navigate, isAuthenticated]);
 

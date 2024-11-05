@@ -3,12 +3,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { clearError, fetchFormById } from '../../Actions/formActions';
 import { useAlert } from 'react-alert';
 import Loader from '../Loader/Loader';
-import { useParams } from 'react-router-dom';
 
-const FormComponent = () => {
+const FormComponent = (formId) => {
   const dispatch = useDispatch();
   const alert = useAlert();
-  const {formId}=useParams();
+  
 
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;

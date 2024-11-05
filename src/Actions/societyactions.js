@@ -1,8 +1,38 @@
 import axios from "axios";
-import { CLEAR_ERRORS, GET_SOCIETY_FAIL, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
+import { CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
 
+// Create Society action  
+
+export const createSociety = (formdata) => async (dispatch) => {
+  try {
+    dispatch({ type: CREATE_SOCIETY_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials:true
+    };
+
+    const { data } = await axios.post(
+      `${backendUrl}/api/societies/createSociety`,
+      formdata,
+      config
+    );
+    
+    dispatch({
+      type: CREATE_SOCIETY_SUCCESS,
+      payload: data.newSociety,
+    });
+  } catch (error) {
+    dispatch({
+      type: CREATE_SOCIETY_FAIL,
+      payload: error.response && error.response.data
+        ? error.response.data.error
+        : error.message, 
+    });
+  }
+};
 
 export const getSocieties = () => async (dispatch) => {
     try {
