@@ -5,6 +5,7 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const fileUpload = require("express-fileupload");
 const http = require("http");
+const cookieParser = require("cookie-parser");
 const { initSocket } = require("./socket");
 
 connectToMongo();
@@ -16,6 +17,8 @@ const app = express();
 const server = http.createServer(app);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
 
 app.get("/", (req, res) => {
   res.send("Hello World");

@@ -16,7 +16,7 @@ const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 router.route("/createSociety").post(isAuthenticatedUser("admin"),uploadFileToCloudinary("picture","societies",false),createSociety);
 router.route("/updateSociety/:societyId").patch(isAuthenticatedUser("admin"), uploadFileToCloudinary("picture","societies",false),updateSociety);
 router.route("/deleteSociety/:societyId").delete(isAuthenticatedUser("admin"), deleteSociety);
-router.route("/getAllSocieties").get( getAllSocieties);
+router.route("/getAllSocieties").get( isAuthenticatedUser("admin"),getAllSocieties);
 router.route("/getSocietyById/:societyId").get(isAuthenticatedUser("admin"), getSocietyById);
 router.route("/getMembersOfSociety/:societyId").get(isAuthenticatedUser("admin"), getMembersOfSociety);
 router
