@@ -26,7 +26,7 @@ const SocietyForm = () => {
       alert.success("Society Created Successfully");
       navigate("society/:id");
     }
-  }, [dispatch, error, alert, navigate, isAuthenticated]);
+  }, [dispatch,alert, navigate, isAuthenticated]);
   const inputs = [
     {
       name: "name",

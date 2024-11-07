@@ -27,7 +27,7 @@ function App() {
         <Route path='/user/dashboard' element={<UserDashboard/>} />
         <Route path='/createSociety' element={<SocietyForm/>} />
         <Route path='/Inductionform' element={<InductionForm/>} />
-        <Route path="/form/:formId" element={<FormComponent />} />
+        <Route path="/forms/:formId" element={<FormComponent />} />
       </Routes>
     </Router>
 

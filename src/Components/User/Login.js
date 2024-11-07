@@ -24,6 +24,19 @@ const Login = () => {
     (state) => state.User
   );
 
+  // useEffect(() => {
+  //   if (error) {
+  //     message["error"](error);
+  //     dispatch(clearError());
+  //   }
+
+  //   if (isAuthenticated) {
+  //     dispatch(LoadUser());
+  //     message["success"]("Login Successfully");
+  //     navigate("/user/Profile");
+  //   }
+  // }, [dispatch, error, alert, navigate, isAuthenticated]);
+
   useEffect(() => {
     if (error) {
       console.log(error);
@@ -34,9 +47,11 @@ const Login = () => {
     if (isAuthenticated) {
       // dispatch(LoadUser());
       message["success"]("Login Successfully");
-      navigate("/createSociety");
+    console.log(document.cookie?true:false);
+
+      navigate("/user/Profile");
     }
-  }, [dispatch, error, alert, navigate, isAuthenticated]);
+  }, [dispatch,alert, navigate, isAuthenticated]);
 
   const handleLogin = (data) => {
     dispatch(LoginUser(data.email, data.password));
