@@ -19,10 +19,6 @@ const server = http.createServer(app);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-<<<<<<< HEAD
-=======
-
->>>>>>> c1cdfbd0a1eac2149864a843fe66026d528f7a11
 
 app.get("/", (req, res) => {
   res.send("Hello World");

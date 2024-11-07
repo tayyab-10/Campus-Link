@@ -3,32 +3,19 @@ const catchAsyncErrors = require("./catchAsyncErrors");
 const Jwt = require("jsonwebtoken");
 const user = require("../Model/userModel");
 
-exports.isAuthenticatedUser = (userRole) =>
-  catchAsyncErrors(async (req, res, next) => {
-    //it gets the id of the user
-    const { token } = req.cookies; //we have dowloaded the cookie-parcer to get the token
-    if (!token) {
-      return next(
-        new ErrorHandler("PLease login to access this resource", 401)
-      );
-    }
+exports.isAuthenticatedUser=catchAsyncErrors( async(req,res,next)=>{  //it gets the id of the user 
+  const {token}=req.cookies;  //we have dowloaded the cookie-parcer to get the token
 
-    const decodedata = Jwt.verify(token, process.env.JWT_SECRET);
+  if(!token){
+      return next(new ErrorHandler("PLease login to access this resource",401));
+  }
 
-    const foundUser = await user.findById(decodedata.id);
-    // if (userRole) {
-    //   if (userRole !== foundUser.role) {
-    //     return next(
-    //       new ErrorHandler(
-    //         `Role: ${foundUser.role} is not allowed to access this resouce `,
-    //         403
-    //       )
-    //     );
-    //   }
-    // }
-    req.user = foundUser;
-    next();
-  });
+  const decodedata=Jwt.verify(token,process.env.JWT_SECRET);
+
+  req.user =await user.findById(decodedata.id)
+  next(); 
+})
+
 
 exports.authorizeRoles = (...roles) => {
   return (req, res, next) => {
