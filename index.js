@@ -63,6 +63,6 @@ app.use("/api/form", require("./Routes/FormRoute"));
 app.use(errorMiddleware);
 // Initialize Socket.IO
 initSocket(server);
-app.listen(port, () => {
+server.listen(port, () => {
   console.log(`Server is listening at http://localhost:${port}`);
 });
