@@ -58,7 +58,7 @@ const SocietyForm = () => {
   const onSubmit = async (data) => {
     // Dispatch the create society action with form data
     await dispatch(createSociety(data));
-    navigate("/")
+    // navigate("/")
   };
 
   return (

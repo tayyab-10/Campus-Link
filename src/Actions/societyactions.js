@@ -14,6 +14,7 @@ const backendUrl = "https://campus-link-hbro.onrender.com";
 
 // Create Society action
 
+axios.defaults.withCredentials = true;
 
 export const createSociety = (formdata) => async (dispatch) => {
   try {

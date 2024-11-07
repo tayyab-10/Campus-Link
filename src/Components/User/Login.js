@@ -49,7 +49,7 @@ const Login = () => {
       message["success"]("Login Successfully");
     console.log(document.cookie?true:false);
 
-      navigate("/user/Profile");
+      navigate("/createSociety");
     }
   }, [dispatch,alert, navigate, isAuthenticated]);
 
@@ -57,7 +57,9 @@ const Login = () => {
     dispatch(LoginUser(data.email, data.password));
   };
   const handleGoogleSignIn = () => {
+
     dispatch(googleSignIn());
+
   };
 
   const extraInputs = () => {
