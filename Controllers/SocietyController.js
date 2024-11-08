@@ -54,7 +54,7 @@ exports.getSocietyById = async (req, res) => {
 };
 
 //get Society by form iD
-exports.getSocietyById = async (req, res) => {
+exports.getSocietyByformId = async (req, res) => {
   try {
     const societyId = req.params.formId;
     const society = await Society.findById(societyId)
