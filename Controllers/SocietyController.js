@@ -55,11 +55,12 @@ exports.getSocietyById = async (req, res) => {
 
 //get Society by form iD
 exports.getSocietyByformId = async (req, res) => {
-  try {
+  console.log(req.params)
+  // try {
     const {formId} = req.params;
     const society = await Society.findOne({formId})
       .populate("founder") // if the founder is linked to a user
-      .populate("socialLinks") // if social media links are in a separate model
+      .populate("social_links") // if social media links are in a separate model
       .exec();
 
     if (!society) {
@@ -67,9 +68,9 @@ exports.getSocietyByformId = async (req, res) => {
     }
 
     res.status(200).json(society);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching society", error });
-  }
+  // } catch (error) {
+  //   res.status(500).json({ message: "Error fetching society", error });
+  // }
 };
 
 
