@@ -10,7 +10,6 @@ const {
   GetUserDetails,
 
 } = require("../Controllers/userController");
-const upload = require("../Middleware/multer");
 const {uploadFileToCloudinary}=require("../Middleware/cloudinary");
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const router = express.Router();
