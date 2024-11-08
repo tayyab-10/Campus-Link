@@ -59,6 +59,8 @@ app.use("/api/events", require("./Routes/EventRoute"));
 
 app.use("/api/form", require("./Routes/FormRoute"));
 
+app.use("/api/formResponses", require("./Routes/FormResponseRoute"));
+
 app.use(errorMiddleware);
 // Initialize Socket.IO
 initSocket(server);
