@@ -5,7 +5,6 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const fileUpload = require("express-fileupload");
 const http = require("http");
-const cookieParser = require("cookie-parser");
 const { initSocket } = require("./socket");
 const cookieParser = require("cookie-parser");
 
