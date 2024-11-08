@@ -7,8 +7,7 @@ const FormResponses = require("../Model/FormResponses");
 exports.createSociety = async (req, res) => {
   const userID = req.user._id;
   try {
-    const { name, email, description, social_links, formId } =
-      req.body;
+    const { name, email, description, social_links, formId } = req.body;
     const parsedSocialLinks = JSON.parse(social_links);
     const foundSociety = await Society.findOne({ email });
     if (foundSociety) {
@@ -56,24 +55,23 @@ exports.getSocietyById = async (req, res) => {
 
 //get Society by form iD
 exports.getSocietyByformId = async (req, res) => {
-  console.log(req.params)
+  console.log(req.params);
   // try {
-    const {formId} = req.params;
-    const society = await Society.findOne({formId})
-      .populate("founder") // if the founder is linked to a user
-      .populate("social_links") // if social media links are in a separate model
-      .exec();
+  const { formId } = req.params;
+  const society = await Society.findOne({ formId })
+    .populate("founder") // if the founder is linked to a user
+    .populate("social_links") // if social media links are in a separate model
+    .exec();
 
-    if (!society) {
-      return res.status(404).json({ message: "Society not found" });
-    }
+  if (!society) {
+    return res.status(404).json({ message: "Society not found" });
+  }
 
-    res.status(200).json(society);
+  res.status(200).json(society);
   // } catch (error) {
   //   res.status(500).json({ message: "Error fetching society", error });
   // }
 };
-
 
 // UPDATE Society Information
 exports.updateSociety = async (req, res) => {
@@ -129,8 +127,6 @@ exports.getAllSocieties = async (req, res) => {
   }
 };
 
-
-
 // ADD a new member to society and save form response
 exports.addMemberToSociety = async (req, res) => {
   try {
@@ -150,7 +146,7 @@ exports.addMemberToSociety = async (req, res) => {
       const newFormResponse = new FormResponses({
         userId,
         formId: societyId.formId, // Assuming `societyId` doubles as `formId`
-        responses: responses.map(response => ({
+        responses: responses.map((response) => ({
           fieldName: response.fieldName,
           value: response.value,
         })),
@@ -169,7 +165,6 @@ exports.addMemberToSociety = async (req, res) => {
     res.status(500).json({ message: "Error adding member to society", error });
   }
 };
-
 
 // GET members of a society
 exports.getMembersOfSociety = async (req, res) => {
