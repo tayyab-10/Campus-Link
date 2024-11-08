@@ -19,7 +19,7 @@ router.route("/updateSociety/:societyId").patch(isAuthenticatedUser, uploadFileT
 router.route("/deleteSociety/:societyId").delete(isAuthenticatedUser, deleteSociety);
 router.route("/getAllSocieties").get( isAuthenticatedUser,getAllSocieties);
 router.route("/getSocietyById/:societyId").get(isAuthenticatedUser, getSocietyById);
-router.route("/getSocietyByformId/:formId").get(isAuthenticatedUser, getSocietyByformId);
+router.route("/getSocietyByformId/:formId").get( getSocietyByformId);
 router.route("/getMembersOfSociety/:societyId").get(isAuthenticatedUser, getMembersOfSociety);
 router
   .route("/addMemberToSociety/:societyId/:memberId")

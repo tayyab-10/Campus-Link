@@ -5,7 +5,6 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const fileUpload = require("express-fileupload");
 const http = require("http");
-const cookieParser = require("cookie-parser");
 const { initSocket } = require("./socket");
 
 connectToMongo();
@@ -58,6 +57,8 @@ app.use("/api/societies", require("./Routes/SocietyRoute"));
 app.use("/api/events", require("./Routes/EventRoute"));
 
 app.use("/api/form", require("./Routes/FormRoute"));
+
+app.use("/api/formResponses", require("./Routes/FormResponseRoute"));
 
 app.use(errorMiddleware);
 // Initialize Socket.IO
