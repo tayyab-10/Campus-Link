@@ -1,6 +1,7 @@
 // Import necessary modules
 const Society = require("../Model/SocietyModel");
 const SocietyMember = require("../Model/SocietyMember");
+const FormResponses = require("../Model/FormResponses");
 
 // CREATE a new Society
 exports.createSociety = async (req, res) => {
@@ -127,11 +128,13 @@ exports.getAllSocieties = async (req, res) => {
   }
 };
 
-// ADD a new member to society
+
+
+// ADD a new member to society and save form response
 exports.addMemberToSociety = async (req, res) => {
   try {
-    const { societyId, userId } = req.params.societyId;
-    const { role } = req.body;
+    const { societyId, userId } = req.params;
+    const { role, responses } = req.body;
 
     const newMember = new SocietyMember({
       societyId,
@@ -139,15 +142,33 @@ exports.addMemberToSociety = async (req, res) => {
       role,
       dateOfJoining: Date.now(),
     });
-
     await newMember.save();
-    res
-      .status(201)
-      .json({ message: "Member added to society successfully", newMember });
+
+    // Step 2: Save form responses if provided
+    if (responses && responses.length > 0) {
+      const newFormResponse = new FormResponses({
+        userId,
+        formId: societyId.formId, // Assuming `societyId` doubles as `formId`
+        responses: responses.map(response => ({
+          fieldName: response.fieldName,
+          value: response.value,
+        })),
+        submissionDate: Date.now(),
+        status: "submitted",
+      });
+
+      await newFormResponse.save();
+    }
+
+    res.status(201).json({
+      message: "Member added to society successfully and form response saved",
+      newMember,
+    });
   } catch (error) {
     res.status(500).json({ message: "Error adding member to society", error });
   }
 };
+
 
 // GET members of a society
 exports.getMembersOfSociety = async (req, res) => {
