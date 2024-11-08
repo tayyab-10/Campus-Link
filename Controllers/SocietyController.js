@@ -56,8 +56,8 @@ exports.getSocietyById = async (req, res) => {
 //get Society by form iD
 exports.getSocietyByformId = async (req, res) => {
   try {
-    const societyId = req.params.formId;
-    const society = await Society.findById(societyId)
+    const {formId} = req.params;
+    const society = await Society.findOne({formId})
       .populate("founder") // if the founder is linked to a user
       .populate("socialLinks") // if social media links are in a separate model
       .exec();
