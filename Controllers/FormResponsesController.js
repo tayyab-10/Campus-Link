@@ -6,8 +6,8 @@ const ErrorHandler = require("../utiles/Errorhandler");
 // Save a user response form
 
 exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
-  const { userId, formId, responses } = req.body;
-
+  const { userId, formId } = req.params;
+  const responses = req.body;
   const form = new FormResponses({
     userId,
     formId,
@@ -39,21 +39,19 @@ exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 // Fetch a user response form
 
 // exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
 //     const { userId, formId } = req.params;
-  
+
 //     const form = await FormResponses.findOne({ userId, formId });
-  
+
 //     if (!form) {
 //       return next(new ErrorHandler("Form with this ID does not exist", 404));
 //     }
-  
+
 //     res.status(200).json({
 //       success: true,
 //       form,
 //     });
 //   });
-  

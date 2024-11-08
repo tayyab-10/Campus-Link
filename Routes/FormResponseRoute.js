@@ -6,7 +6,7 @@ const { saveUserResponse, fetchUserResponse } = require('../Controllers/FormResp
 
 
 
-router.post('/saveUserResponse', isAuthenticatedUser("admin"),saveUserResponse);
+router.post('/saveUserResponse/:formId/:userId', isAuthenticatedUser("admin"),saveUserResponse);
 router.get('/getUserResponse', isAuthenticatedUser("admin"),fetchUserResponse);
 
 
