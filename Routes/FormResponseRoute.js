@@ -5,8 +5,8 @@ const { saveUserResponse, fetchUserResponse } = require('../Controllers/FormResp
 
 
 
-router.post('/forms/:formId/userResponse', isAuthenticatedUser,saveUserResponse);
-router.get('/getUserResponse', isAuthenticatedUser,fetchUserResponse);
+router.post('/saveUserResponse/:formId/:userId', isAuthenticatedUser("admin"),saveUserResponse);
+router.get('/getUserResponse', isAuthenticatedUser("admin"),fetchUserResponse);
 
 
 module.exports = router;
