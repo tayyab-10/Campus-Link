@@ -3,6 +3,7 @@ import {thunk} from "redux-thunk"; // Corrected import
 import { forgotPasswordReducer, userReducer } from "../Reducers/userReducer";
 import { formreducer, GetformReducer } from "../Reducers/FormReducers";
 import { SocietyReducer } from "../Reducers/SocietyReducer";
+import { ResponseReducer } from "../Reducers/ResponseReducer";
 
 // Combine all your reducers
 const reducer = combineReducers({
@@ -10,7 +11,8 @@ const reducer = combineReducers({
     forgotpassword: forgotPasswordReducer,
     Inductionform:formreducer,
     GetForm:GetformReducer,
-    GetSocieties:SocietyReducer
+    GetSocieties:SocietyReducer,
+    UserResponse:ResponseReducer
 });
 
 // Middleware array, with thunk middleware

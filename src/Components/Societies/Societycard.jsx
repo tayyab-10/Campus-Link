@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import img from "../../Assets/Images/ProfilePic.jpg";
 import dummyimg from "../../Assets/Images/Profile.jpg";
-import FormComponent from "./FormComponent";
+// import FormComponent from "./FormComponent";
+import { useNavigate } from "react-router-dom";
 
-const SocietyCard = ({ society }) => {
-  const [showForm, setShowForm] = useState(false);
-  const [formId, setFormId] = useState(null);
+const SocietyCard = ({ society,formId}) => {
+   const navigate=useNavigate();
   // Hardcoded team leads data (replace with actual data from the database in the future)
   const hardcodedTeamLeads = [
     { name: "John Doe", image: dummyimg },
@@ -15,7 +15,8 @@ const SocietyCard = ({ society }) => {
   ];
 
   const handlejoinButton = () => {
-    setShowForm(true);
+    console.log("The Form ID is ", formId)
+    navigate(`/forms/${formId}`)
   };
 
   return (
@@ -137,11 +138,6 @@ const SocietyCard = ({ society }) => {
       >
         Join Now
       </button>
-<<<<<<< HEAD
-=======
-      {/* Conditionally render InductionForm */}
-      {showForm && <FormComponent formid={formId ? formId : null} />}
->>>>>>> b4834197bce38b355ed919163239d34d6d50cd19
     </div>
   );
 };

@@ -4,6 +4,9 @@ import {
   CREATE_SOCIETY_FAIL,
   CREATE_SOCIETY_REQUEST,
   CREATE_SOCIETY_SUCCESS,
+  GET_SINGLE_SOCIETY_FAIL,
+  GET_SINGLE_SOCIETY_REQUEST,
+  GET_SINGLE_SOCIETY_SUCCESS,
   GET_SOCIETY_FAIL,
   GET_SOCIETY_REQUEST,
   GET_SOCIETY_SUCCESS,
@@ -76,6 +79,37 @@ export const getSocieties = () => async (dispatch) => {
     });
   }
 };
+
+export const getsocietyById=(formId)=>async (dispatch)=>{
+  try {
+    dispatch({ type:  GET_SINGLE_SOCIETY_REQUEST});
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${backendUrl}/api/societies/getSocietyByformId/${formId}`,
+      config
+    );
+
+    dispatch({
+      type: GET_SINGLE_SOCIETY_SUCCESS,
+      payload: data.society,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_SINGLE_SOCIETY_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message, // Fallback to error message if response is undefined
+    });
+  }
+}
+
 
 //Clearing Errors
 export const clearError = () => async (dispatch) => {

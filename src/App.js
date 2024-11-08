@@ -11,6 +11,7 @@ import ProtectedRoute from "./Components/Route/ProtectedRoute";
 import UserDashboard from "./Components/User/UserDashboard";
 import SocietyForm from "./Components/Societies/createSociety";
 import InductionForm from "./Components/Societies/InductionForm";
+import ResponseSuccess from "./Components/Layout/ResponseSuccess";
 function App() {
   return (
 
@@ -28,6 +29,8 @@ function App() {
         <Route path='/createSociety' element={<SocietyForm/>} />
         <Route path='/Inductionform' element={<InductionForm/>} />
         <Route path="/forms/:formId" element={<FormComponent />} />
+        <Route path="/forms/:formId/success" element={<ResponseSuccess />} />
+
       </Routes>
     </Router>
 

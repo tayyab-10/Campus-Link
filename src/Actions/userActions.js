@@ -23,6 +23,7 @@ import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
 // const backendUrl = "http://localhost:4001";
 const backendUrl = "https://campus-link-hbro.onrender.com";
+axios.defaults.withCredentials = true;
 
 // Login
 export const LoginUser = (email, password) => async (dispatch) => {
@@ -32,6 +33,7 @@ export const LoginUser = (email, password) => async (dispatch) => {
     const config = {
       headers: { "Content-Type": "application/json" },
       withCredentials: true,
+      credentials: "include",
     };
 
     const { data } = await axios.post(
@@ -83,6 +85,7 @@ export const SignupUser = (formData) => async (dispatch) => {
     const config = {
       headers: { "Content-Type": "multipart/form-data" },
       withCredentials: true,
+      credentials: "include",
     };
 
     const { data } = await axios.post(
@@ -108,7 +111,7 @@ export const LoadUser = () => async (dispatch) => {
   try {
     dispatch({ type: LOAD_USER_REQUEST });
 
-    const config = { withCredentials: true }; // if you are not getting token in the response
+    const config = { withCredentials: true,credentials: "include",}; // if you are not getting token in the response
     const { data } = await axios.get(
       `${backendUrl}/api/auth/userdetail`,
       config
