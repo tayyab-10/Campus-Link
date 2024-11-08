@@ -3,10 +3,6 @@ const catchAsyncErrors = require("./catchAsyncErrors");
 const Jwt = require("jsonwebtoken");
 const user = require("../Model/userModel");
 
-<<<<<<< HEAD
-exports.isAuthenticatedUser=catchAsyncErrors( async(req,res,next)=>{  //it gets the id of the user 
-  const {token}=req.cookies;  //we have dowloaded the cookie-parcer to get the token
-=======
 exports.isAuthenticatedUser = (userRole) =>
   catchAsyncErrors(async (req, res, next) => {
     console.log(req.cookies);
@@ -17,7 +13,6 @@ exports.isAuthenticatedUser = (userRole) =>
         new ErrorHandler("PLease login to access this resource", 401)
       );
     }
->>>>>>> e48a486235770e9ef7de22d27b5c26e2c6fb6b9d
 
   if(!token){
       return next(new ErrorHandler("PLease login to access this resource",401));

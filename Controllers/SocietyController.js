@@ -53,6 +53,26 @@ exports.getSocietyById = async (req, res) => {
   }
 };
 
+//get Society by form iD
+exports.getSocietyById = async (req, res) => {
+  try {
+    const societyId = req.params.formId;
+    const society = await Society.findById(societyId)
+      .populate("founder") // if the founder is linked to a user
+      .populate("socialLinks") // if social media links are in a separate model
+      .exec();
+
+    if (!society) {
+      return res.status(404).json({ message: "Society not found" });
+    }
+
+    res.status(200).json(society);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching society", error });
+  }
+};
+
+
 // UPDATE Society Information
 exports.updateSociety = async (req, res) => {
   try {
