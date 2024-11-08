@@ -6,7 +6,9 @@ const ErrorHandler = require("../utiles/Errorhandler");
 // Save a user response form
 
 exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
-  const { userId, formId, responses } = req.body;
+  const { responses } = req.body;
+  const {formId}=req.params
+  const userId = req.user._id;
 
   const form = new FormResponses({
     userId,

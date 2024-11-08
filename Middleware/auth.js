@@ -3,7 +3,7 @@ const catchAsyncErrors = require("./catchAsyncErrors");
 const Jwt = require("jsonwebtoken");
 const user = require("../Model/userModel");
 
-exports.isAuthenticatedUser = (userRole) =>
+exports.isAuthenticatedUser = () =>
   catchAsyncErrors(async (req, res, next) => {
     console.log(req.cookies);
     //it gets the id of the user
