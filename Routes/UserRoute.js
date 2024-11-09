@@ -11,13 +11,14 @@ const {
 
 } = require("../Controllers/userController");
 const {uploadFileToCloudinary}=require("../Middleware/cloudinary");
+const { isAuthenticatedUser } = require("../Middleware/auth");
 const router = express.Router();
 
 router.route("/register").post(uploadFileToCloudinary("avatar","avatars",false), registerUser);
 router.route("/signInUsingGoogle").patch(signInUsingGoogle);
 router.route("/login").post(loginuser);
 router.route("/logout").get(logout);
-router.route("/userdetail").get(GetUserDetails)
+router.route("/userdetail",isAuthenticatedUser("user")).get(GetUserDetails)
 router.route("/fetchUsers").get(getAllUsers);
 router.route("/password/forgot").post(forgotPassword);
 router.route("/password/reset/:token").put(resetPassword);
