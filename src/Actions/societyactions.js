@@ -94,6 +94,7 @@ export const getsocietyById=(formId)=>async (dispatch)=>{
       `${backendUrl}/api/societies/getSocietyByformId/${formId}`,
       config
     );
+    console.log('Society data received:', data); // Check if data is correct
 
     dispatch({
       type: GET_SINGLE_SOCIETY_SUCCESS,

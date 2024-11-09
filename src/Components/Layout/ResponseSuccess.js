@@ -12,20 +12,22 @@ const ResponseSuccess = () => {
   const dispatch = useDispatch();
   const alert = useAlert();
 
-  const { error, loading, society } = useSelector((state) => state.GetSocieties);
-
+  const { error, loading, society } = useSelector((state) => state.SingleSocietyReducer);
+  console.log('The name of the society is',society)
+  
   useEffect(() => {
     if (error) {
       alert.error(error);
     }
     dispatch(getsocietyById(formId));
-  }, [dispatch, alert, error, formId]);
+  }, [dispatch, alert, error]);
+  
 
   return (
     <>
       {loading ? (
         <Loader />
-      ) : (
+      ) : society ? (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-8">
           <div className="bg-white shadow-lg rounded-lg p-6 w-full max-w-lg flex flex-col items-center">
             <CheckCircleIcon className="text-green-500 text-6xl mb-4" />
@@ -78,6 +80,7 @@ const ResponseSuccess = () => {
             </Link>
           </div>
         </div>
+      ):(<p>No data available</p>
       )}
     </>
   );

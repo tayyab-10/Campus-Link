@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useAlert } from "react-alert";
 import { useDispatch, useSelector } from "react-redux";
-import { clearError } from "../../Actions/userActions";
 import { createForm, fetchFormById } from "../../Actions/formActions";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Loader from "../Loader/Loader";
 
 const InductionForm = () => {
@@ -30,19 +29,9 @@ const InductionForm = () => {
   const alert = useAlert();
   
   // Destructure and add fallback to avoid errors
-  const { loading, error, formId } = useSelector((state) => state.Inductionform || {});
+  const { loading } = useSelector((state) => state.Inductionform || {});
 
-  useEffect(() => {
-    if (error) {
-      alert.error(error);
-      dispatch(clearError());
-    }
-    if (formId) {
-      dispatch(fetchFormById(formId));
-      navigate(`form/${formId}`);
-    }
-  }, [error, formId, alert, dispatch, navigate]);
-
+ 
   // Handle input changes for society form fields
   const handleSocietyChange = (e) => {
     const { name, value } = e.target;

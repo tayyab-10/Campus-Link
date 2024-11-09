@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { saveFormResponse } from '../../Actions/FormResponse';
 
 const FormComponent = () => {
+
   const dispatch = useDispatch();
   const alert = useAlert();
   const { formId } = useParams();
@@ -15,12 +16,13 @@ const FormComponent = () => {
 
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;
-
+  
   useEffect(() => {
     if (error) {
       alert.error(error);
       dispatch(clearError());
     }
+    console.log("The form ID is ",formId)
     dispatch(fetchFormById(formId));
   }, [dispatch, formId, error]);
 

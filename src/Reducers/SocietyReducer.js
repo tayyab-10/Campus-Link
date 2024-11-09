@@ -1,58 +1,111 @@
 import { CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
 
-const initialState = {
-    error: null,
-    societies: [],
+// Initial states for each reducer
+const initialSocietyState = {
     loading: false,
-    isAuthenticated:false
-}
-
-export const SocietyReducer = (state = initialState, action) => {
+    societies: [],
+    error: null,
+  };
+  
+  const initialSingleSocietyState = {
+    loading: false,
+    society: null,
+    error: null,
+  };
+  
+  const initialCreateSocietyState = {
+    loading: false,
+    isAuthenticated: false,
+    error: null,
+  };
+  
+  // Reducer for getting multiple societies
+  export const societiesReducer = (state = initialSocietyState, action) => {
     switch (action.type) {
-        case GET_SOCIETY_REQUEST:
-            case CREATE_SOCIETY_REQUEST:
-                case GET_SINGLE_SOCIETY_REQUEST:
-            return {
-                ...state,
-                loading: true,
-            };
-        
-        case GET_SOCIETY_SUCCESS:
-            return {
-                ...state,
-                loading: false,
-                societies: action.payload
-            };
-        
-        case GET_SINGLE_SOCIETY_SUCCESS:
-            return{
-                ...state,
-                loading:false,
-                society:action.payload
-            }
-            
-        case CREATE_SOCIETY_SUCCESS:
-            return{
-                ...state,
-                loading:false,
-                isAuthenticated:action.payload
-            }
-        case GET_SOCIETY_FAIL:
-            case CREATE_SOCIETY_FAIL:
-                case GET_SINGLE_SOCIETY_FAIL:
-            return {
-                ...state,
-                loading: false,
-                error: action.payload,
-            };
-        
-        case CLEAR_ERRORS:
-            return {
-                ...state,
-                error: null,
-            };
-        
-        default:
-            return state;
+      case GET_SOCIETY_REQUEST:
+        return {
+          ...state,
+          loading: true,
+        };
+      case GET_SOCIETY_SUCCESS:
+        return {
+          ...state,
+          loading: false,
+          societies: action.payload,
+        };
+      case GET_SOCIETY_FAIL:
+        return {
+          ...state,
+          loading: false,
+          error: action.payload,
+        };
+      case CLEAR_ERRORS:
+        return {
+          ...state,
+          error: null,
+        };
+      default:
+        return state;
     }
-};
+  };
+  
+  // Reducer for getting a single society
+  export const singleSocietyReducer = (state = initialSingleSocietyState, action) => {
+    switch (action.type) {
+      case GET_SINGLE_SOCIETY_REQUEST:
+        return {
+          ...state,
+          loading: true,
+        };
+      case GET_SINGLE_SOCIETY_SUCCESS:
+        return {
+          ...state,
+          loading: false,
+          society: action.payload,
+        };
+      case GET_SINGLE_SOCIETY_FAIL:
+        return {
+          ...state,
+          loading: false,
+          error: action.payload,
+        };
+      case CLEAR_ERRORS:
+        return {
+          ...state,
+          error: null,
+        };
+      default:
+        return state;
+    }
+  };
+  
+  // Reducer for creating a society
+  export const createSocietyReducer = (state = initialCreateSocietyState, action) => {
+    switch (action.type) {
+      case CREATE_SOCIETY_REQUEST:
+        return {
+          ...state,
+          loading: true,
+        };
+      case CREATE_SOCIETY_SUCCESS:
+        return {
+          ...state,
+          loading: false,
+          isAuthenticated: action.payload,
+        };
+      case CREATE_SOCIETY_FAIL:
+        return {
+          ...state,
+          loading: false,
+          error: action.payload,
+        };
+      case CLEAR_ERRORS:
+        return {
+          ...state,
+          error: null,
+        };
+      default:
+        return state;
+    }
+  };
+  

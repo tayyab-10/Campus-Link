@@ -13,7 +13,7 @@ const SocietyForm = () => {
   const alert=useAlert()
   
   const { error, loading, isAuthenticated } = useSelector(
-    (state) => state.GetSocieties
+    (state) => state.CreateSociety
   );
 
   useEffect(() => {
