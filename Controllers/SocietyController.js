@@ -130,33 +130,16 @@ exports.getAllSocieties = async (req, res) => {
 // ADD a new member to society and save form response
 exports.addMemberToSociety = async (req, res) => {
   try {
-    const { societyId, userId } = req.params;
-    const { role, responses } = req.body;
+    const { societyId, memberId } = req.params;
+    const { role } = req.body;
 
     const newMember = new SocietyMember({
       societyId,
-      userId,
+      userId: memberId,
       role,
       dateOfJoining: Date.now(),
     });
     await newMember.save();
-
-    // Step 2: Save form responses if provided
-    if (responses && responses.length > 0) {
-      const newFormResponse = new FormResponses({
-        userId,
-        formId: societyId.formId, // Assuming `societyId` doubles as `formId`
-        responses: responses.map((response) => ({
-          fieldName: response.fieldName,
-          value: response.value,
-        })),
-        submissionDate: Date.now(),
-        status: "submitted",
-      });
-
-      await newFormResponse.save();
-    }
-
     res.status(201).json({
       message: "Member added to society successfully and form response saved",
       newMember,
@@ -181,7 +164,10 @@ exports.getMembersOfSociety = async (req, res) => {
         .json({ message: "No members found for this society" });
     }
 
-    res.status(200).json(members);
+    res.status(200).json({
+      message: "Members fetched successfully",
+      members,
+    });
   } catch (error) {
     res.status(500).json({ message: "Error fetching members", error });
   }
@@ -207,5 +193,28 @@ exports.removeMemberFromSociety = async (req, res) => {
       .json({ message: "Member removed from society successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error removing member", error });
+  }
+};
+
+// GET socties of a user
+exports.getSocietiesOfUser = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+    const societies = await SocietyMember.find({ userId })
+      .populate("societyId") // Populate the society details
+      .exec();
+
+    if (!societies || societies.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No societies found for this user" });
+    }
+
+    res.status(200).json({
+      message: "Societies fetched successfully",
+      societies,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching societies", error });
   }
 };

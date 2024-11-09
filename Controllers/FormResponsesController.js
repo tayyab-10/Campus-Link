@@ -1,5 +1,4 @@
 const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
-const Form = require("../Model/FormModel");
 const FormResponses = require("../Model/FormResponses");
 const ErrorHandler = require("../utiles/Errorhandler");
 
@@ -7,7 +6,7 @@ const ErrorHandler = require("../utiles/Errorhandler");
 
 exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
   const { responses } = req.body;
-  const {formId}=req.params
+  const { formId } = req.params;
   const userId = req.user._id;
 
   const form = new FormResponses({
@@ -19,7 +18,7 @@ exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
   const savedForm = await form.save();
 
   res.status(200).json({
-    success: true,
+    message: `User response has been saved successfully`,
     form: savedForm,
   });
 });
@@ -27,35 +26,50 @@ exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
 // Fetch a user response form
 
 exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
-  const { userId, formId } = req.params;
+  const userId = req.user._id;
 
-  const form = await FormResponses.findOne({ userId, formId });
+  const form = await FormResponses.findOne({ userId });
 
   if (!form) {
-    return next(new ErrorHandler("Form with this ID does not exist", 404));
+    return next(new ErrorHandler("No form exists for this user", 404));
   }
 
   res.status(200).json({
-    success: true,
+    message: `All user responses have been fetched successfully`,
     form,
   });
 });
 
+// Approve/Reject a user response
 
-// Fetch a user response form
+exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
+  const { userId, formId } = req.params;
+  const { status } = req.body;
+  const form = await FormResponses.findOne({ userId, formId });
+  if (!form) {
+    return next(new ErrorHandler("Form with this ID does not exist", 404));
+  }
+  form.status = status;
+  await form.save();
+  res.status(200).json({
+    message: `User response has been ${status} successfully`,
+    form,
+  });
+});
 
-// exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
-//     const { userId, formId } = req.params;
-  
-//     const form = await FormResponses.findOne({ userId, formId });
-  
-//     if (!form) {
-//       return next(new ErrorHandler("Form with this ID does not exist", 404));
-//     }
-  
-//     res.status(200).json({
-//       success: true,
-//       form,
-//     });
-//   });
-  
+// Fetch All Users Responses By Form Id
+
+exports.fetchAllUsersResponses = catchAsyncErrors(async (req, res, next) => {
+  const { formId } = req.params;
+
+  const forms = await FormResponses.find({ formId });
+
+  if (!forms) {
+    return next(new ErrorHandler("No responses found for this form", 404));
+  }
+
+  res.status(200).json({
+    message: `All responses for ${formId} fetched successfully`,
+    forms,
+  });
+});
