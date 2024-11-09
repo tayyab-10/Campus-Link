@@ -13,34 +13,29 @@ const ResponseSuccess = () => {
   const alert = useAlert();
 
   const { error, loading, society } = useSelector((state) => state.SingleSocietyReducer);
-  console.log('The name of the society is',society)
+
   
   useEffect(() => {
     if (error) {
       alert.error(error);
     }
     dispatch(getsocietyById(formId));
-  }, [dispatch, alert, error]);
-  
+  }, [dispatch, alert, error, formId]);
 
   return (
     <>
       {loading ? (
         <Loader />
-      ) : society ? (
+      ) : (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-8">
           <div className="bg-white shadow-lg rounded-lg p-6 w-full max-w-lg flex flex-col items-center">
-            <CheckCircleIcon className="text-green-500 text-6xl mb-4" />
-            <Typography className="text-2xl font-bold mb-4 text-gray-800">
-              Your response has been recorded successfully!
-            </Typography>
-
+          
             {society && (
-              <div className="bg-gray-50 p-6 rounded-lg shadow-md w-full text-center">
+              <div className="w-full text-center">
                 <img
                   src={society.picture}
                   alt={society.name}
-                  className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+                  className="w-80 h-32  mx-auto mb-4 object-cover"
                 />
                 <Typography variant="h5" className="font-semibold text-gray-700 mb-2">
                   {society.name}
@@ -71,6 +66,10 @@ const ResponseSuccess = () => {
                 </div>
               </div>
             )}
+          <CheckCircleIcon className="text-green-500 text-6xl mb-4" />
+            <Typography className="text-2xl font-bold mb-4 text-gray-800">
+              Your response has been recorded successfully!
+            </Typography>
 
             <Link
               to="/"
@@ -80,7 +79,6 @@ const ResponseSuccess = () => {
             </Link>
           </div>
         </div>
-      ):(<p>No data available</p>
       )}
     </>
   );

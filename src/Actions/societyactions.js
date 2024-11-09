@@ -98,7 +98,7 @@ export const getsocietyById=(formId)=>async (dispatch)=>{
 
     dispatch({
       type: GET_SINGLE_SOCIETY_SUCCESS,
-      payload: data.society,
+      payload: data,
     });
   } catch (error) {
     dispatch({
