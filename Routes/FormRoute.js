@@ -7,8 +7,8 @@ const { isAuthenticatedUser } = require('../Middleware/auth');
 
 router.post('/createform', isAuthenticatedUser("admin"),createForm);
 
-router.get('/forms/:id',isAuthenticatedUser("admin") ,getFormById);
-// router.get('/forms', isAuthenticatedUser,getAllForms);
+router.get('/forms/:id', isAuthenticatedUser("admin"),getFormById);
+router.get('/forms', isAuthenticatedUser("admin"),getAllForms);
 
 
 module.exports = router;
