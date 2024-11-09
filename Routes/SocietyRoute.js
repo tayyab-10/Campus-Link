@@ -14,6 +14,7 @@ const {
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 
+
 router
   .route("/createSociety")
   .post(
