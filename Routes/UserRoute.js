@@ -11,7 +11,6 @@ const {
 
 } = require("../Controllers/userController");
 const {uploadFileToCloudinary}=require("../Middleware/cloudinary");
-const { isAuthenticatedUser } = require("../Middleware/auth");
 const router = express.Router();
 
 router.route("/register").post(uploadFileToCloudinary("avatar","avatars",false), registerUser);
