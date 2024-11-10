@@ -31,7 +31,7 @@ const Login = () => {
     }
 
     if (isAuthenticated) {
-      // dispatch(LoadUser());
+      dispatch(LoadUser());
       message["success"]("Login Successfully");
       console.log(document.cookie?true:false);
       navigate("/user/Profile");

@@ -1,10 +1,18 @@
 import React, { useEffect } from 'react';
 import Chart from 'chart.js/auto';
 import Sidebar from './Sidebar';
+import { useDispatch, useSelector } from 'react-redux';
 
 const Dashboard = () => {
+   
+  const dispatch=useDispatch();
+   const {societies}=useSelector((state)=>state.GetSocieties)
+   const societiesJoined = societies ? societies.length :0;
+   
+
+  
+
   // Dummy data for visualization
-  const societiesJoined = 5;
   const tasksCompleted = 20;
   const pendingTasks = 3;
   const upcomingEvents = 2;

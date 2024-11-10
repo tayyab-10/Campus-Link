@@ -1,12 +1,28 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Sidebar from "./Sidebar";
 import ProfileHeader from "../Reuseable Components/UserProfileHeader";
 import TaskList from "../Reuseable Components/TaskList";
 import SocietiesList from "../Reuseable Components/SocietyList";
 import EventList from "../Reuseable Components/EventsList";
-import Calendar from "../Reuseable Components/Calender";
+import { useDispatch, useSelector } from "react-redux";
+
+import { getUserSocieties } from "../../Actions/societyactions";
+
 
 const UserProfile = () => {
+  const dispatch = useDispatch();
+  
+
+  const { error, loading, societies } = useSelector((state) => state.GetSocieties);
+  const { user } = useSelector((state) => state.User);
+
+
+  useEffect(() => {
+    if (user) {
+      dispatch(getUserSocieties(user._id));
+    }
+  }, [dispatch, user]);
+
   const todoTasks = [
     "Create Posters for supporting Hackathon",
     "Brainstorm ideas for next event",
@@ -19,12 +35,6 @@ const UserProfile = () => {
     "Finalize guest speaker for seminar",
     "Reserve conference room",
     "Send out invitations"
-  ];
-
-  const societies = [
-    "Software Square - General Member",
-    "MiSA Society - Campus Lead",
-    "UET Science Society"
   ];
 
   const events = [
@@ -40,9 +50,9 @@ const UserProfile = () => {
       <div className="flex-1 p-8">
         <div className="bg-white p-6 rounded-lg shadow-md max-w-6xl mx-auto">
           <ProfileHeader
-            name="Ashhad Mazhar"
-            department="Department of Computer Science"
-            imageSrc="path/to/your/profile-image.jpg"
+            name={user?.name || "Ashhad Mazhar"}
+            department={user?.department || "Department of Computer Science"}
+            imageSrc={user?.profileImage || "path/to/your/profile-image.jpg"} // Ensure this path is valid or fetch dynamically
           />
           <div className="w-full mb-6">
             <div className="flex justify-between">
@@ -51,7 +61,11 @@ const UserProfile = () => {
             </div>
           </div>
           <div className="w-full mb-6">
-            <SocietiesList societies={societies} />
+            {loading ? (
+              <p>Loading societies...</p> // Optional loading indicator
+            ) : (
+              <SocietiesList societies={societies} /> // Make sure societies is in the expected format
+            )}
           </div>
           <EventList events={events} />
         </div>
