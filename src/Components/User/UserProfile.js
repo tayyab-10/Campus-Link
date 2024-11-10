@@ -5,41 +5,51 @@ import TaskList from "../Reuseable Components/TaskList";
 import SocietiesList from "../Reuseable Components/SocietyList";
 import EventList from "../Reuseable Components/EventsList";
 import { useDispatch, useSelector } from "react-redux";
-
-import { getUserSocieties } from "../../Actions/societyactions";
-
+import RandomImage from "../../Assets/Images/ProfilePic.jpg";
+import { clearError, getUserSocieties } from "../../Actions/societyactions";
+import { message } from "antd";
+import { getuserRegisteredEvent } from "../../Actions/EventAction";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
-  
 
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
-
+  const { events } = useSelector((state) => state.getuserEvents);
 
   useEffect(() => {
+    if (error) {
+      message.error(error);
+      dispatch(clearError());
+    }
     if (user) {
       dispatch(getUserSocieties(user._id));
     }
-  }, [dispatch, user]);
+  }, [dispatch, user, error]);
+
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+      dispatch(clearError());
+    }
+    if (user) {
+      dispatch(getuserRegisteredEvent(user._id));
+    }
+  }, [dispatch, user,error]);
+  console.log("Events from Redux state:", events);
 
   const todoTasks = [
     "Create Posters for supporting Hackathon",
     "Brainstorm ideas for next event",
     "Contact Electrical Engineering department for inductions",
     "Arrange refreshments for seminar",
-    "Arrange venue for welcome party"
+    "Arrange venue for welcome party",
   ];
 
   const doneTasks = [
     "Finalize guest speaker for seminar",
     "Reserve conference room",
-    "Send out invitations"
-  ];
-
-  const events = [
-    { name: "Software Square - Data Science Seminar", date: "15-10-24" },
-    { name: "MLSA Society - Annual Get Together", date: "20-10-24" }
+    "Send out invitations",
   ];
 
   return (
@@ -50,24 +60,31 @@ const UserProfile = () => {
       <div className="flex-1 p-8">
         <div className="bg-white p-6 rounded-lg shadow-md max-w-6xl mx-auto">
           <ProfileHeader
-            name={user?.name || "Ashhad Mazhar"}
+            name={user?.name || "Member"}
             department={user?.department || "Department of Computer Science"}
-            imageSrc={user?.profileImage || "path/to/your/profile-image.jpg"} // Ensure this path is valid or fetch dynamically
+            imageSrc={user?.avatar || RandomImage}
           />
           <div className="w-full mb-6">
-            <div className="flex justify-between">
+          <div className="flex flex-col md:flex-row justify-between gap-6">
+              {/* Task lists: stacked on small screens, side by side on medium screens and above */}
               <TaskList title="TO DO" tasks={todoTasks} />
               <TaskList title="Done Tasks" tasks={doneTasks} />
             </div>
           </div>
           <div className="w-full mb-6">
             {loading ? (
-              <p>Loading societies...</p> // Optional loading indicator
+              <p>Loading societies...</p>
             ) : (
-              <SocietiesList societies={societies} /> // Make sure societies is in the expected format
+              <SocietiesList societies={societies} />
             )}
           </div>
-          <EventList events={events} />
+          <div className="w-full mb-6">
+          {events && events.length > 0 ? (
+            <EventList events={events} societies={societies} />
+             ) : (
+             <p>No events available.</p>
+               )}
+          </div>
         </div>
       </div>
     </div>

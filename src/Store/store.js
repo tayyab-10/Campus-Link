@@ -4,6 +4,7 @@ import { forgotPasswordReducer, userReducer } from "../Reducers/userReducer";
 import { formreducer, GetformReducer } from "../Reducers/FormReducers";
 import { createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyReducer } from "../Reducers/SocietyReducer";
 import { ResponseReducer } from "../Reducers/ResponseReducer";
+import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
 
 // Combine all your reducers
 const reducer = combineReducers({
@@ -14,7 +15,10 @@ const reducer = combineReducers({
     GetSocieties:societiesReducer,
     UserResponse:ResponseReducer,
     SingleSocietyReducer:singleSocietyReducer,
-    CreateSociety:createSocietyReducer
+    CreateSociety:createSocietyReducer,
+    createEvent:EventReducer,
+    getuserEvents:GetUserEventReducer
+
 });
 
 // Middleware array, with thunk middleware
