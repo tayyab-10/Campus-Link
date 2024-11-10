@@ -4,10 +4,11 @@ import Sidebar from './Sidebar';
 import { useDispatch, useSelector } from 'react-redux';
 
 const Dashboard = () => {
-   
-  const dispatch=useDispatch();
+
    const {societies}=useSelector((state)=>state.GetSocieties)
    const societiesJoined = societies ? societies.length :0;
+   const { events } = useSelector((state) => state.getuserEvents);
+   const upcomingEvents = events ? events.length :0;
    
 
   
@@ -15,7 +16,6 @@ const Dashboard = () => {
   // Dummy data for visualization
   const tasksCompleted = 20;
   const pendingTasks = 3;
-  const upcomingEvents = 2;
 
   const tasksByMonth = [
     { name: 'Jan', count: 5 },

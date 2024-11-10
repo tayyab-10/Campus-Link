@@ -62,7 +62,7 @@ const UserProfile = () => {
           <ProfileHeader
             name={user?.name || "Member"}
             department={user?.department || "Department of Computer Science"}
-            imageSrc={user?.avatar || RandomImage}
+            imageSrc={user?.avatar.url || RandomImage}
           />
           <div className="w-full mb-6">
           <div className="flex flex-col md:flex-row justify-between gap-6">

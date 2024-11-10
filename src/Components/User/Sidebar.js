@@ -16,6 +16,7 @@ const Sidebar = () => {
 
 
   return (
+    <>
     <div   className={`bg-white flex flex-col py-16 w-60 sm:relative fixed top-0 left-0 h-auto z-40 transform transition-transform duration-300 ease-in-out sm:overflow-y-hidden 
       ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"} sm:translate-x-0`}
       >
@@ -62,6 +63,7 @@ const Sidebar = () => {
           <p>Settings</p>
         </Link>
       </div>
+    </div>
        {/* Styled Arrow for smaller devices */}
        {!isSidebarOpen && (
         <div
@@ -77,8 +79,8 @@ const Sidebar = () => {
       
       )}
 
-        {/* Close icon (inside sidebar) */}
-        {isSidebarOpen && (
+      {/* Close icon (inside sidebar) */}
+      {isSidebarOpen && (
         <div
           className="fixed left-60 top-1/2 transform -translate-y-1/2 z-50 cursor-pointer sm:hidden"
           onClick={toggleSidebar}
@@ -96,7 +98,7 @@ const Sidebar = () => {
           onClick={toggleSidebar}
         ></div>
       )}
-    </div>
+      </>
   );
 };
 
