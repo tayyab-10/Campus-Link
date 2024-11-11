@@ -54,6 +54,10 @@ app.use("/api/auth", require("./Routes/UserRoute"));
 
 app.use("/api/societies", require("./Routes/SocietyRoute"));
 
+app.use("/api/teams", require("./Routes/TeamRoute"));
+
+app.use("/api/tasks", require("./Routes/TaskRoute"));
+
 app.use("/api/events", require("./Routes/EventRoute"));
 
 app.use("/api/form", require("./Routes/FormRoute"));

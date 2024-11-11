@@ -1,0 +1,107 @@
+const Team = require("../Model/TeamModel");
+const TeamMember = require("../Model/TeamMember");
+const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
+const ErrorHandler = require("../utiles/Errorhandler");
+const TeamTask = require("../Model/TeamTask");
+
+// Create a new team
+
+exports.createTeam = catchAsyncErrors(async (req, res, next) => {
+  const { societyId } = req.params;
+  if (!societyId)
+    return next(new ErrorHandler("Please provide society Id", 400));
+  const data = { ...req.body, societyId };
+  const team = await Team.create(data);
+  res.status(201).json({
+    success: true,
+    team,
+    message: "Team created successfully",
+  });
+});
+
+// Get all teams by society Id
+
+exports.getAllTeams = catchAsyncErrors(async (req, res, next) => {
+  const { societyId } = req.params;
+  if (!societyId)
+    return next(new ErrorHandler("Please provide society Id", 400));
+  const teams = await Team.find({ societyId });
+  res.status(200).json({
+    success: true,
+    teams,
+    message: "Teams fetched successfully",
+  });
+});
+
+// Get Team By Id
+
+exports.getTeamById = catchAsyncErrors(async (req, res, next) => {
+  const { teamId } = req.params;
+  if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
+  const team = await Team.findById(teamId);
+  if (!team) return next(new ErrorHandler("Team not found", 404));
+  res.status(200).json({
+    success: true,
+    team,
+    message: "Team fetched successfully",
+  });
+});
+
+// Delete a team
+
+exports.deleteTeam = catchAsyncErrors(async (req, res, next) => {
+  const { teamId } = req.params;
+  const team = await Team.findByIdAndDelete(teamId);
+  if (!team) {
+    return next(new ErrorHandler("Team not found", 404));
+  }
+  res.status(200).json({
+    success: true,
+    message: "Team deleted successfully",
+  });
+});
+
+// Create a new team member
+
+exports.createTeamMember = catchAsyncErrors(async (req, res, next) => {
+  const { teamId, memberId } = req.params;
+  if (!teamId || !memberId)
+    return next(new ErrorHandler("Please provide team Id and member Id", 400));
+  const data = { teamId, userId: memberId, ...req.body };
+  const teamMember = await TeamMember.create(data);
+  res.status(201).json({
+    success: true,
+    teamMember,
+    message: "Team Member created successfully",
+  });
+});
+
+// Get all team members by team Id
+
+exports.getAllTeamMembers = catchAsyncErrors(async (req, res, next) => {
+  const { teamId } = req.params;
+  if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
+  const team = await TeamMember.find({ teamId }).populate("userId");
+  if (!team) return next(new ErrorHandler("Team not found", 404));
+  res.status(200).json({
+    success: true,
+    team,
+    message: "Team Members fetched successfully",
+  });
+});
+
+// Delete a team member
+
+exports.deleteTeamMember = catchAsyncErrors(async (req, res, next) => {
+  const { teamId, memberId } = req.params;
+  const teamMember = await TeamMember.findOneAndDelete({
+    teamId,
+    userId: memberId,
+  });
+  if (!teamMember) return next(new ErrorHandler("Team Member not found", 404));
+  res.status(200).json({
+    success: true,
+    message: "Team Member deleted successfully",
+  });
+});
+
