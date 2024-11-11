@@ -23,7 +23,7 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
   const teamTask = await TeamTask.findByIdAndUpdate(taskId, req.body, {
     new: true,
     runValidators: true,
-  });
+  }).populate({ path: "assignedMembers",model: "User" });;
   if (!teamTask) return next(new ErrorHandler("Task not found", 404));
   res.status(200).json({
     success: true,
@@ -38,8 +38,8 @@ exports.getAllTeamTasks = catchAsyncErrors(async (req, res, next) => {
   const { teamId, status } = req.params;
   if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
   let teamTasks;
-  if (status) teamTasks = await TeamTask.find({ teamId, status });
-  else teamTasks = await TeamTask.find({ teamId });
+  if (status) teamTasks = await TeamTask.find({ teamId, status }).populate({ path: "assignedMembers",model: "User" });
+  else teamTasks = await TeamTask.find({ teamId }).populate({ path: "assignedMembers",model: "User" });
   if (!teamTasks) return next(new ErrorHandler("Tasks not found", 404));
   res.status(200).json({
     success: true,
@@ -58,11 +58,11 @@ exports.getUserTasks = catchAsyncErrors(async (req, res, next) => {
     userTasks = await TeamTask.find({
       assignedMembers: { $in: [userId] },
       status,
-    });
+    }).populate({ path: "assignedMembers",model: "User" });
   else
     userTasks = await TeamTask.find({
       assignedMembers: { $in: [userId] },
-    });
+    }).populate({ path: "assignedMembers",model: "User" });
   if (!userTasks) return next(new ErrorHandler("Tasks not found", 404));
   res.status(200).json({
     success: true,
@@ -80,7 +80,7 @@ exports.changeTaskStatus = catchAsyncErrors(async (req, res, next) => {
     taskId,
     { status },
     { new: true }
-  );
+  ).populate({ path: "assignedMembers",model: "User" });;
   if (!teamTask) return next(new ErrorHandler("Task not found", 404));
   res.status(200).json({
     success: true,
