@@ -212,8 +212,8 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
     name,
     email,
     avatar: {
-      public_id: req?.filesUploaded[0].public_id,
-      url: req?.filesUploaded[0].url,
+      public_id: req?.filesUploaded?.[0]?.public_id,
+      url: req?.filesUploaded?.[0]?.url,
     },
     password,
     university,
