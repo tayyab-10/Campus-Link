@@ -128,8 +128,7 @@ export const getUserSocieties=(userId)=>async (dispatch)=>{
       `${backendUrl}/api/societies/getUserSocieties/${userId}`,
       config
     );
-    console.log('Society data received:', data); // Check if data is correct
-
+    
     dispatch({
       type: GET_USER_SOCIETY_SUCCESS,
       payload: data.societies,

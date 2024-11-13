@@ -7,7 +7,7 @@ const EventList = ({ events, societies }) => {
       <ul className="list-none mb-4 space-y-6">
         {events.map((event, index) => {
           // Find the society with matching societyId in the nested structure
-          const society = societies.find(s => s.societyId._id === event.societyId);
+          const society = societies.find(s => s.societyId?._id === event.societyId);
           const societyName = society ? society.societyId.name : "Unknown Society";
 
           // Extract date details

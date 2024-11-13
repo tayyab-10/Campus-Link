@@ -7,13 +7,12 @@ import ArrowForwardIosIcon from "@material-ui/icons/ArrowForwardIos";
 import ArrowBackIosIcon from "@material-ui/icons/ArrowBackIos";
 
 const Sidebar = () => {
-  const location = useLocation(); // To get the current path
+  const location = useLocation(); 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
-
 
   return (
     <>
@@ -56,7 +55,7 @@ const Sidebar = () => {
 
       <div className="mt-auto">
         <Link
-          to="/settings"
+          to="/user/settings"
           className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
         >
           <span className="mb-2">⚙️</span>
