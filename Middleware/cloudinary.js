@@ -24,7 +24,6 @@ const uploadFileToCloudinary =
 
       const files = req.files[fieldName];
       const uploadedFiles = [];
-
       // If uploading multiple images, `files` will be an array, otherwise it's a single file
       if (multiple && Array.isArray(files)) {
         for (const file of files) {

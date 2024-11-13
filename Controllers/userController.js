@@ -207,31 +207,20 @@ exports.GetUserDetails = catchAsyncError(async (req, res, next) => {
 // Update User Profile
 
 exports.updateUser = catchAsyncError(async (req, res, next) => {
-  const { name, email, password, university } = req.body;
-  const newUserData = {
+  const { name, university } = req.body;
+  const data={
     name,
-    email,
-    avatar: {
-      public_id: req?.filesUploaded?.[0]?.public_id,
-      url: req?.filesUploaded?.[0]?.url,
-    },
-    password,
     university,
-  };
-
-  if (req.file) {
-    const user = await User.findById(req.user.id);
-    if (user.avatar && user.avatar.public_id) {
-      // Delete old avatar from cloudinary
-      await cloudinary.uploader.destroy(user.avatar.public_id);
-    }
+    avatar: {
+      public_id: req.filesUploaded[0].public_id,
+      url: req.filesUploaded[0].url,
+    },
+  }
+  const user = await User.findByIdByUpdate(req.user._id,data,{new:true,runValidators:true});
+  if (!user) {
+    return next(new ErrorHandler("User not found", 404));
   }
 
-  // Update avatar: TODO
-
-  const user = await User.findByIdAndUpdate(req.user.id, newUserData, {
-    new: true,
-  });
 
   res.status(200).json({
     success: true,
