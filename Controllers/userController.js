@@ -221,22 +221,10 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
 
   if (req.file) {
     const user = await User.findById(req.user.id);
-
     if (user.avatar && user.avatar.public_id) {
       // Delete old avatar from cloudinary
       await cloudinary.uploader.destroy(user.avatar.public_id);
     }
-
-    const files = req.file;
-    const uploadResult = await cloudinary.uploader.upload(files.tempFilePath, {
-      folder: "avatars",
-    });
-    const filesUploaded = uploadedFiles.push({
-      url: uploadResult.url,
-      public_id: uploadResult.public_id,
-    });
-
-    newUserData.avatar = filesUploaded[0];
   }
 
   // Update avatar: TODO
