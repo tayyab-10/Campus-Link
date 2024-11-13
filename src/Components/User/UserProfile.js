@@ -55,7 +55,7 @@ const UserProfile = () => {
   return (
     <div className="flex flex-row bg-gray-100 min-h-screen">
       <div className="h-96">
-        <Sidebar role="user" username={user.name}/>
+        <Sidebar/>
       </div>
       <div className="flex-1 p-8">
         <div className="bg-white p-6 rounded-lg shadow-md max-w-6xl mx-auto">

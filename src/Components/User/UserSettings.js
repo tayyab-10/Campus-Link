@@ -8,10 +8,12 @@ import {
   UpdateProfile,
 } from "../../Actions/userActions";
 import { UPDATE_PASSWORD_RESET } from "../../Constants/UserConstants";
+import { useNavigate } from "react-router-dom";
 
 
 const UserSettings = () => {
   const dispatch = useDispatch();
+  const navigate=useNavigate()
   const { user } = useSelector((state) => state.User);
   const { societies } = useSelector((state) => state.GetSocieties);
   const { error, loading, isUpdated } = useSelector(
@@ -21,12 +23,18 @@ const UserSettings = () => {
   const [selectedTab, setSelectedTab] = useState("profile");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+ 
   const [avatar, setAvatar] = useState();
   const [avatarPreview, setAvatarPreview] = useState("");
+  const [password, setPassword] = useState("");
+const [confirmPassword, setConfirmPassword] = useState("");
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();
+    if (password !== confirmPassword) {
+      message.error("Passwords do not match!");
+      return;
+    }
     const myForm = new FormData();
     myForm.append("name", name);
     myForm.append("email", email);
@@ -34,6 +42,7 @@ const UserSettings = () => {
     myForm.append("avatar", avatar);
     dispatch(UpdateProfile(myForm));
   };
+
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
@@ -50,24 +59,28 @@ const UserSettings = () => {
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && !name && !email) {
+      // Set user data only if it hasn't been set yet
       setName(user.name);
       setEmail(user.email);
       setAvatarPreview(user.avatar?.url || "");
     }
-
+  
     if (error) {
       message.error(error);
       dispatch(clearError());
     }
-
+  
     if (isUpdated) {
       message.success("Profile Updated Successfully");
-      dispatch(LoadUser());
+      dispatch(LoadUser()); // Load user only once after an update
       setPassword("");
+      setConfirmPassword(""); // Clear confirm password field
+      navigate("/user/Profile")
       dispatch({ type: UPDATE_PASSWORD_RESET });
     }
-  }, [dispatch, error, user, isUpdated]);
+  }, [dispatch, error, user, isUpdated, name, email]);
+  
 
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
@@ -132,18 +145,28 @@ const UserSettings = () => {
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  New Password
-                </label>
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
-                />
-              </div>
+             {/* Password */}
+          <div className="mb-4">
+            <label className="block text-gray-600 text-sm mb-2">New Password</label>
+            <input
+              type="password"
+              placeholder="********"
+              value={password}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+              onChange={(e)=>setPassword(e.target.value)}
+            />
+          </div>
+
+          <div className="mb-6">
+            <label className="block text-gray-600 text-sm mb-2">Confirm New Password</label>
+            <input
+              type="password"
+              placeholder="********"
+              value={confirmPassword}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+              onChange={(e)=>setConfirmPassword(e.target.value)}
+            />
+          </div>
               <div>
                 <label className="block text-sm font-medium text-gray-600 mb-1">
                   Profile Picture
