@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 const sendToken = require("../utiles/jwtToken");
 const sendEmail = require("../utiles/email");
 const crypto = require("crypto");
+const cloudinary = require("cloudinary").v2;
 
 //Register a user:
 exports.registerUser = catchAsyncError(async (req, res, next) => {
@@ -223,20 +224,19 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
 
     if (user.avatar && user.avatar.public_id) {
       // Delete old avatar from cloudinary
-      await cloudinary.v2.uploader.destroy(user.avatar.public_id);
+      await cloudinary.uploader.destroy(user.avatar.public_id);
     }
 
-    // Upload new avatar
-    const myCloud = await cloudinary.v2.uploader.upload(req.file.path, {
+    const files = req.file;
+    const uploadResult = await cloudinary.uploader.upload(files.tempFilePath, {
       folder: "avatars",
-      width: 150,
-      crop: "scale",
+    });
+    const filesUploaded = uploadedFiles.push({
+      url: uploadResult.url,
+      public_id: uploadResult.public_id,
     });
 
-    newUserData.avatar = {
-      public_id: myCloud.public_id,
-      url: myCloud.secure_url,
-    };
+    newUserData.avatar = filesUploaded[0];
   }
 
   // Update avatar: TODO
