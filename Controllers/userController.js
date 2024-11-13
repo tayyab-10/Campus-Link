@@ -194,12 +194,59 @@ exports.getAllUsers = catchAsyncError(async (req, res, next) => {
 });
 
 //Get user Details
-exports.GetUserDetails=catchAsyncError(async(req,res,next)=>{
-  
-  const user =await User.findById(req.user._id);
+exports.GetUserDetails = catchAsyncError(async (req, res, next) => {
+  const user = await User.findById(req.user._id);
 
-   res.status(200).json({
-      success:true,
-      user
-   })
-})
+  res.status(200).json({
+    success: true,
+    user,
+  });
+});
+
+// Update User Profile
+
+exports.updateUser = catchAsyncError(async (req, res, next) => {
+  const { name, email, password, university } = req.body;
+  const newUserData = {
+    name,
+    email,
+    avatar: {
+      public_id: req?.filesUploaded[0].public_id,
+      url: req?.filesUploaded[0].url,
+    },
+    password,
+    university,
+  };
+
+  if (req.file) {
+    const user = await User.findById(req.user.id);
+
+    if (user.avatar && user.avatar.public_id) {
+      // Delete old avatar from cloudinary
+      await cloudinary.v2.uploader.destroy(user.avatar.public_id);
+    }
+
+    // Upload new avatar
+    const myCloud = await cloudinary.v2.uploader.upload(req.file.path, {
+      folder: "avatars",
+      width: 150,
+      crop: "scale",
+    });
+
+    newUserData.avatar = {
+      public_id: myCloud.public_id,
+      url: myCloud.secure_url,
+    };
+  }
+
+  // Update avatar: TODO
+
+  const user = await User.findByIdAndUpdate(req.user.id, newUserData, {
+    new: true,
+  });
+
+  res.status(200).json({
+    success: true,
+    user,
+  });
+});
