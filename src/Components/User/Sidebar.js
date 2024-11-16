@@ -45,14 +45,6 @@ const Sidebar = () => {
         <p>Society Chats</p>
       </Link>
 
-      <Link
-        to="/admin/users"
-        className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
-      >
-        <FeedOutlined className="mb-2" />
-        <p>User Feed</p>
-      </Link>
-
       <div className="mt-auto">
         <Link
           to="/user/settings"
