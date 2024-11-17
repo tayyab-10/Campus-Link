@@ -27,7 +27,7 @@ export const createSociety = (formdata) => async (dispatch) => {
     dispatch({ type: CREATE_SOCIETY_REQUEST });
 
     const config = {
-      headers: { "Content-Type": "application/json" },
+      headers: {  "Content-Type": "multipart/form-data" },
       withCredentials: true,
       credentials: "include",
     };

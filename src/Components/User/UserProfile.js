@@ -9,11 +9,14 @@ import RandomImage from "../../Assets/Images/ProfilePic.jpg";
 import { clearError, getUserSocieties } from "../../Actions/societyactions";
 import { message } from "antd";
 import { getuserRegisteredEvent } from "../../Actions/EventAction";
+import ReusableProfile from "../ReusableProfile/ReusableProfile";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
 
-  const { error, loading, societies } = useSelector((state) => state.GetSocieties);
+  const { error, loading, societies } = useSelector(
+    (state) => state.GetSocieties
+  );
   const { user } = useSelector((state) => state.User);
   const { events } = useSelector((state) => state.getuserEvents);
 
@@ -35,7 +38,7 @@ const UserProfile = () => {
     if (user) {
       dispatch(getuserRegisteredEvent(user._id));
     }
-  }, [dispatch, user,error]);
+  }, [dispatch, user, error]);
   console.log("Events from Redux state:", events);
 
   const todoTasks = [
@@ -52,41 +55,53 @@ const UserProfile = () => {
     "Send out invitations",
   ];
 
+  const TopBar = () => (
+    <ProfileHeader
+      name="Ashhad Mazhar"
+      department="Department of Computer Science"
+      imageSrc="path/to/your/profile-image.jpg"
+    />
+  );
+
+  const MiddleComp = () => (
+    <div>
+      <div className="w-full mb-6">
+        <div className="flex flex-col md:flex-row justify-between gap-6">
+          {/* Task lists: stacked on small screens, side by side on medium screens and above */}
+          <TaskList title="TO DO" tasks={todoTasks} />
+          <TaskList title="Done Tasks" tasks={doneTasks} />
+        </div>
+      </div>
+      <div className="w-full mb-6">
+        {loading ? (
+          <p>Loading societies...</p>
+        ) : (
+          <SocietiesList societies={societies} />
+        )}
+      </div>
+    </div>
+  );
+
+  const BottomComp = () => (
+    <div className="w-full mb-6">
+      {events && events.length > 0 ? (
+        <EventList events={events} societies={societies} />
+      ) : (
+        <p>No events available.</p>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex flex-row bg-gray-100 min-h-screen">
       <div className="h-96">
-        <Sidebar/>
+        <Sidebar />
       </div>
-      <div className="flex-1 p-8">
-        <div className="bg-white p-6 rounded-lg shadow-md max-w-6xl mx-auto">
-          <ProfileHeader
-            name={user?.name || "Member"}
-            department={user?.department || "Department of Computer Science"}
-            imageSrc={user?.avatar.url || RandomImage}
-          />
-          <div className="w-full mb-6">
-          <div className="flex flex-col md:flex-row justify-between gap-6">
-              {/* Task lists: stacked on small screens, side by side on medium screens and above */}
-              <TaskList title="TO DO" tasks={todoTasks} />
-              <TaskList title="Done Tasks" tasks={doneTasks} />
-            </div>
-          </div>
-          <div className="w-full mb-6">
-            {loading ? (
-              <p>Loading societies...</p>
-            ) : (
-              <SocietiesList societies={societies} />
-            )}
-          </div>
-          <div className="w-full mb-6">
-          {events && events.length > 0 ? (
-            <EventList events={events} societies={societies} />
-             ) : (
-             <p>No events available.</p>
-               )}
-          </div>
-        </div>
-      </div>
+      <ReusableProfile
+        TopBar={TopBar}
+        MiddleComp={MiddleComp}
+        BottomComp={BottomComp}
+      />
     </div>
   );
 };
