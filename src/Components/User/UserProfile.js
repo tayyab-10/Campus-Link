@@ -9,6 +9,7 @@ import RandomImage from "../../Assets/Images/ProfilePic.jpg";
 import { clearError, getUserSocieties } from "../../Actions/societyactions";
 import { message } from "antd";
 import { getuserRegisteredEvent } from "../../Actions/EventAction";
+import ReusableProfile from "../ReusableProfile/ReusableProfile";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
