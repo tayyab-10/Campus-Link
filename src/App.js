@@ -2,7 +2,7 @@ import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import Login from "./Components/User/Login";
 import "./App.css"
 import Signup from "./Components/User/Signup";
-import Home from "./Components/Layout/Home";
+import Tump from "./Components/Layout/temp";
 import ForgotPassword from "./Components/User/ForgotPassword";
 import ResetPassword from "./Components/User/ResetPassword";
 import UserProfile from "./Components/User/UserProfile";
@@ -20,7 +20,7 @@ function App() {
 
     <Router>
       <Routes>
-        <Route path='/' element={<Home/>} />
+        <Route path='/' element={<Tump/>} />
         <Route path='/login' element={<Login />} />
         <Route path='/signup' element={<Signup />} />
         <Route path='/forgotpassword' element={<ForgotPassword />} />

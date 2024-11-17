@@ -5,6 +5,8 @@ import { useAlert } from 'react-alert';
 import Loader from '../Loader/Loader';
 import { useNavigate, useParams } from 'react-router-dom';
 import { saveFormResponse } from '../../Actions/FormResponse';
+import '@fortawesome/fontawesome-free/css/all.min.css';
+import tempimg from '../../Assets/Images/download.png'
 
 const FormComponent = () => {
 
@@ -53,9 +55,37 @@ const FormComponent = () => {
     form && (
       <div className="max-w-3xl mx-auto p-6 bg-white shadow-lg rounded-lg">
         <div className="flex flex-col items-center text-center mb-8">
+          <img src={tempimg}></img>
           <h1 className="text-3xl font-bold mb-2">{form.societyName} Induction Form</h1>
           <h2 className="text-xl text-gray-600 mb-4">{form.universityName}</h2>
           <p className="text-gray-700 max-w-lg">{form.description}</p>
+          
+           {/* Social Links */}
+  <div className="flex justify-center space-x-6 mt-4">
+  {form.socialLinks.map((link, index) => {
+    if (!link) return null; 
+
+    // Infer the platform name from the URL
+    let platformName = "globe"; // Default icon for generic links
+    if (link.includes("facebook")) platformName = "facebook";
+    else if (link.includes("twitter")) platformName = "twitter";
+    else if (link.includes("instagram")) platformName = "instagram";
+    else if (link.includes("linkedin")) platformName = "linkedin";
+    else if (link.includes("youtube")) platformName = "youtube";
+
+    return (
+      <a
+        key={index}
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-gray-600 hover:text-blue-500 transition-transform duration-300 transform hover:scale-110"
+      >
+        <i className={`fab fa-${platformName} text-3xl`}></i>
+      </a>
+    );
+  })}
+</div>
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
