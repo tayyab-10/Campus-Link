@@ -1,9 +1,10 @@
 import { legacy_createStore as createStore, combineReducers, applyMiddleware, compose } from "redux";
 import {thunk} from "redux-thunk"; // Corrected import
-import { forgotPasswordReducer, userReducer } from "../Reducers/userReducer";
+import { forgotPasswordReducer, UpdateProfileReducer, userReducer } from "../Reducers/userReducer";
 import { formreducer, GetformReducer } from "../Reducers/FormReducers";
 import { createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyReducer } from "../Reducers/SocietyReducer";
 import { ResponseReducer } from "../Reducers/ResponseReducer";
+import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
 
 // Combine all your reducers
 const reducer = combineReducers({
@@ -14,7 +15,11 @@ const reducer = combineReducers({
     GetSocieties:societiesReducer,
     UserResponse:ResponseReducer,
     SingleSocietyReducer:singleSocietyReducer,
-    CreateSociety:createSocietyReducer
+    CreateSociety:createSocietyReducer,
+    createEvent:EventReducer,
+    getuserEvents:GetUserEventReducer,
+    UpdateUserProfile:UpdateProfileReducer
+
 });
 
 // Middleware array, with thunk middleware

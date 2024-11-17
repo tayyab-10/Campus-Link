@@ -1,21 +1,49 @@
-// EventList.js
 import React from 'react';
 
-const EventList = ({ events }) => {
+const EventList = ({ events, societies }) => {
   return (
-    <div className="w-full bg-gray-50 rounded-lg p-4">
-      <h3 className="text-xl font-semibold mb-4">UPCOMING EVENTS</h3>
-      <div className="w-full pr-2 bg-gray-100 rounded-lg p-4 mr-3">
-        <h4 className="text-lg font-medium mb-4 text-gray-400">Events</h4>
-        <ul className="list-none mb-4">
-          {events.map((event, index) => (
-            <div key={index} className="border bg-white rounded-lg mt-2">
-              <li className="w-full py-2 ml-3">{event.name}</li>
-              <li className="py-1 ml-3">{event.date}</li>
+    <div className="w-full bg-gray-100 rounded-lg p-4">
+      <h4 className="text-lg font-medium mb-4 text-gray-400">Upcoming Events</h4>
+      <ul className="list-none mb-4 space-y-6">
+        {events.map((event, index) => {
+          // Find the society with matching societyId in the nested structure
+          const society = societies.find(s => s.societyId?._id === event.societyId);
+          const societyName = society ? society.societyId.name : "Unknown Society";
+
+          // Extract date details
+          const eventDate = new Date(event.dateOfEvent);
+          const day = eventDate.getDate();
+          const month = eventDate.toLocaleString('en-US', { month: 'long' });
+          const year = eventDate.getFullYear();
+          const weekDay = eventDate.toLocaleString('en-US', { weekday: 'short' });
+
+          return (
+            <div key={index} className="border bg-white rounded-lg p-4 flex items-center space-x-6 shadow-md">
+              {/* Calendar Widget */}
+              <div className="flex flex-col items-center bg-gray-200 rounded-lg w-24 h-28 shadow-sm">
+                <div className="text-xs font-medium text-gray-600 mt-2">{month}</div>
+                <div className="text-2xl font-bold text-blue-600">{day}</div>
+                <div className="text-xs font-medium text-gray-600">{weekDay}</div>
+                <div className="text-xs font-medium text-gray-600 mb-2">{year}</div>
+              </div>
+
+              {/* Event Details */}
+              <div>
+                <h5 className="text-lg font-semibold text-gray-800 mb-1">{event.name}</h5>
+                <p className="text-gray-600 mb-1">
+                  {eventDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                </p>
+                <p className="text-sm text-gray-500 mb-1">Type: {event.eventType}</p>
+                <p className="text-sm text-gray-500">Society: {societyName}</p>
+              </div>
             </div>
-          ))}
-        </ul>
-      </div>
+          );
+        })}
+      </ul>
     </div>
   );
 };

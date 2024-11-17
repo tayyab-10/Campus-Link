@@ -1,4 +1,4 @@
-import {CLEAR_ERRORS,FORGOT_PASSWORD_FAIL,FORGOT_PASSWORD_REQUEST,FORGOT_PASSWORD_SUCCESS,LOAD_USER_FAIL, LOAD_USER_REQUEST, LOAD_USER_SUCCESS, LOGIN_FAIL,LOGIN_REQUEST,LOGIN_SUCCESS, LOGOUT_FAIL, LOGOUT_SUCCESS, REGISTER_USER_FAIL, REGISTER_USER_REQUEST, REGISTER_USER_SUCCESS, RESET_PASSWORD_FAIL, RESET_PASSWORD_REQUEST, RESET_PASSWORD_SUCCESS} from "../Constants/UserConstants"
+import {CLEAR_ERRORS,FORGOT_PASSWORD_FAIL,FORGOT_PASSWORD_REQUEST,FORGOT_PASSWORD_SUCCESS,LOAD_USER_FAIL, LOAD_USER_REQUEST, LOAD_USER_SUCCESS, LOGIN_FAIL,LOGIN_REQUEST,LOGIN_SUCCESS, LOGOUT_FAIL, LOGOUT_SUCCESS, REGISTER_USER_FAIL, REGISTER_USER_REQUEST, REGISTER_USER_SUCCESS, RESET_PASSWORD_FAIL, RESET_PASSWORD_REQUEST, RESET_PASSWORD_SUCCESS, UPDATE_PASSWORD_RESET, UPDATE_PROFILE_FAIL, UPDATE_PROFILE_REQUEST, UPDATE_PROFILE_SUCCESS} from "../Constants/UserConstants"
 
 const initialState = {
     error: null,
@@ -104,3 +104,46 @@ export const forgotPasswordReducer = (state = {}, action) => {
         return state;
     }
   };
+
+
+  export const UpdateProfileReducer = (state = {}, action) => {
+    switch (action.type) {
+      case UPDATE_PROFILE_REQUEST:
+        return {
+          ...state,
+          loading: true,
+          error: null,
+        };
+      case UPDATE_PROFILE_SUCCESS:
+        return {
+          ...state,
+          loading: false,
+          isUpdated:action.payload
+        };
+  
+          case UPDATE_PASSWORD_RESET:
+          return {
+              ...state,
+              isUpdated:false
+          } 
+  
+      case UPDATE_PROFILE_FAIL:
+        return {
+          ...state,
+          loading: false,
+          error: action.payload,
+        };
+  
+      case CLEAR_ERRORS:
+        return {
+          ...state,
+          error: null,
+        };
+  
+      default:
+        return state;
+    }
+  };
+
+
+  

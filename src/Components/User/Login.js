@@ -20,7 +20,7 @@ const Login = () => {
   const alert = useAlert();
   const navigate = useNavigate();
 
-  const { error, loading, isAuthenticated } = useSelector(
+  const { error, loading, isAuthenticated,user} = useSelector(
     (state) => state.User
   );
 
@@ -31,10 +31,15 @@ const Login = () => {
     }
 
     if (isAuthenticated) {
-      // dispatch(LoadUser());
-      message["success"]("Login Successfully");
-      console.log(document.cookie?true:false);
-      navigate("/user/Profile");
+      dispatch(LoadUser());
+      if(user.role==="user"){
+        console.log(document.cookie?true:false);
+        navigate("/user/Profile");
+        message["success"]("Login Successfully");
+      }else if(user.role==="admin"){
+        navigate("/admin/Profile")
+        message["success"]("Login Successfully");
+      }
     }
   }, [dispatch,alert, navigate, isAuthenticated]);
 

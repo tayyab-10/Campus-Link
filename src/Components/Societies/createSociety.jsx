@@ -12,7 +12,7 @@ const SocietyForm = () => {
   const navigate=useNavigate();
   const alert=useAlert()
   
-  const { error, loading, isAuthenticated } = useSelector(
+  const { error, loading, isAuthenticated,newSociety} = useSelector(
     (state) => state.CreateSociety
   );
 
