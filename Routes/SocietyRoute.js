@@ -40,7 +40,7 @@ router
   .get(isAuthenticatedUser("admin"), getSocietyById);
 router.route("/getSocietyByformId/:formId").get(getSocietyByformId);
 router
-  .route("/getMembersOfSociety")
+  .route("/getMembersOfSociety/:societyId")
   .get(isAuthenticatedUser("admin"), getMembersOfSociety);
 router
   .route("/getUserSocieties/:userId")
