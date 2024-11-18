@@ -20,7 +20,7 @@ const Signup = () => {
   const alert = useAlert();
   const navigate = useNavigate();
 
-  const { error, loading, isAuthenticated } = useSelector(
+  const { error, loading, isAuthenticated,user} = useSelector(
     (state) => state.User
   );
 
@@ -33,7 +33,7 @@ const Signup = () => {
     if (isAuthenticated) {
       dispatch(LoadUser());
       alert.success("Signup Successfully");
-      navigate("/user/Profile");
+      navigate(`/${user.name}/${user.role}/Profile`);
     }
   }, [dispatch, error, alert, navigate, isAuthenticated]);
 

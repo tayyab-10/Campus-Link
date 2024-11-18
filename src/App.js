@@ -15,6 +15,9 @@ import ResponseSuccess from "./Components/Layout/ResponseSuccess";
 import AdminProfile from "./Components/Admin/Presdient/Proflle";
 import AdminDashboard from "./Components/Admin/Presdient/Dashboard";
 import UserSettings from "./Components/User/UserSettings";
+import { Home } from "@material-ui/icons";
+import LeadsComponent from "./Components/Admin/Presdient/LeadsProgress";
+import SocietyMembers from "./Components/Admin/Presdient/Members";
 function App() {
   return (
 
@@ -26,23 +29,34 @@ function App() {
         <Route path='/forgotpassword' element={<ForgotPassword />} />
         <Route path='/password/reset/:token' element={<ResetPassword />} />
         <Route element={<ProtectedRoute />}>
-        <Route path='/user/Profile' element={<UserProfile/>}/>
+        <Route path="/:name/:role/Profile" element={<UserProfile/>}/>
         </Route>
-        <Route path='/user/dashboard' element={<UserDashboard/>} />
-        <Route path='/user/settings' element={<UserSettings/>}/>
+        <Route path='/:name/:role/dashboard' element={<UserDashboard/>} />
+        <Route path='/:name/:role/Settings' element={<UserSettings/>}/>
+        <Route path='/:name/:role/Societies' element={<Home/>}/>
         <Route path='/createSociety' element={<SocietyForm/>} />
+
+        <Route path='/leadsComponent' element={<LeadsComponent/>} />
+
         <Route path='/Inductionform' element={<InductionForm/>} />
         <Route path="/forms/:formId" element={<FormComponent />} />
         <Route path="/forms/:formId/success" element={<ResponseSuccess />} />
 
         <Route element={<ProtectedRoute />}>
-        <Route path='/admin/Profile' element={<AdminProfile/>}/>
+        <Route path='/:name/:role/AdminProfile' element={<AdminProfile/>}/>
+        </Route>
+        
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/AdminProfile/createLeads' element={<SocietyMembers/>}/>
         </Route>
 
         <Route element={<ProtectedRoute />}>
-        <Route path='/admin/Dashboard' element={<AdminDashboard/>}/>
+        <Route path='/:name/:role/Admindashboard' element={<AdminDashboard/>}/>
         </Route>
 
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/AdminSettings' element={<AdminDashboard/>}/>
+        </Route>
       </Routes>
     </Router>
 

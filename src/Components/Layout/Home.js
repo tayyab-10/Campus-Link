@@ -17,6 +17,7 @@ const LandingPage = () => {
     loading,
     societies = [],
   } = useSelector((state) => state.GetSocieties);
+  const {user}=useSelector((state)=>state.User)
 
 
   useEffect(() => {
@@ -24,8 +25,8 @@ const LandingPage = () => {
       alert.error(error);
       dispatch(clearError());
     }
-    dispatch(getSocieties());
-  }, [dispatch,alert]);
+    dispatch(getSocieties(user.university));
+  }, [dispatch,alert,user.university]);
 
   return (
     <>

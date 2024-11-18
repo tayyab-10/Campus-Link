@@ -57,9 +57,9 @@ const UserProfile = () => {
 
   const TopBar = () => (
     <ProfileHeader
-      name="Ashhad Mazhar"
+      name={user.name}
       department="Department of Computer Science"
-      imageSrc="path/to/your/profile-image.jpg"
+      imageSrc={user.avatar.url}
     />
   );
 

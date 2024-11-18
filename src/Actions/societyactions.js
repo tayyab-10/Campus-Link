@@ -8,6 +8,9 @@ import {
   GET_SINGLE_SOCIETY_REQUEST,
   GET_SINGLE_SOCIETY_SUCCESS,
   GET_SOCIETY_FAIL,
+  GET_SOCIETY_MEMBER_FAIL,
+  GET_SOCIETY_MEMBER_REQUEST,
+  GET_SOCIETY_MEMBER_SUCCESS,
   GET_SOCIETY_REQUEST,
   GET_SOCIETY_SUCCESS,
   GET_USER_SOCIETY_FAIL,
@@ -53,7 +56,7 @@ export const createSociety = (formdata) => async (dispatch) => {
   }
 };
 
-export const getSocieties = () => async (dispatch) => {
+export const getSocieties = (univeristyName) => async (dispatch) => {
   try {
     dispatch({ type: GET_SOCIETY_REQUEST });
 
@@ -65,7 +68,8 @@ export const getSocieties = () => async (dispatch) => {
 
     const { data } = await axios.get(
       `${backendUrl}/api/societies/getAllSocieties`,
-      config
+      config,
+      univeristyName
     );
 
     dispatch({
@@ -136,6 +140,36 @@ export const getUserSocieties=(userId)=>async (dispatch)=>{
   } catch (error) {
     dispatch({
       type: GET_USER_SOCIETY_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message, // Fallback to error message if response is undefined
+    });
+  }
+}
+
+export const getSocietyMembers=(societyId)=>async (dispatch)=>{
+  try {
+    dispatch({ type:  GET_SOCIETY_MEMBER_REQUEST});
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${backendUrl}/api/societies/getMembersOfSociety/${societyId}`,
+      config
+    );
+    
+    dispatch({
+      type: GET_SOCIETY_MEMBER_SUCCESS,
+      payload: data.societies,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_SOCIETY_MEMBER_FAIL,
       payload:
         error.response && error.response.data
           ? error.response.data.error

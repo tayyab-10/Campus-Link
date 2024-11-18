@@ -34,10 +34,10 @@ const Login = () => {
       dispatch(LoadUser());
       if(user.role==="user"){
         console.log(document.cookie?true:false);
-        navigate("/user/Profile");
+        navigate(`/${user.name}/${user.role}/Profile`);
         message["success"]("Login Successfully");
       }else if(user.role==="admin"){
-        navigate("/admin/Profile")
+        navigate(`/${user.name}/${user.role}/AdminProfile`)
         message["success"]("Login Successfully");
       }
     }
