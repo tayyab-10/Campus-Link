@@ -4,8 +4,8 @@ const SocietyMember = require("../Model/SocietyMember"); // Import SocietyMember
 // CREATE a new event in a society
 exports.createEvent = async (req, res) => {
   try {
-    const societyId = req.params;
-    const { name, eventType, date,time,location,description } = req.body;
+    const societyId = req.params.societyId;
+    const { name, eventType, date, time, location, description } = req.body;
 
     const newEvent = new Event({
       societyId,
@@ -13,8 +13,10 @@ exports.createEvent = async (req, res) => {
       eventType,
       date,
       time,
+      date,
+      time,
       location,
-      description
+      description,
     });
 
     await newEvent.save();
@@ -70,12 +72,10 @@ exports.getUserRegisteredSocietyEvents = async (req, res) => {
 
     res.status(200).json(events);
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        message: "Error fetching events for user's registered societies",
-        error,
-      });
+    res.status(500).json({
+      message: "Error fetching events for user's registered societies",
+      error,
+    });
   }
 };
 
