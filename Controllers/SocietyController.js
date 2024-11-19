@@ -152,11 +152,21 @@ exports.addMemberToSociety = async (req, res) => {
 // GET members of a society
 exports.getMembersOfSociety = async (req, res) => {
   try {
-    const societyId = req.params.societyId;
-    const members = await SocietyMember.find({ societyId })
-      .populate("userId") // Populate the user details
-      .populate("role") // if roles are stored in another table
-      .exec();
+    const { societyId } = req.params;
+    const { role } = req.body;
+    let members;
+    if (!societyId) {
+      return res.status(400).json({ message: "Society ID is required" });
+    }
+    if (role) {
+      members = await SocietyMember.find({ societyId, role })
+        .populate("userId") // Populate the user details
+        .exec();
+    } else {
+      members = await SocietyMember.find({ societyId })
+        .populate("userId") // Populate the user details
+        .exec();
+    }
 
     if (!members || members.length === 0) {
       return res

@@ -194,18 +194,16 @@ exports.getAllUsers = catchAsyncError(async (req, res, next) => {
   });
 });
 
+// Fetch All Users By Role
+
+
+
+
 //Get user Details
 exports.GetUserDetails=catchAsyncError(async(req,res,next)=>{
   
   const user =await User.findById(req.user._id);
 
-<<<<<<< HEAD
-   res.status(200).json({
-      success:true,
-      user
-   })
-})
-=======
   res.status(200).json({
     success: true,
     user,
@@ -235,4 +233,3 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
     user,
   });
 });
->>>>>>> 10c87038a28d9ecce771b4c465f74dabf8ffab33
