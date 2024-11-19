@@ -4,7 +4,6 @@ const Member=require("../Model/SocietyMember")
 
 
 exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
-    try {
         const { memberId } = req.params;
         const { role } = req.body;
         
@@ -19,8 +18,21 @@ exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
           return res.status(404).json({ message: 'Member not found' });
         }
     
-        res.status(200).json({ success: true, member: updatedMember });
-      } catch (error) {
-        res.status(500).json({ success: false, error: error.message });
-      }
+        res.status(200).json({ success: true, member: updatedMember });  
 })
+
+exports.GetLeadsoftheSociety = catchAsyncErrors(async (req, res, next) => {
+    const { societyId } = req.params;
+    const { role } = req.body;
+
+    // Find leads with the specified role and societyId
+    const leads = await Member.find({ role, societyId });
+
+    if (!leads || leads.length === 0) {
+        return res.status(404).json({ message: 'Please appoint some leads for the Society' });
+    }
+
+    res.status(200).json({ success: true, leads });
+});
+
+
