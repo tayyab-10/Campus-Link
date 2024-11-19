@@ -13,6 +13,8 @@ exports.createEvent = async (req, res) => {
       eventType,
       date,
       time,
+      date,
+      time,
       location,
       description,
     });

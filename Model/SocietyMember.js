@@ -12,6 +12,11 @@ const societyMemberSchema = new mongoose.Schema({
     ref: 'User', // Reference to the User model
     required: true,
   },
+  teamId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Team",
+    required: true,
+  },
   role: {
     type: String,
     default: 'member', // Default role would be member
