@@ -14,16 +14,12 @@ const eventSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  date: {
+  dateOfEvent: {
     type: Date,
     required: true,
     default:Date.now()
   },
-  time:{
-    type:String,
-    required:true
-  },
-  description: {
+  content: {
     type: String,
   },
   attendees: [{
