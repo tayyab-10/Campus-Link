@@ -5,14 +5,14 @@ const SocietyMember = require("../Model/SocietyMember"); // Import SocietyMember
 exports.createEvent = async (req, res) => {
   try {
     const societyId = req.params;
-    const { name, eventType, date,event,location,description } = req.body;
+    const { name, eventType, date,time,location,description } = req.body;
 
     const newEvent = new Event({
       societyId,
       name,
       eventType,
       date,
-      event,
+      time,
       location,
       description
     });
