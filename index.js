@@ -62,6 +62,8 @@ app.use("/api/events", require("./Routes/EventRoute"));
 
 app.use("/api/form", require("./Routes/FormRoute"));
 
+app.use("/api/member", require("./Routes/FormRoute"));
+
 app.use("/api/responses", require("./Routes/FormResponseRoute"));
 
 app.use(errorMiddleware);
