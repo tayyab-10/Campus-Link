@@ -12,6 +12,7 @@ exports.createForm = catchAsyncErrors(async (req, res, next) => {
     socialLinks,
     description,
     fields,
+    sessionOptions
   } = req.body;
 
   const form = new Form({
@@ -22,6 +23,7 @@ exports.createForm = catchAsyncErrors(async (req, res, next) => {
     societybanner,
     socialLinks,
     fields,
+    sessionOptions
   });
 
   const savedForm = await form.save();

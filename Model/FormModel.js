@@ -49,6 +49,12 @@ const formSchema = new mongoose.Schema({
     },
   },
   fields: [fieldSchema],
+  sessionOptions: {
+    type: [String],
+    required: true, 
+    default: [] 
+  }
+  
 });
 
 module.exports = mongoose.model('Form', formSchema);

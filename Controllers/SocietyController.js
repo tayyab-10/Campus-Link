@@ -7,7 +7,7 @@ const FormResponses = require("../Model/FormResponses");
 exports.createSociety = async (req, res) => {
   const userID = req.user._id;
   try {
-    const { name, email, description, social_links, formId } = req.body;
+    const { name, email, description, social_links, formId,university} = req.body;
     const parsedSocialLinks = JSON.parse(social_links);
     const foundSociety = await Society.findOne({ email });
     if (foundSociety) {
@@ -22,6 +22,7 @@ exports.createSociety = async (req, res) => {
       description,
       picture: req.filesUploaded[0].url,
       social_links: parsedSocialLinks,
+      university,
       formId,
     });
 
@@ -73,6 +74,24 @@ exports.getSocietyByformId = async (req, res) => {
   // }
 };
 
+// Controller to fetch the society ID by user ID
+exports.getSocietyByUserId = async (req, res) => {
+  const { userId } = req.params;
+
+  try {
+    // Find the society member entry by userId
+    const societyMember = await SocietyMember.findOne({ userId }).select('societyId');
+
+    if (!societyMember) {
+      return res.status(404).json({ error: 'No society found for this user ID' });
+    }
+
+    // Return the societyId
+    res.status(200).json({ success: true, societyId: societyMember.societyId });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error: ' + error.message });
+  }
+};
 // UPDATE Society Information
 exports.updateSociety = async (req, res) => {
   try {
@@ -117,13 +136,26 @@ exports.deleteSociety = async (req, res) => {
 
 exports.getAllSocieties = async (req, res) => {
   try {
-    const societies = await Society.find().populate("founder");
-    res.status(201).json({
+    const { universityName } = req.body;
+
+    const societies = await Society.find({ university: universityName }).populate("founder");
+
+    if (!societies.length) {
+      return res.status(404).json({
+        success: false,
+        message: "No societies found for the given university",
+      });
+    }
+
+    res.status(200).json({
       success: true,
       societies,
     });
   } catch (error) {
-    res.status(500).json({ message: "Error fetching societies", error });
+    res.status(500).json({
+      message: "Error fetching societies",
+      error: error.message,
+    });
   }
 };
 
