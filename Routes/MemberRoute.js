@@ -7,7 +7,7 @@ const { updateSocietyMember } = require("../Controllers/SocietyMemberController"
 
 router
   .route("/updateMember/:memberId")
-  .get(isAuthenticatedUser("admin"), updateSocietyMember);
+  .put(isAuthenticatedUser("admin"), updateSocietyMember);
 
   
 module.exports = router;
