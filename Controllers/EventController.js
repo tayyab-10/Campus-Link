@@ -1,18 +1,18 @@
 const Event = require("../Model/EventModel");
 const SocietyMember = require("../Model/SocietyMember"); // Import SocietyMember model to check user's memberships
 
-
 // CREATE a new event in a society
 exports.createEvent = async (req, res) => {
   try {
     const societyId = req.params.societyId;
-    const { name, eventType, dateOfEvent } = req.body;
+    const { name, eventType, dateOfEvent, location } = req.body;
 
     const newEvent = new Event({
       societyId,
       name,
       eventType,
       dateOfEvent,
+      location,
     });
 
     await newEvent.save();
@@ -40,33 +40,42 @@ exports.getEventsForSociety = async (req, res) => {
   }
 };
 
-
 // GET events for societies in which the user is registered
 exports.getUserRegisteredSocietyEvents = async (req, res) => {
   try {
     const userId = req.params.userId;
 
     // Step 1: Find all society IDs where the user is a member
-    const memberships = await SocietyMember.find({ userId }).select("societyId");
+    const memberships = await SocietyMember.find({ userId }).select(
+      "societyId"
+    );
     const societyIds = memberships.map((membership) => membership.societyId);
 
     if (!societyIds || societyIds.length === 0) {
-      return res.status(404).json({ message: "User is not registered in any societies" });
+      return res
+        .status(404)
+        .json({ message: "User is not registered in any societies" });
     }
 
     // Step 2: Find events for those societies
     const events = await Event.find({ societyId: { $in: societyIds } });
 
     if (!events || events.length === 0) {
-      return res.status(404).json({ message: "No events found for user's registered societies" });
+      return res
+        .status(404)
+        .json({ message: "No events found for user's registered societies" });
     }
 
     res.status(200).json(events);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching events for user's registered societies", error });
+    res
+      .status(500)
+      .json({
+        message: "Error fetching events for user's registered societies",
+        error,
+      });
   }
 };
-
 
 // UPDATE an event
 exports.updateEvent = async (req, res) => {

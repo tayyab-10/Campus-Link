@@ -19,6 +19,9 @@ const eventSchema = new mongoose.Schema({
     required: true,
     default:Date.now()
   },
+  location:{
+    type: String,
+  },
   content: {
     type: String,
   },
