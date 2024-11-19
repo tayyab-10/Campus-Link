@@ -23,7 +23,8 @@ const CreateEvent = () => {
 
 
   const [formData, setFormData] = useState({
-    title: "Community Meetup",
+    name: "Community Meetup",
+    eventType: "social",
     date: "2024-11-20",
     time: "18:00",
     location: "Community Hall",
@@ -41,17 +42,13 @@ const CreateEvent = () => {
         const societyId = societies[0]?.societyId._id;
         if (societyId) {
           dispatch(createEvent(societyId,formData));
+          message.success("Event created successfully!");
         } else {
           message.warning("Society ID is not available.");
         }
       }
   };
 
-  useEffect(() => {
-    if (newEvent) {
-      message.success("Event created successfully!");
-    }
-  }, [newEvent]);
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
@@ -66,14 +63,32 @@ const CreateEvent = () => {
             </label>
             <input
               type="text"
-              name="title"
-              value={formData.title}
+              name="name"
+              value={formData.name}
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
               placeholder="Enter event title"
               required
             />
           </div>
+          <div className="mb-4">
+  <label className="block text-sm font-medium text-gray-700 mb-2">
+    Event Type
+  </label>
+  <select
+    name="eventType"
+    value={formData.eventType}
+    onChange={handleChange}
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
+    required
+  >
+    <option value="social">Social</option>
+    <option value="workshop">Workshop</option>
+    <option value="seminar">Seminar</option>
+    {/* Add other event types as needed */}
+  </select>
+</div>
+
           <div className="grid grid-cols-2 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

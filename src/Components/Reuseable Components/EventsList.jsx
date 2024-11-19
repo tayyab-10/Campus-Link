@@ -1,5 +1,3 @@
-import React from 'react';
-
 const EventList = ({ events, societies }) => {
   return (
     <div className="w-full bg-gray-100 rounded-lg p-4">
@@ -10,8 +8,29 @@ const EventList = ({ events, societies }) => {
           const society = societies.find(s => s.societyId?._id === event.societyId);
           const societyName = society ? society.societyId.name : "Unknown Society";
 
-          // Extract date details
-          const eventDate = new Date(event.dateOfEvent);
+          // Determine event date
+          let eventDate;
+
+          // Case 1: event has dateOfEvent as a full datetime
+          if (event.dateOfEvent) {
+            eventDate = new Date(event.dateOfEvent);
+          }
+          // Case 2: event has separate date and time
+          else if (event.date && event.time) {
+            eventDate = new Date(event.date);
+            const [hours, minutes] = event.time.split(":");
+            eventDate.setHours(hours, minutes); // Set the time on the eventDate
+          }
+
+          // Check if eventDate is valid
+          if (isNaN(eventDate.getTime())) {
+            return (
+              <div key={index} className="border bg-white rounded-lg p-4 flex items-center space-x-6 shadow-md">
+                <p className="text-gray-500">Invalid event date</p>
+              </div>
+            );
+          }
+
           const day = eventDate.getDate();
           const month = eventDate.toLocaleString('en-US', { month: 'long' });
           const year = eventDate.getFullYear();
