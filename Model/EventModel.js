@@ -22,7 +22,7 @@ const eventSchema = new mongoose.Schema({
   location:{
     type: String,
   },
-  content: {
+  description: {
     type: String,
   },
   attendees: [{
