@@ -80,8 +80,12 @@ exports.createTeamMember = catchAsyncErrors(async (req, res, next) => {
 
 exports.getAllTeamMembers = catchAsyncErrors(async (req, res, next) => {
   const { teamId } = req.params;
+  const { role } = req.body;
   if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
-  const team = await TeamMember.find({ teamId }).populate("userId");
+  let team;
+  if (role) team = await TeamMember.find({ teamId, role }).populate("userId");
+  else team = await TeamMember.find({ teamId }).populate("userId");
+
   if (!team) return next(new ErrorHandler("Team not found", 404));
   res.status(200).json({
     success: true,
@@ -104,5 +108,3 @@ exports.deleteTeamMember = catchAsyncErrors(async (req, res, next) => {
     message: "Team Member deleted successfully",
   });
 });
-
-
