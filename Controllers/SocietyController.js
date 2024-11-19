@@ -74,6 +74,24 @@ exports.getSocietyByformId = async (req, res) => {
   // }
 };
 
+// Controller to fetch the society ID by user ID
+exports.getSocietyByUserId = async (req, res) => {
+  const { userId } = req.params;
+
+  try {
+    // Find the society member entry by userId
+    const societyMember = await SocietyMember.findOne({ userId }).select('societyId');
+
+    if (!societyMember) {
+      return res.status(404).json({ error: 'No society found for this user ID' });
+    }
+
+    // Return the societyId
+    res.status(200).json({ success: true, societyId: societyMember.societyId });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error: ' + error.message });
+  }
+};
 // UPDATE Society Information
 exports.updateSociety = async (req, res) => {
   try {
