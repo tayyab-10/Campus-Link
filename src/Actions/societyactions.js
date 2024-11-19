@@ -56,7 +56,7 @@ export const createSociety = (formdata) => async (dispatch) => {
   }
 };
 
-export const getSocieties = (univeristyName) => async (dispatch) => {
+export const getSocieties = (universityName) => async (dispatch) => {
   try {
     dispatch({ type: GET_SOCIETY_REQUEST });
 
@@ -64,12 +64,12 @@ export const getSocieties = (univeristyName) => async (dispatch) => {
       headers: { "Content-Type": "application/json" },
       withCredentials: true,
       credentials: "include",
+      params: { universityName }, // Pass query parameter here
     };
 
     const { data } = await axios.get(
       `${backendUrl}/api/societies/getAllSocieties`,
-      config,
-      univeristyName
+      config
     );
 
     dispatch({
@@ -86,6 +86,7 @@ export const getSocieties = (univeristyName) => async (dispatch) => {
     });
   }
 };
+
 
 export const getsocietyById=(formId)=>async (dispatch)=>{
   try {
@@ -148,7 +149,7 @@ export const getUserSocieties=(userId)=>async (dispatch)=>{
   }
 }
 
-export const getSocietyMembers=(societyId)=>async (dispatch)=>{
+export const getSocietyMembers=(societyId,role=null)=>async (dispatch)=>{
   try {
     dispatch({ type:  GET_SOCIETY_MEMBER_REQUEST});
 
@@ -157,15 +158,17 @@ export const getSocietyMembers=(societyId)=>async (dispatch)=>{
       withCredentials: true,
       credentials: "include",
     };
+    const body = role ? { role } : {}; 
 
     const { data } = await axios.get(
       `${backendUrl}/api/societies/getMembersOfSociety/${societyId}`,
+      body,
       config
     );
     
     dispatch({
       type: GET_SOCIETY_MEMBER_SUCCESS,
-      payload: data.societies,
+      payload: data.members,
     });
   } catch (error) {
     dispatch({

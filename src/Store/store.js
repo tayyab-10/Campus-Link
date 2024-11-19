@@ -5,6 +5,7 @@ import { formreducer, GetformReducer } from "../Reducers/FormReducers";
 import { createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyMembers, SocietyReducer } from "../Reducers/SocietyReducer";
 import { ResponseReducer } from "../Reducers/ResponseReducer";
 import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
+import { GetSocietyleadsReducer } from "../Reducers/MemberReducer";
 
 // Combine all your reducers
 const reducer = combineReducers({
@@ -16,10 +17,11 @@ const reducer = combineReducers({
     UserResponse:ResponseReducer,
     SingleSocietyReducer:singleSocietyReducer,
     CreateSociety:createSocietyReducer,
-    createEvent:EventReducer,
+    SocietyEvents:EventReducer,
     getuserEvents:GetUserEventReducer,
     UpdateUserProfile:UpdateProfileReducer,
-    GetSocietyMembers:SocietyMembers
+    GetSocietyMembers:SocietyMembers,
+    GetSocietyLeads:GetSocietyleadsReducer
 
 });
 

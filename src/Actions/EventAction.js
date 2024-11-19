@@ -8,7 +8,7 @@ const backendUrl = "https://campus-link-hbro.onrender.com";
 
 axios.defaults.withCredentials = true;
 
-export const createEvent = (societyId) => async (dispatch) => {
+export const createEvent = (societyId, formData) => async (dispatch) => {
   try {
     dispatch({ type: CREATE_EVENT_REQUEST });
 
@@ -20,7 +20,8 @@ export const createEvent = (societyId) => async (dispatch) => {
 
     const { data } = await axios.post(
       `${backendUrl}/api/events/createEvent/${societyId}`,
-       config
+      formData, 
+      config
     );
 
     dispatch({
@@ -30,13 +31,14 @@ export const createEvent = (societyId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: CREATE_EVENT_FAIL,
-      payload:
-        error.response && error.response.data
-          ? error.response.data.error
-          : error.message,
+      payload: 
+        error.response && error.response.data 
+          ? error.response.data.error // Handle specific error messages from backend
+          : error.message, // Fallback to a generic error message
     });
   }
 };
+
 
 export const getuserRegisteredEvent = (userId) => async (dispatch) => {
     try {

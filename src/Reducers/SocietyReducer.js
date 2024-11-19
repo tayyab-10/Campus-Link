@@ -128,11 +128,14 @@ const initialSocietyState = {
           loading: true,
         };
       case GET_SOCIETY_MEMBER_SUCCESS:
+        // Assuming the members array is part of action.payload
+        const filteredMembers = action.payload.filter(member => member.role === "Lead");
         return {
           ...state,
           loading: false,
           isAuthenticated: action.payload,
-          members:action.payload
+          members: action.payload, // All members
+          filteredMembers,
         };
       case GET_SOCIETY_MEMBER_FAIL:
         return {
@@ -149,5 +152,6 @@ const initialSocietyState = {
         return state;
     }
   };
+  
   
   

@@ -36,7 +36,6 @@ const LandingPage = () => {
       ) : (
         <div className="min-h-screen bg-gray-50 p-6 md:p-12 lg:p-20">
           <div className="">
-            {console.log(societies)}
             {societies && societies.length > 0 ? (
               societies.map((society) => (
                 <SocietyCard key={society._id} society={society} formId={society.formId}/>

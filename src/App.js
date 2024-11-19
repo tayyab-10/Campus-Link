@@ -18,6 +18,7 @@ import UserSettings from "./Components/User/UserSettings";
 import { Home } from "@material-ui/icons";
 import LeadsComponent from "./Components/Admin/Presdient/LeadsProgress";
 import SocietyMembers from "./Components/Admin/Presdient/Members";
+import CreateEvent from "./Components/Admin/Presdient/CreateEvent";
 function App() {
   return (
 
@@ -48,6 +49,10 @@ function App() {
         
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminProfile/createLeads' element={<SocietyMembers/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/AdminProfile/createEvent' element={<CreateEvent/>}/>
         </Route>
 
         <Route element={<ProtectedRoute />}>

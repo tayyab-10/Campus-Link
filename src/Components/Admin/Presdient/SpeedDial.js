@@ -18,7 +18,7 @@ export default function UserOptions() {
   // Define the options for the SpeedDial actions
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},
-    { icon: <EventAvailable />, name: 'Create Events' },
+    { icon: <EventAvailable />, name: 'Create Events',func: CreateEvent},
     { icon: <Announcement />, name: 'Create Annoucement' },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
@@ -32,6 +32,9 @@ export default function UserOptions() {
   }
   function Profile(){
     navigate(`/${user.name}/admin/AdminProfile`)
+  }
+  function CreateEvent(){
+    navigate("createEvent")
   }
 
 
