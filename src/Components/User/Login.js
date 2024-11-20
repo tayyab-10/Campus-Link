@@ -60,7 +60,7 @@ const Login = () => {
   // }, [dispatch,alert, navigate, isAuthenticated]);
 
   const handleLogin = (data) => {
-    dispatch(LoginUser(data.email, data.password));
+    dispatch(LoginUser(data?.email, data?.password));
   };
   const handleGoogleSignIn = () => {
 
