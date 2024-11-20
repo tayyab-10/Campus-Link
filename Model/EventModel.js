@@ -32,8 +32,41 @@ const eventSchema = new mongoose.Schema(
     },
     attendees: [
       {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User", // Reference to the User model
+        userId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User", // Reference to the User model
+        },
+        registerationDate: {
+          type: Date,
+          default: Date.now(),
+        },
+        status: {
+          type: String,
+          enum: ["registered", "attended", "cancelled"],
+          default: "registered",
+        },
+      },
+    ],
+    feedback: [
+      {
+        attendeeId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        feedbackDescription: {
+          type: String,
+          required: true,
+        },
+        rating: {
+          type: Number,
+          min: 1,
+          max: 5,
+        },
+        date: {
+          type: Date,
+          default: Date.now(),
+        },
       },
     ],
   },
