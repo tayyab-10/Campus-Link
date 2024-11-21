@@ -7,7 +7,7 @@ const FormResponses = require("../Model/FormResponses");
 exports.createSociety = async (req, res) => {
   const userID = req.user._id;
   try {
-    const { name, email, description, social_links, formId,university} = req.body;
+    const { name, email, description, social_links,formId,university} = req.body;
     const parsedSocialLinks = JSON.parse(social_links);
     const foundSociety = await Society.findOne({ email });
     if (foundSociety) {
@@ -20,7 +20,7 @@ exports.createSociety = async (req, res) => {
       name,
       email,
       description,
-      picture: req.filesUploaded[0].url,
+      picture: req?.filesUploaded?.[0]?.url,
       social_links: parsedSocialLinks,
       university,
       formId,
