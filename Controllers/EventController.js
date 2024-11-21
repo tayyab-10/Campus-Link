@@ -1,5 +1,7 @@
+const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
 const Event = require("../Model/EventModel");
 const SocietyMember = require("../Model/SocietyMember"); // Import SocietyMember model to check user's memberships
+const ErrorHandler = require("../utiles/Errorhandler");
 
 // CREATE a new event in a society
 exports.createEvent = async (req, res) => {
@@ -117,3 +119,72 @@ exports.deleteEvent = async (req, res) => {
     res.status(500).json({ message: "Error deleting event", error });
   }
 };
+
+// Register for an event
+exports.registerEvent = catchAsyncErrors(async (req, res) => {
+  const userId = req.user.id;
+  const { eventId } = req.params;
+  const event = await Event.findByIdAndUpdate(
+    eventId,
+    { $push: { attendees: { userId, ...req.body } } },
+    { new: true }
+  )
+    .populate("attendees.userId")
+    .exec();
+  if (!event) return next(new ErrorHandler("Event not found", 404));
+  res.status(200).json({
+    success: true,
+    message: "Registered for event successfully",
+    event,
+  });
+});
+
+// Cancel registration for an event
+
+exports.cancelRegistration = catchAsyncErrors(async (req, res) => {
+  const userId = req.user.id;
+
+  const { eventId } = req.params;
+  const event = await Event.findByIdAndUpdate(
+    eventId,
+    { $pull: { attendees: { userId } } },
+    { new: true }
+  );
+  if (!event) return next(new ErrorHandler("Event not found", 404));
+  res.status(200).json({
+    success: true,
+    message: "Registration cancelled successfully",
+    event,
+  });
+});
+
+// Give feedback for an event
+exports.giveFeedback = catchAsyncErrors(async (req, res) => {
+  console.log(req.body);
+  const userId = req.user.id;
+  const { eventId } = req.params;
+  const event = await Event.findByIdAndUpdate(
+    eventId,
+    { $push: { feedback: { userId, ...req.body } } },
+    { new: true }
+  )
+    .populate("feedback.attendeeId")
+    .exec();
+  if (!event) return next(new ErrorHandler("Event not found", 404));
+  res.status(200).json({
+    success: true,
+    message: "Feedback submitted successfully",
+    event,
+  });
+});
+
+// Get all feedback for an event
+exports.getAllFeedback = catchAsyncErrors(async (req, res) => {
+  const { eventId } = req.params;
+  const event = await Event.findById(eventId).populate("feedback.attendeeId");
+  if (!event) return next(new ErrorHandler("Event not found", 404));
+  res.status(200).json({
+    success: true,
+    feedback: event.feedback,
+  });
+});
