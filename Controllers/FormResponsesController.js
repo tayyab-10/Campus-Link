@@ -60,16 +60,15 @@ exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
 // Fetch All Users Responses By Form Id
 
 exports.fetchAllUsersResponses = catchAsyncErrors(async (req, res, next) => {
-  const { formId } = req.params;
-
-  const forms = await FormResponses.find({ formId });
+ 
+  const forms = await FormResponses.find();
 
   if (!forms) {
     return next(new ErrorHandler("No responses found for this form", 404));
   }
 
   res.status(200).json({
-    message: `All responses for ${formId} fetched successfully`,
+    message: `All Responses Fetched Successfully`,
     forms,
   });
 });
