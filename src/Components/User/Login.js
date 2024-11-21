@@ -40,6 +40,10 @@ const Login = () => {
         navigate(`/${user.name}/${user.role}/AdminProfile`)
         message["success"]("Login Successfully");
       }
+      else if(user.role==="lead"){
+        navigate(`/${user.name}/${user.role}/MyProfile`)
+        message["success"]("Login Successfully");
+      }
     }
   }, [dispatch,alert, navigate, isAuthenticated]);
 

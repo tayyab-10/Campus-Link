@@ -40,11 +40,11 @@ const Sidebar = () => {
       </Link>
 
       <Link
-        to={`/${user.name}/user/Societies`}
+        to={`/${user.name}/leads/Chats`}
         className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
       >
         <MessageOutlined className="mb-2" />
-        <p>Societies</p>
+        <p>Society Chats</p>
       </Link>
 
       <div className="mt-auto">

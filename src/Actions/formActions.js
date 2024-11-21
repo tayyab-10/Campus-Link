@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CLEAR_ERRORS, CREATE_FORM_FAIL, CREATE_FORM_REQUEST, CREATE_FORM_SUCCESS, GET_FORM_FAIL, GET_FORM_REQUEST, GET_FORM_SUCCESS } from "../Constants/Formconstants";
+import { CLEAR_ERRORS, CREATE_FORM_FAIL, CREATE_FORM_REQUEST, CREATE_FORM_SUCCESS, GET_ALL_FORM_FAIL, GET_ALL_FORM_REQUEST, GET_ALL_FORM_SUCCESS, GET_FORM_FAIL, GET_FORM_REQUEST, GET_FORM_SUCCESS } from "../Constants/Formconstants";
 
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
@@ -44,6 +44,27 @@ export const createForm = (formdata) => async (dispatch) => {
       });
     }
   };
+
+  // export const GetAllForms = () => async (dispatch) => {
+  //   try {
+  //     dispatch({ type:  GET_ALL_FORM_REQUEST});
+      
+  //     const { data } = await axios.get(`${backendUrl}/api/form/forms`);
+      
+  //     dispatch({
+  //       type: GET_ALL_FORM_SUCCESS,
+  //       payload: data,
+  //     });
+  //   } catch (error) {
+  //     dispatch({
+  //       type: GET_ALL_FORM_FAIL,
+  //       payload: error.response && error.response.data.message 
+  //         ? error.response.data.message 
+  //         : error.message,
+  //     });
+  //   }
+  // };
+
 
   //Clearing Errors
 export const clearError = () => async (dispatch) => {

@@ -19,7 +19,7 @@ export default function UserOptions() {
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},
     { icon: <EventAvailable />, name: 'Create Events',func: CreateEvent},
-    { icon: <Announcement />, name: 'Create Annoucement' },
+    { icon: <Announcement />, name: 'Create Induction Form',func: CreateInductionForm },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
   ];
@@ -36,6 +36,10 @@ export default function UserOptions() {
   function CreateEvent(){
     navigate("createEvent")
   }
+  function CreateInductionForm(){
+    navigate("createInductionForm")
+  }
+
 
 
   return (

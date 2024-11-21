@@ -3,7 +3,7 @@ import {thunk} from "redux-thunk"; // Corrected import
 import { forgotPasswordReducer, UpdateProfileReducer, userReducer } from "../Reducers/userReducer";
 import { formreducer, GetformReducer } from "../Reducers/FormReducers";
 import { createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyMembers, SocietyReducer } from "../Reducers/SocietyReducer";
-import { ResponseReducer } from "../Reducers/ResponseReducer";
+import { GetResponseReducer, ResponseReducer } from "../Reducers/ResponseReducer";
 import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
 import { GetSocietyleadsReducer } from "../Reducers/MemberReducer";
 
@@ -21,7 +21,8 @@ const reducer = combineReducers({
     getuserEvents:GetUserEventReducer,
     UpdateUserProfile:UpdateProfileReducer,
     GetSocietyMembers:SocietyMembers,
-    GetSocietyLeads:GetSocietyleadsReducer
+    GetSocietyLeads:GetSocietyleadsReducer,
+    GetUserReponses:GetResponseReducer
 
 });
 

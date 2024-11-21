@@ -19,6 +19,8 @@ import { Home } from "@material-ui/icons";
 import LeadsComponent from "./Components/Admin/Presdient/LeadsProgress";
 import SocietyMembers from "./Components/Admin/Presdient/Members";
 import CreateEvent from "./Components/Admin/Presdient/CreateEvent";
+import LeadProfile from "./Components/Admin/Leads/Profile";
+import ApproveRequest from "./Components/Admin/Leads/approveReq";
 function App() {
   return (
 
@@ -39,7 +41,6 @@ function App() {
 
         <Route path='/leadsComponent' element={<LeadsComponent/>} />
 
-        <Route path='/Inductionform' element={<InductionForm/>} />
         <Route path="/forms/:formId" element={<FormComponent />} />
         <Route path="/forms/:formId/success" element={<ResponseSuccess />} />
 
@@ -49,6 +50,10 @@ function App() {
         
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminProfile/createLeads' element={<SocietyMembers/>}/>
+       
+       
+        <Route element={<ProtectedRoute />}></Route>
+        <Route path='/:name/:role/AdminProfile/createInductionForm' element={<InductionForm/>} />
         </Route>
 
         <Route element={<ProtectedRoute />}>
@@ -61,6 +66,14 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminSettings' element={<AdminDashboard/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/MyProfile' element={<LeadProfile/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/MyProfile/InductionReponses' element={<ApproveRequest/>}/>
         </Route>
       </Routes>
     </Router>
