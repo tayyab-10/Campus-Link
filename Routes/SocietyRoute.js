@@ -35,7 +35,7 @@ router
   .delete(isAuthenticatedUser("admin"), deleteSociety);
 router
   .route("/getAllSocieties")
-  .get(isAuthenticatedUser("admin"), getAllSocieties);
+  .post(isAuthenticatedUser("admin"), getAllSocieties);
 router
   .route("/getSocietyById/:societyId")
   .get(isAuthenticatedUser("admin"), getSocietyById);
