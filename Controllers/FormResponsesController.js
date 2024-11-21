@@ -75,7 +75,6 @@ exports.fetchAllUsersResponses = catchAsyncErrors(async (req, res, next) => {
 });
 
 exports.GetallUserResponses = catchAsyncErrors(async (req, res, next) => {
-]
   const forms = await FormResponses.find();
 
   if (!forms) {
