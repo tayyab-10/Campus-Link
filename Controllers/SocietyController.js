@@ -6,7 +6,7 @@ const FormResponses = require("../Model/FormResponses");
 // CREATE a new Society
 exports.createSociety = async (req, res) => {
   const userID = req.user._id;
-  // try {
+  try {
     const { name, email, description, social_links,formId,university} = req.body;
     const parsedSocialLinks = JSON.parse(social_links);
     const foundSociety = await Society.findOne({ email });
@@ -30,9 +30,9 @@ exports.createSociety = async (req, res) => {
     res
       .status(201)
       .json({ message: "Society created successfully", newSociety });
-  // } catch (error) {
-  //   res.status(500).json({ message: "Error creating society", error });
-  // }
+  } catch (error) {
+    res.status(500).json({ message: "Error creating society", error });
+  }
 };
 
 // GET Society by ID (fetch society data)
