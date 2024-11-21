@@ -82,7 +82,7 @@ exports.GetallUserResponses = catchAsyncErrors(async (req, res, next) => {
   }
 
   res.status(200).json({
-    message: `All responses for ${formId} fetched successfully`,
+    message: `All responses fetched successfully`,
     forms,
   });
 });
