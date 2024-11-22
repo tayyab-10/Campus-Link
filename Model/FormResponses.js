@@ -11,7 +11,7 @@ const FormResponseSchema = new mongoose.Schema({
       }
     ],
     submissionDate: { type: Date, default: Date.now },
-    status: { type: String, enum: ["pending", "submitted"], default: "pending" }, // Tracks if the response is submitted
+    status: { type: String, enum: ["pending", "approved","rejected"], default: "pending" }, // Tracks if the response is submitted
   });
   
   module.exports = mongoose.model('UserFormResponse', FormResponseSchema);

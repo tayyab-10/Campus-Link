@@ -20,7 +20,7 @@ const societyMemberSchema = new mongoose.Schema({
   role: {
     type: String,
     default: 'member', // Default role would be member
-    enum: ['member', 'admin', 'founder'], // Possible roles
+    enum: ['member', 'lead', 'admin'], // Possible roles
   },
   dateOfJoining: {
     type: Date,
