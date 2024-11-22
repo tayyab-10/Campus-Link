@@ -8,12 +8,10 @@ exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
   const { responses } = req.body;
   const { formId } = req.params;
   const userId = req.user._id;
-  const {societyId}=req.params
 
   const form = new FormResponses({
     userId,
     formId,
-    societyId,
     responses,
   });
 
