@@ -6,7 +6,7 @@ const backendUrl = "https://campus-link-hbro.onrender.com";
 
 
 axios.defaults.withCredentials = true;
-export const saveFormResponse = (formId, responses,societyId) => async (dispatch) => {
+export const saveFormResponse = (formId, responses) => async (dispatch) => {
   try {
     dispatch({ type: SAVE_RESPONSE_REQUEST });
 
@@ -18,7 +18,7 @@ export const saveFormResponse = (formId, responses,societyId) => async (dispatch
 
     // Ensure the payload is correctly formatted
     const { data } = await axios.post(
-      `${backendUrl}/api/responses/userResponse/${formId}/${societyId}`,
+      `${backendUrl}/api/responses/userResponse/${formId}`,
       { responses }, // Changed from 'Responses' to 'responses'
       config
     );
@@ -82,7 +82,7 @@ export const UpdateUserResponseStatus = (userId,formId,status) => async (dispatc
   try {
     dispatch({ type:  UPDATE_USER_RESPONSE_STATUS_REQUEST});
     
-    const { data } = await axios.put(`${backendUrl}/api/responses/processUserResponse/${userId}/${formId}`);
+    const { data } = await axios.put(`${backendUrl}/api/responses/processUserResponse/${userId}/${formId}`,{status});
     
     dispatch({
       type: UPDATE_USER_RESPONSE_STATUS_SUCCESS,

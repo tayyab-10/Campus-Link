@@ -44,7 +44,7 @@ const FormComponent = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await dispatch(saveFormResponse(formId, responses,societyId));
+      await dispatch(saveFormResponse(formId, responses));
       message.success("Form submitted successfully");
       navigate(`/forms/${formId}/success`);
     } catch (error) {
