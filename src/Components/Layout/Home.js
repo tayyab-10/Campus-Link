@@ -5,32 +5,32 @@ import { useDispatch, useSelector } from "react-redux";
 import { useAlert } from "react-alert";
 import { clearError, getSocieties } from "../../Actions/societyactions";
 import Loader from "../Loader/Loader";
-import Footer from "./Footer";
-// import { useNavigate } from "react-router-dom";
+import { message } from "antd";
+
 const LandingPage = () => {
-  const alert = useAlert();
+
   const dispatch = useDispatch();
   // const navigate = useNavigate();
 
+  const {user}=useSelector((state)=>state.User)
+  console.log("The university of the user is",user.university)
   const {
     error,
     loading,
     societies = [],
   } = useSelector((state) => state.GetSocieties);
-  const {user}=useSelector((state)=>state.User)
 
 
   useEffect(() => {
     if (error) {
-      alert.error(error);
+      message["error"](error)
       dispatch(clearError());
     }
     dispatch(getSocieties(user.university));
-  }, [dispatch,alert,user.university]);
+  }, [dispatch,user.university]);
 
   return (
     <>
-      <Navbar />
       {loading ? (
         <Loader />
       ) : (

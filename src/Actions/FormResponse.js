@@ -1,12 +1,12 @@
 import axios from "axios";
-import { SAVE_RESPONSE_FAIL, SAVE_RESPONSE_REQUEST, SAVE_RESPONSE_SUCCESS } from "../Constants/ResponseConstants";
+import { GET_ALL_SOCIETY_RESPONSES_FAIL, GET_ALL_SOCIETY_RESPONSES_REQUEST, GET_ALL_SOCIETY_RESPONSES_SUCCESS, SAVE_RESPONSE_FAIL, SAVE_RESPONSE_REQUEST, SAVE_RESPONSE_SUCCESS, UPDATE_USER_RESPONSE_STATUS_FAIL, UPDATE_USER_RESPONSE_STATUS_REQUEST, UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 import { GET_ALL_FORM_FAIL, GET_ALL_FORM_REQUEST, GET_ALL_FORM_SUCCESS } from "../Constants/Formconstants";
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
 
 
 axios.defaults.withCredentials = true;
-export const saveFormResponse = (formId, responses) => async (dispatch) => {
+export const saveFormResponse = (formId, responses,societyId) => async (dispatch) => {
   try {
     dispatch({ type: SAVE_RESPONSE_REQUEST });
 
@@ -18,7 +18,7 @@ export const saveFormResponse = (formId, responses) => async (dispatch) => {
 
     // Ensure the payload is correctly formatted
     const { data } = await axios.post(
-      `${backendUrl}/api/responses/userResponse/${formId}`,
+      `${backendUrl}/api/responses/userResponse/${formId}/${societyId}`,
       { responses }, // Changed from 'Responses' to 'responses'
       config
     );
@@ -42,7 +42,7 @@ export const GetAllForms = () => async (dispatch) => {
   try {
     dispatch({ type:  GET_ALL_FORM_REQUEST});
     
-    const { data } = await axios.get(`${backendUrl}/api/responses/getAllResponses`);
+    const { data } = await axios.get(`${backendUrl}/api/responses/getAllUserResponses`);
     
     dispatch({
       type: GET_ALL_FORM_SUCCESS,
@@ -57,3 +57,45 @@ export const GetAllForms = () => async (dispatch) => {
     });
   }
 };
+
+export const GetSingleSocietyResponses = (formId) => async (dispatch) => {
+  try {
+    dispatch({ type:  GET_ALL_SOCIETY_RESPONSES_REQUEST});
+    
+    const { data } = await axios.post(`${backendUrl}/api/responses/getAllResponses/${formId}`);
+    
+    dispatch({
+      type: GET_ALL_SOCIETY_RESPONSES_SUCCESS,
+      payload: data.forms,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_ALL_SOCIETY_RESPONSES_FAIL,
+      payload: error.response && error.response.data.message 
+        ? error.response.data.message 
+        : error.message,
+    });
+  }
+};
+
+export const UpdateUserResponseStatus = (userId,formId,status) => async (dispatch) => {
+  try {
+    dispatch({ type:  UPDATE_USER_RESPONSE_STATUS_REQUEST});
+    
+    const { data } = await axios.put(`${backendUrl}/api/responses/processUserResponse/${userId}/${formId}`);
+    
+    dispatch({
+      type: UPDATE_USER_RESPONSE_STATUS_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: UPDATE_USER_RESPONSE_STATUS_FAIL,
+      payload: error.response && error.response.data.message 
+        ? error.response.data.message 
+        : error.message,
+    });
+  }
+};
+
+

@@ -2,20 +2,37 @@ import React, { useEffect, useState } from "react";
 import tempimg from "../../../Assets/Images/acm.jpg";
 import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
-import { GetAllForms } from "../../../Actions/FormResponse";
+import { GetSingleSocietyResponses, UpdateUserResponseStatus } from "../../../Actions/FormResponse";
 import { clearError } from "../../../Actions/formActions";
+import { AddMemberTosociety, getUserSocieties } from "../../../Actions/societyactions";
 
 const LeadInductionResponses = () => {
   const dispatch = useDispatch();
-  const { error, loading, forms } = useSelector((state) => state.GetUserReponses);
-
+  const { user } = useSelector((state) => state.User);
+  const { societies } = useSelector((state) => state.GetSocieties);
+  const {error,forms}=useSelector((state)=>state.GetSingleSocietyUserResponses)
+  
   useEffect(() => {
     if (error) {
-      message["error"](error);
+      message.error("Some Error has Occurred");
       dispatch(clearError());
     }
-    dispatch(GetAllForms());
-  }, [error, dispatch]);
+    if (user && user._id) {
+      dispatch(getUserSocieties(user._id));
+    }
+  }, [error, dispatch, user]);
+
+  useEffect(() => {
+    if (societies && societies.length > 0) {
+      const formId = societies[0]?.societyId?.formId; 
+      if (formId) {
+       
+        dispatch(GetSingleSocietyResponses(formId));
+      }
+    }
+  }, [societies, dispatch]);
+
+   console.log("The FOrms are",forms)
 
   // State for handling feedback
   const [selectedResponse, setSelectedResponse] = useState(null);
@@ -35,6 +52,20 @@ const LeadInductionResponses = () => {
     setFeedback("");
     setShowModal(false);
   };
+
+  const handleAcceptClick=(societyId,memberId)=>{
+   const role="member"
+   dispatch(AddMemberTosociety(societyId,memberId,role))
+   if (societies && societies.length > 0) {
+    const formId = societies[0]?.societyId?.formId; 
+    const societyId = societies[0]?.societyId?._id; 
+   dispatch(UpdateUserResponseStatus(memberId,formId,"Accepted"))
+   }
+   if(!error){
+    message.success("User Added to Society Successfully")
+   }
+   console.log("Member Saved successfully")
+  }
 
   return (
     <div className="max-w-6xl mx-auto p-6 bg-gray-50 min-h-screen">
@@ -77,8 +108,9 @@ const LeadInductionResponses = () => {
               {/* Actions */}
               <div className="flex justify-between mt-6">
                 <button
-                  onClick={() => alert(`Accepted: ${form.responses[0].value}`)}
+                  onClick={() => handleAcceptClick(form.societyId, form.userId)}
                   className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition"
+                 
                 >
                   Accept
                 </button>

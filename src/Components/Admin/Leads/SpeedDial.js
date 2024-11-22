@@ -9,12 +9,13 @@ import { Announcement, Create, EventAvailable } from '@material-ui/icons';
 import { ProfileFilled } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 
+
 export default function UserOptions() {
   const [open, setOpen] = React.useState(false);
   const navigate=useNavigate();
 
   const {user}=useSelector((state)=>state.User)
-
+  
   // Define the options for the SpeedDial actions
   const options = [
     { icon: <Create />, name: 'Approve Request',func: approveReq},

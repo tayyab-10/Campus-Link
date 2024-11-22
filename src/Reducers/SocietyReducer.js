@@ -1,4 +1,4 @@
-import { CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_MEMBER_FAIL, GET_SOCIETY_MEMBER_REQUEST, GET_SOCIETY_MEMBER_SUCCESS, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS, GET_USER_SOCIETY_FAIL, GET_USER_SOCIETY_REQUEST, GET_USER_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
+import { ADD_SOCIETY_MEMBER_FAIL, ADD_SOCIETY_MEMBER_REQUEST, ADD_SOCIETY_MEMBER_SUCCESS, CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_MEMBER_FAIL, GET_SOCIETY_MEMBER_REQUEST, GET_SOCIETY_MEMBER_SUCCESS, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS, GET_USER_SOCIETY_FAIL, GET_USER_SOCIETY_REQUEST, GET_USER_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
 
 // Initial states for each reducer
 const initialSocietyState = {
@@ -23,7 +23,8 @@ const initialSocietyState = {
     loading: false,
     isAuthenticated: false,
     error: null,
-    members:[]
+    members:[],
+    newMember:{}
   };
   // Reducer for getting multiple societies
   export const societiesReducer = (state = initialSocietyState, action) => {
@@ -138,6 +139,36 @@ const initialSocietyState = {
           filteredMembers,
         };
       case GET_SOCIETY_MEMBER_FAIL:
+        return {
+          ...state,
+          loading: false,
+          error: action.payload,
+        };
+      case CLEAR_ERRORS:
+        return {
+          ...state,
+          error: null,
+        };
+      default:
+        return state;
+    }
+  };
+  
+  export const AddMemberToSociety = (state = initialMemberState, action) => {
+    switch (action.type) {
+      case ADD_SOCIETY_MEMBER_REQUEST:
+        return {
+          ...state,
+          loading: true,
+        };
+      case ADD_SOCIETY_MEMBER_SUCCESS:
+      
+        return {
+          ...state,
+          loading: false,
+           newMember:action.payload
+        };
+      case ADD_SOCIETY_MEMBER_FAIL:
         return {
           ...state,
           loading: false,

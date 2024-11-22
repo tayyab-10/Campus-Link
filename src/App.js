@@ -21,6 +21,8 @@ import SocietyMembers from "./Components/Admin/Presdient/Members";
 import CreateEvent from "./Components/Admin/Presdient/CreateEvent";
 import LeadProfile from "./Components/Admin/Leads/Profile";
 import ApproveRequest from "./Components/Admin/Leads/approveReq";
+import LandingPage from "./Components/Layout/Home";
+import LeadDashboard from "./Components/Admin/Leads/LeadDashboard";
 function App() {
   return (
 
@@ -36,12 +38,12 @@ function App() {
         </Route>
         <Route path='/:name/:role/dashboard' element={<UserDashboard/>} />
         <Route path='/:name/:role/Settings' element={<UserSettings/>}/>
-        <Route path='/:name/:role/Societies' element={<Home/>}/>
+        <Route path='/:name/:role/Societies' element={<LandingPage/>}/>
         <Route path='/createSociety' element={<SocietyForm/>} />
 
         <Route path='/leadsComponent' element={<LeadsComponent/>} />
 
-        <Route path="/forms/:formId" element={<FormComponent />} />
+        <Route path="/forms/:formId/:societyId" element={<FormComponent />} />
         <Route path="/forms/:formId/success" element={<ResponseSuccess />} />
 
         <Route element={<ProtectedRoute />}>
@@ -64,6 +66,7 @@ function App() {
         <Route path='/:name/:role/Admindashboard' element={<AdminDashboard/>}/>
         </Route>
 
+
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminSettings' element={<AdminDashboard/>}/>
         </Route>
@@ -71,6 +74,11 @@ function App() {
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile' element={<LeadProfile/>}/>
         </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/:name/:role/LeadDashboard" element={<LeadDashboard />} />
+        </Route>
+
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile/InductionReponses' element={<ApproveRequest/>}/>

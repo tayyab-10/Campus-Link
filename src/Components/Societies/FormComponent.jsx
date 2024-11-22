@@ -7,11 +7,13 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { saveFormResponse } from '../../Actions/FormResponse';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import tempimg from '../../Assets/Images/download.png';
+import { message } from 'antd';
 
 const FormComponent = () => {
   const dispatch = useDispatch();
-  const alert = useAlert();
+ 
   const { formId } = useParams();
+  const {societyId}=useParams();
   const navigate = useNavigate();
   const [responses, setResponses] = useState([]);  // Changed to an array
 
@@ -20,10 +22,10 @@ const FormComponent = () => {
 
   useEffect(() => {
     if (error) {
-      alert.error(error);
+      message["error"](error)
       dispatch(clearError());
     }
-    console.log("The form ID is ", formId);
+    
     dispatch(fetchFormById(formId));
   }, [dispatch, formId, error]);
 
@@ -42,12 +44,11 @@ const FormComponent = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // Send the array of responses to the backend
-      await dispatch(saveFormResponse(formId, responses));
-      alert.success('Form submitted successfully');
+      await dispatch(saveFormResponse(formId, responses,societyId));
+      message.success("Form submitted successfully");
       navigate(`/forms/${formId}/success`);
     } catch (error) {
-      alert.error('Failed to submit the form');
+      message.error("Failed to submit the form");
     }
   };
 

@@ -1,5 +1,8 @@
 import axios from "axios";
 import {
+  ADD_SOCIETY_MEMBER_FAIL,
+  ADD_SOCIETY_MEMBER_REQUEST,
+  ADD_SOCIETY_MEMBER_SUCCESS,
   CLEAR_ERRORS,
   CREATE_SOCIETY_FAIL,
   CREATE_SOCIETY_REQUEST,
@@ -64,11 +67,11 @@ export const getSocieties = (universityName) => async (dispatch) => {
       headers: { "Content-Type": "application/json" },
       withCredentials: true,
       credentials: "include",
-      params: { universityName }, // Pass query parameter here
     };
 
-    const { data } = await axios.get(
+    const { data } = await axios.post(
       `${backendUrl}/api/societies/getAllSocieties`,
+      {universityName},
       config
     );
 
@@ -173,6 +176,37 @@ export const getSocietyMembers=(societyId,role=null)=>async (dispatch)=>{
   } catch (error) {
     dispatch({
       type: GET_SOCIETY_MEMBER_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message, // Fallback to error message if response is undefined
+    });
+  }
+}
+
+export const AddMemberTosociety=(societyId,memberId,role)=>async (dispatch)=>{
+  try {
+    dispatch({ type:  ADD_SOCIETY_MEMBER_REQUEST});
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+  
+    const { data } = await axios.post(
+      `${backendUrl}/api/societies/addMemberToSociety/${societyId}/${memberId}`,
+      {role},
+      config
+    );
+    
+    dispatch({
+      type: ADD_SOCIETY_MEMBER_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: ADD_SOCIETY_MEMBER_FAIL,
       payload:
         error.response && error.response.data
           ? error.response.data.error
