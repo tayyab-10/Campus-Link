@@ -50,7 +50,7 @@ router
   .route("/getUserSocieties/:userId")
   .get(isAuthenticatedUser("user"), getSocietiesOfUser);
 router
-  .route("/addMemberToSociety/:societyId/:memberId")
+  .route("/addMemberToSociety/:societyId/:memberId/:teamId")
   .post(isAuthenticatedUser("admin"), addMemberToSociety);
 router
   .route("/removeMemberFromSociety/:societyId/:memberId")

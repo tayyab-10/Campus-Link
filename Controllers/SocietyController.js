@@ -162,7 +162,7 @@ exports.getAllSocieties = async (req, res) => {
 // ADD a new member to society and save form response
 exports.addMemberToSociety = async (req, res) => {
   try {
-    const { societyId, memberId } = req.params;
+    const { societyId, memberId,teamId} = req.params;
     const { role } = req.body;
 
     const newMember = new SocietyMember({
