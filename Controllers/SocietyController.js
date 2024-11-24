@@ -245,6 +245,7 @@ exports.getSocietiesOfUser = async (req, res) => {
     const userId = req.params.userId;
     const societies = await SocietyMember.find({ userId })
       .populate("societyId") // Populate the society details
+      .populate("teamId")
       .exec();
 
     if (!societies || societies.length === 0) {
