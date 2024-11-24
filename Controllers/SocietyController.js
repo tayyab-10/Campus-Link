@@ -168,6 +168,7 @@ exports.addMemberToSociety = async (req, res) => {
     const newMember = new SocietyMember({
       societyId,
       userId: memberId,
+      teamId,
       role,
       dateOfJoining: Date.now(),
     });
