@@ -19,7 +19,7 @@ export default function UserOptions() {
   // Define the options for the SpeedDial actions
   const options = [
     { icon: <Create />, name: 'Approve Request',func: approveReq},
-    { icon: <EventAvailable />, name: 'Create Events',func: CreateEvent},
+    { icon: <EventAvailable />, name: 'Assign Tasks',func: AssinTasks},
     { icon: <Announcement />, name: 'Create Induction Form',func: CreateInductionForm },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
@@ -34,8 +34,8 @@ export default function UserOptions() {
   function Profile(){
     navigate(`/${user.name}/lead/MyProfile`)
   }
-  function CreateEvent(){
-    navigate("createEvent")
+  function AssinTasks(){
+    navigate("assignTask")
   }
   function CreateInductionForm(){
     navigate("createInductionForm")
