@@ -15,7 +15,7 @@ const societyMemberSchema = new mongoose.Schema({
   teamId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Team",
-    // required: true,
+    required: true,
   },
   role: {
     type: String,
