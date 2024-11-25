@@ -22,7 +22,7 @@ router
   );
 
 router
-  .route("/updateTeam/:societyId")
+  .route("/updateTeam/:teamId")
   .put(
     isAuthenticatedUser("admin"),
     uploadFileToCloudinary("picture", "teams", false),
