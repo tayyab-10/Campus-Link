@@ -10,7 +10,7 @@ router
   .put(isAuthenticatedUser("admin"), updateSocietyMember);
 
   router
-  .route("/updateLead/:memberId/:teamId")
+  .route("/updateLead/:memberId")
   .put(isAuthenticatedUser("admin"), updateLeadWithTeamId);
 
   router
