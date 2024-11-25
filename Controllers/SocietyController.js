@@ -199,6 +199,7 @@ exports.getMembersOfSociety = async (req, res) => {
     } else {
       members = await SocietyMember.find({ societyId })
         .populate("userId") // Populate the user details
+        .populate("teamId")
         .exec();
     }
 
