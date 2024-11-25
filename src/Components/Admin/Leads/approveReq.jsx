@@ -5,6 +5,7 @@ import { message } from "antd";
 import { GetSingleSocietyResponses, UpdateUserResponseStatus } from "../../../Actions/FormResponse";
 import { clearError } from "../../../Actions/formActions";
 import { AddMemberTosociety, getUserSocieties } from "../../../Actions/societyactions";
+import { AddMembertoTeam } from "../../../Actions/TeamActions";
 
 const LeadInductionResponses = () => {
   const dispatch = useDispatch();
@@ -46,6 +47,7 @@ const LeadInductionResponses = () => {
       const societyId=societies[0]?.societyId?._id
   
     dispatch(AddMemberTosociety(societyId, memberId,teamId,role));
+    dispatch(AddMembertoTeam(teamId,memberId,role))
       const formId = societies[0]?.societyId?.formId;
       dispatch(UpdateUserResponseStatus(memberId, formId, "approved"));
     }
