@@ -45,17 +45,33 @@ exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
 exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
   const { userId, formId } = req.params;
   const { status } = req.body;
+
+  console.log("Request Params:", { userId, formId });
+  console.log("Request Body Status:", status);
+
   const form = await FormResponses.findOne({ userId, formId });
+
   if (!form) {
+    console.error("Form not found for userId:", userId, "and formId:", formId);
     return next(new ErrorHandler("Form with this ID does not exist", 404));
   }
+
   form.status = status;
-  await form.save();
-  res.status(200).json({
-    message: `User response has been ${status} successfully`,
-    form,
-  });
+
+  try {
+    await form.save();
+    console.log("Form updated successfully:", form);
+
+    res.status(200).json({
+      message: `User response has been ${status} successfully`,
+      form,
+    });
+  } catch (error) {
+    console.error("Error saving form:", error);
+    return next(new ErrorHandler("Failed to save form status", 500));
+  }
 });
+
 
 // Fetch All Users Responses By Form Id
 
