@@ -83,12 +83,13 @@ exports.deleteTeam = catchAsyncErrors(async (req, res, next) => {
 // Create a new team member
 exports.createTeamMember = catchAsyncErrors(async (req, res, next) => {
   const { teamId, memberId } = req.params;
+  const {role}=req.body;
   
   if (!teamId || !memberId) {
     return next(new ErrorHandler("Please provide team Id and member Id", 400));
   }
 
-  const data = { teamId, userId: memberId };
+  const data = { teamId, userId: memberId,role};
 
   // Create a new team member
   const teamMember = await TeamMember.create(data);
