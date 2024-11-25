@@ -10,6 +10,7 @@ import {
 import {
   GetLeadsofSociety,
   updateLeadWithTeamId,
+  updateMemberRole,
 } from "../../../Actions/MemberAction";
 import { GetAllSocietyTeams } from "../../../Actions/TeamActions";
 
@@ -77,6 +78,16 @@ const SocietyMember = () => {
       )
     );
   };
+  const handleRoleChange = (id, newRole) => {
+    dispatch(updateMemberRole(id, newRole));
+    // Reload the leads after updating the member role
+    if (societies && societies.length > 0) {
+      const societyId = societies[0]?.societyId._id;
+      if (societyId) {
+        dispatch(getSocietyMembers(societyId,"Lead")); // Reload leads after role update
+      }
+    }
+  };
 
   return (
     <div className="p-8 bg-gray-100 min-h-screen font-sans">
@@ -100,14 +111,14 @@ const SocietyMember = () => {
               </tr>
             </thead>
             <tbody>
-              {leads.map((lead) => (
+              {fetchedLeads.map((lead) => (
                 <tr key={lead._id} className="border-b hover:bg-gray-100">
                   <td className="py-3 px-4">{lead.userId.name}</td>
                   <td className="py-3 px-4">{lead.userId.email}</td>
                   <td className="py-3 px-4">
-                    {lead.team ? (
+                    {lead.teamId ? (
                       <span className="text-blue-500 font-semibold">
-                        {lead.team.name}
+                        {lead.teamId.name}
                       </span>
                     ) : (
                       <select
@@ -155,6 +166,7 @@ const SocietyMember = () => {
                 <th className="py-3 px-4 text-left">Email</th>
                 <th className="py-3 px-4 text-left">Team</th>
                 <th className="py-3 px-4 text-left">Role</th>
+                <th className="py-3 px-4 text-left">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -163,9 +175,32 @@ const SocietyMember = () => {
                   <td className="py-3 px-4">{member.userId.name}</td>
                   <td className="py-3 px-4">{member.userId.email}</td>
                   <td className="py-3 px-4">
-                    {member.team ? member.team.name : "No team assigned"}
+                    {member.teamId ? member.teamId.name : "No team assigned"}
                   </td>
-                  <td className="py-3 px-4">{member.role}</td>
+                  <td className="py-3 px-4">
+      {member.role === "Lead" ? (
+        member.role
+      ) : (
+        <select
+          value={member.role}
+          onChange={(e) => handleRoleChange(member._id, e.target.value)}
+          className="border rounded px-2 py-1 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="Member">Member</option>
+          <option value="Lead">Lead</option>
+          <option value="Admin">Admin</option>
+        </select>
+      )}
+    </td>
+                 
+                  <td className="py-3 px-4 text-center">
+                  <button
+                    // onClick={() => deleteLead(member._id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <AiOutlineDelete size={20} />
+                  </button>
+                </td>
                 </tr>
               ))}
             </tbody>

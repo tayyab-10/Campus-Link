@@ -26,6 +26,14 @@ const initialSocietyState = {
     members:[],
     newMember:{}
   };
+  const initialGetMemberState={
+    loading: false,
+    isAuthenticated: false,
+    error: null,
+    members:[],
+    filteredMembers:[]
+
+  }
   // Reducer for getting multiple societies
   export const societiesReducer = (state = initialSocietyState, action) => {
     switch (action.type) {
@@ -121,7 +129,7 @@ const initialSocietyState = {
   };
 
    // Reducer for MEmbers
-   export const SocietyMembers = (state = initialMemberState, action) => {
+   export const SocietyMembers = (state = initialGetMemberState, action) => {
     switch (action.type) {
       case GET_SOCIETY_MEMBER_REQUEST:
         return {
@@ -130,7 +138,7 @@ const initialSocietyState = {
         };
       case GET_SOCIETY_MEMBER_SUCCESS:
         // Assuming the members array is part of action.payload
-        const filteredMembers = action.payload.filter(member => member.role === "Lead");
+        const filteredMembers = action.payload.filter(member => member.role.toLowerCase() === "lead");
         return {
           ...state,
           loading: false,

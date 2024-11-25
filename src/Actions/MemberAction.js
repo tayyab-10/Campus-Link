@@ -12,10 +12,10 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
             withCredentials: true,
             credentials: "include",
           };
-      const { data } = await axios.put(`${backendUrl}/api/member/updateMember/${memberId}`, {
-        role: newRole,
+      const { data } = await axios.put(`${backendUrl}/api/member/updateMember/${memberId}`, 
+        {role: newRole},
         config
-      });
+      );
       
   
       dispatch({
@@ -30,7 +30,7 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
     }
   };
 
-  export const updateLeadWithTeamId = (memberId, teamId, newRole) => async (dispatch) => {
+  export const updateLeadWithTeamId = (memberId, teamId) => async (dispatch) => {
     try {
       dispatch({ type: UPDATE_LEAD_ROLE_REQUEST });
   
@@ -42,7 +42,7 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
   
       const { data } = await axios.put(
         `${backendUrl}/api/member/updateLead/${memberId}`,
-        { teamId, role: newRole }, // Correct request body
+        { teamId }, // Correct request body
         config // Configuration
       );
   
