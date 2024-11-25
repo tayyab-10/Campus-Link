@@ -81,7 +81,7 @@ export const GetSingleSocietyResponses = (formId) => async (dispatch) => {
 export const UpdateUserResponseStatus = (userId,formId,status) => async (dispatch) => {
   try {
     dispatch({ type:  UPDATE_USER_RESPONSE_STATUS_REQUEST});
-    
+     console.log("Requesting for the formId")
     const { data } = await axios.put(`${backendUrl}/api/responses/processUserResponse/${userId}/${formId}`,{status});
     
     dispatch({

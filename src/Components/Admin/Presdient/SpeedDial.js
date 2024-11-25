@@ -1,12 +1,12 @@
 import * as React from 'react';
 import SpeedDial from '@mui/material/SpeedDial';
 import SpeedDialAction from '@mui/material/SpeedDialAction';
-import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded } from '@mui/icons-material';
+import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded, CreateRounded, CreateOutlined, TheaterComedySharp } from '@mui/icons-material';
 import { Backdrop } from '@mui/material';
 import image from "../../../Assets/Images/ProfilePic.jpg";
 import { useNavigate } from 'react-router-dom';
-import { Announcement, Create, EventAvailable } from '@material-ui/icons';
-import { ProfileFilled } from '@ant-design/icons';
+import { Announcement, Create, CreateNewFolder, EventAvailable } from '@material-ui/icons';
+import { ProfileFilled, TeamOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 
 export default function UserOptions() {
@@ -18,6 +18,7 @@ export default function UserOptions() {
   // Define the options for the SpeedDial actions
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},
+    { icon: <TeamOutlined/>, name: 'Create Teams',func: CreateTeams},
     { icon: <EventAvailable />, name: 'Create Events',func: CreateEvent},
     { icon: <Announcement />, name: 'Create Induction Form',func: CreateInductionForm },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
@@ -38,6 +39,9 @@ export default function UserOptions() {
   }
   function CreateInductionForm(){
     navigate("createInductionForm")
+  }
+  function CreateTeams(){
+    navigate("createTeams")
   }
 
 

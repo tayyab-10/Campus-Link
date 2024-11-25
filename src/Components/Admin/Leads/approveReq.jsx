@@ -39,10 +39,13 @@ const LeadInductionResponses = () => {
     }
   }, [forms]);
 
-  const handleAcceptClick = (societyId, memberId) => {
+  const handleAcceptClick = (memberId) => {
     const role = "member";
-    dispatch(AddMemberTosociety(societyId, memberId, role));
     if (societies && societies.length > 0) {
+      const teamId = societies[0]?.teamId?._id;
+      const societyId=societies[0]?.societyId?._id
+  
+    dispatch(AddMemberTosociety(societyId, memberId,teamId,role));
       const formId = societies[0]?.societyId?.formId;
       dispatch(UpdateUserResponseStatus(memberId, formId, "approved"));
     }
@@ -102,7 +105,7 @@ const LeadInductionResponses = () => {
               {/* Actions */}
               <div className="flex justify-between mt-6">
                 <button
-                  onClick={() => handleAcceptClick(form.societyId, form.userId)}
+                  onClick={() => handleAcceptClick(form.userId)}
                   className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition"
                 >
                   Accept

@@ -184,7 +184,7 @@ export const getSocietyMembers=(societyId,role=null)=>async (dispatch)=>{
   }
 }
 
-export const AddMemberTosociety=(societyId,memberId,role)=>async (dispatch)=>{
+export const AddMemberTosociety=(societyId,memberId,teamId,role)=>async (dispatch)=>{
   try {
     dispatch({ type:  ADD_SOCIETY_MEMBER_REQUEST});
 
@@ -195,7 +195,7 @@ export const AddMemberTosociety=(societyId,memberId,role)=>async (dispatch)=>{
     };
   
     const { data } = await axios.post(
-      `${backendUrl}/api/societies/addMemberToSociety/${societyId}/${memberId}`,
+      `${backendUrl}/api/societies/addMemberToSociety/${societyId}/${memberId}/${teamId}`,
       {role},
       config
     );

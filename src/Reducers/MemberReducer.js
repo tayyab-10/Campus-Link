@@ -1,7 +1,7 @@
-import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
+import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
 
 const initialState = {
-    member: [],
+    member: {},
     error: null,
     loading:false,
     leads:[]
@@ -22,6 +22,30 @@ const initialState = {
           ),
         };
       case UPDATE_MEMBER_ROLE_FAIL:
+        return {
+          ...state,
+          error: action.payload,
+        };
+      default:
+        return state;
+    }
+  };
+
+  export const updateLeadReducer = (state = initialState, action) => {
+    switch (action.type) {
+      case UPDATE_LEAD_ROLE_REQUEST:
+        return {
+          ...state,
+          loading:true
+        };
+      case UPDATE_LEAD_ROLE_SUCCESS:
+        return {
+          ...state,
+          member: state.member.map((member) =>
+            member.id === action.payload.id ? action.payload : member
+          ),
+        };
+      case UPDATE_LEAD_ROLE_FAIL:
         return {
           ...state,
           error: action.payload,

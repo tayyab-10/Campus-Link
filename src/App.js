@@ -17,12 +17,13 @@ import AdminDashboard from "./Components/Admin/Presdient/Dashboard";
 import UserSettings from "./Components/User/UserSettings";
 import { Home } from "@material-ui/icons";
 import LeadsComponent from "./Components/Admin/Presdient/LeadsProgress";
-import SocietyMembers from "./Components/Admin/Presdient/Members";
+import SocietyMembers from "./Components/Admin/Presdient/createLeads";
 import CreateEvent from "./Components/Admin/Presdient/CreateEvent";
 import LeadProfile from "./Components/Admin/Leads/Profile";
 import ApproveRequest from "./Components/Admin/Leads/approveReq";
 import LandingPage from "./Components/Layout/Home";
 import LeadDashboard from "./Components/Admin/Leads/LeadDashboard";
+import CreateTeam from "./Components/Admin/Presdient/createTeams";
 function App() {
   return (
 
@@ -60,6 +61,10 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminProfile/createEvent' element={<CreateEvent/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/AdminProfile/createTeams' element={<CreateTeam/>}/>
         </Route>
 
         <Route element={<ProtectedRoute />}>
