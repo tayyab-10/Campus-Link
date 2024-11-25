@@ -12,10 +12,6 @@ router
   router
   .route("/updateLead/:memberId")
   .put(isAuthenticatedUser("admin"), updateLeadWithTeamId);
-  
-  router
-  .route("/updateMemberRole/:memberId")
-  .put(isAuthenticatedUser("admin"), updateMemberofSociety);
 
   router
   .route("/getLeads/:societId")
