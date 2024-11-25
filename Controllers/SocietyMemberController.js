@@ -37,11 +37,28 @@ exports.GetLeadsoftheSociety = catchAsyncErrors(async (req, res, next) => {
 
 exports.updateLeadWithTeamId = catchAsyncErrors(async (req, res, next) => {
   const { memberId } = req.params; 
-  const { teamId, role } = req.body;
+  const { teamId } = req.body;
  
   const updatedMember = await Member.findByIdAndUpdate(
     memberId,
-    { teamId, role },
+    { teamId },
+    { new: true } 
+  );
+
+  if (!updatedMember) {
+    return res.status(404).json({ message: 'Member not found' });
+  }
+
+  res.status(200).json({ success: true, member: updatedMember });
+});
+
+exports.updateMemberofSociety = catchAsyncErrors(async (req, res, next) => {
+  const { memberId } = req.params; 
+  const { role } = req.body;
+ 
+  const updatedMember = await Member.findByIdAndUpdate(
+    memberId,
+    { role },
     { new: true } 
   );
 
