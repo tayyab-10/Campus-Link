@@ -10,7 +10,7 @@ const {
   createTeamMember,
   deleteTeamMember,
   createTeam,
-  createTeamTask,
+  updateTeam,
 } = require("../Controllers/TeamController");
 
 router
@@ -19,6 +19,14 @@ router
     isAuthenticatedUser("admin"),
     uploadFileToCloudinary("picture", "teams", false),
     createTeam
+  );
+
+router
+  .route("/updateTeam/:societyId")
+  .put(
+    isAuthenticatedUser("admin"),
+    uploadFileToCloudinary("picture", "teams", false),
+    updateTeam
   );
 router
   .route("/deleteTeam/:teamId")

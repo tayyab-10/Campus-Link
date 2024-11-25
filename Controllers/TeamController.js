@@ -10,12 +10,31 @@ exports.createTeam = catchAsyncErrors(async (req, res, next) => {
   const { societyId } = req.params;
   if (!societyId)
     return next(new ErrorHandler("Please provide society Id", 400));
-  const data = { ...req.body, societyId };
+  const data = {
+    ...req.body,
+    picture: req?.filesUploaded?.[0]?.url,
+    societyId,
+  };
   const team = await Team.create(data);
   res.status(201).json({
     success: true,
     team,
     message: "Team created successfully",
+  });
+});
+
+// Update a team
+
+exports.updateTeam = catchAsyncErrors(async (req, res, next) => {
+  const { teamId } = req.params;
+  if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
+  const data = { ...req.body, picture: req?.filesUploaded?.[0]?.url };
+  let team = await Team.findByIdAndUpdate(teamId, data, { new: true });
+  if (!team) return next(new ErrorHandler("Team not found", 404));
+  res.status(200).json({
+    success: true,
+    team,
+    message: "Team updated successfully",
   });
 });
 
