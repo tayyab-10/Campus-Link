@@ -1,7 +1,7 @@
 const EventList = ({ events, societies }) => {
   return (
     <div className="w-full bg-gray-100 rounded-lg p-4">
-      <h4 className="text-lg font-medium mb-4 text-gray-400">Upcoming Events</h4>
+     
       <ul className="list-none mb-4 space-y-6">
         {events.map((event, index) => {
           // Find the society with matching societyId in the nested structure

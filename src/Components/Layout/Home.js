@@ -1,11 +1,11 @@
 import React, { useEffect } from "react";
-import SocietyCard from "../Societies/Societycard";
-import Navbar from "../Layout/navbar";
+
 import { useDispatch, useSelector } from "react-redux";
-import { useAlert } from "react-alert";
+
 import { clearError, getSocieties } from "../../Actions/societyactions";
 import Loader from "../Loader/Loader";
 import { message } from "antd";
+import SocietyCard from "../Societies/Societycard";
 
 const LandingPage = () => {
 
@@ -13,13 +13,17 @@ const LandingPage = () => {
   // const navigate = useNavigate();
 
   const {user}=useSelector((state)=>state.User)
-  console.log("The university of the user is",user.university)
+  const { filteredMembers: fetchedLeads } = useSelector(
+    (state) => state.GetSocietyMembers
+  );
+ 
   const {
     error,
     loading,
     societies = [],
   } = useSelector((state) => state.GetSocieties);
 
+  console.log("The leads are",fetchedLeads)
 
   useEffect(() => {
     if (error) {
@@ -38,7 +42,7 @@ const LandingPage = () => {
           <div className="">
             {societies && societies.length > 0 ? (
               societies.map((society) => (
-                <SocietyCard key={society._id} society={society} formId={society.formId}/>
+                <SocietyCard key={society._id} society={society} formId={society.formId} fetchedLeads={fetchedLeads} />
               ))
             ) : (
               <p>No societies available.</p>

@@ -61,7 +61,7 @@ export const teamReducer=(state=initialState,action)=>{
 export const GetmemberofteamReducer=(state=initialmemberState,action)=>{
     switch (action.type) {
   
-                case GET_SINGLE_TEAMS_REQUEST:
+            case GET_SINGLE_TEAMS_REQUEST:
             return {
                 ...state,
                 loading: true,

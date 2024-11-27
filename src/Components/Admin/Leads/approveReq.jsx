@@ -35,6 +35,7 @@ const LeadInductionResponses = () => {
   useEffect(() => {
     if (forms) {
       // Filter responses with pending status
+      console.log("The status of the forms is: ",forms.status)
       const pendingForms = forms.filter((form) => form.status === "pending");
       setFilteredForms(pendingForms);
     }

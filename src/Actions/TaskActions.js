@@ -1,5 +1,6 @@
 import axios from "axios";
-import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS } from "../Constants/TaskConstant";
+import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS } from "../Constants/TaskConstant";
+import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
@@ -11,7 +12,7 @@ axios.defaults.withCredentials = true;
 export const createTask = (teamId,userId,formData) => async (dispatch) => {
   try {
     dispatch({ type: CREATE_TEAM_TASK_REQUEST });
-
+  
     const config = {
       headers: { "Content-Type": "application/json" },
       withCredentials: true,
@@ -38,3 +39,65 @@ export const createTask = (teamId,userId,formData) => async (dispatch) => {
     });
   }
 };
+
+
+export const GetUserTasks = (userId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_USER_TASKS_REQUEST });
+  
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${backendUrl}/api/tasks/getUserTasks/${userId}`,
+      config
+    );
+
+    dispatch({
+      type: GET_USER_TASKS_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_USER_TASKS_FAIL,
+      payload: 
+        error.response && error.response.data 
+          ? error.response.data.error // Handle specific error messages from backend
+          : error.message, // Fallback to a generic error message
+    });
+  }
+};
+
+export const updateTaskStatus = (taskId,newStatus) => async (dispatch) => {
+  try {
+    dispatch({ type: UPDATE_USER_TASK_STATUS_REQUEST });
+  
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.put(
+      `${backendUrl}/api/tasks/updateTask/${taskId}`,{ status: newStatus },
+      config
+    );
+
+    dispatch({
+      type: UPDATE_USER_TASK_STATUS_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: UPDATE_USER_TASK_STATUS_FAIL,
+      payload: 
+        error.response && error.response.data 
+          ? error.response.data.error // Handle specific error messages from backend
+          : error.message, // Fallback to a generic error message
+    });
+  }
+};
+

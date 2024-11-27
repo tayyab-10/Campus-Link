@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Modal, Button, Select, DatePicker, Input, message } from "antd"; 
-import {GetMembersOfTeam } from "../../../Actions/TeamActions"; 
-import {createTask } from "../../../Actions/TaskActions";
+import { Modal, Button, Select, DatePicker, Input, message } from "antd";
+import moment from "moment"; // Import for date handling
+import { GetMembersOfTeam } from "../../../Actions/TeamActions";
+import { createTask } from "../../../Actions/TaskActions";
 import { clearError } from "../../../Actions/formActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
 
@@ -22,7 +23,7 @@ const AssignTasks = () => {
   const { societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
 
-  // Error handling and society fetch
+  // Fetch user societies and handle errors
   useEffect(() => {
     if (error) {
       message.error("Some error has occurred");
@@ -33,7 +34,7 @@ const AssignTasks = () => {
     }
   }, [error, dispatch, user]);
 
-  // Fetch members of the team
+  // Fetch team members
   useEffect(() => {
     if (societies && societies.length > 0) {
       const teamId = societies[0]?.teamId?._id;
@@ -44,8 +45,6 @@ const AssignTasks = () => {
       }
     }
   }, [societies, dispatch]);
-
-
 
   const handleOpenModal = (member) => {
     setSelectedMember(member);
@@ -76,62 +75,78 @@ const AssignTasks = () => {
       return;
     }
 
-    const payload = {
-      teamId: "teamId_placeholder",
+    const teamId = societies[0]?.teamId?._id;
+    const userId = user?._id;
+
+    if (!teamId || !userId) {
+      message.error("Team ID or User ID is missing.");
+      return;
+    }
+
+    const formData = {
       assignedMembers: [selectedMember._id],
-      assignedBy: "currentUserId_placeholder",
+      assignedBy: userId,
       ...taskDetails,
+      deadline: moment(taskDetails.deadline).toISOString(), // Ensure proper date format
     };
 
-    dispatch(createTask(payload));
+    dispatch(createTask(teamId, userId, formData));
     handleCloseModal();
     message.success("Task assigned successfully!");
   };
 
-  return (
-    <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 min-h-screen p-6">
-       <h1 className="text-4xl font-extrabold text-center text-white mb-8">
-        Assign Tasks to Team Members
-      </h1>
-      {loading ? (
-        <div className="text-center text-gray-500">Loading...</div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {team?.map((memberObj) => {
-            const member = memberObj.userId;
-            return (
-              <div
-                key={member._id}
-                   className="bg-white/30 backdrop-blur-md rounded-lg shadow-lg p-6 flex flex-col items-center transition-transform transform hover:-translate-y-2"
-              >
-                {/* Avatar */}
-                <div className="w-24 h-24 bg-gray-200 rounded-full overflow-hidden mb-6 shadow-md border-4 border-white">
-                  <img
-                    src={member.avatar?.url || "https://via.placeholder.com/150"}
-                    alt={member.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                {/* Member Details */}
-                <h2 className="text-2xl font-semibold text-white mb-2">
-                  {member.name}
-                </h2>
-                <p className="text-sm text-gray-300 italic mb-4">
-                  {memberObj.role || "Member"}
-                </p>
-
-                <button
-                  className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-all"
-                  onClick={() => handleOpenModal(member)}
-                >
-                  Assign Task
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
+    return (
+      <div className="bg-gradient-to-r min-h-screen p-6">
+        <h1 className="text-3xl font-bold text-center text-black mb-8">
+          Assign Tasks to Team Members
+        </h1>
+        {loading ? (
+          <div className="text-center text-gray-200">Loading...</div>
+        ) : (
+          <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+            <table className="min-w-full bg-white">
+              <thead>
+                <tr className="bg-gray-100 text-gray-700 uppercase text-sm">
+                  <th className="px-6 py-3 text-left">Avatar</th>
+                  <th className="px-6 py-3 text-left">Name</th>
+                  <th className="px-6 py-3 text-left">Role</th>
+                  <th className="px-6 py-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {team?.map((memberObj, index) => {
+                  const member = memberObj.userId;
+                  return (
+                    <tr
+                      key={member._id}
+                      className={`border-t ${index % 2 === 0 ? "bg-gray-50" : "bg-white"}`}
+                    >
+                      <td className="px-6 py-4">
+                        <img
+                          src={member.avatar?.url || "https://via.placeholder.com/150"}
+                          alt={member.name}
+                          className="w-10 h-10 rounded-full"
+                        />
+                      </td>
+                      <td className="px-6 py-4 text-gray-800">{member.name}</td>
+                      <td className="px-6 py-4 text-gray-600">
+                        {memberObj.role || "Member"}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <button
+                          className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition"
+                          onClick={() => handleOpenModal(member)}
+                        >
+                          Assign Task
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
       <Modal
         title={`Assign Task to ${selectedMember?.name}`}
@@ -154,9 +169,7 @@ const AssignTasks = () => {
           />
           <DatePicker
             placeholder="Deadline"
-            onChange={(date, dateString) =>
-              handleInputChange("deadline", dateString)
-            }
+            onChange={(date) => handleInputChange("deadline", date)}
             style={{ width: "100%" }}
           />
           <Select

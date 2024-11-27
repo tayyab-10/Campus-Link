@@ -3,36 +3,63 @@ import StatBox from "../StatBox/StatBox";
 import ChartComponent from "../ChartComponent/ChartComponent";
 import DashboardWrapper from "../ReusableDashboard/ReusableDashboard";
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
-import { getSocieties } from "../../Actions/societyactions";
+import { useEffect, useState } from "react";
+import { clearError, getSocieties } from "../../Actions/societyactions";
 import { getuserRegisteredEvent } from "../../Actions/EventAction";
 import Loader from "../Loader/Loader";
 import { message } from "antd";
+import { GetUserTasks } from "../../Actions/TaskActions";
+import TaskList from "../Reuseable Components/TaskList";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
 
   const { societies, error, loading } = useSelector((state) => state.GetSocieties);
   const societiesJoined = societies ? societies.length : 0;
+
   const { events } = useSelector((state) => state.getuserEvents);
   const upcomingEvents = events ? events.length : 0;
+
   const { user } = useSelector((state) => state.User);
-  const tasksCompleted = 20;
-  const pendingTasks = 5;
+  const { userTasks } = useSelector((state) => state.GetUserTask);
+
+  // State variables for tracking tasks
+  const [tasksCompleted, setTasksCompleted] = useState(0);
+  const [pendingTasks, setPendingTasks] = useState(0);
 
   useEffect(() => {
     if (error) {
-      message["error"](error);
+      message.error(error);
+      dispatch(clearError());
     }
     dispatch(getSocieties());
   }, [error, dispatch]);
 
   useEffect(() => {
-    if (error) {
-      message["error"](error);
+    if (user) {
+      dispatch(getuserRegisteredEvent(user._id));
+      dispatch(GetUserTasks(user._id));
     }
-    dispatch(getuserRegisteredEvent(user._id));
-  }, [error, dispatch, user._id]);
+  }, [dispatch, user]);
+  
+
+  // Update task counts whenever `userTasks` changes
+  useEffect(() => {
+    if (Array.isArray(userTasks)) {
+      const completed = userTasks.filter((task) => task.status === "completed").length;
+      const pending = userTasks.filter(
+        (task) => task.status === "pending" || task.status === "in progress"
+      ).length;
+      console.log("The completed tasks are",completed)
+      setTasksCompleted(completed);
+      setPendingTasks(pending);
+    } else {
+      // Handle the case where userTasks is not an array
+      console.log("Note etenede")
+      setTasksCompleted(0);
+      setPendingTasks(0);
+    }
+  }, [userTasks]);
 
   const tasksByMonth = [
     { name: "Jan", count: 5 },

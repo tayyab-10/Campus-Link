@@ -4,8 +4,9 @@ import dummyimg from "../../Assets/Images/Profile.jpg";
 // import FormComponent from "./FormComponent";
 import { useNavigate } from "react-router-dom";
 
-const SocietyCard = ({ society,formId}) => {
+const SocietyCard = ({ society,formId,fetchedleads}) => {
    const navigate=useNavigate();
+   
   // Hardcoded team leads data (replace with actual data from the database in the future)
   const hardcodedTeamLeads = [
     { name: "John Doe", image: dummyimg },
