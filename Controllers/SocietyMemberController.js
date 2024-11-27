@@ -22,18 +22,29 @@ exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
 })
 
 exports.GetLeadsoftheSociety = catchAsyncErrors(async (req, res, next) => {
-    const { societyId } = req.params;
-    const { role } = req.body;
+  const { societyId } = req.params;
+  const { role } = req.body;
 
-    // Find leads with the specified role and societyId
-    const leads = await Member.find({ role, societyId });
+  console.log("societyId:", societyId);
+  console.log("role:", role);
 
-    if (!leads || leads.length === 0) {
-        return res.status(404).json({ message: 'Please appoint some leads for the Society' });
-    }
+  // Ensure societyId is treated as ObjectId
+  const leads = await Member.find({
+      role,
+      societyId: mongoose.Types.ObjectId(societyId),
+  });
 
-    res.status(200).json({ success: true, leads });
+  console.log("Leads found:", leads);
+
+  if (!leads || leads.length === 0) {
+      return res
+          .status(404)
+          .json({ message: "Please appoint some leads for the Society" });
+  }
+
+  res.status(200).json({ success: true, leads });
 });
+
 
 exports.updateLeadWithTeamId = catchAsyncErrors(async (req, res, next) => {
   const { memberId } = req.params; 
