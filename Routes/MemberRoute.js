@@ -15,7 +15,7 @@ router
 
   router
   .route("/getLeads/:societId")
-  .post(isAuthenticatedUser("admin"), GetLeadsoftheSociety);
+  .get(isAuthenticatedUser("admin"), GetLeadsoftheSociety);
 
   
 module.exports = router;
