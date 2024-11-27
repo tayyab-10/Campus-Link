@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
 const ErrorHandler = require("../utiles/Errorhandler");
 const Member=require("../Model/SocietyMember")
+const mongoose = require("mongoose");
 
 
 exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
