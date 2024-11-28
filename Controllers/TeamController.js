@@ -44,7 +44,7 @@ exports.getAllTeams = catchAsyncErrors(async (req, res, next) => {
   const { societyId } = req.params;
   if (!societyId)
     return next(new ErrorHandler("Please provide society Id", 400));
-  const teams = await Team.find({ societyId });
+  const teams = await Team.find({ societyId }).populate("teamId");
   res.status(200).json({
     success: true,
     teams,
