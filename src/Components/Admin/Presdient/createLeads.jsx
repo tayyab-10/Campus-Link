@@ -8,7 +8,6 @@ import {
   getUserSocieties,
 } from "../../../Actions/societyactions";
 import {
-  GetLeadsofSociety,
   updateLeadWithTeamId,
   updateMemberRole,
 } from "../../../Actions/MemberAction";

@@ -89,9 +89,17 @@ function App() {
           <Route path="/:name/:role/MyProfile/assignTask" element={<TeamMemberTasks />} />
         </Route>
 
+        <Route element={<ProtectedRoute />}>
+          <Route path="/:name/:role/MyProfile/InductionReponses/assignTask" element={<TeamMemberTasks />} />
+        </Route>
+
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile/InductionReponses' element={<ApproveRequest/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/MyProfile/assignTask/InductionReponses' element={<ApproveRequest/>}/>
         </Route>
       </Routes>
     </Router>

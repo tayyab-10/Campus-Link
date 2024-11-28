@@ -152,7 +152,7 @@ export const getUserSocieties=(userId)=>async (dispatch)=>{
   }
 }
 
-export const getSocietyMembers=(societyId,role=null)=>async (dispatch)=>{
+export const getSocietyMembers=(societyId,role)=>async (dispatch)=>{
   try {
     dispatch({ type:  GET_SOCIETY_MEMBER_REQUEST});
 

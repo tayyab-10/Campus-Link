@@ -20,7 +20,6 @@ export default function UserOptions() {
   const options = [
     { icon: <Create />, name: 'Approve Request',func: approveReq},
     { icon: <EventAvailable />, name: 'Assign Tasks',func: AssinTasks},
-    { icon: <Announcement />, name: 'Create Induction Form',func: CreateInductionForm },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
   ];
@@ -36,9 +35,6 @@ export default function UserOptions() {
   }
   function AssinTasks(){
     navigate("assignTask")
-  }
-  function CreateInductionForm(){
-    navigate("createInductionForm")
   }
 
 

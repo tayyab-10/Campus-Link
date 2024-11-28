@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import img from "../../Assets/Images/ProfilePic.jpg";
 import dummyimg from "../../Assets/Images/Profile.jpg";
 // import FormComponent from "./FormComponent";
 import { useNavigate } from "react-router-dom";
@@ -99,13 +98,13 @@ const SocietyCard = ({ society,formId,fetchedleads}) => {
         {/* Right Section: Founder */}
         <div className="w-full md:w-1/3 flex flex-col items-center mt-4 md:mt-0">
           <img
-            src={img}
+            src={society.founder?.avatar?.url}
             alt={society.founder?.name}
             className="rounded-full sm:rounded-md mb-2 border-2 border-white w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32"
           
           />
          <p className="text-white font-semibold text-sm md:text-base">
-            Muhammad Tayyab
+         {society.founder?.name}
           </p>
           <p className="italic text-gray-300 text-xs md:text-sm text-center">
             {`Lead of ${society.name}`}

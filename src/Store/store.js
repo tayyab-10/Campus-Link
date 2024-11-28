@@ -7,7 +7,7 @@ import { GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_
 import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
 import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberReducer";
 import { AddMemberTeamReducer, GetmemberofteamReducer, teamReducer } from "../Reducers/TeamReducers";
-import { CreateTaskReducer, GetUserTaskReducer } from "../Reducers/TaskReducer";
+import { CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer } from "../Reducers/TaskReducer";
 
 // Combine all your reducers
 const reducer = combineReducers({
@@ -33,7 +33,8 @@ const reducer = combineReducers({
     TeamMember:AddMemberTeamReducer,
     TaskReducer:CreateTaskReducer,
     getTeamMembers:GetmemberofteamReducer,
-    GetUserTask:GetUserTaskReducer
+    GetUserTask:GetUserTaskReducer,
+    GetTeamTasks:GetTeamTaskReducer
 
 });
 

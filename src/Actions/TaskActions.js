@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS } from "../Constants/TaskConstant";
+import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS } from "../Constants/TaskConstant";
 import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 
@@ -63,6 +63,38 @@ export const GetUserTasks = (userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_USER_TASKS_FAIL,
+      payload: 
+        error.response && error.response.data 
+          ? error.response.data.error // Handle specific error messages from backend
+          : error.message, // Fallback to a generic error message
+    });
+  }
+};
+
+
+
+export const GetTeamTasks = (teamId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_TEAM_TASKS_REQUEST });
+  
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${backendUrl}/api/tasks/getTasks/${teamId}`,
+      config
+    );
+
+    dispatch({
+      type: GET_TEAM_TASKS_SUCCESS,
+      payload: data.teamTasks,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_TEAM_TASKS_FAIL,
       payload: 
         error.response && error.response.data 
           ? error.response.data.error // Handle specific error messages from backend
