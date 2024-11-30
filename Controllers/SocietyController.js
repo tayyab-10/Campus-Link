@@ -95,7 +95,7 @@ exports.getSocietyByUserId = async (req, res) => {
 // UPDATE Society Information
 exports.updateSociety = async (req, res) => {
   try {
-    const societyId = req.params.id;
+    const societyId = req.params;
     let updates = req.body; // Allow partial updates
     updates = {
       ...updates,
