@@ -80,6 +80,29 @@ exports.getUserRegisteredSocietyEvents = async (req, res) => {
     });
   }
 };
+exports.getallSocietyEvents = async (req, res) => {
+  try {
+    const societyId = req.params;
+
+    // Step 1: Find all society IDs where the user is a member
+    const events = await Event.find({ societyId }).select(
+      "userId"
+    );
+  
+    if (!events || events.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No events found for the specific society" });
+    }
+
+    res.status(200).json(events);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching events for user's registered societies",
+      error,
+    });
+  }
+};
 
 // UPDATE an event
 exports.updateEvent = async (req, res) => {
