@@ -49,33 +49,23 @@ exports.getEventsForSociety = async (req, res) => {
 // GET events for societies in which the user is registered
 exports.getUserRegisteredSocietyEvents = async (req, res) => {
   try {
-    const userId = req.params.userId;
-
-    // Step 1: Find all society IDs where the user is a member
-    const memberships = await SocietyMember.find({ userId }).select(
-      "societyId"
-    );
-    const societyIds = memberships.map((membership) => membership.societyId);
-
-    if (!societyIds || societyIds.length === 0) {
-      return res
-        .status(404)
-        .json({ message: "User is not registered in any societies" });
-    }
-
-    // Step 2: Find events for those societies
-    const events = await Event.find({ societyId: { $in: societyIds } });
+    const { userId } = req.params;
+    const events = await Event.find({
+      "attendees.userId": userId,
+    })
+      .populate("societyId", "name")
+      .populate("attendees.userId", "name email");
 
     if (!events || events.length === 0) {
       return res
         .status(404)
-        .json({ message: "No events found for user's registered societies" });
+        .json({ message: "No events are registered by the user" });
     }
 
     res.status(200).json(events);
   } catch (error) {
     res.status(500).json({
-      message: "Error fetching events for user's registered societies",
+      message: "Error fetching events for the user",
       error,
     });
   }
