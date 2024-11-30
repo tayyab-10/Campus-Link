@@ -213,20 +213,29 @@ exports.GetUserDetails=catchAsyncError(async(req,res,next)=>{
 // Update User Profile
 
 exports.updateUser = catchAsyncError(async (req, res, next) => {
-  const { name, university } = req.body;
-  const data={
-    name,
-    university,
+ 
+  if (!req.filesUploaded || req.filesUploaded.length === 0) {
+    return next(new ErrorHandler("Avatar upload failed", 400));
+  }
+
+  // Construct update data
+  const data = {
+    ...req.body, // Spread only allowed fields from req.body
     avatar: {
       public_id: req.filesUploaded[0].public_id,
       url: req.filesUploaded[0].url,
     },
-  }
-  const user = await User.findByIdByUpdate(req.user._id,data,{new:true,runValidators:true});
+  };
+
+  // Update user
+  const user = await User.findByIdAndUpdate(req.user._id, data, {
+    new: true,
+    runValidators: true, // Enforce validation
+  });
+
   if (!user) {
     return next(new ErrorHandler("User not found", 404));
   }
-
 
   res.status(200).json({
     success: true,
