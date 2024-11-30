@@ -6,7 +6,7 @@ import ProfileHeader from "../../Reuseable Components/UserProfileHeader";
 import { message } from "antd";
 import EventList from "../../Reuseable Components/EventsList";
 import { clearError } from "../../../Actions/userActions";
-import { getuserRegisteredEvent } from "../../../Actions/EventAction";
+import { getAllSocietyEvents, getuserRegisteredEvent } from "../../../Actions/EventAction";
 import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { getSocietyMembers } from "../../../Actions/societyactions";
@@ -19,21 +19,17 @@ const AdminProfile = () => {
   const {filteredMembers: Leads } = useSelector(
     (state) => state.GetSocietyMembers
   );
+  
   useEffect(() => {
     if (error) {
       message["error"](error);
       dispatch(clearError());
     }
-    if (user) {
-      dispatch(getuserRegisteredEvent(user._id));
-    }
-  }, [dispatch, user,error]);
-
-  useEffect(() => {
     if (societies && societies.length > 0) {
       const societyId = societies[0]?.societyId._id;
       if (societyId) {
         dispatch(getSocietyMembers(societyId, "lead"));
+        dispatch(getAllSocietyEvents(societyId));
       } else {
         message.warning("Society ID is not available.");
       }
@@ -58,8 +54,12 @@ const AdminProfile = () => {
              <ul className="space-y-3 list-none">
                 {Leads && Leads.map((member, index) => (
                   <li key={index} className="border bg-white rounded-lg pl-4 mt-2 py-2 hover:translate-x-1 transition-transform duration-200 hover:bg-gray-300 hover:shadow-lg">
-                    {member.userId.name} - {member.role}
+                   <span className="font-medium">{member.userId.name}</span> - {member.role} of{" "}
+                    <span className="text-blue-500 font-semibold">
+                        {member.teamId?.name}
+                      </span>
                   </li>
+                  
                 ))}
               </ul>
             </div>

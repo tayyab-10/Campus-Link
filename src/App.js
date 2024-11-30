@@ -25,6 +25,7 @@ import LandingPage from "./Components/Layout/Home";
 import LeadDashboard from "./Components/Admin/Leads/LeadDashboard";
 import CreateTeam from "./Components/Admin/Presdient/createTeams";
 import TeamMemberTasks from "./Components/Admin/Leads/AssignTask";
+import AdminSettings from "./Components/Admin/Presdient/Settings";
 function App() {
   return (
 
@@ -74,7 +75,7 @@ function App() {
 
 
         <Route element={<ProtectedRoute />}>
-        <Route path='/:name/:role/AdminSettings' element={<AdminDashboard/>}/>
+        <Route path='/:name/:role/AdminSettings' element={<AdminSettings/>}/>
         </Route>
 
         <Route element={<ProtectedRoute />}>

@@ -6,16 +6,34 @@ import DashboardWrapper from '../../ReusableDashboard/ReusableDashboard';
 import ChartComponent from '../../ChartComponent/ChartComponent';
 import StatBox from '../../StatBox/StatBox';
 import Loader from '../../Loader/Loader';
+import { getSocietyMembers } from '../../../Actions/societyactions';
+import { message } from 'antd';
 
 const AdminDashboard = () => {
-
+   const dispatch=useDispatch()
   const { events,loading} = useSelector((state) => state.getuserEvents);
-  const upcomingEvents = events ? events.length : 0;
+  const {members,filteredMembers: Leads } = useSelector(
+    (state) => state.GetSocietyMembers
+  );
+  const { error,societies } = useSelector((state) => state.GetSocieties);
+  const now = new Date();
 
-  // Dummy data for visualization
-  const tasksCompleted = 20;
-  
+  const upcomingEvents = events?.filter(event => {
+    const eventDate = new Date(event.dateOfEvent || event.date);
+    return eventDate >= now; 
+  }).length;
 
+  useEffect(() => {
+    if (societies && societies.length > 0) {
+      const societyId = societies[0]?.societyId._id;
+      if (societyId) {
+        dispatch(getSocietyMembers(societyId));
+        dispatch(getSocietyMembers(societyId,"lead"));
+      } else {
+        message.warning("Society ID is not available.");
+      }
+    }
+  }, [dispatch, societies]);
   const tasksByMonth = [
     { name: 'Jan', count: 5 },
     { name: 'Feb', count: 3 },
@@ -37,8 +55,8 @@ const AdminDashboard = () => {
 
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatBox title="Total Members" desc="100" />
-      <StatBox title="Total No of Leads" desc='4' />
+      <StatBox title="Total Members" desc={members.length} />
+      <StatBox title="Total No of Leads" desc={Leads.length} />
       {/* <StatBox title="Pending Tasks" desc={pendingTasks} /> */}
       <StatBox title="Upcoming Events" desc={upcomingEvents} />
     </div>

@@ -42,12 +42,7 @@ const UserProfile = () => {
       dispatch(GetUserTasks(user._id))
     }
   }, [dispatch, user, error]);
-  //  console.log("The tasks of the user is",userTasks)
-  // const doneTasks = [
-  //   "Finalize guest speaker for seminar",
-  //   "Reserve conference room",
-  //   "Send out invitations",
-  // ];
+
 
   const TopBar = () => (
     <ProfileHeader
@@ -82,8 +77,12 @@ const UserProfile = () => {
       {events && events.length > 0 ? (
         <EventList events={events} societies={societies} />
       ) : (
-        <p>No events available.</p>
+        <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+  <span className="material-icons text-gray-400">event_busy</span>
+  <span>No upcoming events available.</span>
+</p>
       )}
+      {/* <button classname="">Register</button> */}
     </div>
   );
 

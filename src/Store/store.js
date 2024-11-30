@@ -2,7 +2,7 @@ import { legacy_createStore as createStore, combineReducers, applyMiddleware, co
 import {thunk} from "redux-thunk"; // Corrected import
 import { forgotPasswordReducer, UpdateProfileReducer, userReducer } from "../Reducers/userReducer";
 import { formreducer, GetformReducer } from "../Reducers/FormReducers";
-import { AddMemberToSociety, createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyMembers, SocietyReducer } from "../Reducers/SocietyReducer";
+import { AddMemberToSociety, createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyMembers, SocietyReducer, updateSocietyReducer } from "../Reducers/SocietyReducer";
 import { GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_user_response } from "../Reducers/ResponseReducer";
 import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
 import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberReducer";
@@ -34,7 +34,8 @@ const reducer = combineReducers({
     TaskReducer:CreateTaskReducer,
     getTeamMembers:GetmemberofteamReducer,
     GetUserTask:GetUserTaskReducer,
-    GetTeamTasks:GetTeamTaskReducer
+    GetTeamTasks:GetTeamTaskReducer,
+    updateSocietyReducer:updateSocietyReducer
 
 });
 

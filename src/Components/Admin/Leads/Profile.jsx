@@ -6,7 +6,7 @@ import ProfileHeader from "../../Reuseable Components/UserProfileHeader";
 import { message } from "antd";
 import EventList from "../../Reuseable Components/EventsList";
 import { clearError } from "../../../Actions/userActions";
-import { getuserRegisteredEvent } from "../../../Actions/EventAction";
+import { getAllSocietyEvents, getuserRegisteredEvent } from "../../../Actions/EventAction";
 import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
@@ -18,15 +18,6 @@ const AdminProfile = () => {
   const { events } = useSelector((state) => state.getuserEvents);
   const { team } = useSelector((state) => state.getTeamMembers)
 
-  useEffect(() => {
-    if (error) {
-      message["error"](error);
-      dispatch(clearError());
-    }
-    if (user) {
-      dispatch(getuserRegisteredEvent(user._id));
-    }
-  }, [dispatch, user,error]);
 
   useEffect(() => {
     if (error) {
@@ -36,24 +27,12 @@ const AdminProfile = () => {
     
       if(societies && societies.length > 0){
         const teamId=societies[0]?.teamId?._id
+        const societyId=societies[0]?.societyId?._id
         dispatch(GetMembersOfTeam(teamId));
+        dispatch(getAllSocietyEvents(societyId))
     }
   }, [dispatch, user,error]);
   
-
-  // const topMembers = [
-  //   { name: "Abdul Barr", role: "General Member" },
-  //   { name: "Tayyab", role: "Campus Lead" },
-  //   { name: "Salman", role: "Vice President" },
-  // ];
-
-
-  // const pastEvents = [
-  //   { title: "Data Science Seminar", attendance: 400, date: "24/11/2024" },
-  //   { title: "Generative AI Bootcamp", attendance: 300, date: "25/11/2024" },
-  //   { title: "Annual Meetup", attendance: 200, date: "12/12/2024" },
-  // ];
-
   const TopBar = () => (
     <ProfileHeader
       name={user.name}

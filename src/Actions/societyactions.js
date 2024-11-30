@@ -7,6 +7,9 @@ import {
   CREATE_SOCIETY_FAIL,
   CREATE_SOCIETY_REQUEST,
   CREATE_SOCIETY_SUCCESS,
+  DELETE_SOCIETY_MEMBER_FAIL,
+  DELETE_SOCIETY_MEMBER_REQUEST,
+  DELETE_SOCIETY_MEMBER_SUCCESS,
   GET_SINGLE_SOCIETY_FAIL,
   GET_SINGLE_SOCIETY_REQUEST,
   GET_SINGLE_SOCIETY_SUCCESS,
@@ -19,6 +22,9 @@ import {
   GET_USER_SOCIETY_FAIL,
   GET_USER_SOCIETY_REQUEST,
   GET_USER_SOCIETY_SUCCESS,
+  UPDATE_SOCIETY_FAIL,
+  UPDATE_SOCIETY_REQUEST,
+  UPDATE_SOCIETY_SUCCESS,
 } from "../Constants/SocietyConstants";
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
@@ -59,6 +65,38 @@ export const createSociety = (formdata) => async (dispatch) => {
   }
 };
 
+export const updateSociety = (societyId,formdata) => async (dispatch) => {
+  try {
+    dispatch({ type: UPDATE_SOCIETY_REQUEST });
+
+    const config = {
+      headers: {  "Content-Type": "multipart/form-data" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.patch(
+      `${backendUrl}/api/societies/updateSociety/${societyId}`,
+      formdata,
+       config
+    );
+
+    dispatch({
+      type: UPDATE_SOCIETY_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: UPDATE_SOCIETY_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message,
+    });
+  }
+};
+
+
 export const getSocieties = (universityName) => async (dispatch) => {
   try {
     dispatch({ type: GET_SOCIETY_REQUEST });
@@ -82,6 +120,37 @@ export const getSocieties = (universityName) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_SOCIETY_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message, // Fallback to error message if response is undefined
+    });
+  }
+};
+
+
+export const DeleteMemberFromSociety = (societyId,memberId) => async (dispatch) => {
+  try {
+    dispatch({ type: DELETE_SOCIETY_MEMBER_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.delete(
+      `${backendUrl}/api/societies/removeMemberFromSociety/${societyId}/${memberId}`,
+      config
+    );
+
+    dispatch({
+      type: DELETE_SOCIETY_MEMBER_SUCCESS,
+      payload: data
+    });
+  } catch (error) {
+    dispatch({
+      type: DELETE_SOCIETY_MEMBER_FAIL,
       payload:
         error.response && error.response.data
           ? error.response.data.error

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS } from "../Constants/EventConstants";
+import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
@@ -38,6 +38,36 @@ export const createEvent = (societyId, formData) => async (dispatch) => {
     });
   }
 };
+export const updateEvent = (eventId, formData) => async (dispatch) => {
+  try {
+    dispatch({ type: UPDATE_EVENT_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.patch(
+      `${backendUrl}/api/events/updateEvent/${eventId}`,
+      formData, 
+      config
+    );
+
+    dispatch({
+      type: UPDATE_EVENT_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: UPDATE_EVENT_FAIL,
+      payload: 
+        error.response && error.response.data 
+          ? error.response.data.error // Handle specific error messages from backend
+          : error.message, // Fallback to a generic error message
+    });
+  }
+};
 
 
 export const getuserRegisteredEvent = (userId) => async (dispatch) => {
@@ -69,3 +99,34 @@ export const getuserRegisteredEvent = (userId) => async (dispatch) => {
       });
     }
   };
+
+  
+export const getAllSocietyEvents = (societyId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_ALL_SOCIETY_EVENT_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.post(
+      `${backendUrl}/api/events/getEventsForSociety/${societyId}`,
+       config
+    );
+
+    dispatch({
+      type: GET_ALL_SOCIETY_EVENT_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_ALL_SOCIETY_EVENT_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message,
+    });
+  }
+};

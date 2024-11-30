@@ -5,9 +5,8 @@ import { FiCheckCircle, FiClock, FiTrash2 } from "react-icons/fi"; // Importing 
 
 const TaskList = ({ title, tasks }) => {
   const dispatch = useDispatch();
-
+  
   const handleStatusChange = (taskId, newStatus) => {
-    console.log("THe status is ",newStatus)
     dispatch(updateTaskStatus(taskId, newStatus)); // Dispatching action for status update
   };
 
@@ -30,8 +29,8 @@ const TaskList = ({ title, tasks }) => {
     <div className="flex-1 bg-gray-100 rounded-lg p-6 shadow-lg">
       <h4 className="text-lg font-medium mb-4 text-gray-400">{title}</h4>
       <ul className="space-y-4">
-        {tasks.userTasks && tasks.userTasks.length > 0 ? (
-          tasks.userTasks.map((task) => (
+        {tasks && tasks.length > 0 ? (
+          tasks.map((task) => (
             <li
               key={task._id}
               className="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out"

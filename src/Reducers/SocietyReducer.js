@@ -1,4 +1,4 @@
-import { ADD_SOCIETY_MEMBER_FAIL, ADD_SOCIETY_MEMBER_REQUEST, ADD_SOCIETY_MEMBER_SUCCESS, CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_MEMBER_FAIL, GET_SOCIETY_MEMBER_REQUEST, GET_SOCIETY_MEMBER_SUCCESS, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS, GET_USER_SOCIETY_FAIL, GET_USER_SOCIETY_REQUEST, GET_USER_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
+import { ADD_SOCIETY_MEMBER_FAIL, ADD_SOCIETY_MEMBER_REQUEST, ADD_SOCIETY_MEMBER_SUCCESS, CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_MEMBER_FAIL, GET_SOCIETY_MEMBER_REQUEST, GET_SOCIETY_MEMBER_SUCCESS, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS, GET_USER_SOCIETY_FAIL, GET_USER_SOCIETY_REQUEST, GET_USER_SOCIETY_SUCCESS, UPDATE_SOCIETY_FAIL, UPDATE_SOCIETY_REQUEST, UPDATE_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
 
 // Initial states for each reducer
 const initialSocietyState = {
@@ -17,6 +17,7 @@ const initialSocietyState = {
     loading: false,
     isAuthenticated: false,
     error: null,
+    updatedSociety:{}
   };
   
   const initialMemberState = {
@@ -128,6 +129,34 @@ const initialSocietyState = {
     }
   };
 
+  export const updateSocietyReducer = (state = initialCreateSocietyState, action) => {
+    switch (action.type) {
+      case UPDATE_SOCIETY_REQUEST:
+        return {
+          ...state,
+          loading: true,
+        };
+      case UPDATE_SOCIETY_SUCCESS:
+        return {
+          ...state,
+          loading: false,
+          updatedSociety:action.payload
+        };
+      case UPDATE_SOCIETY_FAIL:
+        return {
+          ...state,
+          loading: false,
+          error: action.payload,
+        };
+      case CLEAR_ERRORS:
+        return {
+          ...state,
+          error: null,
+        };
+      default:
+        return state;
+    }
+  };
    // Reducer for MEmbers
    export const SocietyMembers = (state = initialGetMemberState, action) => {
     switch (action.type) {

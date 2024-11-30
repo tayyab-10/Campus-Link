@@ -58,7 +58,7 @@ export const GetUserTasks = (userId) => async (dispatch) => {
 
     dispatch({
       type: GET_USER_TASKS_SUCCESS,
-      payload: data,
+      payload: data.userTasks,
     });
   } catch (error) {
     dispatch({

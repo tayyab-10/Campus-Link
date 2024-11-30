@@ -9,7 +9,6 @@ import { getuserRegisteredEvent } from "../../Actions/EventAction";
 import Loader from "../Loader/Loader";
 import { message } from "antd";
 import { GetUserTasks } from "../../Actions/TaskActions";
-import TaskList from "../Reuseable Components/TaskList";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
@@ -45,12 +44,12 @@ const Dashboard = () => {
 
   // Update task counts whenever `userTasks` changes
   useEffect(() => {
-    if (Array.isArray(userTasks)) {
+    if (userTasks) {
       const completed = userTasks.filter((task) => task.status === "completed").length;
       const pending = userTasks.filter(
         (task) => task.status === "pending" || task.status === "in progress"
       ).length;
-      console.log("The completed tasks are",completed)
+    
       setTasksCompleted(completed);
       setPendingTasks(pending);
     } else {
@@ -61,18 +60,38 @@ const Dashboard = () => {
     }
   }, [userTasks]);
 
-  const tasksByMonth = [
-    { name: "Jan", count: 5 },
-    { name: "Feb", count: 3 },
-    { name: "Mar", count: 4 },
-    { name: "Apr", count: 7 },
+  const months = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
-
-  const tasksBySociety = [
-    { name: "Society A", count: 8 },
-    { name: "Society B", count: 6 },
-    { name: "Society C", count: 10 },
-  ];
+  
+  const tasksByMonth = Array(12).fill(0); // Initialize array for 12 months
+  
+  userTasks
+    .filter((task) => task.status === "completed") // Filter completed tasks
+    .forEach((task) => {
+      const completionDate = new Date(task.updatedAt);
+      const monthIndex = completionDate.getMonth(); // 0-11 for months
+      tasksByMonth[monthIndex]++; // Increment task count for the month
+    });
+  
+  const chartData = months.map((month, index) => ({
+    name: month,
+    count: tasksByMonth[index],
+  }));
+  
+  const tasksPerSociety = societies.map((society) => {
+    // Filter tasks related to this society
+    const societyTasks = userTasks.filter(
+      (task) => task.teamId === society.teamId._id && task.status === "completed"
+    );
+    console.log("The tasks lengtrh is",societyTasks.length)
+    return {
+      name: society.societyId.name, // Society name
+      count: societyTasks.length, // Count of completed tasks
+    };
+  });
+  
 
   const eventsBySociety = [
     { name: "Society A", count: 4 },
@@ -95,14 +114,15 @@ const Dashboard = () => {
         Total Tasks Completed per Month
       </h2>
       <ChartComponent
-        id="lineChart"
-        type="line"
-        labels={tasksByMonth.map((month) => month.name)}
-        data={tasksByMonth.map((month) => month.count)}
-        label="Tasks Completed"
-        backgroundColors="rgba(59, 130, 246, 0.1)"
-        fill={true}
-      />
+  id="lineChart"
+  type="line"
+  labels={chartData.map((data) => data.name)} // Month names
+  data={chartData.map((data) => data.count)} // Task counts
+  label="Tasks Completed"
+  backgroundColors="rgba(59, 130, 246, 0.1)"
+  fill={true}
+/>
+
     </div>
   );
 
@@ -113,13 +133,13 @@ const Dashboard = () => {
           Tasks Completed per Society
         </h2>
         <ChartComponent
-          id="barChart"
-          type="bar"
-          labels={tasksBySociety.map((society) => society.name)}
-          data={tasksBySociety.map((society) => society.count)}
-          label="Tasks Completed"
-          backgroundColors="#60a5fa"
-        />
+  id="barChart"
+  type="bar"
+  labels={tasksPerSociety.map((society) => society.name)}
+  data={tasksPerSociety.map((society) => society.count)}
+  label="Tasks Completed"
+  backgroundColors="#60a5fa"
+/>
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6 h-96">
