@@ -186,7 +186,6 @@ exports.getUpcomingEvents = catchAsyncErrors(async (req, res) => {
   const userId = req.user.id;
   const member = await SocietyMember.find({ userId });
   const societyIds = member.map((m) => m.societyId);
-  // And User is not already registered for the event
   const events = await Event.find({
     societyId: { $in: societyIds },
     attendees: { $nin: [{ userId }] },
