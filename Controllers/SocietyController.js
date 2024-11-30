@@ -221,8 +221,8 @@ exports.getMembersOfSociety = async (req, res) => {
 // REMOVE a member from society
 exports.removeMemberFromSociety = async (req, res) => {
   try {
-    const societyId = req.params.societyId;
-    const memberId = req.params.memberId;
+    const societyId = req.params;
+    const memberId = req.params;
 
     const member = await SocietyMember.findOneAndDelete({
       societyId,
