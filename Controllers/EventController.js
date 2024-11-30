@@ -178,3 +178,26 @@ exports.getAllFeedback = catchAsyncErrors(async (req, res) => {
     feedback: event.feedback,
   });
 });
+
+// Get Upcoming Events For The Societies User Is Member Of
+
+exports.getUpcomingEvents = catchAsyncErrors(async (req, res) => {
+  const userId = req.user.id;
+  const member = await SocietyMember.find({ userId });
+  const societyIds = member.map((m) => m.societyId);
+  // And User is not already registered for the event
+  const events = await Event.find({
+    societyId: { $in: societyIds },
+    attendees: { $nin: [{ userId }] },
+    date: { $gte: new Date() },
+  }).populate("societyId").populate("attendees.userId");
+  console.log(events);
+  if (!events || events.length === 0)
+    return res
+      .status(404)
+      .json({ message: "No upcoming events found for the user" });
+  res.status(200).json({
+    success: true,
+    events,
+  });
+});
