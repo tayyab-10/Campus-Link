@@ -75,9 +75,7 @@ exports.getallSocietyEvents = async (req, res) => {
     const societyId = req.params;
 
     // Step 1: Find all society IDs where the user is a member
-    const events = await Event.find({ societyId }).select(
-      "userId"
-    );
+    const events = await Event.find({ societyId })
   
     if (!events || events.length === 0) {
       return res
