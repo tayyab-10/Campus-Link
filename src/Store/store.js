@@ -2,10 +2,12 @@ import { legacy_createStore as createStore, combineReducers, applyMiddleware, co
 import {thunk} from "redux-thunk"; // Corrected import
 import { forgotPasswordReducer, UpdateProfileReducer, userReducer } from "../Reducers/userReducer";
 import { formreducer, GetformReducer } from "../Reducers/FormReducers";
-import { createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyReducer } from "../Reducers/SocietyReducer";
-import { ResponseReducer } from "../Reducers/ResponseReducer";
+import { AddMemberToSociety, createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyMembers, SocietyReducer, updateSocietyReducer } from "../Reducers/SocietyReducer";
+import { GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_user_response } from "../Reducers/ResponseReducer";
 import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
-import { ChannelReducer, GetChannelReducer } from "../Reducers/ChannelReducers";
+import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberReducer";
+import { AddMemberTeamReducer, GetmemberofteamReducer, teamReducer } from "../Reducers/TeamReducers";
+import { CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer } from "../Reducers/TaskReducer";
 
 // Combine all your reducers
 const reducer = combineReducers({
@@ -17,11 +19,23 @@ const reducer = combineReducers({
     UserResponse:ResponseReducer,
     SingleSocietyReducer:singleSocietyReducer,
     CreateSociety:createSocietyReducer,
-    createEvent:EventReducer,
+    SocietyEvents:EventReducer,
     getuserEvents:GetUserEventReducer,
     UpdateUserProfile:UpdateProfileReducer,
-    getChannels:GetChannelReducer,
-    createChannel:ChannelReducer
+    GetSocietyMembers:SocietyMembers,
+    GetSocietyLeads:GetSocietyleadsReducer,
+    GetUserReponses:GetResponseReducer,
+    GetSingleSocietyUserResponses:GetSingleSocietyResponses,
+    AddMembertoSociety:AddMemberToSociety,
+    UpdateUserResponseStatus:Update_user_response,
+    UpdateLeadReducer:updateLeadReducer,
+    CreateTeams:teamReducer,
+    TeamMember:AddMemberTeamReducer,
+    TaskReducer:CreateTaskReducer,
+    getTeamMembers:GetmemberofteamReducer,
+    GetUserTask:GetUserTaskReducer,
+    GetTeamTasks:GetTeamTaskReducer,
+    updateSocietyReducer:updateSocietyReducer
 
 });
 

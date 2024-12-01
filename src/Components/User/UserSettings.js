@@ -73,10 +73,10 @@ const [confirmPassword, setConfirmPassword] = useState("");
   
     if (isUpdated) {
       message.success("Profile Updated Successfully");
-      dispatch(LoadUser()); // Load user only once after an update
+      dispatch(LoadUser()); 
       setPassword("");
       setConfirmPassword(""); // Clear confirm password field
-      navigate("/user/Profile")
+      navigate("/:name/:role/Profile")
       dispatch({ type: UPDATE_PASSWORD_RESET });
     }
   }, [dispatch, error, user, isUpdated, name, email]);

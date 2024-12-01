@@ -5,10 +5,12 @@ import { HomeRounded, MessageOutlined } from "@material-ui/icons";
 import { FeedOutlined } from "@mui/icons-material";
 import ArrowForwardIosIcon from "@material-ui/icons/ArrowForwardIos";
 import ArrowBackIosIcon from "@material-ui/icons/ArrowBackIos";
+import { useSelector } from "react-redux";
 
 const Sidebar = () => {
   const location = useLocation(); 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const {user}=useSelector((state)=>state.User)
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
@@ -20,7 +22,7 @@ const Sidebar = () => {
       ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"} sm:translate-x-0`}
       >
       <Link
-        to="/leads/Profile"
+        to={`/${user.name}/lead/MyProfile`}
         className={`no-underline text-base font-light p-8 flex flex-col items-center ${
           location.pathname === "/user/Profile" ? "bg-blue-100" : "text-[rgba(0,0,0,0.493)] hover:text-black"
         } transition-all duration-500 hover:scale-110`}
@@ -30,7 +32,7 @@ const Sidebar = () => {
       </Link>
 
       <Link
-        to="/leads/dashboard"
+        to={`/${user.name}/lead/LeadDashboard`}
         className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
       >
         <DashboardIcon className="mb-2" />
@@ -38,7 +40,7 @@ const Sidebar = () => {
       </Link>
 
       <Link
-        to="/admin/orders"
+        to={`/${user.name}/lead/Chats`}
         className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
       >
         <MessageOutlined className="mb-2" />
@@ -47,7 +49,7 @@ const Sidebar = () => {
 
       <div className="mt-auto">
         <Link
-          to="/leads/settings"
+          to={`/${user.name}/lead/Settings`}
           className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
         >
           <span className="mb-2">⚙️</span>

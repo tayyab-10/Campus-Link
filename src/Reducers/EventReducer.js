@@ -1,9 +1,10 @@
-import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS } from "../Constants/EventConstants";
+import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 const initialState = {
     error: null,
     loading: false,
     newEvent:{},
+    updatedEvent:{}
 }
 
 const userinitialState = {
@@ -51,10 +52,47 @@ export const EventReducer=(state=initialState,action)=>{
     }
 }
 
+export const UpdateEventReducer=(state=initialState,action)=>{
+    switch (action.type) {
+        case UPDATE_EVENT_REQUEST:
+          
+            return {
+                ...state,
+                loading: true,
+            };
+        case UPDATE_EVENT_SUCCESS:
+            return{
+                ...state,
+                loading:false,
+                updatedEvent: action.payload
+            }
+        
+     
+
+        case UPDATE_EVENT_FAIL:
+           
+            return {
+                ...state,
+                loading: false,
+                error: action.payload,
+              };
+            
+        case CLEAR_ERRORS:
+              return {
+                 ...state,
+                  error: null,
+              };      
+        default:
+            return state;
+    }
+}
+
+
 export const GetUserEventReducer=(state=userinitialState,action)=>{
     switch (action.type) {
      
             case GET_EVENT_REQUEST:
+                case GET_ALL_SOCIETY_EVENT_REQUEST:
             return {
                 ...state,
                 loading: true,
@@ -62,6 +100,7 @@ export const GetUserEventReducer=(state=userinitialState,action)=>{
    
         
         case GET_EVENT_SUCCESS:
+            case GET_ALL_SOCIETY_EVENT_SUCCESS:
             return{
               ...state,
               loading:false,
@@ -69,6 +108,7 @@ export const GetUserEventReducer=(state=userinitialState,action)=>{
             }
 
             case GET_EVENT_FAIL:
+                case GET_ALL_SOCIETY_EVENT_FAIL:
             return {
                 ...state,
                 loading: false,

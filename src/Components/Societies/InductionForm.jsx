@@ -95,6 +95,7 @@ const InductionForm = () => {
       socialLinks: socialLinksArray, // new social links go here
       description,
       fields, // all dynamic form fields go here
+      sessionOptions
     };
 
     const response = await dispatch(createForm(formData));
