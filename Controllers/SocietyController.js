@@ -222,25 +222,29 @@ exports.getMembersOfSociety = async (req, res) => {
 // REMOVE a member from society
 exports.removeMemberFromSociety = async (req, res) => {
   try {
-    const societyId = req.params.societyId;
-    const memberId = req.params.memberId;
+   
+    const { societyId, memberId } = req.params;
 
     const member = await SocietyMember.findOneAndDelete({
       societyId,
-      userId: memberId,
+      userId: memberId, 
     });
 
     if (!member) {
       return res.status(404).json({ message: "Member not found" });
     }
 
-    res
-      .status(200)
-      .json({ message: "Member removed from society successfully" });
+    res.status(200).json({
+      message: "Member removed from society successfully",
+    });
   } catch (error) {
-    res.status(500).json({ message: "Error removing member", error });
+    res.status(500).json({
+      message: "Error removing member",
+      error,
+    });
   }
 };
+
 
 // GET socties of a user
 exports.getSocietiesOfUser = async (req, res) => {
