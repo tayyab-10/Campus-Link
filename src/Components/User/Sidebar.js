@@ -46,6 +46,13 @@ const Sidebar = () => {
         <MessageOutlined className="mb-2" />
         <p>Societies</p>
       </Link>
+      <Link
+        to={`/${user.name}/user/chats`}
+        className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
+      >
+        <MessageOutlined className="mb-2" />
+        <p>Chats</p>
+      </Link>
 
       <div className="mt-auto">
         <Link

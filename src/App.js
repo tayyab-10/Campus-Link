@@ -26,6 +26,7 @@ import LeadDashboard from "./Components/Admin/Leads/LeadDashboard";
 import CreateTeam from "./Components/Admin/Presdient/createTeams";
 import TeamMemberTasks from "./Components/Admin/Leads/AssignTask";
 import AdminSettings from "./Components/Admin/Presdient/Settings";
+import Chatroom from "./Components/Chat/Chat";
 function App() {
   return (
 
@@ -38,8 +39,9 @@ function App() {
         <Route path='/password/reset/:token' element={<ResetPassword />} />
         <Route element={<ProtectedRoute />}>
         <Route path="/:name/:role/Profile" element={<UserProfile/>}/>
-        </Route>
         <Route path='/:name/:role/dashboard' element={<UserDashboard/>} />
+        <Route path='/:name/:role/chats' element={<Chatroom/>} />
+        </Route>
         
         <Route path='/:name/:role/Settings' element={<UserSettings/>}/>
         <Route path='/:name/:role/Societies' element={<LandingPage/>}/>

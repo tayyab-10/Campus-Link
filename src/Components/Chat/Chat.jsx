@@ -191,7 +191,7 @@ const Chatroom = () => {
     if (user) {
       dispatch(getUserSocieties(user._id));
     }
-  }, [dispatch, user, error]);
+  }, [dispatch]);
 
   useEffect(() => {
     if (societies && societies.length > 0) {

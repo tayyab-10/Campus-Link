@@ -3,6 +3,7 @@ import { Avatar } from "antd";
 import React from "react";
 
 const ProfileHeader = ({ name, department, imageSrc,role }) => {
+  const validImageSrc = encodeURIComponent(imageSrc);
   return (
     <div className="flex flex-col sm:flex-row items-center mb-12">
       {imageSrc && (
