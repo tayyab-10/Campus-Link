@@ -26,6 +26,7 @@ const UserProfile = () => {
       dispatch(clearError());
     }
     if (user) {
+      console.log(user)
       dispatch(getUserSocieties(user._id));
     }
   }, [dispatch, user, error]);
@@ -57,9 +58,9 @@ const UserProfile = () => {
 
   const TopBar = () => (
     <ProfileHeader
-      name="Ashhad Mazhar"
+      name={user?.name || "John Doe"}
       department="Department of Computer Science"
-      imageSrc="path/to/your/profile-image.jpg"
+      imageSrc={user?.avatar?.url}
     />
   );
 

@@ -15,6 +15,7 @@ import ResponseSuccess from "./Components/Layout/ResponseSuccess";
 import AdminProfile from "./Components/Admin/Presdient/Proflle";
 import AdminDashboard from "./Components/Admin/Presdient/Dashboard";
 import UserSettings from "./Components/User/UserSettings";
+import Chat from "./Components/Chat/Chat";
 function App() {
   return (
 
@@ -27,6 +28,7 @@ function App() {
         <Route path='/password/reset/:token' element={<ResetPassword />} />
         <Route element={<ProtectedRoute />}>
         <Route path='/user/Profile' element={<UserProfile/>}/>
+        <Route path='/user/chats' element={<Chat/>}/>
         </Route>
         <Route path='/user/dashboard' element={<UserDashboard/>} />
         <Route path='/user/settings' element={<UserSettings/>}/>

@@ -410,7 +410,6 @@ const Dashboard = () => {
       </div>
 
       <div className="flex-1 p-6 space-y-6  min-h-screen">
-        <h1 className="text-3xl font-semibold mb-4">Overview</h1>
 
         <DashboardWrapper
           TopComponent={TopComponent}
