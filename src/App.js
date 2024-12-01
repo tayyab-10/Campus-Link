@@ -40,6 +40,7 @@ function App() {
         <Route path="/:name/:role/Profile" element={<UserProfile/>}/>
         </Route>
         <Route path='/:name/:role/dashboard' element={<UserDashboard/>} />
+        
         <Route path='/:name/:role/Settings' element={<UserSettings/>}/>
         <Route path='/:name/:role/Societies' element={<LandingPage/>}/>
         <Route path='/createSociety' element={<SocietyForm/>} />
