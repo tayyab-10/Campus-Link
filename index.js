@@ -18,8 +18,56 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-app.get("/", (req, res) => {
+const createChannels = async () => {
+  const Channel = require("./Model/ChannelModel");
+  try {
+    const channels = await Channel.find();
+    if (channels.length === 0) {
+      const channel1 = new Channel({
+        societyId: "672a068be3d4740cab8ba073",
+        channelName: "event-annoucements",
+        description: "Channel for all event announcements",
+        members: [],
+        channelType: "annoucements",
+      });
+      const channel2 = new Channel({
+        societyId: "672a068be3d4740cab8ba073",
+        channelName: "task-annoucements",
+        description: "Channel for all task announcements",
+        members: [],
+        channelType: "annoucements",
+      });
+      const channel3 = new Channel({
+        societyId: "672a068be3d4740cab8ba073",
+        channelName: "show-and-tell",
+        description: "General channel for all members",
+        members: [],
+        channelType: "general",
+      });
+      const channel4 = new Channel({
+        societyId: "672a068be3d4740cab8ba073",
+        channelName: "design-and-feedback",
+        description: "General channel for all members",
+        members: [],
+        channelType: "general",
+      });
+     
+      await channel1.save();
+      await channel2.save();
+      await channel3.save();
+      await channel4.save();
+      
+    }
+    console.log("Channels created successfully");
+
+  } catch (error) {
+    console.log("Error creating channels", error);
+  }
+};
+
+app.get("/", async (req, res) => {
   res.send("Hello World");
+  // await createChannels(); 
 });
 // CORS Configuration
 const allowedOrigins = process.env.FRONTEND_URL.split(","); // Split the comma-separated list
@@ -59,6 +107,8 @@ app.use("/api/teams", require("./Routes/TeamRoute"));
 app.use("/api/tasks", require("./Routes/TaskRoute"));
 
 app.use("/api/events", require("./Routes/EventRoute"));
+
+app.use("/api/channels", require("./Routes/ChannelRoute"));
 
 app.use("/api/form", require("./Routes/FormRoute"));
 
