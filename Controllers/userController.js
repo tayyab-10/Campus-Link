@@ -211,12 +211,6 @@ exports.GetUserDetails=catchAsyncError(async(req,res,next)=>{
 });
 
 // Update User Profile
-const bcrypt = require('bcryptjs');
-const ErrorHandler = require("../utils/ErrorHandler");
-const catchAsyncError = require("../middleware/catchAsyncError");
-const User = require("../models/userModel");
-
-// Update User Profile
 exports.updateUser = catchAsyncError(async (req, res, next) => {
   // Construct update data
   const data = { ...req.body }; // Spread allowed fields from req.body
