@@ -211,21 +211,31 @@ exports.GetUserDetails=catchAsyncError(async(req,res,next)=>{
 });
 
 // Update User Profile
+const bcrypt = require('bcryptjs');
+const ErrorHandler = require("../utils/ErrorHandler");
+const catchAsyncError = require("../middleware/catchAsyncError");
+const User = require("../models/userModel");
 
+// Update User Profile
 exports.updateUser = catchAsyncError(async (req, res, next) => {
- 
   if (!req.filesUploaded || req.filesUploaded.length === 0) {
     return next(new ErrorHandler("Avatar upload failed", 400));
   }
 
   // Construct update data
   const data = {
-    ...req.body, // Spread only allowed fields from req.body
+    ...req.body, 
     avatar: {
       public_id: req.filesUploaded[0].public_id,
       url: req.filesUploaded[0].url,
     },
   };
+
+  if (req.body.password) {
+    // Hash the new password
+    const salt = await bcrypt.genSalt(10);
+    data.password = await bcrypt.hash(req.body.password, salt);
+  }
 
   // Update user
   const user = await User.findByIdAndUpdate(req.user._id, data, {
