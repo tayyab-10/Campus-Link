@@ -218,23 +218,22 @@ const User = require("../models/userModel");
 
 // Update User Profile
 exports.updateUser = catchAsyncError(async (req, res, next) => {
-  if (!req.filesUploaded || req.filesUploaded.length === 0) {
-    return next(new ErrorHandler("Avatar upload failed", 400));
-  }
-
   // Construct update data
-  const data = {
-    ...req.body, 
-    avatar: {
-      public_id: req.filesUploaded[0].public_id,
-      url: req.filesUploaded[0].url,
-    },
-  };
+  const data = { ...req.body }; // Spread allowed fields from req.body
 
+  // Handle password update
   if (req.body.password) {
     // Hash the new password
     const salt = await bcrypt.genSalt(10);
     data.password = await bcrypt.hash(req.body.password, salt);
+  }
+
+  // Handle avatar update (if provided)
+  if (req.filesUploaded && req.filesUploaded.length > 0) {
+    data.avatar = {
+      public_id: req.filesUploaded[0].public_id,
+      url: req.filesUploaded[0].url,
+    };
   }
 
   // Update user
