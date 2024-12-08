@@ -6,7 +6,7 @@ import ProfileHeader from "../../Reuseable Components/UserProfileHeader";
 import { message } from "antd";
 import EventList from "../../Reuseable Components/EventsList";
 import { clearError } from "../../../Actions/userActions";
-import { getAllSocietyEvents, getuserRegisteredEvent } from "../../../Actions/EventAction";
+import { getAllSocietyEvents, getuserRegisteredEvent, RegisterEvent } from "../../../Actions/EventAction";
 import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
@@ -17,6 +17,9 @@ const AdminProfile = () => {
   const { user } = useSelector((state) => state.User);
   const { events } = useSelector((state) => state.getuserEvents);
   const { team } = useSelector((state) => state.getTeamMembers)
+  const { events: UserRegisteredEvents } = useSelector(
+    (state) => state.GetuserREgisterEvents
+  );
 
 
   useEffect(() => {
@@ -29,9 +32,25 @@ const AdminProfile = () => {
         const teamId=societies[0]?.teamId?._id
         const societyId=societies[0]?.societyId?._id
         dispatch(GetMembersOfTeam(teamId));
+        dispatch(getuserRegisteredEvent(user._id));
         dispatch(getAllSocietyEvents(societyId))
     }
   }, [dispatch, user,error]);
+
+  const handleRegisterEvent = async (event) => {
+    try {
+      const result = await dispatch(RegisterEvent(event._id));
+      if (result) {
+        message.success("Successfully registered for the event!");
+        dispatch(getuserRegisteredEvent(user._id));
+      } else {
+        message.error(result?.message || "Failed to register for the event.");
+      }
+    } catch (err) {
+      message.error("An error occurred while registering for the event.");
+    }
+  };
+
   
   const TopBar = () => (
     <ProfileHeader
@@ -77,27 +96,90 @@ const AdminProfile = () => {
     <div>
     {/* Upcoming Events Section */}
     <div className="w-full bg-gray-100 rounded-lg p-4 mb-6">
-      <h4 className="text-lg font-medium mb-1 ml-4 text-gray-400">Upcoming Events</h4>
+      <h4 className="text-lg font-medium mb-1 ml-4 text-gray-400">
+        Upcoming Events
+      </h4>
       {upcomingEvents && upcomingEvents.length > 0 ? (
-        <EventList events={upcomingEvents} societies={societies} />
-      ) : (
-       <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
-  <span className="material-icons text-gray-400">event_busy</span>
-  <span>No upcoming events available.</span>
-</p>
+        <div>
+          {upcomingEvents.map((event, index) => (
+            <div
+              key={index}
+            className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+            >
+              {/* Event Card */}
+              <div className="flex-grow">
+                <EventList
+                  events={[event]} // Pass each event as a single-item array
+                  societies={societies}
+                  onEventClick={(e) => console.log("Event clicked:", e)}
+                />
+              </div>
 
+              {/* Register Button or Registered Text */}
+              {UserRegisteredEvents?.some((e) => e._id === event._id) ? (
+                  <span className="px-3 py-1 text-sm font-medium text-green-700 bg-green-100 rounded-full border border-green-500 shadow-md">
+                    ✔ Registered
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => handleRegisterEvent(event)}
+                    className="px-4 py-2 ml-1 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-200 ease-in-out"
+                  >
+                    Register Event
+                  </button>
+                )}
+
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+          <span className="material-icons text-gray-400">event_busy</span>
+          <span>No upcoming events available.</span>
+        </p>
       )}
     </div>
 
-    {/* Past Events Section */}
-    <div className="w-full bg-gray-100 rounded-lg p-4">
-      <h4 className="text-lg font-medium mb-1 ml-4 text-gray-400">Past Events</h4>
-      {pastEvents && pastEvents.length > 0 ? (
-        <EventList events={pastEvents} societies={societies} />
-      ) : (
-        <p>No past events available.</p>
-      )}
+      {/* Past Events Section */}
+      <div className="w-full bg-gray-100 rounded-lg p-4 mb-8">
+  <h4 className="text-lg font-medium mb-4 ml-4 text-gray-400">Past Events</h4>
+  {pastEvents && pastEvents.length > 0 ? (
+    <div>
+      {pastEvents.map((event, index) => (
+        <div
+          key={index}
+          className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+        >
+          {/* Event Card */}
+          <div className="flex-grow">
+            <EventList
+              events={[event]} // Pass each event as a single-item array
+              societies={societies}
+            />
+          </div>
+
+          {/* Attendees Badge */}
+          <div className="mt-4 sm:mt-0 sm:ml-auto flex justify-start sm:justify-center">
+            <span className="text-green-700 px-3 py-1 text-sm font-semibold flex items-center space-x-2">
+              <span className="material-icons text-green-500">people</span>
+              <span>
+                {event.attendees.length}{" "}
+                {event.attendees.length === 1 ? "attendee" : "attendees"}
+              </span>
+            </span>
+          </div>
+        </div>
+      ))}
     </div>
+  ) : (
+    <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+      <span className="material-icons text-gray-400">event_busy</span>
+      <span>No past events available.</span>
+    </p>
+  )}
+</div>
+
+
   </div>
   );
   return (

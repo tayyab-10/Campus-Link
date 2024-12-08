@@ -43,8 +43,8 @@ const Signup = () => {
     formData.append("email", data?.email);
     formData.append("password", data?.password);
     formData.append("university", data?.university);
+    formData.append("department", data?.department);
     formData.append("avatar", data?.avatar);
-    console.log(formData);
     dispatch(SignupUser(formData));
   };
   const handleGoogleSignIn = () => {

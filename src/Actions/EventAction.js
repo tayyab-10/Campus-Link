@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
+import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
@@ -123,6 +123,37 @@ export const getAllSocietyEvents = (societyId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_ALL_SOCIETY_EVENT_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message,
+    });
+  }
+};
+
+export const RegisterEvent = (eventId,formData) => async (dispatch) => {
+  try {
+    dispatch({ type: REGISTER_EVENT_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.post(
+      `${backendUrl}/api/events/registerEvent/${eventId}`,
+      formData,
+       config
+    );
+
+    dispatch({
+      type: REGISTER_EVENT_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: REGISTER_EVENT_FAIL,
       payload:
         error.response && error.response.data
           ? error.response.data.error

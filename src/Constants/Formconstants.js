@@ -35,7 +35,7 @@ export const registerInputs = [
   {
     name: "name",
     type: "text",
-    placeholder: "Enter Name",
+    placeholder: "Enter Your Name",
     Icon: UserOutlined,
     label: "Name",
     require: true,
@@ -43,7 +43,7 @@ export const registerInputs = [
   {
     name: "email",
     type: "email",
-    placeholder: "Enter Email",
+    placeholder: "Enter Your Email",
     Icon: MailOutlined,
     label: "Email",
     require: true,
@@ -67,9 +67,17 @@ export const registerInputs = [
   {
     name: "university",
     type: "text",
-    placeholder: "Enter University",
+    placeholder: "Enter Your University",
     Icon: UserOutlined,
     label: "University",
+    require: true,
+  },
+  {
+    name: "department",
+    type: "text",
+    placeholder: "Enter Your Department",
+    Icon: UserOutlined,
+    label: "Department",
     require: true,
   },
 ];

@@ -2,15 +2,15 @@ import React, { useState, useEffect } from "react";
 import Loader from "../Loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, forgotPassword } from "../../Actions/userActions";
-import { useAlert } from "react-alert";
 import MetaData from "../Layout/MetaData";
 import { MailOutlineOutlined } from "@mui/icons-material";
+import { message } from "antd";
 
 const ForgotPassword = () => {
   const dispatch = useDispatch();
-  const alert = useAlert();
 
-  const { error, message, loading } = useSelector(
+
+  const { error, message: BackendMessage, loading } = useSelector(
     (state) => state.forgotpassword
   );
 
@@ -26,14 +26,14 @@ const ForgotPassword = () => {
 
   useEffect(() => {
     if (error) {
-      alert.error(error);
+      message.error(error);
       dispatch(clearError());
     }
 
-    if (message) {
-      alert.success(message);
+    if (BackendMessage) {
+      message.success(BackendMessage);
     }
-  }, [dispatch, error, alert, message]);
+  }, [dispatch, error, alert, BackendMessage]);
 
   return (
     <>
@@ -42,33 +42,35 @@ const ForgotPassword = () => {
       ) : (
         <>
           <MetaData title="Forgot Password" />
-          <div className="w-screen h-screen flex justify-center items-center bg-gray-200 fixed top-0 left-0">
-            <div className="bg-white w-full max-w-xs h-auto p-8 shadow-lg rounded-lg">
-              <h2 className="text-center text-gray-700 text-xl font-semibold mb-4 border-b pb-2 border-gray-300">
+          <div className="flex items-center justify-center w-screen h-screen bg-gradient-to-br from-blue-200 via-gray-100 to-purple-200 fixed top-0 left-0">
+            <div className="bg-white w-full max-w-sm p-8 rounded-xl shadow-lg">
+              <h2 className="text-center text-gray-700 text-2xl font-bold mb-6 border-b pb-2 border-gray-300">
                 Forgot Password
               </h2>
 
               <form
-                className="flex flex-col items-center space-y-4"
+                className="flex flex-col items-center space-y-6"
                 onSubmit={forgotPasswordSubmit}
               >
+                {/* Email Input */}
                 <div className="relative w-full flex items-center">
-                  <MailOutlineOutlined className="absolute left-3 text-gray-500 text-lg" />
+                  <MailOutlineOutlined className="absolute left-3 text-gray-400 text-lg" />
                   <input
                     type="email"
-                    placeholder="Email"
+                    placeholder="Enter your email"
                     required
                     name="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:border-blue-300"
+                    className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300 focus:border-blue-400 transition"
                   />
                 </div>
 
+                {/* Submit Button */}
                 <input
                   type="submit"
-                  value="Send"
-                  className="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-lg transition duration-300 shadow-md"
+                  value="Send Reset Link"
+                  className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold py-3 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1"
                 />
               </form>
             </div>

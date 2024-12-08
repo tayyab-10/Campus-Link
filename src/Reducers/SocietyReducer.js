@@ -168,6 +168,7 @@ const initialSocietyState = {
       case GET_SOCIETY_MEMBER_SUCCESS:
         // Assuming the members array is part of action.payload
         const filteredMembers = action.payload.filter(member => member.role.toLowerCase() === "lead");
+        console.log("leads in the reducer are",filteredMembers)
         return {
           ...state,
           loading: false,
@@ -175,7 +176,7 @@ const initialSocietyState = {
           members: action.payload, // All members
           filteredMembers,
         };
-      case GET_SOCIETY_MEMBER_FAIL:
+        case GET_SOCIETY_MEMBER_FAIL:
         return {
           ...state,
           loading: false,

@@ -1,6 +1,6 @@
 const EventList = ({ events, societies, onEventClick }) => {
   return (
-    <div className="w-full bg-gray-100 rounded-lg p-4">
+    <div className="w-full bg-gray-100 rounded-lg p-4 sm:p-6">
       <ul className="list-none mb-4 space-y-6">
         {events.map((event, index) => {
           const society = societies.find(s => s.societyId?._id === event.societyId);
@@ -17,7 +17,10 @@ const EventList = ({ events, societies, onEventClick }) => {
 
           if (isNaN(eventDate.getTime())) {
             return (
-              <div key={index} className="border bg-white rounded-lg p-4 flex items-center space-x-6 shadow-md">
+              <div
+                key={index}
+                className="border bg-white rounded-lg p-4 flex items-center space-x-6 shadow-md"
+              >
                 <p className="text-gray-500">Invalid event date</p>
               </div>
             );
@@ -31,16 +34,16 @@ const EventList = ({ events, societies, onEventClick }) => {
           return (
             <div
               key={index}
-              className="border bg-white rounded-lg p-4 flex items-center space-x-6 shadow-md cursor-pointer hover:shadow-lg"
+              className="border bg-white rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:space-x-6 shadow-md cursor-pointer hover:shadow-lg"
               onClick={() => onEventClick(event)}
             >
-              <div className="flex flex-col items-center bg-gray-200 rounded-lg w-24 h-28 shadow-sm">
+              <div className="flex flex-col items-center bg-gray-200 rounded-lg w-full sm:w-24 h-28 shadow-sm p-2">
                 <div className="text-xs font-medium text-gray-600 mt-2">{month}</div>
                 <div className="text-2xl font-bold text-blue-600">{day}</div>
                 <div className="text-xs font-medium text-gray-600">{weekDay}</div>
                 <div className="text-xs font-medium text-gray-600 mb-2">{year}</div>
               </div>
-              <div>
+              <div className="mt-4 sm:mt-0">
                 <h5 className="text-lg font-semibold text-gray-800 mb-1">{event.name}</h5>
                 <p className="text-gray-600 mb-1">
                   {eventDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}

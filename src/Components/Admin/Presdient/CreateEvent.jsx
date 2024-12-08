@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getUserSocieties } from "../../../Actions/societyactions";
 import { createEvent } from "../../../Actions/EventAction";
+import UserOptions from "./SpeedDial";
 
 const CreateEvent = () => {
   const dispatch = useDispatch();
