@@ -34,7 +34,7 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
 //login User:
 exports.loginuser = catchAsyncError(async (req, res, next) => {
   const { email, password } = req.body;
-  console.log(req.body)
+
   // Check if email and password are provided
   if (!email || !password) {
     return next(new ErrorHandler("Please Enter Email & Password", 400));
