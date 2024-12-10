@@ -4,7 +4,7 @@ import { forgotPasswordReducer, UpdateProfileReducer, userReducer } from "../Red
 import { formreducer, GetformReducer } from "../Reducers/FormReducers";
 import { AddMemberToSociety, createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyMembers, SocietyReducer, updateSocietyReducer } from "../Reducers/SocietyReducer";
 import { GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_user_response } from "../Reducers/ResponseReducer";
-import { EventReducer, GetUserEventReducer } from "../Reducers/EventReducer";
+import { EventReducer, GetUserEventReducer, GetUserRegisterEvents } from "../Reducers/EventReducer";
 import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberReducer";
 import { AddMemberTeamReducer, GetmemberofteamReducer, teamReducer } from "../Reducers/TeamReducers";
 import { CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer } from "../Reducers/TaskReducer";
@@ -38,7 +38,8 @@ const reducer = combineReducers({
     GetTeamTasks:GetTeamTaskReducer,
     updateSocietyReducer:updateSocietyReducer,
     getChannels:GetChannelReducer,
-    channel:ChannelReducer
+    channel:ChannelReducer,
+    GetuserREgisterEvents:GetUserRegisterEvents
     
 
 });

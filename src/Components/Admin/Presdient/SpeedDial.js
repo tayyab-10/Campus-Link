@@ -26,7 +26,7 @@ export default function UserOptions() {
   ];
   
   function logout(){
-     navigate("/login")
+     navigate("/")
   }
   function CreateLeads(){
     navigate("createLeads")

@@ -10,6 +10,7 @@ import { getAllSocietyEvents, getuserRegisteredEvent } from "../../../Actions/Ev
 import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { getSocietyMembers } from "../../../Actions/societyactions";
+import Loader from "../../Loader/Loader";
 
 const AdminProfile = () => {
   const dispatch=useDispatch()
@@ -40,7 +41,7 @@ const AdminProfile = () => {
   const TopBar = () => (
     <ProfileHeader
       name={user.name}
-      department="Department of Computer Science"
+      department={`Department of ${user.department}`}
       imageSrc={user.avatar.url}
     />
   );
@@ -84,43 +85,102 @@ const AdminProfile = () => {
     
     <div>
     {/* Upcoming Events Section */}
-    <div className="w-full bg-gray-100 rounded-lg p-4 mb-6">
-      <h4 className="text-lg font-medium mb-1 ml-4 text-gray-400">Upcoming Events</h4>
-      {upcomingEvents && upcomingEvents.length > 0 ? (
-        <EventList events={upcomingEvents} societies={societies} />
-      ) : (
-       <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
-  <span className="material-icons text-gray-400">event_busy</span>
-  <span>No upcoming events available.</span>
-</p>
 
-      )}
+    <div className="w-full bg-gray-100 rounded-lg p-4 mb-8">
+  <h4 className="text-lg font-medium mb-4 ml-4 text-gray-400">Upcoming Events</h4>
+  {upcomingEvents && upcomingEvents.length > 0 ? (
+    <div>
+      {upcomingEvents.map((event, index) => (
+        <div
+          key={index}
+          className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+        >
+          {/* Event Card */}
+          <div className="flex-grow">
+            <EventList
+              events={[event]} // Pass each event as a single-item array
+              societies={societies}
+            />
+          </div>
+
+          {/* Attendees Badge */}
+          <div className="mt-4 sm:mt-0 sm:ml-auto flex justify-start sm:justify-center">
+            <span className="text-green-700 px-3 py-1 text-sm font-semibold flex items-center space-x-2">
+              <span className="material-icons text-green-500">people</span>
+              <span>
+                {event.attendees.length}{" "}
+                {event.attendees.length === 1 ? "attendee" : "attendees"}
+              </span>
+            </span>
+          </div>
+        </div>
+      ))}
     </div>
+  ) : (
+    <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+      <span className="material-icons text-gray-400">event_busy</span>
+      <span>No upcoming events available.</span>
+    </p>
+  )}
+</div>
+
 
     {/* Past Events Section */}
-    <div className="w-full bg-gray-100 rounded-lg p-4">
-      <h4 className="text-lg font-medium mb-1 ml-4 text-gray-400">Past Events</h4>
-      {pastEvents && pastEvents.length > 0 ? (
-        <EventList events={pastEvents} societies={societies} />
-      ) : (
-        <p>No past events available.</p>
-      )}
+    <div className="w-full bg-gray-100 rounded-lg p-4 mb-8">
+  <h4 className="text-lg font-medium mb-4 ml-4 text-gray-400">Past Events</h4>
+  {pastEvents && pastEvents.length > 0 ? (
+    <div>
+      {pastEvents.map((event, index) => (
+        <div
+          key={index}
+          className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+        >
+          {/* Event Card */}
+          <div className="flex-grow">
+            <EventList
+              events={[event]} // Pass each event as a single-item array
+              societies={societies}
+            />
+          </div>
+
+          {/* Attendees Badge */}
+          <div className="mt-4 sm:mt-0 sm:ml-auto flex justify-start sm:justify-center">
+            <span className="text-green-700 px-3 py-1 text-sm font-semibold flex items-center space-x-2">
+              <span className="material-icons text-green-500">people</span>
+              <span>
+                {event.attendees.length}{" "}
+                {event.attendees.length === 1 ? "attendee" : "attendees"}
+              </span>
+            </span>
+          </div>
+        </div>
+      ))}
     </div>
+  ) : (
+    <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+      <span className="material-icons text-gray-400">event_busy</span>
+      <span>No past events available.</span>
+    </p>
+  )}
+</div>
   </div>
   );
   return (
-   
-    <div className="flex flex-row bg-gray-100 min-h-screen">
-      <UserOptions/>
-      <div className="h-96">
-        <Sidebar />
-      </div>
-      <ReusableProfile
-        TopBar={TopBar}
-        MiddleComp={MiddleComp}
-        BottomComp={BottomComp}
-      />
-    </div>
+    <>
+    {loading ? (<Loader/>):(
+  <div className="flex flex-row bg-gray-100 min-h-screen">
+  <UserOptions/>
+  <div className="h-96">
+    <Sidebar />
+  </div>
+  <ReusableProfile
+    TopBar={TopBar}
+    MiddleComp={MiddleComp}
+    BottomComp={BottomComp}
+  />
+</div>
+    )} 
+    </>
   );
 };
 

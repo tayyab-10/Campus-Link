@@ -1,4 +1,4 @@
-import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
+import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 const initialState = {
     error: null,
@@ -10,7 +10,8 @@ const initialState = {
 const userinitialState = {
     error: null,
     loading: false,
-    events:[]
+    events:[],
+    event:{}
 }
 export const EventReducer=(state=initialState,action)=>{
     switch (action.type) {
@@ -93,6 +94,7 @@ export const GetUserEventReducer=(state=userinitialState,action)=>{
      
             case GET_EVENT_REQUEST:
                 case GET_ALL_SOCIETY_EVENT_REQUEST:
+                    case REGISTER_EVENT_REQUEST:
             return {
                 ...state,
                 loading: true,
@@ -107,8 +109,58 @@ export const GetUserEventReducer=(state=userinitialState,action)=>{
               events:action.payload
             }
 
+            case REGISTER_EVENT_SUCCESS:
+    
+            return{
+              ...state,
+              loading:false,
+              event:action.payload
+            }
+
             case GET_EVENT_FAIL:
                 case GET_ALL_SOCIETY_EVENT_FAIL:
+                    case REGISTER_EVENT_FAIL:
+            return {
+                ...state,
+                loading: false,
+                error: action.payload,
+              };
+            
+        case CLEAR_ERRORS:
+              return {
+                 ...state,
+                  error: null,
+              };      
+        default:
+            return state;
+    }
+}
+
+
+
+export const GetUserRegisterEvents=(state=userinitialState,action)=>{
+    switch (action.type) {
+     
+            case GET_EVENT_REQUEST:
+                
+            return {
+                ...state,
+                loading: true,
+            };
+   
+        
+        case GET_EVENT_SUCCESS:
+          
+            return{
+              ...state,
+              loading:false,
+              events:action.payload
+            }
+
+            
+
+            case GET_EVENT_FAIL:
+
             return {
                 ...state,
                 loading: false,

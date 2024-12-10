@@ -3,19 +3,11 @@ import dummyimg from "../../Assets/Images/Profile.jpg";
 // import FormComponent from "./FormComponent";
 import { useNavigate } from "react-router-dom";
 
-const SocietyCard = ({ society,formId,fetchedleads}) => {
+const SocietyCard = ({ society,formId,fetchedLeads}) => {
    const navigate=useNavigate();
    
-  // Hardcoded team leads data (replace with actual data from the database in the future)
-  const hardcodedTeamLeads = [
-    { name: "John Doe", image: dummyimg },
-    { name: "Jane Smith", image: dummyimg },
-    { name: "Emily Johnson", image: dummyimg },
-    { name: "Michael Brown", image: dummyimg },
-  ];
-
   const handlejoinButton = () => {
-    console.log("The Form ID is ", formId)
+    // console.log("The Form ID is ", formId)
     navigate(`/forms/${formId}/${society._id}`)
   };
 
@@ -53,17 +45,22 @@ const SocietyCard = ({ society,formId,fetchedleads}) => {
               Team Leads
             </h4>
             <div className="flex flex-wrap justify-center gap-4">
-              {hardcodedTeamLeads.map((lead, index) => (
-                <div key={index} className="text-center">
-                  <img
-                    src={lead.image}
-                    alt={lead.name}
-                    className="w-14 h-14 rounded-full mb-2"
-                  />
-                  <p className="text-sm text-white">{lead.name}</p>
-                </div>
-              ))}
-            </div>
+  {fetchedLeads.length > 0 ? (
+    fetchedLeads.map((lead, index) => (
+      <div key={index} className="text-center">
+        <img
+          src={lead?.userId?.avatar?.url}
+          alt={lead?.userId?.name}
+          className="w-14 h-14 rounded-full mb-2"
+        />
+        <p className="text-sm text-white">{lead?.userId?.name}</p>
+      </div>
+    ))
+  ) : (
+    <p className="text-sm text-gray-300">No leads available for this society.</p>
+  )}
+</div>
+
           </div>
 
           {/* Social Links */}
