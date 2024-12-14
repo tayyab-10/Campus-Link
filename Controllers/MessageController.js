@@ -3,17 +3,17 @@ const catchAsyncError = require("../Middleware/catchAsyncErrors");
 const mongoose = require("mongoose");
 const { getSocket } = require("../socket");
 exports.sendMessage = catchAsyncError(async (req, res, next) => {
-  const { message } = req.body;
+  const { text } = req.body;
   const { channelId } = req.params;
   const session = await mongoose.startSession(); // Start the session
   
   try {
-    await session.startTransaction(); // Explicitly start the transaction
+     session.startTransaction(); // Explicitly start the transaction
     const newMessage = await Message.create(
       [
         {
           channelId,
-          message,
+          text,
           userId: req.user._id,
           dateOfCreation: Date.now(),
           attachment:
@@ -84,7 +84,7 @@ exports.updateMessage = catchAsyncError(async (req, res, next) => {
   if (!message) {
     return res.status(404).json({ message: "Message not found" });
   }
-  message.message = req.body.message;
+  message.text = req.body.text;
   message.attachment =
     req.filesUploaded && req.filesUploaded.length > 0
       ? req.filesUploaded.map((file) => ({
