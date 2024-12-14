@@ -1,5 +1,20 @@
 const mongoose = require("mongoose");
 
+const attachmentSchema = new mongoose.Schema({
+  public_id: {
+    type: String,
+    required: true,
+  },
+  url: {
+    type: String,
+    required: true,
+  },
+  name: {
+    type: String,
+    required: true,
+  },
+});
+
 const messageSchema = new mongoose.Schema(
   {
     channelId: {
@@ -12,12 +27,12 @@ const messageSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    message: {
+    text: {
       type: String,
       required: true,
     },
     attachment: {
-      type: Array,
+      type: [attachmentSchema],
       default: [],
     },
   },

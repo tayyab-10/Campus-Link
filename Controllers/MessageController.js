@@ -20,6 +20,7 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
             req.filesUploaded.map((file) => ({
               public_id: file.public_id,
               url: file.url,
+              name: file?.name,
             })),
         },
       ],
@@ -83,6 +84,7 @@ exports.updateMessage = catchAsyncError(async (req, res, next) => {
       ? req.filesUploaded.map((file) => ({
           public_id: file.public_id,
           url: file.url,
+          name: file?.name,
         }))
       : message.attachment;
   await message.save();

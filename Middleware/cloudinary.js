@@ -36,6 +36,7 @@ const uploadFileToCloudinary =
           uploadedFiles.push({
             url: uploadResult.secure_url,
             public_id: uploadResult.public_id,
+            name: file?.name,
           });
         }
       } else {
@@ -49,6 +50,7 @@ const uploadFileToCloudinary =
         uploadedFiles.push({
           url: uploadResult.secure_url,
           public_id: uploadResult.public_id,
+          name: files?.name,
         });
       }
       console.log(uploadedFiles);

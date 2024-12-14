@@ -110,6 +110,8 @@ app.use("/api/events", require("./Routes/EventRoute"));
 
 app.use("/api/channels", require("./Routes/ChannelRoute"));
 
+app.use("/api/messages", require("./Routes/MessageRoute"));
+
 app.use("/api/form", require("./Routes/FormRoute"));
 
 app.use("/api/member", require("./Routes/MemberRoute"));
