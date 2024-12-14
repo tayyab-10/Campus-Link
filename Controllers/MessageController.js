@@ -5,8 +5,10 @@ const { getSocket } = require("../socket");
 exports.sendMessage = catchAsyncError(async (req, res, next) => {
   const { message } = req.body;
   const { channelId } = req.params;
-  const session = await mongoose.startSession();
+  const session = await mongoose.startSession(); // Start the session
+  
   try {
+    await session.startTransaction(); // Explicitly start the transaction
     const newMessage = await Message.create(
       [
         {
@@ -26,12 +28,15 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
       ],
       { session }
     );
+
+    // Emit message to the channel via Socket.IO
     const io = getSocket();
     io.to(channelId.toString()).emit("newMessage", {
       channelId: channelId,
       message: newMessage,
     });
-    await session.commitTransaction();
+
+    await session.commitTransaction(); // Commit the transaction
     res.status(200).json({
       success: true,
       data: newMessage,
@@ -40,11 +45,12 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
   } catch (error) {
     // If any error occurs, abort the transaction
     await session.abortTransaction();
-    next(error); // Let `catchAsyncError` handle the error
+    next(error); // Pass the error to the error handler
   } finally {
-    session.endSession(); // End the session whether successful or failed
+    session.endSession(); // End the session
   }
 });
+
 
 exports.getMessages = catchAsyncError(async (req, res, next) => {
   const { channelId } = req.params;
