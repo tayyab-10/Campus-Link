@@ -30,7 +30,7 @@ const sendToken = (user, statusCode, res) => {
           Date.now() + process.env.COOKIE_EXPIRE * 24 * 60 * 60 * 1000
       ),
       httpOnly: true,           // Ensures the cookie is only accessible by the web server
-      sameSite: "none", // Use "lax" in development to avoid strict cross-site issues
+      sameSite: "lax", // Use "lax" in development to avoid strict cross-site issues
       secure: process.env.NODE_ENV === "production",  // Ensures cookie is sent over HTTPS in production
   };
 

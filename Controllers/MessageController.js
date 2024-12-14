@@ -6,9 +6,9 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
   const { text } = req.body;
   const { channelId } = req.params;
   const session = await mongoose.startSession(); // Start the session
-  
+  console.log(req.body);
   try {
-     session.startTransaction(); // Explicitly start the transaction
+    session.startTransaction(); // Explicitly start the transaction
     const newMessage = await Message.create(
       [
         {
@@ -16,7 +16,7 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
           text,
           userId: req.user._id,
           dateOfCreation: Date.now(),
-          attachment:
+          attachments:
             req.filesUploaded &&
             req.filesUploaded.length > 0 &&
             req.filesUploaded.map((file) => ({
@@ -29,17 +29,25 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
       { session }
     );
 
+    const populatedMessage = await Message.findById(newMessage[0]._id)
+    .populate("userId", "name email avatar university")
+    .session(session) // Use the same session to read the uncommitted changes
+    .exec();
+  
+
+    console.log(populatedMessage,newMessage[0]._id);
+
     // Emit message to the channel via Socket.IO
     const io = getSocket();
     io.to(channelId.toString()).emit("newMessage", {
       channelId: channelId,
-      message: newMessage,
+      message: populatedMessage,
     });
 
     await session.commitTransaction(); // Commit the transaction
     res.status(200).json({
       success: true,
-      data: newMessage,
+      data: populatedMessage,
       message: "Message sent successfully!!!",
     });
   } catch (error) {
@@ -50,7 +58,6 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
     session.endSession(); // End the session
   }
 });
-
 
 exports.getMessages = catchAsyncError(async (req, res, next) => {
   const { channelId } = req.params;
@@ -85,14 +92,14 @@ exports.updateMessage = catchAsyncError(async (req, res, next) => {
     return res.status(404).json({ message: "Message not found" });
   }
   message.text = req.body.text;
-  message.attachment =
+  message.attachments =
     req.filesUploaded && req.filesUploaded.length > 0
       ? req.filesUploaded.map((file) => ({
           public_id: file.public_id,
           url: file.url,
           name: file?.name,
         }))
-      : message.attachment;
+      : message.attachments;
   await message.save();
   res.status(200).json({
     success: true,

@@ -14,7 +14,7 @@ router
   .route("/sendMessage/:channelId")
   .post(
     isAuthenticatedUser("user"),
-    uploadFileToCloudinary("attachment", "attachments", true),
+    uploadFileToCloudinary("attachments", "attachments", true),
     sendMessage
   );
 router.route("/getMessages/:channelId").get(getMessages);
@@ -22,7 +22,7 @@ router
   .route("/updateMessage/:messageId")
   .patch(
     isAuthenticatedUser("user"),
-    uploadFileToCloudinary("attachment", "attachments", true),
+    uploadFileToCloudinary("attachments", "attachments", true),
     updateMessage
   );
 router

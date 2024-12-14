@@ -1,9 +1,16 @@
-const { uploadFileToCloudinary } = require("./Middleware/cloudinary");
+const { Server } = require("socket.io");
 
 let io;
 
 function initSocket(server) {
-  io = require("socket.io")(server);
+  io = new Server(server, {
+    cors: {
+      origin: "http://localhost:3000", // Replace with your frontend URL
+      methods: ["GET", "POST"],        // Allow GET and POST requests
+      credentials: true,               // Allow cookies and credentials
+    },
+    transports: ["websocket", "polling"], // Ensure WebSocket and polling transports are supported
+  });
 
   io.on("connection", (socket) => {
     console.log("New client connected", socket.id);
@@ -34,6 +41,8 @@ function initSocket(server) {
     });
   });
 }
+
+
 
 // Function to retrieve the Socket.io instance
 function getSocket() {

@@ -1,4 +1,5 @@
 const Channel = require("../Model/ChannelModel");
+const ChannelMember = require("../Model/ChannelMemberModel");
 const catchAsyncError = require("../Middleware/catchAsyncErrors");
 const mongoose = require("mongoose");
 
@@ -7,6 +8,7 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
   const { societyId } = req.params;
   const session = await mongoose.startSession();
   try {
+    session.startTransaction();
     const channel = await Channel.create(
       [
         {
