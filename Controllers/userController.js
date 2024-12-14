@@ -34,7 +34,7 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
 //login User:
 exports.loginuser = catchAsyncError(async (req, res, next) => {
   const { email, password } = req.body;
-  console.log(req.body)
+
   // Check if email and password are provided
   if (!email || !password) {
     return next(new ErrorHandler("Please Enter Email & Password", 400));
@@ -123,7 +123,7 @@ exports.forgotPassword = catchAsyncError(async (req, res, next) => {
 
   await user.save({ validateBeforeSave: false });
 
-  const resetPasswordUrl = `${process.env.FRONTEND_URL?.[0]}/password/reset/${resetToken}`; // ${req.protocol}: only when you host this website on the server
+  const resetPasswordUrl = `${req.header.url}/password/reset/${resetToken}`; // ${req.protocol}: only when you host this website on the server
 
   const message = `Your password reset token is :- \n\n ${resetPasswordUrl} \n\nIf you have not requested this email then, please ignore it.`;
 
@@ -211,21 +211,24 @@ exports.GetUserDetails=catchAsyncError(async(req,res,next)=>{
 });
 
 // Update User Profile
-
 exports.updateUser = catchAsyncError(async (req, res, next) => {
- 
-  if (!req.filesUploaded || req.filesUploaded.length === 0) {
-    return next(new ErrorHandler("Avatar upload failed", 400));
+  // Construct update data
+  const data = { ...req.body }; // Spread allowed fields from req.body
+
+  // Handle password update
+  if (req.body.password) {
+    // Hash the new password
+    const salt = await bcrypt.genSalt(10);
+    data.password = await bcrypt.hash(req.body.password, salt);
   }
 
-  // Construct update data
-  const data = {
-    ...req.body, // Spread only allowed fields from req.body
-    avatar: {
+  // Handle avatar update (if provided)
+  if (req.filesUploaded && req.filesUploaded.length > 0) {
+    data.avatar = {
       public_id: req.filesUploaded[0].public_id,
       url: req.filesUploaded[0].url,
-    },
-  };
+    };
+  }
 
   // Update user
   const user = await User.findByIdAndUpdate(req.user._id, data, {
