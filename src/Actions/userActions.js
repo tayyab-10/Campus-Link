@@ -27,7 +27,7 @@ import {
 import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
 // const backendUrl = "http://localhost:4001";
-const backendUrl = "https://campus-link-hbro.onrender.com";
+const backendUrl = "http://localhost:4001";
 axios.defaults.withCredentials = true;
 
 // Login

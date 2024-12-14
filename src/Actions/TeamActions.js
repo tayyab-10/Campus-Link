@@ -2,7 +2,7 @@ import axios from "axios";
 import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS } from "../Constants/TeamConstants";
 
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
+const backendUrl = "http://localhost:4001";
 
 // Create Society action
 

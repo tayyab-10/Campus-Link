@@ -3,7 +3,7 @@ import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCE
 import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
+const backendUrl = "http://localhost:4001";
 
 // Create Society action
 
