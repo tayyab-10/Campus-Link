@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 
-const SOCKET_URL = "http://localhost:4001"; // Replace with your backend URL
+const SOCKET_URL = "https://campus-link-hbro.onrender.com"; // Replace with your backend URL
 
 export const useSocket = () => {
   const socketRef = useRef(null);

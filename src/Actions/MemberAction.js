@@ -1,6 +1,6 @@
 import axios from "axios";
 import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
-const backendUrl = "http://localhost:4001";
+const backendUrl = "https://campus-link-hbro.onrender.com";
 
 
 axios.defaults.withCredentials = true;

@@ -8,7 +8,7 @@ export const useChatSocket = ({
   messages,
 }) => {
   const socket = useSocket(); // Use the socket instance from the hook
-  const backendUrl = "http://localhost:4001"; // Replace with your server URL
+  const backendUrl = "https://campus-link-hbro.onrender.com"; // Replace with your server URL
 
   useEffect(() => {
     if (selectedChannel?._id && socket?.current) {
