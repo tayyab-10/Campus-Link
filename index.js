@@ -128,9 +128,9 @@ app.use("/api/responses", require("./Routes/FormResponseRoute"));
 app.use(errorMiddleware);
 // Initialize Socket.IO
 initSocket(server);
-server.listen(port,"localhost", () => {
-  console.log(`Server is listening at http://localhost:${port}`);
-})
-// server.listen(port, () => {
+// server.listen(port,"localhost", () => {
 //   console.log(`Server is listening at http://localhost:${port}`);
-// });
+// })
+server.listen(port, () => {
+  console.log(`Server is listening at http://localhost:${port}`);
+});
