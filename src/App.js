@@ -27,7 +27,24 @@ import CreateTeam from "./Components/Admin/Presdient/createTeams";
 import TeamMemberTasks from "./Components/Admin/Leads/AssignTask";
 import AdminSettings from "./Components/Admin/Presdient/Settings";
 import Chatroom from "./Components/Chat/Chat";
+import Loader from "./Components/Loader/Loader";
+import { useDispatch, useSelector } from "react-redux";
+import { LoadUser } from "./Actions/userActions";
+import { useEffect } from "react";
 function App() {
+  const dispatch=useDispatch()
+  const { loading,user} = useSelector(
+    (state) => state.User
+  );
+
+  useEffect(() => {
+    if(loading){
+      <Loader/>
+    }
+    // if(user)
+    // dispatch(LoadUser())
+  }, [loading])
+  
   return (
 
     <Router>

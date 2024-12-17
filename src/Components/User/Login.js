@@ -33,7 +33,6 @@ const Login = () => {
     if (isAuthenticated) {
       dispatch(LoadUser());
       if(user.role==="user"){
-        console.log(document.cookie?true:false);
         navigate(`/${user.name}/${user.role}/Profile`);
         message["success"]("Login Successfully");
       }else if(user.role==="admin"){
@@ -47,21 +46,7 @@ const Login = () => {
     }
   }, [dispatch,alert, navigate, isAuthenticated]);
 
-  // useEffect(() => {
-  //   if (error) {
-  //     console.log(error);
-  //     message["error"](error);
-  //     dispatch(clearError());
-  //   }
-
-  //   if (isAuthenticated) {
-  //     // dispatch(LoadUser());
-  //     message["success"]("Login Successfully");
-  //   console.log(document.cookie?true:false);
-
-  //     navigate("/createSociety");
-  //   }
-  // }, [dispatch,alert, navigate, isAuthenticated]);
+ 
 
   const handleLogin = (data) => {
     dispatch(LoginUser(data?.email, data?.password));

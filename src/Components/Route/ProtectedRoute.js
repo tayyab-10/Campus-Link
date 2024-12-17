@@ -4,7 +4,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import Loader from "../Loader/Loader";
 
 const ProtectedRoute = ({ isAdmin, ...rest }) => { // Destructure isAdmin from props
-  const { loading, isAuthenticated, user } = useSelector((state) => state.User || {});
+  const { loading, isAuthenticated, user } = useSelector((state) => state.User);
 
   if (loading) return <Loader />;
 

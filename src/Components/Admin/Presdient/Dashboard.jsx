@@ -42,15 +42,16 @@ const AdminDashboard = () => {
   ];
 
   const tasksBySociety = [
-    { name: 'Society A', count: 8 },
-    { name: 'Society B', count: 6 },
-    { name: 'Society C', count: 10 },
+    { name: 'Public Relations', count: 8 },
+    { name: 'Techniqal Team', count: 2 },
+    { name: 'Management Team', count: 5 },
+    { name: 'Social Media Team', count: 9 },
   ];
 
   const eventsBySociety = [
-    { name: 'Society A', count: 4 },
-    { name: 'Society B', count: 3 },
-    { name: 'Society C', count: 5 },
+    { name: '2022', count: 4 },
+    { name: '2023', count: 3 },
+    { name: '2024', count: 5 },
   ];
 
   const TopComponent = () => (
@@ -83,7 +84,7 @@ const AdminDashboard = () => {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div className="bg-white rounded-lg shadow-md p-6 h-96">
         <h2 className="text-lg font-semibold mb-4">
-          Tasks Completed per Society
+          Tasks Completed per Teams
         </h2>
         <ChartComponent
           id="barChart"
@@ -97,7 +98,7 @@ const AdminDashboard = () => {
 
       <div className="bg-white rounded-lg shadow-md p-6 h-96">
         <h2 className="text-lg font-semibold mb-4">
-          Events Attended per Society
+          Events Organised per Year
         </h2>
         <ChartComponent
           id="donutChart"

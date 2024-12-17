@@ -83,20 +83,19 @@ const Dashboard = () => {
   const tasksPerSociety = societies.map((society) => {
     // Filter tasks related to this society
     const societyTasks = userTasks.filter(
-      (task) => task.teamId === society.teamId._id && task.status === "completed"
+      (task) => task?.teamId === society?.teamId?._id && task.status === "completed"
     );
-    console.log("The tasks lengtrh is",societyTasks.length)
     return {
-      name: society.societyId.name, // Society name
+      name: society.societyId?.name, // Society name
       count: societyTasks.length, // Count of completed tasks
     };
   });
   
 
   const eventsBySociety = [
-    { name: "Society A", count: 4 },
-    { name: "Society B", count: 3 },
-    { name: "Society C", count: 5 },
+    { name: "MLSA", count: 4 },
+    { name: "ACM", count: 3 },
+    { name: "GDSC", count: 5 },
   ];
 
   const TopComponent = () => (

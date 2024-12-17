@@ -26,22 +26,24 @@ const LeadDashboard = () => {
   ];
 
   const tasksBySociety = [
-    { name: 'Society A', count: 8 },
-    { name: 'Society B', count: 6 },
-    { name: 'Society C', count: 10 },
+    { name: 'Tayyab', count: 8 },
+    { name: 'Salman', count: 6 },
+    { name: 'Ashhad', count: 10 },
+    { name: 'Barr', count: 4 },
   ];
 
   const eventsBySociety = [
-    { name: 'Society A', count: 4 },
-    { name: 'Society B', count: 3 },
-    { name: 'Society C', count: 5 },
+    { name: 'Tayyab', count: 1 },
+    { name: 'Salman', count: 2 },
+    { name: 'Ashhad', count: 3 },
+    { name: 'Barr', count: 4 },
   ];
 
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatBox title="Total Team Members" desc="100" />
-      <StatBox title="Total Teams" desc='4' />
-      {/* <StatBox title="Pending Tasks" desc={pendingTasks} /> */}
+      <StatBox title="Total Team Members" desc="5" />
+      <StatBox title="Pending Tasks" desc="6" />
+      <StatBox title="Completed Tasks" desc='4' />
       <StatBox title="Upcoming Events" desc={upcomingEvents} />
     </div>
   );
@@ -67,7 +69,7 @@ const LeadDashboard = () => {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div className="bg-white rounded-lg shadow-md p-6 h-96">
         <h2 className="text-lg font-semibold mb-4">
-          Tasks Completed per Society
+          Tasks Completed per Member
         </h2>
         <ChartComponent
           id="barChart"
@@ -81,7 +83,7 @@ const LeadDashboard = () => {
 
       <div className="bg-white rounded-lg shadow-md p-6 h-96">
         <h2 className="text-lg font-semibold mb-4">
-          Events Attended per Society
+          Pending Tasks per Member
         </h2>
         <ChartComponent
           id="donutChart"

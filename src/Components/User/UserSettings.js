@@ -9,6 +9,7 @@ import {
 } from "../../Actions/userActions";
 import { UPDATE_PASSWORD_RESET } from "../../Constants/UserConstants";
 import { useNavigate } from "react-router-dom";
+import { getUserSocieties } from "../../Actions/societyactions";
 
 
 const UserSettings = () => {
@@ -27,7 +28,7 @@ const UserSettings = () => {
   const [avatar, setAvatar] = useState();
   const [avatarPreview, setAvatarPreview] = useState("");
   const [password, setPassword] = useState("");
-const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();
@@ -64,7 +65,9 @@ const [confirmPassword, setConfirmPassword] = useState("");
       setName(user.name);
       setEmail(user.email);
       setAvatarPreview(user.avatar?.url || "");
+      
     }
+    dispatch(getUserSocieties(user._id))
   
     if (error) {
       message.error(error);
@@ -80,6 +83,10 @@ const [confirmPassword, setConfirmPassword] = useState("");
       dispatch({ type: UPDATE_PASSWORD_RESET });
     }
   }, [dispatch, error, user, isUpdated, name, email]);
+
+  const handleEventFeedback=()=>{
+    message.success("Feedback given Successfully")
+  }
   
 
   return (
@@ -295,7 +302,8 @@ const [confirmPassword, setConfirmPassword] = useState("");
                       placeholder="Write your feedback..."
                       className="w-full border border-gray-300 rounded-lg p-2 text-gray-600"
                     />
-                    <button className="self-end bg-blue-600 text-white px-4 py-2 rounded-lg mt-2 hover:bg-blue-700">
+                    <button className="self-end bg-blue-600 text-white px-4 py-2 rounded-lg mt-2 hover:bg-blue-700"
+                    onClick={handleEventFeedback}>
                       Submit Feedback
                     </button>
                   </li>

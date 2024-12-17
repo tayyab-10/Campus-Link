@@ -41,6 +41,7 @@ const AdminProfile = () => {
   const TopBar = () => (
     <ProfileHeader
       name={user.name}
+      // role={"President"}
       department={`Department of ${user.department}`}
       imageSrc={user.avatar.url}
     />

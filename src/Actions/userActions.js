@@ -48,7 +48,7 @@ export const LoginUser = (email, password) => async (dispatch) => {
     );
     dispatch({ type: LOGIN_SUCCESS, payload: data.user }); //becasue there is a token in the response
   } catch (error) {
-    dispatch({ type: LOGIN_FAIL, payload: error.response.data.error });
+    dispatch({ type: LOGIN_FAIL, payload: error.response.data.message });
   }
 };
 
