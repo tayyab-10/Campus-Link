@@ -58,6 +58,7 @@ function App() {
         <Route path="/:name/:role/Profile" element={<UserProfile/>}/>
         <Route path='/:name/:role/dashboard' element={<UserDashboard/>} />
         <Route path='/:name/:role/chats' element={<Chatroom/>} />
+        <Route path='/:name/:role/chats/:channelId' element={<Chatroom/>} />
         </Route>
         
         <Route path='/:name/:role/Settings' element={<UserSettings/>}/>

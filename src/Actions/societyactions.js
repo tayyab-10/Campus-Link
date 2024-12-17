@@ -28,7 +28,7 @@ import {
 } from "../Constants/SocietyConstants";
 
 const backendUrl = "https://campus-link-hbro.onrender.com";
-// const backendUrl = "http://localhost:4001";
+// const backendUrl = "https://campus-link-hbro.onrender.com";
 
 // Create Society action
 

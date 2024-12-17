@@ -1,51 +1,52 @@
 import React, { useEffect, useState } from "react";
-import {
-  Layout,
-  Menu,
-  Avatar,
-  Badge,
-  Input,
-  Typography,
-  List,
-  message,
-  Button,
-  Upload,
-} from "antd";
-import {
-  NotificationOutlined,
-  PaperClipOutlined,
-  SendOutlined,
-} from "@ant-design/icons";
+import { Layout, Typography, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getUserSocieties } from "../../Actions/societyactions";
 import { getChannels } from "../../Actions/ChannelActions";
+import { useChatSocket } from "../../Hooks/useChatSocket";
+import ChannelSidebar from "./ChannelSidebar";
+import MessageList from "./MessageList";
+import AttachmentPreview from "./AttachmentPreview";
+import MessageInput from "./MessageInput";
+import SocietySidebar from "./SocietySidebar";
+import { useNavigate } from "react-router-dom";
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
-const { TextArea } = Input;
 
 const Chatroom = () => {
-  const [selectedChannel, setSelectedChannel] = useState({});
   const [messageText, setMessageText] = useState("");
+  const [messages, setMessages] = useState([]);
   const [attachments, setAttachments] = useState([]);
-  const [fetchedChannels, setFetchedChannels] = useState({});
   const { error, loading, societies } = useSelector(
     (state) => state.GetSocieties
   );
   const { channels, loading: loadingChannels } = useSelector(
     (state) => state.getChannels
   );
+  const [selectedChannel, setSelectedChannel] = useState({});
+  const [fetchedChannels, setFetchedChannels] = useState({});
   const { user } = useSelector((state) => state.User);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
+  const { sendMessage, getMessages } = useChatSocket({
+    selectedChannel,
+    updateMessages: setMessages,
+    messages
+  });
+
+  useEffect(() => {
+    if (selectedChannel) {
+      getMessages(); // Fetch messages when channel is selected
+    }
+  }, [selectedChannel]);
   useEffect(() => {
     if (error) {
       message.error(error);
       dispatch(clearError());
     }
-    if (user) {
-      dispatch(getUserSocieties(user._id));
-    }
+    if (user) dispatch(getUserSocieties(user._id));
   }, [dispatch, user, error]);
 
   useEffect(() => {
@@ -67,71 +68,45 @@ const Chatroom = () => {
       }
     }
   }, [dispatch, societies]);
-
-  const handleSelectedChannel = (channel) => {
-    const findChannel = channels.find((chan) => chan._id === channel.key);
-    setSelectedChannel(findChannel);
-  };
-
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!messageText.trim() && attachments.length === 0) {
       message.error("Cannot send an empty message!");
       return;
     }
-    console.log("Message Sent:", messageText, "Attachments:", attachments);
-
-    // Reset input and attachments after sending
-    const newMessage = {
-      id: Date.now(), // Unique ID for the message
-      user: user?.name || "Anonymous", // Replace with actual user info
-      text: messageText,
-      attachments: attachments.map((file) => ({
-        name: file.name,
-        url: URL.createObjectURL(file), // Create a URL for local preview
-      })),
-      timestamp: new Date().toLocaleTimeString(),
-    };
-  
+    await sendMessage({ text: messageText, attachments });
     setMessageText("");
     setAttachments([]);
-    setSelectedChannel((prev) => ({
-      ...prev,
-      messages: [...(prev.messages || []), newMessage], // Append the new message
-    }));
-    console.log(selectedChannel)
-    message.success("Message sent!");
   };
 
   const handleAttachment = (file) => {
     setAttachments([...attachments, file]);
-    return false; // Prevent default upload behavior
+    return false;
   };
 
   const removeAttachment = (file) => {
     setAttachments(attachments.filter((item) => item.uid !== file.uid));
   };
+  const handleSelectedChannel = async (channel) => {
+    const findChannel = channels.find((chan) => chan._id === channel.key);
+    setSelectedChannel(findChannel);
+    navigate(`?channelId=${findChannel._id}`, { replace: true });
+  };
 
   return (
     <Layout style={{ height: "100vh", background: "#f5f5f5" }}>
-      {/* Left Sidebar: Channels */}
+      {/* Left Sidebar */}
       <Sider
         width={300}
         theme="light"
         style={{ borderRight: "1px solid #ddd" }}
       >
-        {loadingChannels ? (
-          <p>Loading Channels...</p>
-        ) : (
-          <Menu
-            mode="inline"
-            onClick={(item) => handleSelectedChannel(item)}
-            items={channels?.map((channel) => ({
-              key: channel._id,
-              label: channel.channelName,
-              icon: <NotificationOutlined />,
-            }))}
-          />
-        )}
+        <ChannelSidebar
+          channels={channels}
+          handleSelectedChannel={handleSelectedChannel}
+          loadingChannels={loadingChannels}
+          user={user}
+          societyId={societies?.[0]?.societyId._id}
+        />
       </Sider>
 
       {/* Main Content */}
@@ -141,9 +116,13 @@ const Chatroom = () => {
             background: "#fff",
             borderBottom: "1px solid #ddd",
             padding: "16px 24px",
+            height: "20%",
+            flexDirection: "column",
+            display: "flex",
+            justifyContent: "flex-end",
           }}
         >
-          <h2 style={{ margin: 0 }}>{`#${
+          <h2 className="text-3xl">{`#${
             selectedChannel?.channelName || "Channel"
           }`}</h2>
           <Text type="secondary">{selectedChannel?.description}</Text>
@@ -156,115 +135,27 @@ const Chatroom = () => {
             background: "#fff",
           }}
         >
-          {/* Messages Section */}
-          <div
-            style={{
-              flexGrow: 1,
-              overflowY: "auto",
-              border: "1px solid #ddd",
-              borderRadius: "8px",
-              padding: "16px",
-              background: "#f9f9f9",
-            }}
-          >
-            {selectedChannel?.messages?.length > 0 ? (
-              <List
-                dataSource={selectedChannel?.messages}
-                renderItem={(msg) => (
-                  <List.Item>
-                    <div>
-                      <strong>{msg.user}</strong>
-                      <p>{msg.text}</p>
-                      {msg.attachments?.length > 0 && (
-                        <div>
-                          {msg.attachments.map((file, idx) => (
-                            <a
-                            href={file.url}
-                            download={file.name}
-                            style={{ color: "#1890ff", textDecoration: "underline" }}
-                          >
-                            {file.name}
-                          </a>
-                          ))}
-                        </div>
-                      )}
-                      <Text type="secondary" style={{ fontSize: "12px" }}>
-                        {msg.timestamp}
-                      </Text>
-                    </div>
-                  </List.Item>
-                )}
-              />
-            ) : (
-              <p>No messages in this channel yet.</p>
-            )}
-          </div>
-
-          {/* Attachments Preview */}
-          {attachments.length > 0 && (
-            <div style={{ marginTop: "8px" }}>
-              {attachments.map((file) => (
-                <Badge
-                  key={file.uid}
-                  count="x"
-                  onClick={() => removeAttachment(file)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <Button style={{ marginRight: "8px" }}>{file.name}</Button>
-                </Badge>
-              ))}
-            </div>
-          )}
-
-          {/* Message Input */}
-          <div
-            style={{ display: "flex", alignItems: "center", marginTop: "8px" }}
-          >
-            <Upload beforeUpload={handleAttachment} showUploadList={false}>
-              <Button icon={<PaperClipOutlined />} />
-            </Upload>
-            <TextArea
-              placeholder="Type a message..."
-              autoSize={{ minRows: 1, maxRows: 3 }}
-              value={messageText}
-              onChange={(e) => setMessageText(e.target.value)}
-              style={{ flex: 1, margin: "0 8px" }}
-            />
-            <Button
-              type="primary"
-              icon={<SendOutlined />}
-              onClick={handleSendMessage}
-            />
-          </div>
+          <MessageList messages={messages} currentUserId={user._id} />
+          <AttachmentPreview
+            attachments={attachments}
+            removeAttachment={removeAttachment}
+          />
+          <MessageInput
+            messageText={messageText}
+            setMessageText={setMessageText}
+            handleSendMessage={handleSendMessage}
+            handleAttachment={handleAttachment}
+          />
         </Content>
       </Layout>
 
-      {/* Right Sidebar: Societies */}
+      {/* Right Sidebar */}
       <Sider
         width={100}
         theme="light"
-        style={{
-          borderLeft: "1px solid #ddd",
-          background: "#fff",
-          padding: "16px 0",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-        }}
+        style={{ borderLeft: "1px solid #ddd", background: "#fff" }}
       >
-        {loading ? (
-          <p>Loading societies...</p>
-        ) : (
-          societies?.map((society, index) => (
-            <Badge count={society.notifications} key={index}>
-              <Avatar
-                size="large"
-                src={society.societyId.picture}
-                style={{ marginBottom: "16px", cursor: "pointer" }}
-              />
-            </Badge>
-          ))
-        )}
+        <SocietySidebar societies={societies} loading={loading} />
       </Sider>
     </Layout>
   );
