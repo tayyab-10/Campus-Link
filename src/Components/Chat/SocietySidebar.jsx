@@ -17,10 +17,10 @@ const SocietySidebar = ({ societies, loading }) => {
       ) : (
         societies?.map((society, index) => (
           <Badge count={society.notifications} key={index}>
-            <Tooltip title={society.societyId.name}>
+            <Tooltip title={society.societyId?.name}>
               <Avatar
                 size={64}
-                src={society.societyId.picture}
+                src={society.societyId?.picture}
                 style={{ marginBottom: "16px", cursor: "pointer" }}
                 className="border-2 border-black"
               />

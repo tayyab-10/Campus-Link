@@ -105,7 +105,7 @@ const Chatroom = () => {
           handleSelectedChannel={handleSelectedChannel}
           loadingChannels={loadingChannels}
           user={user}
-          societyId={societies?.[0]?.societyId._id}
+          societyId={societies?.[0]?.societyId?._id}
         />
       </Sider>
 
