@@ -3,45 +3,59 @@ const catchAsyncError = require("../Middleware/catchAsyncErrors");
 const mongoose = require("mongoose");
 const { getSocket } = require("../socket");
 exports.sendMessage = catchAsyncError(async (req, res, next) => {
-  const { message } = req.body;
+  const { text } = req.body;
   const { channelId } = req.params;
-  const session = await mongoose.startSession();
+  const session = await mongoose.startSession(); // Start the session
+  console.log(req.body);
   try {
+    session.startTransaction(); // Explicitly start the transaction
     const newMessage = await Message.create(
       [
         {
           channelId,
-          message,
+          text,
           userId: req.user._id,
           dateOfCreation: Date.now(),
-          attachment:
+          attachments:
             req.filesUploaded &&
             req.filesUploaded.length > 0 &&
             req.filesUploaded.map((file) => ({
               public_id: file.public_id,
               url: file.url,
+              name: file?.name,
             })),
         },
       ],
       { session }
     );
+
+    const populatedMessage = await Message.findById(newMessage[0]._id)
+    .populate("userId", "name email avatar university")
+    .session(session) // Use the same session to read the uncommitted changes
+    .exec();
+  
+
+    console.log(populatedMessage,newMessage[0]._id);
+
+    // Emit message to the channel via Socket.IO
     const io = getSocket();
     io.to(channelId.toString()).emit("newMessage", {
       channelId: channelId,
-      message: newMessage,
+      message: populatedMessage,
     });
-    await session.commitTransaction();
+
+    await session.commitTransaction(); // Commit the transaction
     res.status(200).json({
       success: true,
-      data: newMessage,
+      data: populatedMessage,
       message: "Message sent successfully!!!",
     });
   } catch (error) {
     // If any error occurs, abort the transaction
     await session.abortTransaction();
-    next(error); // Let `catchAsyncError` handle the error
+    next(error); // Pass the error to the error handler
   } finally {
-    session.endSession(); // End the session whether successful or failed
+    session.endSession(); // End the session
   }
 });
 
@@ -77,14 +91,15 @@ exports.updateMessage = catchAsyncError(async (req, res, next) => {
   if (!message) {
     return res.status(404).json({ message: "Message not found" });
   }
-  message.message = req.body.message;
-  message.attachment =
+  message.text = req.body.text;
+  message.attachments =
     req.filesUploaded && req.filesUploaded.length > 0
       ? req.filesUploaded.map((file) => ({
           public_id: file.public_id,
           url: file.url,
+          name: file?.name,
         }))
-      : message.attachment;
+      : message.attachments;
   await message.save();
   res.status(200).json({
     success: true,
