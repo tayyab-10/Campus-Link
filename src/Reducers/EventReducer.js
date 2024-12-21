@@ -1,4 +1,4 @@
-import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
+import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, FEEDBACK_EVENT_FAIL, FEEDBACK_EVENT_REQUEST, FEEDBACK_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 const initialState = {
     error: null,
@@ -160,6 +160,46 @@ export const GetUserRegisterEvents=(state=userinitialState,action)=>{
             
 
             case GET_EVENT_FAIL:
+
+            return {
+                ...state,
+                loading: false,
+                error: action.payload,
+              };
+            
+        case CLEAR_ERRORS:
+              return {
+                 ...state,
+                  error: null,
+              };      
+        default:
+            return state;
+    }
+}
+
+
+export const UserEventFeedback=(state=userinitialState,action)=>{
+    switch (action.type) {
+     
+            case FEEDBACK_EVENT_REQUEST:
+                
+            return {
+                ...state,
+                loading: true,
+            };
+   
+        
+        case FEEDBACK_EVENT_SUCCESS:
+          
+            return{
+              ...state,
+              loading:false,
+              event:action.payload
+            }
+
+            
+
+            case FEEDBACK_EVENT_FAIL:
 
             return {
                 ...state,
