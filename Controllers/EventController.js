@@ -151,7 +151,6 @@ exports.cancelRegistration = catchAsyncErrors(async (req, res) => {
 
 // Give feedback for an event
 exports.giveFeedback = catchAsyncErrors(async (req, res) => {
-  console.log(req.body);
   const userId = req.user.id;
   const { eventId } = req.params;
   const event = await Event.findByIdAndUpdate(

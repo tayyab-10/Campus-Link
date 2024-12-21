@@ -49,7 +49,7 @@ const eventSchema = new mongoose.Schema(
     ],
     feedback: [
       {
-        attendeeId: {
+        userId: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "User",
           required: true,
