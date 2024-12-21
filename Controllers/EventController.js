@@ -158,7 +158,7 @@ exports.giveFeedback = catchAsyncErrors(async (req, res) => {
     { $push: { feedback: { userId, ...req.body } } },
     { new: true }
   )
-    .populate("feedback.attendeeId")
+    .populate("feedback.userId")
     .exec();
   if (!event) return next(new ErrorHandler("Event not found", 404));
   res.status(200).json({
