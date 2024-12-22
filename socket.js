@@ -3,11 +3,22 @@ const { Server } = require("socket.io");
 let io;
 
 function initSocket(server) {
+  // io = new Server(server, {
+  //   cors: {
+  //     origin: "http://localhost:3000", // Replace with your frontend URL
+  //     methods: ["GET", "POST"],        // Allow GET and POST requests
+  //     credentials: true,               // Allow cookies and credentials
+  //   },
+  //   transports: ["websocket", "polling"], // Ensure WebSocket and polling transports are supported
+  // });
   io = new Server(server, {
     cors: {
-      origin: "http://localhost:3000", // Replace with your frontend URL
-      methods: ["GET", "POST"],        // Allow GET and POST requests
-      credentials: true,               // Allow cookies and credentials
+      origin: [
+        "http://localhost:3000", // Local development
+        "https://campuslink-sn.netlify.app", // Production URL
+      ],
+      methods: ["GET", "POST"], // Allow GET and POST requests
+      credentials: true, // Allow cookies and credentials
     },
     transports: ["websocket", "polling"], // Ensure WebSocket and polling transports are supported
   });
@@ -41,8 +52,6 @@ function initSocket(server) {
     });
   });
 }
-
-
 
 // Function to retrieve the Socket.io instance
 function getSocket() {
