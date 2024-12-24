@@ -6,5 +6,9 @@ module.exports = {
   theme: {
     extend: {},
   },
+  screens: {
+    'xs': '320px', // For 320px devices
+    'smx': '380px', // For devices greater than 380px
+  },
   plugins: [],
 }

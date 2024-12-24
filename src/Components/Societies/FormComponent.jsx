@@ -13,7 +13,7 @@ const FormComponent = () => {
   const dispatch = useDispatch();
  
   const { formId } = useParams();
-  const {societyId}=useParams();
+  // const {societyId}=useParams();
   const navigate = useNavigate();
   const [responses, setResponses] = useState([]);  // Changed to an array
 

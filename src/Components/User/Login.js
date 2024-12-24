@@ -92,7 +92,7 @@ const Login = () => {
                   className="mb-3  bg-blue-500 text-white hover:bg-blue-600 transition-colors duration-300 p-6"
                   onClick={handleGoogleSignIn}
                 >
-                  Sign up with Google
+                  Sign in with Google
                 </Button>
               </div>
 

@@ -187,7 +187,6 @@ const SocietyMember = () => {
         >
           <option value="Member">Member</option>
           <option value="Lead">Lead</option>
-          <option value="Admin">Admin</option>
         </select>
       )}
     </td>

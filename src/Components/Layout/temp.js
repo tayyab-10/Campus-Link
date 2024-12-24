@@ -19,10 +19,10 @@ const Home = () => {
   </div>
 
   {/* Hero Content */}
-  <h1 className="text-6xl font-extrabold mb-6 tracking-tight leading-tight drop-shadow-md">
+  <h1 className="text-4xl sm:text-6xl md:text-6xl font-extrabold mb-6 tracking-tight leading-tight drop-shadow-md">
     Welcome to <span className="text-yellow-300">Campus Link</span>
   </h1>
-  <p className="text-xl mb-8 max-w-3xl text-gray-100">
+  <p className="text-lg sm:text-xl mb-8 max-w-3xl text-gray-100">
     Your gateway to connect with societies and events across institutions. Join now to make connections that matter and spark opportunities that last forever.
   </p>
   <Link
@@ -89,14 +89,14 @@ const Home = () => {
     </div>
 
     {/* Right Content */}
-    <div className="flex justify-center md:justify-end mr-10 relative">
-      <div className="w-80 h-80 bg-blue-100 rounded-full overflow-hidden shadow-lg relative">
-        <img
-          src={AboutImage}
-          alt="Campus Collaboration"
-          className="w-full h-full object-cover"
-        />
-      </div>
+    <div className="flex justify-center sm:justify-start md:justify-end ml-10 sm:mr-10 md:mr-20 relative">
+  <div className="w-40 h-40 sm:w-80 sm:h-80 md:w-80 md:h-80 bg-blue-100 rounded-full overflow-hidden shadow-lg relative">
+    <img
+      src={AboutImage}
+      alt="Campus Collaboration"
+      className="w-full h-full object-cover"
+    />
+  </div>
     </div>
   </div>
 </section>
@@ -158,17 +158,17 @@ const Home = () => {
 
 
       {/* Contact Section */}
-      <section
+<section
   id="contact"
-  className="bg-gradient-to-b from-blue-50 to-white h-screen flex flex-col justify-center items-center px-6"
+  className="bg-gradient-to-b from-blue-50 to-white min-h-screen flex flex-col justify-center items-center px-6 py-12"
 >
-  <h2 className="text-4xl font-bold mb-6 text-blue-500">Get in Touch</h2>
+  <h2 className="text-4xl font-bold mb-6 text-blue-500 text-center">Get in Touch</h2>
   <p className="max-w-3xl text-gray-700 mb-8 text-center">
     We're here to help! Reach out with any questions, feedback, or ideas, and we'll get back to you as soon as possible.
   </p>
-  <div className="flex flex-col md:flex-row items-center gap-20">
+  <div className="flex flex-col sm:flex-row items-center gap-10 sm:gap-16">
     {/* Contact Information */}
-    <div className="bg-white p-8 rounded-lg shadow-md max-w-sm">
+    <div className="bg-white p-8 rounded-lg shadow-md max-w-sm w-full">
       <h3 className="text-2xl font-semibold text-blue-500 mb-4">Contact Details</h3>
       <ul className="space-y-4 text-gray-700">
         <li className="flex items-center gap-4">
@@ -213,10 +213,11 @@ const Home = () => {
   </div>
 </section>
 
-      {/* Footer */}
-      <footer className="bg-blue-100 text-gray-700 py-6 text-center">
-        <p>&copy; 2024 Campus Link. All rights reserved.</p>
-      </footer>
+{/* Footer */}
+<footer className="bg-blue-100 text-gray-700 py-6 text-center">
+  <p>&copy; 2024 Campus Link. All rights reserved.</p>
+</footer>
+
     </div>
   );
 };

@@ -1,6 +1,6 @@
 const EventList = ({ events, societies, onEventClick }) => {
   return (
-    <div className="w-full bg-gray-100 rounded-lg p-4 sm:p-6">
+    <div className="bg-gray-100 w-full rounded-lg p-4 sm:p-6">
       <ul className="list-none mb-4 space-y-6">
         {events.map((event, index) => {
           const society = societies.find(s => s.societyId?._id === event.societyId);
@@ -34,7 +34,7 @@ const EventList = ({ events, societies, onEventClick }) => {
           return (
             <div
               key={index}
-              className="border bg-white rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:space-x-6 shadow-md cursor-pointer hover:shadow-lg"
+              className="border bg-white rounded-lg p-4 w-40 sm:w-auto flex flex-col sm:flex-row sm:items-center sm:space-x-6 shadow-md cursor-pointer hover:shadow-lg"
               onClick={() => onEventClick(event)}
             >
               <div className="flex flex-col items-center bg-gray-200 rounded-lg w-full sm:w-24 h-28 shadow-sm p-2">

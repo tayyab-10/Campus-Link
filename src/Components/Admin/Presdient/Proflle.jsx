@@ -51,7 +51,7 @@ const AdminProfile = () => {
     <div>
       {/* Top Members Section */}
           
-           <div className="w-[70%] pr-2 bg-gray-100 rounded-lg p-4 mr-3 mb-6">
+           <div className="w-full sm:w-[70%] pr-2 bg-gray-100 rounded-lg p-4 mr-3 mb-6">
              <h2 className="text-lg font-medium mb-4 text-gray-400">Team Leads</h2>
              <ul className="space-y-3 list-none">
                 {Leads && Leads.map((member, index) => (

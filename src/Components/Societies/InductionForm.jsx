@@ -13,26 +13,20 @@ const InductionForm = () => {
   const [description, setDescription] = useState("");
   const [societybanner, setSocietybanner] = useState({ url: "" });
   const [socialLinks, setSocialLinks] = useState([]);
-  // State for session options
   const [sessionOptions, setSessionOptions] = useState([]);
   const [newSessionOption, setNewSessionOption] = useState("");
-  
   const [fields, setFields] = useState([]);
   const [newField, setNewField] = useState({
-    fieldName: "", // renamed from name
-    fieldLabel: "", // renamed from label
-    fieldType: "text", // renamed from type
+    fieldName: "",
+    fieldLabel: "",
+    fieldType: "text",
     required: false,
   });
 
   const dispatch = useDispatch();
   const alert = useAlert();
-  
-  // Destructure and add fallback to avoid errors
   const { loading } = useSelector((state) => state.Inductionform || {});
 
- 
-  // Handle input changes for society form fields
   const handleSocietyChange = (e) => {
     const { name, value } = e.target;
     if (name === "societyType") setSocietyType(value);
@@ -41,12 +35,11 @@ const InductionForm = () => {
     if (name === "description") setDescription(value);
   };
 
-  // Handle input changes for creating new fields
   const handleFieldChange = (e) => {
     const { name, value, type, checked } = e.target;
     setNewField({
       ...newField,
-      [name]: type === "checkbox" ? checked : value, // Handle checkbox
+      [name]: type === "checkbox" ? checked : value,
     });
   };
 
@@ -54,36 +47,30 @@ const InductionForm = () => {
     const { name, value } = e.target;
     setSocialLinks((prevLinks) => ({
       ...prevLinks,
-      [name]: value, // Keep the state structure for easy input handling
+      [name]: value,
     }));
-  };
-
-  const handleAddSocialLinks = () => {
-    const linksArray = Object.values(socialLinks);
-    setSocialLinks(linksArray);
   };
 
   const handleBannerChange = (e) => {
     setSocietybanner({ url: e.target.value });
   };
 
-  // Add new field to the form preview
   const handleAddField = () => {
     setFields([...fields, newField]);
-    setNewField({ fieldName: "", fieldLabel: "", fieldType: "text", required: false }); // Reset form after adding
+    setNewField({ fieldName: "", fieldLabel: "", fieldType: "text", required: false });
   };
+
   const handleSessionOptionChange = (e) => {
     setNewSessionOption(e.target.value);
   };
 
-  // Add new session option
   const handleAddSessionOption = () => {
     if (newSessionOption.trim()) {
       setSessionOptions([...sessionOptions, newSessionOption]);
-      setNewSessionOption(""); // Clear input
+      setNewSessionOption("");
     }
   };
-  // Handle form submission
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const socialLinksArray = Object.values(socialLinks);
@@ -92,10 +79,10 @@ const InductionForm = () => {
       societyName,
       universityName,
       societybanner,
-      socialLinks: socialLinksArray, // new social links go here
+      socialLinks: socialLinksArray,
       description,
-      fields, // all dynamic form fields go here
-      sessionOptions
+      fields,
+      sessionOptions,
     };
 
     const response = await dispatch(createForm(formData));
@@ -105,102 +92,74 @@ const InductionForm = () => {
       navigate(`/form/${response.formId}`);
     }
   };
-  
 
   return (
     <>
-    {loading ? (
-      <Loader />
-    ):( <div className="max-w-lg mx-auto p-6 bg-white shadow-md rounded-md">
-      <h1 className="text-2xl font-semibold mb-4">Create Induction Form</h1>
+      {loading ? (
+        <Loader />
+      ) : (
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+          <div className="max-w-6xl w-full bg-white shadow-lg rounded-lg p-8">
+            <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
+              Create Induction Form
+            </h1>
 
-      {/* Society Form Fields */}
-      <div className="mb-4">
-        <label className="block text-gray-700 font-medium mb-2">Society Type:</label>
-        <input
-          type="text"
-          name="societyType"
-          value={societyType}
-          onChange={handleSocietyChange}
-          placeholder="Enter Society Type"
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
-        />
-      </div>
+            <form onSubmit={handleSubmit} className="space-y-8">
+              {/* Society Information */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-gray-700 font-medium mb-2">
+                    Society Type
+                  </label>
+                  <input
+                    type="text"
+                    name="societyType"
+                    value={societyType}
+                    onChange={handleSocietyChange}
+                    placeholder="Enter Society Type"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-700 font-medium mb-2">
+                    Society Name
+                  </label>
+                  <input
+                    type="text"
+                    name="societyName"
+                    value={societyName}
+                    onChange={handleSocietyChange}
+                    placeholder="Enter Society Name"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-700 font-medium mb-2">
+                    University Name
+                  </label>
+                  <input
+                    type="text"
+                    name="universityName"
+                    value={universityName}
+                    onChange={handleSocietyChange}
+                    placeholder="Enter University Name"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-700 font-medium mb-2">
+                    Society Banner URL
+                  </label>
+                  <input
+                    type="text"
+                    value={societybanner.url}
+                    onChange={handleBannerChange}
+                    placeholder="Enter Banner Image URL"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md"
+                  />
+                </div>
 
-      <div className="mb-4">
-        <label className="block text-gray-700 font-medium mb-2">Society Name:</label>
-        <input
-          type="text"
-          name="societyName"
-          value={societyName}
-          onChange={handleSocietyChange}
-          placeholder="Enter Society Name"
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
-        />
-      </div>
-
-      <div className="mb-4">
-        <label className="block text-gray-700 font-medium mb-2">University Name:</label>
-        <input
-          type="text"
-          name="universityName"
-          value={universityName}
-          onChange={handleSocietyChange}
-          placeholder="Enter University Name"
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
-        />
-      </div>
-      <div className="mb-4">
-  <label className="block text-gray-700 font-medium mb-2">Society Banner URL:</label>
-  <input
-    type="text"
-    name="societybanner" // Change this to match your state
-    value={societybanner.url}
-    onChange={handleBannerChange}
-    placeholder="Enter Banner Image URL"
-    className="w-full px-4 py-2 border border-gray-300 rounded-md"
-  />
-</div>
-
-
-  {/* Social Links */}
-  <div className="mb-4">
-    <label className="block text-gray-700 font-medium mb-2">Facebook URL:</label>
-    <input
-      type="text"
-      name="facebook"
-      value={socialLinks.facebook}
-      onChange={handleSocialLinksChange}
-      placeholder="Enter Facebook URL"
-      className="w-full px-4 py-2 border border-gray-300 rounded-md"
-    />
-  </div>
-
-  <div className="mb-4">
-    <label className="block text-gray-700 font-medium mb-2">Twitter URL:</label>
-    <input
-      type="text"
-      name="twitter"
-      value={socialLinks.twitter}
-      onChange={handleSocialLinksChange}
-      placeholder="Enter Twitter URL"
-      className="w-full px-4 py-2 border border-gray-300 rounded-md"
-    />
-  </div>
-
-  <div className="mb-4">
-    <label className="block text-gray-700 font-medium mb-2">Instagram URL:</label>
-    <input
-      type="text"
-      name="instagram"
-      value={socialLinks.instagram}
-      onChange={handleSocialLinksChange}
-      placeholder="Enter Instagram URL"
-      className="w-full px-4 py-2 border border-gray-300 rounded-md"
-    />
-  </div>
-
-      <div className="mb-4">
+                <div className="mb-4">
         <label className="block text-gray-700 font-medium mb-2">Description:</label>
         <textarea
           name="description"
@@ -211,10 +170,40 @@ const InductionForm = () => {
           rows="4"
         />
       </div>
+              </div>
 
-      {/* Field Input Section */}
-      {/* Dynamic Session Options */}
-      <div className="mb-4">
+              {/* Social Links */}
+              <div>
+                <h3 className="text-lg font-medium text-gray-700 mb-4">Social Links</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <input
+                    type="text"
+                    name="facebook"
+                    value={socialLinks.facebook}
+                    onChange={handleSocialLinksChange}
+                    placeholder="Facebook URL"
+                    className="px-4 py-2 border border-gray-300 rounded-md"
+                  />
+                  <input
+                    type="text"
+                    name="twitter"
+                    value={socialLinks.twitter}
+                    onChange={handleSocialLinksChange}
+                    placeholder="Twitter URL"
+                    className="px-4 py-2 border border-gray-300 rounded-md"
+                  />
+                  <input
+                    type="text"
+                    name="instagram"
+                    value={socialLinks.instagram}
+                    onChange={handleSocialLinksChange}
+                    placeholder="Instagram URL"
+                    className="px-4 py-2 border border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
+{/* Dynamic Session Options */}
+<div className="mb-4">
             <label className="block text-gray-700 font-medium mb-2">Session Options:</label>
             <div className="flex items-center mb-2">
               <input
@@ -245,95 +234,132 @@ const InductionForm = () => {
               </div>
             )}
           </div>
-      <div className="mb-4">
-        <label className="block text-gray-700 font-medium mb-2">Field Name:</label>
-        <input
-          type="text"
-          name="fieldName" // updated name
-          value={newField.fieldName}
-          onChange={handleFieldChange}
-          placeholder="Enter field name"
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
-        />
-      </div>
 
-      <div className="mb-4">
-        <label className="block text-gray-700 font-medium mb-2">Field Label:</label>
-        <input
-          type="text"
-          name="fieldLabel" // updated name
-          value={newField.fieldLabel}
-          onChange={handleFieldChange}
-          placeholder="Enter field label"
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
-        />
-      </div>
+              {/* Dynamic Fields */}
+              <div>
+                <h3 className="text-lg font-medium text-gray-700 mb-4">Dynamic Fields</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-2">
+                      Field Name
+                    </label>
+                    <input
+                      type="text"
+                      name="fieldName"
+                      value={newField.fieldName}
+                      onChange={handleFieldChange}
+                      placeholder="Enter field name"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-2">
+                      Field Label
+                    </label>
+                    <input
+                      type="text"
+                      name="fieldLabel"
+                      value={newField.fieldLabel}
+                      onChange={handleFieldChange}
+                      placeholder="Enter field label"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-2">
+                      Field Type
+                    </label>
+                    <select
+                      name="fieldType"
+                      value={newField.fieldType}
+                      onChange={handleFieldChange}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md"
+                    >
+                      <option value="text">Text</option>
+                      <option value="email">Email</option>
+                      <option value="radio">Radio</option>
+                      <option value="checkbox">Checkbox</option>
+                    </select>
+                  </div>
+                  <div className="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="required"
+                      checked={newField.required}
+                      onChange={handleFieldChange}
+                      className="form-checkbox h-5 w-5 text-indigo-600"
+                    />
+                    <span className="ml-2 text-gray-700">Required</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAddField}
+                  className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-500"
+                >
+                  Add Field
+                </button>
+              </div>
 
-      <div className="mb-4">
-        <label className="block text-gray-700 font-medium mb-2">Field Type:</label>
-        <select
-          name="fieldType" // updated name
-          value={newField.fieldType}
-          onChange={handleFieldChange}
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
-        >
-          <option value="text">Text</option>
-          <option value="email">Email</option>
-          <option value="radio">Radio</option>
-          <option value="checkbox">Checkbox</option>
-        </select>
-      </div>
+              {/* Form Preview */}
+              <div className="mt-8">
+                <h3 className="text-lg font-medium text-gray-700 mb-4">Form Preview</h3>
+                <div className="bg-gray-100 p-6 rounded-md shadow-md">
+                  <h4 className="text-xl font-bold text-gray-800 mb-4">{societyName} Induction Form</h4>
+                  <p className="text-gray-700 mb-4">{description}</p>
 
-      <div className="mb-4">
-        <label className="inline-flex items-center">
-          <input
-            type="checkbox"
-            name="required"
-            checked={newField.required}
-            onChange={handleFieldChange}
-            className="form-checkbox h-5 w-5 text-indigo-600"
-          />
-          <span className="ml-2 text-gray-700">Required</span>
-        </label>
-      </div>
+                  <div>
+                    <h5 className="text-lg font-medium text-gray-800 mb-2">Social Links</h5>
+                    <ul className="list-none space-y-2">
+                      {Object.keys(socialLinks).map((link, index) => (
+                        <li key={index} className="text-gray-700">
+                          {socialLinks[link] && (
+                            <a href={socialLinks[link]} target="_blank" rel="noopener noreferrer" className="text-blue-600">
+                              {link.charAt(0).toUpperCase() + link.slice(1)}: {socialLinks[link]}
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-      {/* Add Field Button */}
-      <button
-        onClick={handleAddField}
-        className="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-500"
-      >
-        Add Field
-      </button>
 
-      {/* Form Preview */}
-      <div className="mt-6">
-        <h2 className="text-xl font-semibold mb-2">Form Preview</h2>
-        <div className="border-t border-gray-300 pt-4">
-          {fields.map((field, index) => (
-            <div key={index} className="mb-2">
-              <label className="block text-gray-700 font-medium">
-                {field.fieldLabel} ({field.fieldType}) {field.required && "*"}
-              </label>
-              <input
-                className="w-full px-4 py-2 border border-gray-300 rounded-md"
-                type={field.fieldType}
-                disabled
-              />
-            </div>
-          ))}
+                  <div className="mt-6">
+                    <h5 className="text-lg font-medium text-gray-800 mb-2">Dynamic Fields</h5>
+                    {fields.length > 0 ? (
+                      <ul className="list-none space-y-4">
+                        {fields.map((field, index) => (
+                          <li key={index} className="text-gray-700">
+                            <label className="block text-sm font-medium">{field.fieldLabel}</label>
+                            <input
+                              type={field.fieldType}
+                              placeholder={`Enter ${field.fieldLabel}`}
+                              className="w-full mt-1 px-4 py-2 border border-gray-300 rounded-md"
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-gray-500">No dynamic fields added.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <div className="mt-8 text-center">
+                <button
+                  type="submit"
+                  className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-500 transition"
+                >
+                  Submit Form
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
-
-      {/* Submit Form Fields */}
-      <button
-        onClick={handleSubmit}
-        className="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-500 mt-4"
-      >
-        Submit Form Fields
-      </button>
-    </div>
-  )};
-  </>
+      )}
+    </>
   );
 };
 
