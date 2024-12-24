@@ -52,7 +52,7 @@ const ChannelMenu = ({
               label: (
                 <div className="flex gap-2 items-center">
                   <h1>{groupType[0].toUpperCase() + groupType.slice(1)}</h1>
-                  {user.role === "user" && (
+                  {user.role === "admin" && (
                     <PlusOutlined
                       onClick={() => {
                         setOpenModal(true);
