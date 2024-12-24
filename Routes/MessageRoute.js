@@ -20,7 +20,7 @@ router
 router.route("/getMessages/:channelId").get(getMessages);
 router
   .route("/updateMessage/:messageId")
-  .patch(
+  .put(
     isAuthenticatedUser("user"),
     uploadFileToCloudinary("attachments", "attachments", true),
     updateMessage
