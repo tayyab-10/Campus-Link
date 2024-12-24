@@ -123,7 +123,7 @@ exports.forgotPassword = catchAsyncError(async (req, res, next) => {
 
   await user.save({ validateBeforeSave: false });
 
-  const resetPasswordUrl = `${req.header.url}/password/reset/${resetToken}`; // ${req.protocol}: only when you host this website on the server
+  const resetPasswordUrl = `${req.protocol}/password/reset/${resetToken}`; // ${req.protocol}: only when you host this website on the server
 
   const message = `Your password reset token is :- \n\n ${resetPasswordUrl} \n\nIf you have not requested this email then, please ignore it.`;
 

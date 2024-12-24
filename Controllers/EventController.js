@@ -171,7 +171,7 @@ exports.giveFeedback = catchAsyncErrors(async (req, res) => {
 // Get all feedback for an event
 exports.getAllFeedback = catchAsyncErrors(async (req, res) => {
   const { eventId } = req.params;
-  const event = await Event.findById(eventId).populate("feedback.attendeeId");
+  const event = await Event.findById(eventId).populate("feedback.userId");
   if (!event) return next(new ErrorHandler("Event not found", 404));
   res.status(200).json({
     success: true,
@@ -179,6 +179,16 @@ exports.getAllFeedback = catchAsyncErrors(async (req, res) => {
   });
 });
 
+// // Get all feedback for the user
+// exports.getuserFeedbacks = catchAsyncErrors(async (req, res) => {
+//   const userId=req.user.id
+//   const event = await Event.findById(eventId).populate("feedback.attendeeId");
+//   if (!event) return next(new ErrorHandler("Event not found", 404));
+//   res.status(200).json({
+//     success: true,
+//     feedback: event.feedback,
+//   });
+// });
 // Get Upcoming Events For The Societies User Is Member Of
 
 exports.getUpcomingEvents = catchAsyncErrors(async (req, res) => {
