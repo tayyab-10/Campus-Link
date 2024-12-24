@@ -17,7 +17,7 @@ function initSocket(server) {
         "http://localhost:3000", // Local development
         "https://campuslink-sn.netlify.app", // Production URL
       ],
-      methods: ["GET", "POST"], // Allow GET and POST requests
+      methods: ["GET", "POST","DELETE"], // Allow GET and POST requests
       credentials: true, // Allow cookies and credentials
     },
     transports: ["websocket", "polling"], // Ensure WebSocket and polling transports are supported
