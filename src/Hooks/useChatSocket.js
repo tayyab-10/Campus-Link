@@ -9,13 +9,10 @@ export const useChatSocket = ({
 }) => {
   const socket = useSocket(); // Use the socket instance from the hook
   const backendUrl = "https://campus-link-hbro.onrender.com"; // Replace with your server URL
-
   useEffect(() => {
     if (selectedChannel?._id && socket?.current) {
       // Join the selected channel room
       socket.current.emit("joinChannel", { channelId: selectedChannel._id });
-      console.log(`Joined channel: ${selectedChannel._id}`);
-
       // Listen for real-time messages in the channel
       socket.current.on("newMessage", (data) => {
         console.log("New Message Received:", data);
@@ -24,14 +21,58 @@ export const useChatSocket = ({
         updateMessages((prevMessages = []) => [...prevMessages, data.message]);
       });
 
+      // Listen for updated messages
+      socket.current.on("messageUpdated", ({ message }) => {
+        console.log("Message Updated:", message);
+
+        // Update the specific message in the UI
+        updateMessages((prevMessages) =>
+          prevMessages.map((msg) => (msg._id === message._id ? message : msg))
+        );
+      });
+
+      // Listen for messageDeleted event
+      socket.current.on("messageDeleted", ({ messageId }) => {
+        console.log("Message Deleted:", messageId);
+
+        // Remove the specific message from the UI
+        updateMessages((prevMessages) =>
+          prevMessages.filter((msg) => msg._id !== messageId)
+        );
+      });
+
       // Cleanup on channel change or unmount
       return () => {
         socket.current.emit("leaveChannel", { channelId: selectedChannel._id });
-        socket.current.off("newMessage");
-        console.log(`Left channel: ${selectedChannel._id}`);
+        socket.current.off("messageUpdated");
       };
     }
   }, [selectedChannel, socket, updateMessages]);
+
+  // useEffect(() => {
+  //   if (selectedChannel?._id && socket?.current) {
+  //     // Join the selected channel room
+  //     socket.current.emit("joinChannel", { channelId: selectedChannel._id });
+  //     console.log(`Joined channel: ${selectedChannel._id}`);
+
+  //     // Listen for real-time messages in the channel
+  //     socket.current.on("newMessage", (data) => {
+  //       console.log("New Message Received:", data);
+  //       console.log(messages);
+  //       // console.log("Previous Messages:", updateMessages);
+  //       updateMessages((prevMessages = []) => [...prevMessages, data.message]);
+  //     });
+
+  //     // Listen for message updates
+
+  //     // Cleanup on channel change or unmount
+  //     return () => {
+  //       socket.current.emit("leaveChannel", { channelId: selectedChannel._id });
+  //       socket.current.off("newMessage");
+  //       console.log(`Left channel: ${selectedChannel._id}`);
+  //     };
+  //   }
+  // }, [selectedChannel, socket, updateMessages]);
 
   const sendMessage = async (message) => {
     try {
@@ -97,25 +138,28 @@ export const useChatSocket = ({
 
       if (res.status === 200) {
         console.log("Message Deleted Successfully");
-        getMessages(); // Refresh messages after delete
       }
     } catch (error) {
       console.error("Error Deleting Message:", error);
     }
   };
 
-  const editMessage = async (message) => {
+  const editMessage = async (messageId, message) => {
     try {
+      console.log(message);
       const data = new FormData();
       data.append("text", message.text);
-      if (message.attachments) {
+      // Append each file individually to FormData
+      if (message.attachments && Array.isArray(message.attachments)) {
+        console.log("Appending Files:");
         message.attachments.forEach((file, index) => {
-          data.append(`attachments[${index}]`, file);
+          console.log(`Appending file ${index}:`, file);
+          data.append("attachments", file); // Use 'attachments' as the backend expects
         });
       }
 
       const res = await axios.put(
-        `${backendUrl}/api/messages/updateMessages/${selectedChannel?._id}`,
+        `${backendUrl}/api/messages/updateMessage/${messageId}`,
         data,
         {
           headers: { "Content-Type": "multipart/form-data" },
