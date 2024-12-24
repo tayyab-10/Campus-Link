@@ -1,124 +1,143 @@
-import React from "react";
-import { Avatar, List, Typography, Card } from "antd";
+import React, { useState } from "react";
+import { List, Typography } from "antd";
+import ReusableModal from "../ReusableModal/ReusableModal";
+import Message from "./Message";
 
 const { Text } = Typography;
 
-const MessageList = ({ messages, currentUserId }) => {
+const MessageList = ({
+  messages,
+  currentUserId,
+  onEditMessage,
+  onDeleteMessage,
+}) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentMessage, setCurrentMessage] = useState(null);
+
+  const formatDate = (date) => {
+    const today = new Date();
+    const messageDate = new Date(date);
+
+    if (
+      messageDate.getDate() === today.getDate() &&
+      messageDate.getMonth() === today.getMonth() &&
+      messageDate.getFullYear() === today.getFullYear()
+    ) {
+      return "Today";
+    }
+
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    if (
+      messageDate.getDate() === yesterday.getDate() &&
+      messageDate.getMonth() === yesterday.getMonth() &&
+      messageDate.getFullYear() === yesterday.getFullYear()
+    ) {
+      return "Yesterday";
+    }
+
+    return messageDate.toLocaleDateString();
+  };
+
+  const groupedMessages = messages.reduce((acc, msg) => {
+    const date = formatDate(msg.createdAt);
+    if (!acc[date]) {
+      acc[date] = [];
+    }
+    acc[date].push(msg);
+    return acc;
+  }, {});
+
+  const handleEdit=(message)=>{
+    setCurrentMessage(message)
+    setIsModalOpen(true);
+  }
+
+  const handleDelete = async(messageId) => {
+    await onDeleteMessage(messageId);
+  };
+
+  const handleSubmitEdit = async(values) => {
+    console.log("message",values);
+    await onEditMessage(currentMessage?._id, values);
+    setIsModalOpen(false);
+    setCurrentMessage(null);
+  };
+
   return (
     <div
       style={{
         flexGrow: 1,
         overflowY: "auto",
-        border: "1px solid #ddd",
-        borderRadius: "8px",
         padding: "16px",
         background: "#f9f9f9",
+        borderRadius: "8px",
       }}
     >
-      {messages?.length > 0 ? (
-        <List
-          dataSource={messages}
-          renderItem={(msg) => {
-            const isSender = msg.userId?._id === currentUserId;
+      {Object.keys(groupedMessages).length > 0 ? (
+        Object.entries(groupedMessages).map(([date, messages]) => (
+          <div key={date}>
+            {/* Date Header */}
+            <div
+              style={{
+                textAlign: "center",
+                margin: "16px 0",
+                fontWeight: "bold",
+                color: "#888",
+              }}
+            >
+              {date}
+            </div>
 
-            return (
-              <List.Item
-                style={{
-                  borderBottom: "none",
-                  display: "flex",
-                  justifyContent: isSender ? "flex-end" : "flex-start",
-                  alignItems: "flex-start",
-                  padding: "8px 0",
-                }}
-              >
-                {/* Show Avatar for Receiver only */}
-                {!isSender && (
-                  <Avatar
-                    size={40}
-                    src={msg.userId?.avatar?.url}
-                    style={{
-                      marginRight: "12px",
-                      border: "2px solid #ddd",
-                    }}
-                  />
-                )}
-
-                {/* Message Container */}
-                <Card
-                  bordered={false}
-                  style={{
-                    background: isSender ? "#e6f7ff" : "#ffffff",
-                    color: isSender ? "#096dd9" : "#333",
-                    boxShadow: "0px 1px 3px rgba(0, 0, 0, 0.2)",
-                    borderRadius: "8px",
-                    maxWidth: "70%",
-                  }}
-                >
-                  <div>
-                    {!isSender && (
-                      <strong style={{ fontSize: "14px" }}>
-                        {msg.userId?.name || "Unknown User"}
-                      </strong>
-                    )}
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: "4px",
-                      }}
-                    >
-                      <p
-                        style={{
-                          fontSize: "14px",
-                          margin: "0",
-                          color: isSender ? "#096dd9" : "#333",
-                        }}
-                      >
-                        {msg.text}
-                      </p>
-                      <Text
-                        type="secondary"
-                        style={{ fontSize: "12px", color: "#888", marginLeft: "8px" }}
-                      >
-                        {new Date(msg.createdAt).toLocaleTimeString()}
-                      </Text>
-                    </div>
-
-                    {/* Attachments */}
-                    {msg.attachments?.length > 0 && (
-                      <div style={{ marginTop: "8px" }}>
-                        {msg.attachments.map((file, idx) => (
-                          <a
-                            href={file.url}
-                            download={file.name}
-                            key={idx}
-                            style={{
-                              display: "inline-block",
-                              color: "#1890ff",
-                              textDecoration: "underline",
-                              marginTop: "4px",
-                              marginRight: "8px",
-                            }}
-                          >
-                            📎 {file.name}
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </Card>
-
-                {/* Empty space for sender to balance layout */}
-                {isSender && <div style={{ width: "40px" }}></div>}
-              </List.Item>
-            );
-          }}
-        />
+            {/* Messages for the Date */}
+            <List
+              dataSource={messages}
+              renderItem={(msg) => (
+                <Message
+                  message={msg}
+                  isSender={msg.userId?._id === currentUserId}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  currentUserId={currentUserId}
+                />
+              )}
+            />
+          </div>
+        ))
       ) : (
         <p style={{ textAlign: "center", color: "#888" }}>
           No messages in this channel yet.
         </p>
+      )}
+
+      {/* Reusable Modal for Editing Messages */}
+      {console.log(currentMessage)}
+      {currentMessage && (
+        <ReusableModal
+          inputs={[
+            {
+              name: "text",
+              label: "Message Text",
+              type: "text",
+              required: true,
+              initialValue: currentMessage.text,
+              placeholder: "Enter your message here",
+            },
+            currentMessage.attachments?.length >= 1 && {
+              name: "attachments",
+              label: "Attachments",
+              type: "upload",
+              initialValue: currentMessage.attachments,
+              placeholder: "Upload Files",
+              multiFiles:true
+            },
+          ]}
+          formTitle="Edit Message"
+          buttonText="Save"
+          onSubmit={handleSubmitEdit}
+          setOpen={setIsModalOpen}
+          open={isModalOpen}
+        />
       )}
     </div>
   );

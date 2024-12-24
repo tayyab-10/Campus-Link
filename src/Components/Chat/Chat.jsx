@@ -30,11 +30,12 @@ const Chatroom = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { sendMessage, getMessages } = useChatSocket({
-    selectedChannel,
-    updateMessages: setMessages,
-    messages
-  });
+  const { sendMessage, getMessages, deleteMessage, editMessage } =
+    useChatSocket({
+      selectedChannel,
+      updateMessages: setMessages,
+      messages,
+    });
 
   useEffect(() => {
     if (selectedChannel) {
@@ -78,10 +79,27 @@ const Chatroom = () => {
     setAttachments([]);
   };
 
+  const handleEditMessage = async (messageId,message) => {
+    console.log("Editing Message:", message);
+
+    if (!message?.text?.trim() && message?.attachments?.length === 0) {
+      message.error("Cannot send an empty message!");
+      return;
+    }
+    await editMessage(messageId,{ text: message.text, attachments: message.attachments });
+    setMessageText("");
+    setAttachments([]);
+  };
+
+  const handleDeleteMessage = async (messageId) => {
+    await deleteMessage(messageId);
+  };
+
   const handleAttachment = (file) => {
     setAttachments([...attachments, file]);
     return false;
   };
+
 
   const removeAttachment = (file) => {
     setAttachments(attachments.filter((item) => item.uid !== file.uid));
@@ -135,7 +153,12 @@ const Chatroom = () => {
             background: "#fff",
           }}
         >
-          <MessageList messages={messages} currentUserId={user._id} />
+          <MessageList
+            messages={messages}
+            currentUserId={user._id}
+            onDeleteMessage={handleDeleteMessage}
+            onEditMessage={handleEditMessage}
+          />
           <AttachmentPreview
             attachments={attachments}
             removeAttachment={removeAttachment}
