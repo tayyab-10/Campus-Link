@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { List, Typography } from "antd";
 import ReusableModal from "../ReusableModal/ReusableModal";
 import Message from "./Message";
@@ -13,6 +13,7 @@ const MessageList = ({
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentMessage, setCurrentMessage] = useState(null);
+  const containerRef = useRef(null); // Ref for the message list container
 
   const formatDate = (date) => {
     const today = new Date();
@@ -48,24 +49,31 @@ const MessageList = ({
     return acc;
   }, {});
 
-  const handleEdit=(message)=>{
-    setCurrentMessage(message)
+  const handleEdit = (message) => {
+    setCurrentMessage(message);
     setIsModalOpen(true);
-  }
+  };
 
-  const handleDelete = async(messageId) => {
+  const handleDelete = async (messageId) => {
     await onDeleteMessage(messageId);
   };
 
-  const handleSubmitEdit = async(values) => {
-    console.log("message",values);
+  const handleSubmitEdit = async (values) => {
     await onEditMessage(currentMessage?._id, values);
     setIsModalOpen(false);
     setCurrentMessage(null);
   };
 
+  useEffect(() => {
+    // Scroll to the bottom whenever the messages change
+    if (containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    }
+  }, [messages]); // Run effect when messages change
+
   return (
     <div
+      ref={containerRef} // Attach the ref to the container
       style={{
         flexGrow: 1,
         overflowY: "auto",
@@ -84,6 +92,7 @@ const MessageList = ({
                 margin: "16px 0",
                 fontWeight: "bold",
                 color: "#888",
+                fontSize: "14px",
               }}
             >
               {date}
@@ -101,17 +110,28 @@ const MessageList = ({
                   currentUserId={currentUserId}
                 />
               )}
+              style={{
+                marginBottom: "8px",
+                padding: "0 8px",
+                wordWrap: "break-word", // Ensures long text breaks into new lines
+              }}
             />
           </div>
         ))
       ) : (
-        <p style={{ textAlign: "center", color: "#888" }}>
+        <p
+          style={{
+            textAlign: "center",
+            color: "#888",
+            fontSize: "14px",
+            padding: "8px",
+          }}
+        >
           No messages in this channel yet.
         </p>
       )}
 
       {/* Reusable Modal for Editing Messages */}
-      {console.log(currentMessage)}
       {currentMessage && (
         <ReusableModal
           inputs={[
@@ -129,7 +149,7 @@ const MessageList = ({
               type: "upload",
               initialValue: currentMessage.attachments,
               placeholder: "Upload Files",
-              multiFiles:true
+              multiFiles: true,
             },
           ]}
           formTitle="Edit Message"

@@ -66,6 +66,7 @@ export const getChannels = (societyId) => async (dispatch) => {
       type: GET_CHANNEL_SUCCESS,
       payload: data.data,
     });
+    return data.data;
   } catch (error) {
     dispatch({
       type: GET_CHANNEL_FAIL,

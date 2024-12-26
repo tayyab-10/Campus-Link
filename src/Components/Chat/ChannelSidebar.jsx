@@ -2,7 +2,13 @@
 import React from "react";
 import ChannelMenu from "../ChannelMenu/ChannelMenu";
 
-const ChannelSidebar = ({ channels, handleSelectedChannel, loadingChannels, user, societyId }) => {
+const ChannelSidebar = ({
+  channels,
+  handleSelectedChannel,
+  loadingChannels,
+  user,
+  societyId,
+}) => {
   return (
     <div>
       {loadingChannels ? (

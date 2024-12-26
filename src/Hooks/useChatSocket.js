@@ -6,26 +6,30 @@ export const useChatSocket = ({
   selectedChannel,
   updateMessages,
   messages,
+  userId
 }) => {
   const socket = useSocket(); // Use the socket instance from the hook
   const backendUrl = "https://campus-link-hbro.onrender.com"; // Replace with your server URL
+
   useEffect(() => {
     if (selectedChannel?._id && socket?.current) {
       // Join the selected channel room
-      socket.current.emit("joinChannel", { channelId: selectedChannel._id });
+      socket.current.emit("joinChannel", { userId, channelId: selectedChannel._id });
+
+      // Ensure all previous listeners are removed to prevent duplication
+      socket.current.off("newMessage");
+      socket.current.off("messageUpdated");
+      socket.current.off("messageDeleted");
+
       // Listen for real-time messages in the channel
       socket.current.on("newMessage", (data) => {
         console.log("New Message Received:", data);
-        console.log(messages);
-        // console.log("Previous Messages:", updateMessages);
         updateMessages((prevMessages = []) => [...prevMessages, data.message]);
       });
 
       // Listen for updated messages
       socket.current.on("messageUpdated", ({ message }) => {
         console.log("Message Updated:", message);
-
-        // Update the specific message in the UI
         updateMessages((prevMessages) =>
           prevMessages.map((msg) => (msg._id === message._id ? message : msg))
         );
@@ -34,8 +38,6 @@ export const useChatSocket = ({
       // Listen for messageDeleted event
       socket.current.on("messageDeleted", ({ messageId }) => {
         console.log("Message Deleted:", messageId);
-
-        // Remove the specific message from the UI
         updateMessages((prevMessages) =>
           prevMessages.filter((msg) => msg._id !== messageId)
         );
@@ -43,54 +45,27 @@ export const useChatSocket = ({
 
       // Cleanup on channel change or unmount
       return () => {
-        socket.current.emit("leaveChannel", { channelId: selectedChannel._id });
+        socket.current.emit("leaveChannel", { userId, channelId: selectedChannel._id });
+        socket.current.off("newMessage");
         socket.current.off("messageUpdated");
+        socket.current.off("messageDeleted");
       };
+    } else {
+      updateMessages([]);
     }
   }, [selectedChannel, socket, updateMessages]);
 
-  // useEffect(() => {
-  //   if (selectedChannel?._id && socket?.current) {
-  //     // Join the selected channel room
-  //     socket.current.emit("joinChannel", { channelId: selectedChannel._id });
-  //     console.log(`Joined channel: ${selectedChannel._id}`);
-
-  //     // Listen for real-time messages in the channel
-  //     socket.current.on("newMessage", (data) => {
-  //       console.log("New Message Received:", data);
-  //       console.log(messages);
-  //       // console.log("Previous Messages:", updateMessages);
-  //       updateMessages((prevMessages = []) => [...prevMessages, data.message]);
-  //     });
-
-  //     // Listen for message updates
-
-  //     // Cleanup on channel change or unmount
-  //     return () => {
-  //       socket.current.emit("leaveChannel", { channelId: selectedChannel._id });
-  //       socket.current.off("newMessage");
-  //       console.log(`Left channel: ${selectedChannel._id}`);
-  //     };
-  //   }
-  // }, [selectedChannel, socket, updateMessages]);
-
   const sendMessage = async (message) => {
     try {
-      console.log(
-        "Message Sent:",
-        message.text,
-        "Attachments:",
-        message.attachments
-      );
+      console.log("Sending Message:", message);
 
       const data = new FormData();
       data.append("text", message?.text);
-      // Append each file individually to FormData
+
       if (message.attachments && Array.isArray(message.attachments)) {
-        console.log("Appending Files:");
-        message.attachments.forEach((file, index) => {
-          console.log(`Appending file ${index}:`, file);
-          data.append("attachments", file); // Use 'attachments' as the backend expects
+        console.log("Appending Attachments:");
+        message.attachments.forEach((file) => {
+          data.append("attachments", file);
         });
       }
 
@@ -99,7 +74,6 @@ export const useChatSocket = ({
         withCredentials: true,
       };
 
-      // Send the message via REST API
       const res = await axios.post(
         `${backendUrl}/api/messages/sendMessage/${selectedChannel?._id}`,
         data,
@@ -108,7 +82,7 @@ export const useChatSocket = ({
 
       if (res.status === 200) {
         console.log("Message Sent Successfully:", res.data);
-        // Socket.io will handle real-time update
+        // Real-time updates will be handled by socket.io
       }
     } catch (error) {
       console.error("Error Sending Message:", error);
@@ -123,7 +97,7 @@ export const useChatSocket = ({
 
       if (res.status === 200) {
         console.log("Fetched Messages:", res.data);
-        updateMessages(res.data.data || []); // Ensure the fallback is an empty array
+        updateMessages(res.data.data || []); // Ensure fallback is an empty array
       }
     } catch (error) {
       console.error("Error Fetching Messages:", error);
@@ -146,15 +120,13 @@ export const useChatSocket = ({
 
   const editMessage = async (messageId, message) => {
     try {
-      console.log(message);
       const data = new FormData();
       data.append("text", message.text);
-      // Append each file individually to FormData
+
       if (message.attachments && Array.isArray(message.attachments)) {
-        console.log("Appending Files:");
-        message.attachments.forEach((file, index) => {
-          console.log(`Appending file ${index}:`, file);
-          data.append("attachments", file); // Use 'attachments' as the backend expects
+        console.log("Appending Attachments:");
+        message.attachments.forEach((file) => {
+          data.append("attachments", file);
         });
       }
 
@@ -178,3 +150,4 @@ export const useChatSocket = ({
 
   return { sendMessage, getMessages, deleteMessage, editMessage };
 };
+

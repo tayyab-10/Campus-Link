@@ -30,66 +30,82 @@ const Message = ({ message, isSender, onEdit, onDelete, currentUserId }) => {
     <div
       style={{
         display: "flex",
-        justifyContent: isSender ? "flex-end" : "flex-start",
-        padding: "12px 0",
+        flexDirection: isSender ? "row-reverse" : "row",
+        padding: "12px 8px",
         alignItems: "flex-start",
-        position: "relative",
+        gap: "8px",
+        width: "100%",
       }}
     >
       {/* Avatar for Receiver */}
-      {!isSender && (
-        <Avatar
-          size={40}
-          src={message.userId?.avatar?.url}
-          style={{ marginRight: "12px" }}
-        />
-      )}
+      <Avatar
+        size={40}
+        src={message.userId?.avatar?.url}
+        style={{
+          display: isSender ? "none" : "inline-block",
+          border: "2px solid #ddd",
+        }}
+      />
 
       {/* Message Content */}
       <Card
         bordered={false}
         style={{
-          background: isSender ? "#e1ffc7" : "#ffffff",
+          background: isSender ? "#e6f7ff" : "#ffffff",
           color: "#333",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.2)",
+          boxShadow: "0 2px 6px rgba(0, 0, 0, 0.15)",
           borderRadius: "12px",
-          maxWidth: "70%",
-          position: "relative",
         }}
       >
-        <div className="flex flex-col items-start justify-center">
+        <div>
           {/* Sender Name */}
           {!isSender && (
-            <Text strong style={{ fontSize: "14px", marginBottom: "4px" }}>
+            <Text
+              strong
+              style={{
+                fontSize: "14px",
+                marginBottom: "4px",
+                display: "block",
+              }}
+            >
               {message.userId?.name || "Unknown User"}
             </Text>
           )}
 
           {/* Message Text */}
-          <div>
-            <Text style={{ fontSize: "14px" }}>{message.text}</Text>
+          <Text
+            style={{
+              fontSize: "14px",
+              display: "block",
+              marginBottom: "4px",
+              textAlign: `${isSender ? "right" : "left"}`,
+              marginRight: `${isSender ? "8px" : "0"}`,
 
-            {/* Attachments */}
-            {message.attachments?.length > 0 && (
-              <div style={{ marginTop: "8px" }}>
-                {message.attachments.map((file, idx) => (
-                  <a
-                    href={file.url}
-                    download={file.name}
-                    key={idx}
-                    style={{
-                      display: "block",
-                      color: "#1890ff",
-                      textDecoration: "underline",
-                      marginTop: "4px",
-                    }}
-                  >
-                    📎 {file.name}
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
+            }}
+          >
+            {message.text}
+          </Text>
+
+          {/* Attachments */}
+          {message.attachments?.length > 0 && (
+            <div style={{ marginTop: "8px" }}>
+              {message.attachments.map((file, idx) => (
+                <a
+                  href={file.url}
+                  download={file.name}
+                  key={idx}
+                  style={{
+                    display: "block",
+                    color: "#1890ff",
+                    textDecoration: "underline",
+                    marginBottom: "4px",
+                  }}
+                >
+                  📎 {file.name}
+                </a>
+              ))}
+            </div>
+          )}
 
           {/* Timestamp */}
           <Text
@@ -97,6 +113,7 @@ const Message = ({ message, isSender, onEdit, onDelete, currentUserId }) => {
             style={{
               fontSize: "12px",
               display: "block",
+              textAlign: "right",
               marginTop: "8px",
             }}
           >
