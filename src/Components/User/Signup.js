@@ -4,7 +4,7 @@ import ReusableForm from "../ReusableForm/ReusableForm";
 import { Link, useNavigate } from "react-router-dom";
 import { useAlert } from "react-alert";
 import { useEffect } from "react";
-import loginImage from "../../Assets/Images/login_image.png";
+import loginImage from "../../Assets/Images/login updated.png";
 import {
   clearError,
   googleSignIn,
@@ -55,16 +55,28 @@ const Signup = () => {
       {loading ? (
         <Loader />
       ) : (
-        <div className="flex justify-center min-h-screen p-4 bg-gray-100">
-          <div className="flex flex-col lg:flex-row items-center bg-white shadow-lg rounded-lg overflow-hidden ">
-            {/* Left side: Image */}
-            <div className="hidden sm:flex w-[80%] h-auto lg:h-screen mb-60">
-            <img
-              src={loginImage}
-              alt="Login"
-              className="w-full h-full object-cover transform scale-75" // Scales down to 75% of the original size
-            />
-          </div>
+        <div className="flex justify-center items-center min-h-screen bg-green-200 p-4">
+          <div className="bg-white flex flex-col lg:flex-row shadow-lg rounded-2xl overflow-hidden max-w-4xl w-full">
+             {/* Left side: Image */}
+             <div className="hidden sm:flex w-[50%] flex-col bg-green-100 p-6 justify-center items-center mb-[35%]">
+  {/* Title */}
+  <h1 className="text-3xl font-bold text-green-700 mb-4">Campus Link</h1>
+  
+  {/* Image */}
+  <img
+    src={loginImage}
+    alt="Login"
+    className="w-[80%] h-auto object-contain mb-4 transform scale-90"
+  />
+
+  {/* Subtitle */}
+  <h2 className="text-xl font-semibold text-gray-800 mb-2">Welcome Mate</h2>
+  
+  {/* Description */}
+  <p className="text-center text-gray-600 px-4">
+    Embark on a seamless journey of collaboration, organization, and academic success with Campus Link.
+  </p>
+</div>
 
             {/* Right side: Form */}
             <div className="p-8 w-full md:w-1/2 flex flex-col justify-center items-center border-l-2 border-gray-300 rounded-l-lg h-full">
@@ -78,7 +90,7 @@ const Signup = () => {
                   Sign up with Google
                 </Button>
               </div>
-              <div className="flex items-center justify-center text-sm text-black mb-3 w-full">
+              <div className="flex items-center justify-center text-sm text-black w-full">
                 <hr className="flex-1" />
                 <span className="mx-2">Or</span>
                 <hr className="flex-1" />

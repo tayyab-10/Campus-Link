@@ -2,37 +2,55 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Navbar from "./navbar";
 import AboutImage from "../../Assets/Images/marvin-meyer-SYTO3xs06fU-unsplash.jpg"
+import Heroimage from "../../Assets/Images/59904.jpg"
 const Home = () => {
   return (
     <div className="min-h-screen bg-white text-gray-800">
-      <Navbar/>
-
+      <Navbar />
       <section
   id="home"
-  className="relative bg-gradient-to-br from-blue-500 to-indigo-500 h-screen flex flex-col items-center justify-center text-center px-6 text-white"
+  className="relative h-screen flex flex-col md:flex-row items-center justify-between px-8 md:px-16 lg:px-24 bg-white text-gray-900"
 >
-  {/* Decorative Background Elements */}
-  <div className="absolute inset-0 pointer-events-none">
-    <div className="absolute top-0 left-0 w-40 h-40 bg-blue-300 rounded-full blur-3xl opacity-30"></div>
-    <div className="absolute bottom-0 right-0 w-40 h-40 bg-purple-300 rounded-full blur-3xl opacity-30"></div>
-    <div className="absolute top-1/3 left-1/2 w-96 h-96 bg-indigo-400 rounded-full blur-3xl opacity-20 transform -translate-x-1/2"></div>
+  {/* Left Section: Text Content */}
+  <div className="flex-1 text-center md:text-left space-y-6 z-10">
+    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight tracking-tight">
+      Welcome to{" "}
+      <span className="text-blue-600">Campus Link</span>
+    </h1>
+    <p className="text-lg sm:text-xl md:text-2xl text-gray-600 leading-relaxed">
+      Connecting students, societies, and the campus experience. Join now to
+      build lifelong connections.
+    </p>
+    <div>
+      <Link
+        to="/signup"
+        className="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold text-lg shadow-md transition-all duration-300 hover:bg-blue-700 hover:shadow-lg"
+      >
+        Join Now
+      </Link>
+    </div>
   </div>
 
-  {/* Hero Content */}
-  <h1 className="text-4xl sm:text-6xl md:text-6xl font-extrabold mb-6 tracking-tight leading-tight drop-shadow-md">
-    Welcome to <span className="text-yellow-300">Campus Link</span>
-  </h1>
-  <p className="text-lg sm:text-xl mb-8 max-w-3xl text-gray-100">
-    Your gateway to connect with societies and events across institutions. Join now to make connections that matter and spark opportunities that last forever.
-  </p>
-  <Link
-    to="/signup"
-    className="bg-yellow-300 text-blue-900 px-8 py-3 rounded-lg font-semibold text-lg hover:bg-yellow-400 transition-transform transform hover:scale-105 shadow-lg"
-  >
-    Get Started
-  </Link>
+  {/* Right Section: Illustration */}
+  <div className="md:w-1/2 flex justify-center pl-10">
+              <div className="relative w-full max-w-xl">
+                <div className="absolute inset-0 bg-blue-400 rounded-2xl transform rotate-6"></div>
+    <img
+      src={Heroimage}
+      alt="Campus Illustration"
+      className="relative z-10 rounded-2xl shadow-2xl transform hover:scale-95 transition-all duration-300"
+    />
+  </div>
+  </div>
 
+  {/* Subtle Background Shapes */}
+  <div className="absolute top-0 left-0 w-full h-full -z-10">
+    <div className="absolute top-20 left-16 w-40 h-40 bg-blue-100 rounded-full blur-[100px] opacity-50"></div>
+    <div className="absolute bottom-10 right-16 w-40 h-40 bg-blue-100 rounded-full blur-[100px] opacity-50"></div>
+  </div>
 </section>
+
+
 
 
     {/* About Section */}

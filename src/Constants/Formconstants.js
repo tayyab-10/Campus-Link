@@ -4,6 +4,7 @@ import {
   GoogleOutlined,
   MailOutlined,
 } from "@ant-design/icons";
+import { Person } from "@material-ui/icons";
 
 export const loginInputs = [
   {
@@ -36,7 +37,7 @@ export const registerInputs = [
     name: "name",
     type: "text",
     placeholder: "Enter Your Name",
-    Icon: UserOutlined,
+    Icon: Person,
     label: "Name",
     require: true,
   },
@@ -70,14 +71,6 @@ export const registerInputs = [
     placeholder: "Enter Your University",
     Icon: UserOutlined,
     label: "University",
-    require: true,
-  },
-  {
-    name: "department",
-    type: "text",
-    placeholder: "Enter Your Department",
-    Icon: UserOutlined,
-    label: "Department",
     require: true,
   },
 ];

@@ -90,10 +90,18 @@ const ReusableForm = ({
         ))}
         {extraInputs && <div className="my-2">{extraInputs}</div>}
         <Form.Item>
-          <Button type="primary" htmlType="submit">
-            {buttonTxt ? buttonTxt : "Submit"}
-          </Button>
-        </Form.Item>
+           <div className="flex justify-center">
+             <Button
+               className="w-1/2 justify-center"
+               type="primary"
+               htmlType="submit"
+             >
+               {buttonTxt ? buttonTxt : "Submit"}
+             </Button>
+           </div>
+         </Form.Item>
+
+
       </Form>
     </div>
   );
