@@ -38,41 +38,66 @@ const ChannelMenu = ({
   const [collapsed, setCollapsed] = useState(true);
   return (
     <div>
+      <h1
+        className="text-3xl font-semibold text-center lg:block hidden"
+        style={{
+          padding: "16px 0",
+          flexDirection: "column",
+          gap: "16px",
+        }}
+      >
+        Channels
+      </h1>
       <Menu
         defaultSelectedKeys={["1"]}
         defaultOpenKeys={["sub1"]}
-        mode="inline"
-        inlineCollapsed={collapsed}
-        
+        mode="vertical" // Vertical mode
+        style={{padding: "16px", }}
         items={
           groupedChannels &&
           Object.keys(groupedChannels).map((groupType) => {
             return {
               key: groupType,
               label: (
-                <div className="flex gap-2 items-center">
-                  <h1>{groupType[0].toUpperCase() + groupType.slice(1)}</h1>
-                  {user.role === "admin" && (
-                    <PlusOutlined
-                      onClick={() => {
-                        setOpenModal(true);
-                      }}
-                      style={{ marginLeft: 8 }}
-                    />
-                  )}
-                </div>
+                <>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <NotificationOutlined style={{ marginRight: 8 }} />
+                    <span>
+                      {groupType?.[0].toUpperCase() + groupType.slice(1)}
+                    </span>
+                    {user.role === "admin" && (
+                      <PlusOutlined
+                        onClick={(e) => {
+                          e.stopPropagation(); // Prevent triggering the menu click event
+                          setOpenModal(true);
+                        }}
+                        style={{ marginLeft: 8 }}
+                      />
+                    )}
+                  </span>
+                </>
               ),
-              icon: <NotificationOutlined />,
               children: groupedChannels[groupType].map((channel) => ({
                 key: channel._id,
-                label: channel.channelName,
-                icon: <NotificationOutlined />,
+                label: (
+                  <>
+                    <NotificationOutlined style={{ marginRight: 8 }} />
+                    <span>{channel.channelName}</span>
+                  </>
+                ),
               })),
             };
           })
         }
         onClick={(item) => handleSelectedChannel(item)}
       />
+
       {openModal && (
         <ReusableModal
           inputs={channelInputs}
