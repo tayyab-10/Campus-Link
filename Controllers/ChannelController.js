@@ -21,8 +21,8 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
         },
       ],
       { session }
-    )
-    await ChannelMember.create(
+    );
+    const channelMember = await ChannelMember.create(
       [
         {
           channelId: channel[0]._id,
@@ -35,7 +35,7 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
     await session.commitTransaction();
     res.status(200).json({
       success: true,
-      data: channel,
+      data: { ...channel, ...channelMember[0] },
       message: "Channel created successfully!!!",
     });
   } catch (error) {
