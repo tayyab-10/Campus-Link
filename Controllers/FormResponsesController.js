@@ -45,10 +45,6 @@ exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
 exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
   const { userId, formId } = req.params;
   const { status } = req.body;
-
-  console.log("Request Params:", { userId, formId });
-  console.log("Request Body Status:", status);
-
   const form = await FormResponses.findOne({ userId, formId });
 
   if (!form) {
@@ -60,9 +56,7 @@ exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
 
   try {
     await form.save();
-    console.log("Form updated successfully:", form);
-
-    res.status(200).json({
+     res.status(200).json({
       message: `User response has been ${status} successfully`,
       form,
     });

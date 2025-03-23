@@ -7,6 +7,7 @@ const fileUpload = require("express-fileupload");
 const http = require("http");
 const { initSocket } = require("./socket");
 const cookieParser = require("cookie-parser");
+
 connectToMongo();
 
 dotenv.config({ path: "backend/Config/config.env" });
@@ -14,6 +15,7 @@ const port = process.env.PORT;
 
 const app = express();
 const server = http.createServer(app);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -70,7 +72,7 @@ app.get("/", async (req, res) => {
   // await createChannels(); 
 });
 // CORS Configuration
-const allowedOrigins = process.env.FRONTEND_URL; // Split the comma-separated list
+const allowedOrigins = process.env.FRONTEND_URL && "http://localhost:3000"; // Split the comma-separated list
 
 app.use(
   fileUpload({
@@ -78,30 +80,22 @@ app.use(
     tempFileDir: "/tmp/", // Temporary directory to store files before uploading to Cloudinary
   })
 );
-// Allow specific origin or all origins
-// app.use(cors({
-//   origin: 'http://localhost:3000', // Change as needed
-//   methods: ['GET', 'POST', 'PUT', 'DELETE','PATCH'], // Allowed methods
-//   credentials: true // Allow cookies if needed
-// }));
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps or curl requests)
-      if (!origin) return callback(null, true);
 
-      if (allowedOrigins.indexOf(origin) !== -1) {
-        // If the origin is in the allowed list, allow it
-        callback(null, true);
-      } else {
-        // Otherwise, block the request
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-    credentials: true, // Allow credentials (cookies, authorization headers, etc.)
-  })
-);
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like Postman)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  credentials: true
+}));
 
 //Available Routes
 
@@ -124,6 +118,8 @@ app.use("/api/form", require("./Routes/FormRoute"));
 app.use("/api/member", require("./Routes/MemberRoute"));
 
 app.use("/api/responses", require("./Routes/FormResponseRoute"));
+
+app.use("/api", require("./Routes/ChatbotRoute"));
 
 app.use(errorMiddleware);
 // Initialize Socket.IO

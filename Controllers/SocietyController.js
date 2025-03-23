@@ -5,9 +5,9 @@ const FormResponses = require("../Model/FormResponses");
 
 // CREATE a new Society
 exports.createSociety = async (req, res) => {
-  const userID = req.user._id;
+
   try {
-    const { name, email, description, social_links,formId,university} = req.body;
+    const { PresidentName,Societyname, email, description, social_links,university} = req.body;
     const parsedSocialLinks = JSON.parse(social_links);
     const foundSociety = await Society.findOne({ email });
     if (foundSociety) {
@@ -16,14 +16,13 @@ exports.createSociety = async (req, res) => {
         .json({ message: "Society with this email already exists" });
     }
     const newSociety = new Society({
-      founder: userID,
-      name,
+      PresidentName,
+      Societyname,
       email,
       description,
       picture: req?.filesUploaded?.[0]?.url,
       social_links: parsedSocialLinks,
       university,
-      formId,
     });
 
     await newSociety.save();

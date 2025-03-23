@@ -3,25 +3,20 @@ const mongoose = require("mongoose");
 const socialMediaSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: true,
+    // required: true,
   },
   url: {
     type: String,
-    required: true,
+    // required: true,
   },
 });
 
 const SocietySchema = new mongoose.Schema({
-  founder: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+  PresidentName: {
+    type: String,
     required: true,
   },
-  formId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Form",
-  },
-  name: {
+  Societyname: {
     type: String,
     required: true,
     trim: true,
@@ -51,7 +46,7 @@ const SocietySchema = new mongoose.Schema({
   social_links: [socialMediaSchema],
   university:{
     type:String,
-    required:[true,"PLease Enter University Name"]
+    // required:[true,"PLease Enter University Name"]
   },
   createdAt: {
     type: Date,
