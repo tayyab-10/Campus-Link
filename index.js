@@ -119,6 +119,8 @@ app.use("/api/member", require("./Routes/MemberRoute"));
 
 app.use("/api/responses", require("./Routes/FormResponseRoute"));
 
+app.use("/api/Society", require("./Routes/SocietyReqRoute"));
+
 app.use("/api", require("./Routes/ChatbotRoute"));
 
 app.use(errorMiddleware);
