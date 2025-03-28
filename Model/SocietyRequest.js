@@ -1,12 +1,7 @@
 const mongoose = require("mongoose");
 
 const societyRequestSchema = new mongoose.Schema({
-  universityName: {
-    type: String,
-    required: [true, "University name is required"],
-    trim: true,
-  },
-  societyName: {
+   societyName: {
     type: String,
     required: [true, "Society name is required"],
     trim: true,
@@ -27,6 +22,24 @@ const societyRequestSchema = new mongoose.Schema({
       "Music",
       "Literature",
     ],
+  },
+  societybanner:{
+    public_id: {
+      type: String,
+    },
+    url: {
+      type: String,
+      required: true,
+    }
+  },
+  universityCard:{
+    public_id: {
+      type: String,
+    },
+    url: {
+      type: String,
+      required: true,
+    }
   },
   description: {
     type: String,

@@ -2,22 +2,33 @@ const SocietyRequest = require("../Model/SocietyRequest");
 const Society = require("../Model/SocietyModel"); 
 const User = require("../Model/userModel"); 
 
-
 exports.createSocietyRequest = async (req, res, next) => {
   try {
-    const { universityName, societyName, category, description, contactEmail } = req.body;
+    const { societyName, category, description, contactEmail } = req.body;
+
+    // Validate required files
+    if (
+      !req.filesUploaded?.societybanner?.[0]?.url ||
+      !req.filesUploaded?.universityCard?.[0]?.url
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Both society banner and university card are required.",
+      });
+    }
 
     const request = await SocietyRequest.create({
-      universityName,
       societyName,
       category,
       description,
       contactEmail,
+      societybanner: { url: req.filesUploaded.societybanner[0].url },
+      universityCard: { url: req.filesUploaded.universityCard[0].url },
     });
 
     res.status(201).json({
       success: true,
-      message: "Your society creation request has been submitted for approval.",
+      message: "Society request submitted successfully.",
       request,
     });
   } catch (error) {

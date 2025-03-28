@@ -19,51 +19,35 @@ const uploadFileToCloudinary =
             .status(400)
             .json({ message: `No file uploaded in field: ${fieldName}` });
         }
-        console.log("No file uploaded");
         return next();
       }
 
       const files = req.files[fieldName];
       const uploadedFiles = [];
 
+      // Handle multiple files
       if (multiple && Array.isArray(files)) {
-        // Handle multiple files
         for (const file of files) {
-          const uploadResult = await cloudinary.uploader.upload(
-            file.tempFilePath,
-            {
-              folder: folder,
-              resource_type: "auto", // Automatically determine file type
-            }
-          );
-          fs.unlinkSync(file.tempFilePath); // Cleanup temp file
-          uploadedFiles.push({
-            url: uploadResult.secure_url,
-            public_id: uploadResult.public_id,
-            name: file?.name,
-          });
+          const uploadResult = await cloudinary.uploader.upload(file.tempFilePath, { folder, resource_type: "auto" });
+          fs.unlinkSync(file.tempFilePath);
+          uploadedFiles.push({ url: uploadResult.secure_url, public_id: uploadResult.public_id });
         }
-      } else {
-        // Handle single file
-        const file = files;
-        const uploadResult = await cloudinary.uploader.upload(file.tempFilePath, {
-          folder: folder,
-          resource_type: "auto", // Automatically determine file type
-        });
-        fs.unlinkSync(file.tempFilePath); // Cleanup temp file
-        uploadedFiles.push({
-          url: uploadResult.secure_url,
-          public_id: uploadResult.public_id,
-          name: file?.name,
-        });
+      } 
+      // Handle single file
+      else {
+        const file = multiple ? files[0] : files; // Ensure single file handling
+        const uploadResult = await cloudinary.uploader.upload(file.tempFilePath, { folder, resource_type: "auto" });
+        fs.unlinkSync(file.tempFilePath);
+        uploadedFiles.push({ url: uploadResult.secure_url, public_id: uploadResult.public_id });
       }
 
-      // Attach uploaded files to request object
-      req.filesUploaded = uploadedFiles;
+      // Attach files to the request object under the field name
+      if (!req.filesUploaded) req.filesUploaded = {};
+      req.filesUploaded[fieldName] = uploadedFiles;
       next();
     } catch (error) {
-      console.error("Error uploading file to Cloudinary:", error);
-      res.status(500).json({ message: "Error uploading file", error: error.message });
+      console.error("Error uploading file:", error);
+      res.status(500).json({ message: "File upload failed", error: error.message });
     }
   };
 

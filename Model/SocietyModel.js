@@ -34,8 +34,13 @@ const SocietySchema = new mongoose.Schema({
   },
 
   picture: {
-    type: String,
-    // required: true,
+    public_id: {
+      type: String,
+    },
+    url: {
+      type: String,
+      required: true,
+    }
   },
 
   description: {
