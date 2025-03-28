@@ -39,8 +39,8 @@ exports.getSocietyById = async (req, res) => {
   try {
     const societyId = req.params.id;
     const society = await Society.findById(societyId)
-      .populate("founder") // if the founder is linked to a user
-      .populate("socialLinks") // if social media links are in a separate model
+      .populate("PresidentName") 
+      .populate("socialLinks") 
       .exec();
 
     if (!society) {
@@ -59,7 +59,7 @@ exports.getSocietyByformId = async (req, res) => {
   // try {
   const { formId } = req.params;
   const society = await Society.findOne({ formId })
-    .populate("founder") // if the founder is linked to a user
+    .populate("PresidentName") // if the founder is linked to a user
     .populate("social_links") // if social media links are in a separate model
     .exec();
 
@@ -138,7 +138,7 @@ exports.getAllSocieties = async (req, res) => {
   try {
     const { universityName } = req.body;
 
-    const societies = await Society.find({ university: universityName }).populate("founder");
+    const societies = await Society.find({ university: universityName }).populate("PresidentName");
 
     if (!societies.length) {
       return res.status(404).json({
