@@ -1,12 +1,18 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getSocieties, getSocietyMembers } from "../../Actions/societyactions";
 import Loader from "../Loader/Loader";
-import { message } from "antd";
+import { Modal, Form, Input, Upload, Button, message } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
 import SocietyCard from "../Societies/Societycard";
+import { RegisterSocietyRequest } from "../../Actions/RegisterSocietyAction";
 
 const LandingPage = () => {
   const dispatch = useDispatch();
+  const [open, setOpen] = useState(false);
+  const [form] = Form.useForm();
+  const [fileListBanner, setFileListBanner] = useState([]);
+  const [fileListCard, setFileListCard] = useState([]);
 
   const { user } = useSelector((state) => state.User);
   const { loading, error, societies = [] } = useSelector((state) => state.GetSocieties);
@@ -21,7 +27,7 @@ const LandingPage = () => {
   }, [dispatch, user.university, error]);
 
   useEffect(() => {
-    if (societies && societies.length > 0) {
+    if (societies.length > 0) {
       societies.forEach((society) => {
         dispatch(getSocietyMembers(society._id, "lead"));
       });
@@ -39,6 +45,38 @@ const LandingPage = () => {
     return groupedLeads;
   }, [allLeads]);
 
+  const handleSubmit = (values) => {
+    const formData = new FormData();
+    formData.append('societyName', values.societyName);
+    formData.append('category', values.category);
+    formData.append('description', values.description);
+    formData.append('contactEmail', values.contactEmail);
+    
+    // Append files if they exist
+    if (values.societybanner?.[0]?.originFileObj) {
+      formData.append('societybanner', values.societybanner[0].originFileObj);
+    }
+    if (values.universityCard?.[0]?.originFileObj) {
+      formData.append('universityCard', values.universityCard[0].originFileObj);
+    }
+
+    dispatch(RegisterSocietyRequest(formData));
+    setOpen(false);
+    form.resetFields();
+    setFileListBanner([]);
+    setFileListCard([]);
+  };
+
+  // Custom upload handler for Ant Design Upload component
+  const handleUpload = (file, setFileList) => {
+    setFileList([{
+      uid: file.uid,
+      name: file.name,
+      status: 'done',
+      originFileObj: file,
+    }]);
+    return false; // Prevent default upload
+  };
 
   return (
     <>
@@ -46,8 +84,15 @@ const LandingPage = () => {
         <Loader />
       ) : (
         <div className="min-h-screen bg-gray-50 p-6 md:p-12 lg:p-20">
-          <div>
-            {societies && societies.length > 0 ? (
+          <button
+            className="fixed top-6 right-6 bg-blue-600 text-white px-5 py-2 rounded-lg shadow-md hover:bg-blue-700 transition-all"
+            onClick={() => setOpen(true)}
+          >
+            Register Society
+          </button>
+
+          <div className="mt-10">
+            {societies.length > 0 ? (
               societies.map((society) => {
                 const leads = leadsBySociety[society._id] || [];
                 return (
@@ -60,11 +105,108 @@ const LandingPage = () => {
                 );
               })
             ) : (
-              <p>No societies available.</p>
+              <p className="text-gray-500 text-center mt-10">No societies available.</p>
             )}
           </div>
         </div>
       )}
+
+      <Modal
+        title="Register a New Society"
+        open={open}
+        onCancel={() => setOpen(false)}
+        footer={null}
+        centered
+        className="custom-modal"
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={handleSubmit}
+          initialValues={{ societybanner: [], universityCard: [] }}
+        >
+          {/* Text Input Fields */}
+          <Form.Item name="societyName" label="Society Name" rules={[{ required: true }]}>
+            <Input placeholder="Enter society name" />
+          </Form.Item>
+
+          <Form.Item name="category" label="Category" rules={[{ required: true }]}>
+            <Input placeholder="Enter society category" />
+          </Form.Item>
+
+          <Form.Item name="description" label="Description" rules={[{ required: true }]}>
+            <Input.TextArea placeholder="Enter description" rows={3} />
+          </Form.Item>
+
+          <Form.Item name="contactEmail" label="Contact Email" rules={[{ required: true, type: 'email' }]}>
+            <Input placeholder="Enter contact email" />
+          </Form.Item>
+
+          {/* File Uploads */}
+          <Form.Item
+            name="societybanner"
+            label="Society Banner"
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e.fileList}
+            rules={[{ required: true, message: "Please upload a society banner" }]}
+          >
+            <Upload
+              listType="picture"
+              beforeUpload={(file) => handleUpload(file, setFileListBanner)}
+              onRemove={() => setFileListBanner([])}
+              fileList={fileListBanner}
+              accept="image/*"
+            >
+              <Button icon={<UploadOutlined />}>Upload Banner (Max 5MB)</Button>
+            </Upload>
+          </Form.Item>
+
+          <Form.Item
+            name="universityCard"
+            label="University ID Card"
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e.fileList}
+            rules={[{ required: true, message: "Please upload a university ID card" }]}
+          >
+            <Upload
+              listType="picture"
+              beforeUpload={(file) => handleUpload(file, setFileListCard)}
+              onRemove={() => setFileListCard([])}
+              fileList={fileListCard}
+              accept="image/*"
+            >
+              <Button icon={<UploadOutlined />}>Upload ID Card (Max 5MB)</Button>
+            </Upload>
+          </Form.Item>
+
+          <Form.Item>
+            <Button type="primary" htmlType="submit" className="w-full">
+              Submit
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      <style jsx>{`
+        .custom-modal .ant-modal-content {
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(10px);
+          box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .custom-modal .ant-modal-header {
+          background: transparent;
+          border-bottom: none;
+        }
+        .custom-modal .ant-modal-title {
+          font-size: 1.5rem;
+          font-weight: bold;
+          text-align: center;
+        }
+        .custom-modal .ant-modal-footer {
+          display: none;
+        }
+      `}</style>
     </>
   );
 };

@@ -31,6 +31,9 @@ import Loader from "./Components/Loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadUser } from "./Actions/userActions";
 import { useEffect } from "react";
+import ChatbotWidget from "./Components/Chatbot/chatbotWidget";
+import Profile from "./Components/Admin/Creator/Profile";
+import CreatorProfile from "./Components/Admin/Creator/Profile";
 function App() {
   const dispatch=useDispatch()
   const { loading,user} = useSelector(
@@ -48,6 +51,7 @@ function App() {
   return (
 
     <Router>
+        <ChatbotWidget/>
       <Routes>
         <Route path='/' element={<Tump/>} />
         <Route path='/login' element={<Login />} />
@@ -115,10 +119,15 @@ function App() {
           <Route path="/:name/:role/MyProfile/InductionReponses/assignTask" element={<TeamMemberTasks />} />
         </Route>
 
-
+        
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile/InductionReponses' element={<ApproveRequest/>}/>
         </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/CreatorProfile' element={<CreatorProfile/>}/>
+        </Route>
+
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile/assignTask/InductionReponses' element={<ApproveRequest/>}/>

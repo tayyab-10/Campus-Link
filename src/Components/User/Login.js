@@ -26,8 +26,8 @@ const Login = () => {
 
   useEffect(() => {
     if (error) {
-      message["error"](error);
-      dispatch(clearError());
+    message.error(error);
+    dispatch(clearError());
     }
 
     if (isAuthenticated) {
@@ -41,9 +41,12 @@ const Login = () => {
       } else if (user.role === "lead") {
         navigate(`/${user.name}/${user.role}/MyProfile`);
         message["success"]("Login Successfully");
+      }else if (user.role === "creator") {
+        navigate(`/${user.name}/${user.role}/CreatorProfile`);
+        message["success"]("Login Successfully");
       }
     }
-  }, [dispatch, alert, navigate, isAuthenticated]);
+  }, [dispatch, alert, navigate, isAuthenticated,error]);
 
   const handleLogin = (data) => {
     dispatch(LoginUser(data?.email, data?.password));

@@ -9,7 +9,7 @@ const Home = () => {
       <Navbar />
       <section
   id="home"
-  className="relative h-screen flex flex-col md:flex-row items-center justify-between px-8 md:px-16 lg:px-24 bg-white text-gray-900"
+  className="relative h-screen flex flex-col md:flex-row items-center justify-between px-8 mt-20 md:mt-0 lg:mt-0 md:px-16 lg:px-24 bg-white text-gray-900"
 >
   {/* Left Section: Text Content */}
   <div className="flex-1 text-center md:text-left space-y-6 z-10">

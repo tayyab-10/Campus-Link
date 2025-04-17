@@ -26,7 +26,7 @@ import {
 } from "../Constants/UserConstants";
 import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
-// const backendUrl = "https://campus-link-hbro.onrender.com";
+
 const backendUrl = "https://campus-link-hbro.onrender.com";
 axios.defaults.withCredentials = true;
 
@@ -48,7 +48,7 @@ export const LoginUser = (email, password) => async (dispatch) => {
     );
     dispatch({ type: LOGIN_SUCCESS, payload: data.user }); //becasue there is a token in the response
   } catch (error) {
-    dispatch({ type: LOGIN_FAIL, payload: error.response.data.message });
+    dispatch({ type: LOGIN_FAIL, payload: error.response?.data?.message || "Login failed. Please try again.", });
   }
 };
 

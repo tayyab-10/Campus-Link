@@ -22,6 +22,7 @@ import {
   GET_USER_SOCIETY_FAIL,
   GET_USER_SOCIETY_REQUEST,
   GET_USER_SOCIETY_SUCCESS,
+  REGISTER_SOCIETY_REQUEST,
   UPDATE_SOCIETY_FAIL,
   UPDATE_SOCIETY_REQUEST,
   UPDATE_SOCIETY_SUCCESS,
@@ -64,6 +65,7 @@ export const createSociety = (formdata) => async (dispatch) => {
     });
   }
 };
+
 
 export const updateSociety = (societyId,formdata) => async (dispatch) => {
   try {
