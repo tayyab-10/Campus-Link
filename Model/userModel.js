@@ -41,6 +41,17 @@ const userSchema = new mongoose.Schema({
       type: String,
       default: "user",
     },
+    // MFA fields
+  isMFAEnabled: {
+    type: Boolean,
+    default: false
+  },
+  MFASecret: {
+    type: String
+  },
+  MFAExpires: {
+    type: Date
+  },
     createdAt: {
       type: Date,
       default: Date.now,

@@ -6,6 +6,8 @@ const sendToken = require("../utiles/jwtToken");
 const sendEmail = require("../utiles/email");
 const crypto = require("crypto");
 const cloudinary = require("cloudinary").v2;
+const generateOTP = require("../utiles/generateOTP"); // We'll create this small util function
+
 
 //Register a user:
 exports.registerUser = catchAsyncError(async (req, res, next) => {
@@ -31,13 +33,13 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
   sendToken(user, 201, res);
 });
 
-//login User:
+// Login User:
 exports.loginuser = catchAsyncError(async (req, res, next) => {
   const { email, password } = req.body;
 
   // Check if email and password are provided
   if (!email || !password) {
-    return next(new ErrorHandler("Please Enter Email & Password", 400));
+    return next(new ErrorHandler("Please enter email & password", 400));
   }
 
   // Find user in database
@@ -45,18 +47,44 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 
   // Check if user exists
   if (!user) {
-    return next(new ErrorHandler("Invalid Email & Password", 401));
+    return next(new ErrorHandler("Invalid email or password", 401));
   }
 
   // Check if password matches
   const isPasswordMatched = await bcrypt.compare(password, user.password);
-
   if (!isPasswordMatched) {
-    return next(new ErrorHandler("Invalid Email & Password", 401));
-    // return res.status(401).json({ message: "Invalid Email & Password" });
+    return next(new ErrorHandler("Invalid email or password", 401));
   }
 
-  // Get JWT token
+  // Check if MFA is enabled
+  if (user.isMFAEnabled) {
+    // Generate OTP
+    const otp = generateOTP();
+
+    // Save OTP and its expiry in DB
+    user.mfaOtp = otp;
+    user.mfaOtpExpire = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
+    await user.save({ validateBeforeSave: false });
+
+    // Send OTP Email
+    await sendEmail({
+      email: user.email,
+      subject: "Your CampusLink Login OTP",
+      html: `
+        <h2>CampusLink - Multi-Factor Authentication (MFA)</h2>
+        <p>Use the following OTP to complete your login:</p>
+        <h1 style="color: #4CAF50;">${otp}</h1>
+        <p>This OTP will expire in 10 minutes. Do not share it with anyone.</p>
+      `
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `OTP sent to ${user.email}`
+    });
+  }
+
+  // If MFA is not enabled, send normal JWT Token
   sendToken(user, 200, res);
 });
 
