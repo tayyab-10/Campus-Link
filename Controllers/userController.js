@@ -80,6 +80,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
+      isMFAEnabled,
       message: `OTP sent to ${user.email}`
     });
   }
