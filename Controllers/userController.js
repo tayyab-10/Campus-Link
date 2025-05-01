@@ -33,40 +33,31 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
   sendToken(user, 201, res);
 });
 
-// Login User:
 exports.loginuser = catchAsyncError(async (req, res, next) => {
   const { email, password } = req.body;
 
-  // Check if email and password are provided
   if (!email || !password) {
     return next(new ErrorHandler("Please enter email & password", 400));
   }
 
-  // Find user in database
   const user = await User.findOne({ email }).select("+password");
 
-  // Check if user exists
   if (!user) {
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
-  // Check if password matches
   const isPasswordMatched = await bcrypt.compare(password, user.password);
   if (!isPasswordMatched) {
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
-  // Check if MFA is enabled
+  // If MFA is enabled
   if (user.isMFAEnabled) {
-    // Generate OTP
     const otp = generateOTP();
-
-    // Save OTP and its expiry in DB
     user.mfaOtp = otp;
-    user.mfaOtpExpire = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
+    user.mfaOtpExpire = Date.now() + 10 * 60 * 1000; // 10 mins
     await user.save({ validateBeforeSave: false });
 
-    // Send OTP Email
     await sendEmail({
       email: user.email,
       subject: "Your CampusLink Login OTP",
@@ -75,19 +66,21 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
         <p>Use the following OTP to complete your login:</p>
         <h1 style="color: #4CAF50;">${otp}</h1>
         <p>This OTP will expire in 10 minutes. Do not share it with anyone.</p>
-      `
+      `,
     });
 
     return res.status(200).json({
       success: true,
-      isMFAEnabled,
-      message: `OTP sent to ${user.email}`
+      userId: user._id,
+      isMFAEnabled: true,
+      message: `OTP sent to ${user.email}`,
     });
   }
 
-  // If MFA is not enabled, send normal JWT Token
+  // If MFA is not enabled
   sendToken(user, 200, res);
 });
+
 
 // SignIn Using Google
 
