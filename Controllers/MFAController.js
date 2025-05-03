@@ -19,7 +19,7 @@ exports.verifyMFA = async (req, res, next) => {
     user.MFAExpires = undefined;
     await user.save();
 
-    res.status(200).json({ message: 'MFA enabled successfully' });
+    res.status(200).json({user, message: 'MFA enabled successfully' });
   } catch (error) {
     next(error);
   }
