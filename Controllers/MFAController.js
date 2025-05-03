@@ -6,7 +6,7 @@ const sendToken = require('../utiles/jwtToken');
 exports.verifyMFA = async (req, res, next) => {
   try {
     const { email, otp } = req.body;
-    const user = await User.findOne(email);
+    const user = await User.findOne({ email });
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     // const hashedOTP = crypto.createHash('sha256').update(otp).digest('hex');
