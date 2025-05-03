@@ -51,32 +51,32 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
-  // If MFA is enabled
   if (user.isMFAEnabled) {
     const otp = generateOTP();
-    user.mfaOtp = otp;
-    user.mfaOtpExpire = Date.now() + 10 * 60 * 1000; // 10 mins
+  
+    // Store on the schema fields you defined
+    user.MFASecret  = otp;                         // or a hashed version of otp
+    user.MFAExpires = Date.now() + 10 * 60 * 1000;
     await user.save({ validateBeforeSave: false });
-
+  
     await sendEmail({
-      email: user.email,
+      email:   user.email,
       subject: "Your CampusLink Login OTP",
       html: `
         <h2>CampusLink - Multi-Factor Authentication (MFA)</h2>
         <p>Use the following OTP to complete your login:</p>
         <h1 style="color: #4CAF50;">${otp}</h1>
         <p>This OTP will expire in 10 minutes. Do not share it with anyone.</p>
-      `,
+      ` 
     });
-
+  
     return res.status(200).json({
-      success: true,
-      userId: user._id,
+      success:      true,
+      userId:       user._id,
       isMFAEnabled: true,
-      message: `OTP sent to ${user.email}`,
+      message:      `OTP sent to ${user.email}`
     });
   }
-
   // If MFA is not enabled
   sendToken(user, 200, res);
 });
