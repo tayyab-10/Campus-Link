@@ -20,25 +20,38 @@
 // module.exports = sendToken;
 
 
-// Create Token and save it in a cookie
-const sendToken = (user, statusCode, res) => {
-  const token = user.getJWTToken();
 
-  // Options for cookie
-  const options = {
-      expires: new Date(
-          Date.now() + process.env.COOKIE_EXPIRE * 24 * 60 * 60 * 1000
-      ),
-      httpOnly: true,           // Ensures the cookie is only accessible by the web server
-      sameSite: "none", // Use "lax" in development to avoid strict cross-site issues
-      secure: process.env.NODE_ENV === "production",  // Ensures cookie is sent over HTTPS in production
+const sendToken = (user, statusCode, res, customMaxAgeMs) => {
+   
+    const token = user.getJWTToken();
+  
+    // 2️⃣ Determine cookie expiration
+    //    If `customMaxAgeMs` is provided, use that; otherwise use COOKIE_EXPIRE (in days)
+    const maxAge = customMaxAgeMs != null
+      ? customMaxAgeMs
+      : process.env.COOKIE_EXPIRE * 24 * 60 * 60 * 1000;
+  
+    // 3️⃣ Cookie options
+    const options = {
+      expires: new Date(Date.now() + maxAge),
+      httpOnly: true,
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge,  // ensure browsers also honor it
+    };
+  
+    console.log('Setting cookie with token:', token);
+  
+    // 4️⃣ Send the cookie plus JSON payload
+    res
+      .status(statusCode)
+      .cookie('token', token, options)
+      .json({
+        success: true,
+        token,
+        user
+      });
   };
-
-  res.status(statusCode).cookie("token", token, options).json({
-      success: true,
-      token,
-      user
-  });
-};
-
-module.exports = sendToken;
+  
+  module.exports = sendToken;
+  

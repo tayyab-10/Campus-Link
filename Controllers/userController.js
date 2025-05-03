@@ -35,50 +35,55 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
 
 exports.loginuser = catchAsyncError(async (req, res, next) => {
   const { email, password } = req.body;
-
   if (!email || !password) {
     return next(new ErrorHandler("Please enter email & password", 400));
   }
 
   const user = await User.findOne({ email }).select("+password");
-
   if (!user) {
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
-  const isPasswordMatched = await bcrypt.compare(password, user.password);
-  if (!isPasswordMatched) {
+  const isMatched = await bcrypt.compare(password, user.password);
+  if (!isMatched) {
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
+  // MFA is on
   if (user.isMFAEnabled) {
     const otp = generateOTP();
-  
-    // Store on the schema fields you defined
-    user.MFASecret  = otp;                         // or a hashed version of otp
-    user.MFAExpires = Date.now() + 10 * 60 * 1000;
+    user.MFASecret  = otp;
+    user.MFAExpires = Date.now() + 10 * 60 * 1000; // 10 mins
     await user.save({ validateBeforeSave: false });
-  
+
     await sendEmail({
       email:   user.email,
       subject: "Your CampusLink Login OTP",
       html: `
-        <h2>CampusLink - Multi-Factor Authentication (MFA)</h2>
-        <p>Use the following OTP to complete your login:</p>
-        <h1 style="color: #4CAF50;">${otp}</h1>
-        <p>This OTP will expire in 10 minutes. Do not share it with anyone.</p>
-      ` 
+        <h2>CampusLink - MFA Code</h2>
+        <p>Your one-time code is:</p>
+        <h1>${otp}</h1>
+        <p>It expires in 10 minutes.</p>
+      `
     });
-  
-    return res.status(200).json({
-      success:      true,
-      userId:       user._id,
-      isMFAEnabled: true,
-      message:      `OTP sent to ${user.email}`
-    });
+
+    // Issue a short-lived token so /verify-OTP can run
+    const fiveMinutesMs = 5 * 60 * 1000;
+    return sendToken(
+      user,
+      200,
+      res,
+      fiveMinutesMs,
+      {
+        isMFAEnabled: true,
+        userId:      user._id.toString(),
+        message:     `OTP sent to ${user.email}`
+      }
+    );
   }
-  // If MFA is not enabled
-  sendToken(user, 200, res);
+
+  // No MFA: normal login
+  return sendToken(user, 200, res);
 });
 
 
