@@ -9,9 +9,9 @@ exports.verifyMFA = async (req, res, next) => {
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    const hashedOTP = crypto.createHash('sha256').update(otp).digest('hex');
+    // const hashedOTP = crypto.createHash('sha256').update(otp).digest('hex');
 
-    if (user.MFASecret !== hashedOTP || user.MFAExpires < Date.now()) {
+    if (user.MFASecret !== otp || user.MFAExpires < Date.now()) {
       return res.status(400).json({ message: 'Invalid or expired OTP' });
     }
 
