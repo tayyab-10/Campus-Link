@@ -4,7 +4,7 @@ const { isAuthenticatedUser } = require('../Middleware/auth'); // your existing 
 
 const router = express.Router();
 
-router.post('/enable-mfa',  enableMFA);
-router.post('/verify-OTP',  verifyMFA);
+router.post('/enable-mfa', isAuthenticatedUser, enableMFA);
+router.post('/verify-OTP', isAuthenticatedUser, verifyMFA);
 
 module.exports = router;
