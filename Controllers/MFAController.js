@@ -1,4 +1,5 @@
 const User = require('../Model/userModel');
+const sendToken = require('../utiles/jwtToken');
 
 
 
@@ -19,7 +20,7 @@ exports.verifyMFA = async (req, res, next) => {
     user.MFAExpires = undefined;
     await user.save();
 
-    res.status(200).json({user, message: 'MFA enabled successfully' });
+    sendToken(user, 200, res)
   } catch (error) {
     next(error);
   }
