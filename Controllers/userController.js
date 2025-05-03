@@ -67,19 +67,11 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
       `
     });
 
-    // Issue a short-lived token so /verify-OTP can run
-    const fiveMinutesMs = 5 * 60 * 1000;
-    return sendToken(
-      user,
-      200,
-      res,
-      fiveMinutesMs,
-      {
-        isMFAEnabled: true,
-        userId:      user._id.toString(),
-        message:     `OTP sent to ${user.email}`
-      }
-    );
+    return res.status(200).json({
+      success: true,
+      isMFAEnabled: true,
+      message: `OTP sent to ${user.email}`
+    });
   }
 
   // No MFA: normal login
