@@ -49,7 +49,7 @@ const ChatbotWidget = () => {
   
     // If not predefined, call the backend
     try {
-      const response = await axios.post('http://localhost:4000/api/chatbot', {
+      const response = await axios.post('https://campus-link-hbro.onrender.com/api/chatbot', {
         message: newMessage.text,
       });
   

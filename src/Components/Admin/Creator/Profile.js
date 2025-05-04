@@ -7,31 +7,31 @@ import UserOptions from './SpeedDial';
 const CreatorProfile = () => {
   // Dummy data - replace with real data from your API
   const creatorDetails = {
-    name: "Alex Creator",
+    name: "Muhammad Tayyab",
     role: "Platform Administrator",
-    email: "admin@campuslink.com",
-    totalSocieties: 42,
+    email: "mu.tayyab001@gmail.com",
+    totalSocieties: 13,
     pendingRequests: 5,
   };
 
   const analyticsData = [
-    { name: 'Jan', societies: 4 },
-    { name: 'Feb', societies: 6 },
-    { name: 'Mar', societies: 8 },
-    { name: 'Apr', societies: 5 },
-    { name: 'May', societies: 9 },
+    { name: 'Jan', societies: 3 },
+    { name: 'Feb', societies: 4 },
+    { name: 'Mar', societies: 1 },
+    { name: 'Apr', societies: 3 },
+    { name: 'May', societies: 2 },
   ];
 
   const societyCategories = [
-    { name: 'Technical', value: 12 },
-    { name: 'Cultural', value: 8 },
-    { name: 'Sports', value: 6 },
-    { name: 'Academic', value: 10 },
+    { name: 'Technical', value: 4 },
+    { name: 'Cultural', value: 5 },
+    { name: 'Sports', value: 2 },
+    { name: 'Academic', value: 2 },
   ];
 
   const pendingRequests = [
-    { id: 1, societyName: 'Tech Innovators', category: 'Technical', requester: 'john@uni.edu' },
-    { id: 2, societyName: 'Drama Club', category: 'Cultural', requester: 'emma@uni.edu' },
+    { id: 1, societyName: 'Tech Innovators', category: 'Technical', requester: 'Umaima@gmail.com' },
+    { id: 2, societyName: 'Drama Club', category: 'Cultural', requester: 'laiba@gmail.com' },
   ];
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'];

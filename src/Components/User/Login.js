@@ -9,7 +9,7 @@ import {
 } from "../../Actions/userActions";
 import { useDispatch, useSelector } from 'react-redux';
 import { GoogleOutlined } from '@ant-design/icons';
-import useSelection from 'antd/es/table/hooks/useSelection';
+import loginImage from "../../Assets/Images/login updated.png";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -253,7 +253,7 @@ const Login = () => {
       {renderOtpModal()}
       
       {/* Main Container - Full Width and Height */}
-      <div className="flex w-full h-screen">
+      <div className="flex w-full h-full">
         {/* Left Section: Branding and Testimonial */}
         <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-900 text-white p-10 flex-col justify-between relative">
           {/* Logo */}
@@ -267,13 +267,21 @@ const Login = () => {
             <p className="text-lg">Your community awaits. Sign in to continue your journey.</p>
           </div>
 
+          <div className="flex-1 flex items-center justify-center">
+                <img
+                  src={loginImage}
+                  alt="Signup"
+                  className="w-80 h-auto object-contain transform scale-90 mr-auto"
+                />
+              </div>
+
           {/* Testimonial */}
           <div className="mt-auto">
             <p className="text-sm italic mb-2">
               "CampusLink has transformed how I connect with my peers and manage my academic life."
             </p>
-            <p className="text-sm font-semibold">Alex Carter</p>
-            <p className="text-xs text-gray-200">Student, University of Example</p>
+            <p className="text-sm font-semibold">Muhammad Tayyab</p>
+            <p className="text-xs text-gray-200">Student, University of Engineering and Technology, Lahore</p>
           </div>
 
           {/* Decorative Circles */}
@@ -283,24 +291,27 @@ const Login = () => {
         </div>
 
         {/* Right Section: Login Form */}
-        <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-10">
+        <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-10 rounded-xl shadow-md">
 
-        <div className="mb-6">
-        <Button
-              type="default"
-              icon={<GoogleOutlined />}
-              className="mb-3 bg-blue-500 text-white hover:bg-blue-600 transition-colors duration-300 px-6 py-2"
-              onClick={handleGoogleSignIn}
-              loading={googleLoading}
-              disabled={googleLoading}
-            >
-              {googleLoading ? 'Signing in...' : 'Sign in with Google'}
-            </Button>
-                </div>
-          {/* Sign In Header */}
-          <h3 className="text-2xl font-semibold mb-2">Sign in</h3>
-          <p className="text-sm text-gray-600 mb-6">Enter your credentials to continue</p>
+{/* Sign In Header */}
+<h3 className="text-2xl font-semibold mb-2">Sign in</h3>
+<p className="text-sm text-gray-500 mb-6">Enter your credentials to continue</p>
 
+{/* Google Sign In Button */}
+<Button
+  onClick={handleGoogleSignIn}
+  className="w-full flex items-center justify-center bg-white text-gray-700 py-2.5 rounded-md border border-gray-300 hover:bg-gray-100 transition-all duration-200 mb-6"
+  icon={<GoogleOutlined className="text-xl mr-2" />}
+>
+  Sign in with Google
+</Button>
+
+{/* Divider */}
+<div className="flex items-center my-6">
+  <div className="flex-1 h-px bg-gray-300" />
+  <span className="px-4 text-sm text-gray-400">Or continue with</span>
+  <div className="flex-1 h-px bg-gray-300" />
+</div>
           {/* Email Input */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
