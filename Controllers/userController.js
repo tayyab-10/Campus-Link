@@ -7,6 +7,7 @@ const sendEmail = require("../utiles/email");
 const crypto = require("crypto");
 const cloudinary = require("cloudinary").v2;
 const generateOTP = require("../utiles/generateOTP"); // We'll create this small util function
+const logEvent = require("../Middleware/logger");
 
 
 exports.registerUser = catchAsyncError(async (req, res, next) => {
