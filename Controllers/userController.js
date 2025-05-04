@@ -9,27 +9,33 @@ const cloudinary = require("cloudinary").v2;
 const generateOTP = require("../utiles/generateOTP"); // We'll create this small util function
 
 
-//Register a user:
 exports.registerUser = catchAsyncError(async (req, res, next) => {
   const { name, email, password, university } = req.body;
+  
+  // Check for existing user
   const foundUser = await User.findOne({ email });
   if (foundUser) {
-    return res
-      .status(400)
-      .json({ message: "User with this email already exists" });
+    return res.status(400).json({ message: "User exists" });
   }
+
+  // Handle avatar safely
+  const avatar = req.filesUploaded?.avatar?.[0] || {
+    public_id: "default_avatar",
+    url: "https://res.cloudinary.com/your-cloud/image/upload/v123/default_avatar.png"
+  };
+
+  // Create user
   const user = await User.create({
     name,
     email,
     password,
     university,
     avatar: {
-      public_id: req.filesUploaded[0].public_id,
-      url: req.filesUploaded[0].url,
-    },
+      public_id: avatar.public_id,
+      url: avatar.url
+    }
   });
 
-  await user.save();
   sendToken(user, 201, res);
 });
 
@@ -41,11 +47,13 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 
   const user = await User.findOne({ email }).select("+password");
   if (!user) {
+    logEvent(`Failed login attempt - Invalid email: ${email}`);
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
   const isMatched = await bcrypt.compare(password, user.password);
   if (!isMatched) {
+    logEvent(`Failed login - Wrong password for ${email}`, user._id);
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
@@ -73,7 +81,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
       message: `OTP sent to ${user.email}`
     });
   }
-
+  logEvent(`Successful login`, user._id);
   // No MFA: normal login
   return sendToken(user, 200, res);
 });

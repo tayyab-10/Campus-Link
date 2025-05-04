@@ -125,6 +125,8 @@ app.use("/api", require("./Routes/ChatbotRoute"));
 
 app.use("/api/mfa", require("./Routes/MfaRoute"));
 
+app.use("/api/admin", require("./Routes/adminlogs"));
+
 app.use(errorMiddleware);
 // Initialize Socket.IO
 initSocket(server);
