@@ -7,7 +7,6 @@ const sendEmail = require("../utiles/email");
 const crypto = require("crypto");
 const cloudinary = require("cloudinary").v2;
 const generateOTP = require("../utiles/generateOTP"); // We'll create this small util function
-const logEvent = require("../Middleware/logger");
 
 
 exports.registerUser = catchAsyncError(async (req, res, next) => {
@@ -48,13 +47,13 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 
   const user = await User.findOne({ email }).select("+password");
   if (!user) {
-    logEvent(`Failed login attempt - Invalid email: ${email}`);
+    // logEvent(`Failed login attempt - Invalid email: ${email}`);
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
   const isMatched = await bcrypt.compare(password, user.password);
   if (!isMatched) {
-    logEvent(`Failed login - Wrong password for ${email}`, user._id);
+    // logEvent(`Failed login - Wrong password for ${email}`, user._id);
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
@@ -82,7 +81,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
       message: `OTP sent to ${user.email}`
     });
   }
-  logEvent(`Successful login`, user._id);
+  // logEvent(`Successful login`, user._id);
   // No MFA: normal login
   return sendToken(user, 200, res);
 });
