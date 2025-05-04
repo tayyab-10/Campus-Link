@@ -34,6 +34,7 @@ import { useEffect } from "react";
 import ChatbotWidget from "./Components/Chatbot/chatbotWidget";
 import Profile from "./Components/Admin/Creator/Profile";
 import CreatorProfile from "./Components/Admin/Creator/Profile";
+import SecurityLogs from "./Components/Admin/Creator/securityLogs";
 function App() {
   const dispatch=useDispatch()
   const { loading,user} = useSelector(
@@ -126,6 +127,10 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/CreatorProfile' element={<CreatorProfile/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/CreatorProfile/SecurityLogs' element={<SecurityLogs/>}/>
         </Route>
 
 

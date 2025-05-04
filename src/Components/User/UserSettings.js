@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import { useDispatch, useSelector } from "react-redux";
-import { message } from "antd";
+import { message, Modal } from "antd";
 import {
   clearError,
   LoadUser,
@@ -12,46 +12,55 @@ import { useNavigate } from "react-router-dom";
 import { getUserSocieties } from "../../Actions/societyactions";
 import { getuserRegisteredEvent } from "../../Actions/ChannelActions";
 import { EventFeedback } from "../../Actions/EventAction";
-
+import axios from 'axios'; // Add axios for API calls
 
 const UserSettings = () => {
   const dispatch = useDispatch();
-  const navigate=useNavigate()
+  const navigate = useNavigate();
   const { user } = useSelector((state) => state.User);
   const { societies } = useSelector((state) => state.GetSocieties);
   const { error, loading, isUpdated } = useSelector(
     (state) => state.UpdateUserProfile
   );
   const { events: UserRegisteredEvents } = useSelector(
-      (state) => state.GetuserREgisterEvents
-    );
-  
+    (state) => state.GetuserREgisterEvents
+  );
 
   const [selectedTab, setSelectedTab] = useState("profile");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-
   const [submittedFeedback, setSubmittedFeedback] = useState({});
- 
   const [avatar, setAvatar] = useState();
   const [avatarPreview, setAvatarPreview] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();
-    if (password !== confirmPassword) {
-      message.error("Passwords do not match!");
-      return;
-    }
-    const myForm = new FormData();
-    myForm.append("name", name);
-    myForm.append("email", email);
-    myForm.append("password", password);
-    myForm.append("avatar", avatar);
-    dispatch(UpdateProfile(myForm));
-  };
 
+    // Only check password match if password fields are filled
+    if (password || confirmPassword) {
+      if (password !== confirmPassword) {
+        message.error("Passwords do not match!");
+        return;
+      }
+    }
+
+    const myForm = new FormData();
+    // Only append fields that have changed or are filled
+    if (name && name !== user.name) myForm.append("name", name);
+    if (email && email !== user.email) myForm.append("email", email);
+    if (password) myForm.append("password", password);
+    if (avatar) myForm.append("avatar", avatar);
+
+    // Only dispatch update if at least one field is provided
+    if ([...myForm.entries()].length > 0) {
+      dispatch(UpdateProfile(myForm));
+    } else {
+      message.info("No changes to update.");
+    }
+  };
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
@@ -67,55 +76,103 @@ const UserSettings = () => {
     }
   };
 
-  useEffect(() => {
-    if (user && !name && !email) {
-      // Set user data only if it hasn't been set yet
-      setName(user.name);
-      setEmail(user.email);
-      setAvatarPreview(user.avatar?.url || "");
+  const handleTwoFactorToggle = async () => {
+    const newTwoFactorState = !twoFactorEnabled;
+    try {
+      // Send API request to update isMFAEnabled (using correct field name)
+      const response = await axios.patch(
+        'https://campus-link-hbro.onrender.com/api/auth/updateUser', 
+        { isMFAEnabled: newTwoFactorState }, // Changed field name
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+          withCredentials: true,
+        }
+      );
       
+      // Verify the update was successful
+      if (response.data.success) {
+        setTwoFactorEnabled(newTwoFactorState);
+        message.success(`Two-Factor Authentication ${newTwoFactorState ? 'enabled' : 'disabled'}`);
+        dispatch(LoadUser()); // Refresh user data
+      } else {
+        throw new Error(response.data.message || "Update failed");
+      }
+    } catch (error) {
+      console.error("2FA Update Error:", error);
+      setTwoFactorEnabled(twoFactorEnabled); // Revert UI state on error
+      message.error(error.response?.data?.message || "Failed to update Two-Factor Authentication");
     }
-    dispatch(getUserSocieties(user._id))
-    dispatch(getuserRegisteredEvent(user._id));  
+  };
+  
+  const handleAccountDeletion = () => {
+    Modal.confirm({
+      title: 'Are you sure you want to delete your account?',
+      content: 'This action cannot be undone. All your data will be permanently removed.',
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk() {
+        // Add your account deletion logic here
+        console.log('Account deletion confirmed');
+      },
+      onCancel() {
+        console.log('Account deletion cancelled');
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || "");
+      setEmail(user.email || "");
+      setAvatarPreview(user.avatar?.url || "");
+      setName(user.name || "");
+      setEmail(user.email || "");
+      setAvatarPreview(user.avatar?.url || "");
+      setTwoFactorEnabled(user.isMFAEnabled || false); 
+    }
+    
+
+    dispatch(getUserSocieties(user._id));
+    dispatch(getuserRegisteredEvent(user._id));
+
     if (error) {
       message.error(error);
       dispatch(clearError());
     }
-  
+
     if (isUpdated) {
       message.success("Profile Updated Successfully");
-      dispatch(LoadUser()); 
+      dispatch(LoadUser());
       setPassword("");
-      setConfirmPassword(""); // Clear confirm password field
-      navigate("/:name/:role/Profile")
+      setConfirmPassword("");
+      navigate(`/${user.name}/${user.role}/Profile`);
       dispatch({ type: UPDATE_PASSWORD_RESET });
     }
-  }, [dispatch, error, user, isUpdated, name, email]);
-
+  }, [dispatch, error, user, isUpdated, navigate]);
 
   const eventsWithoutFeedback = UserRegisteredEvents.filter((event) => {
     const userFeedback = event.feedback.find(
       (fb) => fb.userId === user._id
     );
-    return !userFeedback; 
+    return !userFeedback;
   });
 
-  const handleEventFeedback=async(event)=>{
+  const handleEventFeedback = async (event) => {
     try {
-            const result = await dispatch(EventFeedback(event._id,user._id));
-           message.success("Your Feedback is recorded successfully");
-           setSubmittedFeedback((prev) => ({
-            ...prev,
-            [event._id]: true,
-          }));
-       } catch (err) {
-         message.error("An error occurred while giving feedback for the event.");
-       }
-     };
-  
+      const result = await dispatch(EventFeedback(event._id, user._id));
+      message.success("Your Feedback is recorded successfully");
+      setSubmittedFeedback((prev) => ({
+        ...prev,
+        [event._id]: true,
+      }));
+    } catch (err) {
+      message.error("An error occurred while giving feedback for the event.");
+    }
+  };
 
-
- 
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
       <Sidebar />
@@ -130,26 +187,26 @@ const UserSettings = () => {
 
         {/* Tabs Navigation */}
         <div className="flex w-full border-b text-gray-600 text-sm sm:text-sm">
-  {[
-    { id: "profile", name: "Profile Management" },
-    { id: "notifications", name: "Notification Preferences" },
-    { id: "privacy", name: "Privacy & Security" },
-    { id: "societies", name: "Connected Societies" },
-    { id: "events", name: "Event Feedback" },
-  ].map((tab) => (
-    <button
-      key={tab.id}
-      onClick={() => setSelectedTab(tab.id)}
-      className={`flex-1 text-center py-3 px-2 border-b-2 ${
-        selectedTab === tab.id
-          ? "border-blue-600 text-blue-600 font-medium"
-          : "border-transparent hover:text-blue-600 hover:border-gray-300"
-      } transition-all duration-300`}
-    >
-      {tab.name}
-    </button>
-  ))}
-</div>
+          {[
+            { id: "profile", name: "Profile Management" },
+            { id: "notifications", name: "Notification Preferences" },
+            { id: "privacy", name: "Privacy & Security" },
+            { id: "societies", name: "Connected Societies" },
+            { id: "events", name: "Event Feedback" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setSelectedTab(tab.id)}
+              className={`flex-1 text-center py-3 px-2 border-b-2 ${
+                selectedTab === tab.id
+                  ? "border-blue-600 text-blue-600 font-medium"
+                  : "border-transparent hover:text-blue-600 hover:border-gray-300"
+              } transition-all duration-300`}
+            >
+              {tab.name}
+            </button>
+          ))}
+        </div>
 
         {/* Tab Content */}
         <div className="p-6">
@@ -179,28 +236,27 @@ const UserSettings = () => {
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
                 />
               </div>
-             {/* Password */}
-          <div className="mb-4">
-            <label className="block text-gray-600 text-sm mb-2">New Password</label>
-            <input
-              type="password"
-              placeholder="********"
-              value={password}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
-              onChange={(e)=>setPassword(e.target.value)}
-            />
-          </div>
-
-          <div className="mb-6">
-            <label className="block text-gray-600 text-sm mb-2">Confirm New Password</label>
-            <input
-              type="password"
-              placeholder="********"
-              value={confirmPassword}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
-              onChange={(e)=>setConfirmPassword(e.target.value)}
-            />
-          </div>
+              {/* Password */}
+              <div className="mb-4">
+                <label className="block text-gray-600 text-sm mb-2">New Password</label>
+                <input
+                  type="password"
+                  placeholder="Leave blank to keep unchanged"
+                  value={password}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <div className="mb-6">
+                <label className="block text-gray-600 text-sm mb-2">Confirm New Password</label>
+                <input
+                  type="password"
+                  placeholder="Leave blank to keep unchanged"
+                  value={confirmPassword}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-600 mb-1">
                   Profile Picture
@@ -261,19 +317,58 @@ const UserSettings = () => {
             </div>
           )}
 
-          {selectedTab === "privacy" && (
-            <div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-4">
-                Privacy & Security
-              </h3>
-              <button className="w-full bg-gray-100 text-gray-700 py-2 rounded-lg border border-gray-300 hover:bg-gray-200">
-                Enable Two-Factor Authentication (2FA)
-              </button>
-              <button className="w-full bg-red-100 text-red-600 py-2 rounded-lg border border-red-300 hover:bg-red-200 mt-4">
-                Delete Account
-              </button>
-            </div>
-          )}
+{selectedTab === "privacy" && (
+  <div>
+    <h3 className="text-lg font-semibold text-gray-700 mb-4">
+      Privacy & Security
+    </h3>
+    
+    {/* Two-Factor Authentication Section */}
+    <div className="space-y-4 mb-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h4 className="font-medium text-gray-700">Two-Factor Authentication (2FA)</h4>
+          <p className="text-sm text-gray-500 mt-1">
+            {twoFactorEnabled 
+              ? "Currently protecting your account"
+              : "Add an extra layer of security"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleTwoFactorToggle}
+          className={`px-4 py-2 rounded-lg border ${
+            twoFactorEnabled
+              ? "bg-green-100 text-green-700 border-green-300"
+              : "bg-gray-100 text-gray-700 border-gray-300"
+          } hover:opacity-80 transition-all`}
+        >
+          {twoFactorEnabled ? "Enabled" : "Enable"}
+        </button>
+      </div>
+
+      {twoFactorEnabled && (
+        <button
+        onClick={handleTwoFactorToggle}
+          className="w-full bg-red-100 text-red-600 py-2 rounded-lg border border-red-300 hover:bg-red-200 mt-4"
+        >
+          Disable 2FA
+        </button>
+      )}
+    </div>
+
+    {/* Account Deletion Section */}
+    <div className="border-t border-gray-200 pt-4">
+      <h4 className="font-medium text-gray-700 mb-2">Danger Zone</h4>
+      <button 
+        className="w-full bg-red-100 text-red-600 py-2 rounded-lg border border-red-300 hover:bg-red-200 mt-4"
+        onClick={handleAccountDeletion}
+      >
+        Delete Account
+      </button>
+    </div>
+  </div>
+)}
 
           {selectedTab === "societies" && (
             <div>
@@ -311,49 +406,49 @@ const UserSettings = () => {
             </div>
           )}
 
-{selectedTab === "events" && (
-        <div>
-          <h3 className="text-lg font-semibold text-gray-700 mb-4">
-            Event Feedback
-          </h3>
-          <ul className="space-y-4">
-          {eventsWithoutFeedback && eventsWithoutFeedback.length > 0 ? (
-  <>
-    {eventsWithoutFeedback.map((event, index) => (
-      <li
-        key={index}
-        className="flex flex-col bg-white rounded-lg p-4 shadow-md"
-      >
-        <span className="text-gray-700 font-medium mb-2">{event.name}</span>
-        <textarea
-          placeholder="Write your feedback..."
-          className="w-full border border-gray-300 rounded-lg p-2 text-gray-600"
-          disabled={submittedFeedback[event._id]} 
-        />
-        <button
-          className={`self-end px-4 py-2 rounded-lg mt-2 ${
-            submittedFeedback[event._id]
-              ? "bg-gray-400 text-gray-700 cursor-not-allowed"
-              : "bg-blue-600 text-white hover:bg-blue-700"
-          }`}
-          onClick={() => handleEventFeedback(event)}
-          disabled={submittedFeedback[event._id]} 
-        >
-          {submittedFeedback[event._id]
-            ? "Feedback Submitted"
-            : "Submit Feedback"}
-        </button>
-      </li>
-    ))}
-  </>
-) : (
-  <div className="text-gray-500 text-center">
-    No events available for feedback.
-  </div>
-)}
-          </ul>
-        </div>
-      )}
+          {selectedTab === "events" && (
+            <div>
+              <h3 className="text-lg font-semibold text-gray-700 mb-4">
+                Event Feedback
+              </h3>
+              <ul className="space-y-4">
+                {eventsWithoutFeedback && eventsWithoutFeedback.length > 0 ? (
+                  <>
+                    {eventsWithoutFeedback.map((event, index) => (
+                      <li
+                        key={index}
+                        className="flex flex-col bg-white rounded-lg p-4 shadow-md"
+                      >
+                        <span className="text-gray-700 font-medium mb-2">{event.name}</span>
+                        <textarea
+                          placeholder="Write your feedback..."
+                          className="w-full border border-gray-300 rounded-lg p-2 text-gray-600"
+                          disabled={submittedFeedback[event._id]}
+                        />
+                        <button
+                          className={`self-end px-4 py-2 rounded-lg mt-2 ${
+                            submittedFeedback[event._id]
+                              ? "bg-gray-400 text-gray-700 cursor-not-allowed"
+                              : "bg-blue-600 text-white hover:bg-blue-700"
+                          }`}
+                          onClick={() => handleEventFeedback(event)}
+                          disabled={submittedFeedback[event._id]}
+                        >
+                          {submittedFeedback[event._id]
+                            ? "Feedback Submitted"
+                            : "Submit Feedback"}
+                        </button>
+                      </li>
+                    ))}
+                  </>
+                ) : (
+                  <div className="text-gray-500 text-center">
+                    No events available for feedback.
+                  </div>
+                )}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </div>

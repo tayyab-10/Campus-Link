@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { BarChart, PieChart, Bar, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import { BriefcaseIcon, UserGroupIcon, ChartBarIcon, ClipboardDocumentCheckIcon } from '@heroicons/react/24/outline';
+import Sidebar from './SpeedDial';
+import UserOptions from './SpeedDial';
 
 const CreatorProfile = () => {
   // Dummy data - replace with real data from your API
@@ -40,6 +42,7 @@ const CreatorProfile = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
+      <UserOptions/>
       {/* Profile Header */}
       <div className="bg-white rounded-2xl shadow-sm p-6 mb-8">
         <div className="flex items-center gap-6">

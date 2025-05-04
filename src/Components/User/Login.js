@@ -1,141 +1,401 @@
-import { useDispatch, useSelector } from "react-redux";
-import { loginInputs } from "../../Constants/Formconstants";
-import ReusableForm from "../ReusableForm/ReusableForm";
-import { Link, useNavigate } from "react-router-dom";
-import { useAlert } from "react-alert";
-import { useEffect } from "react";
-import loginImage from "../../Assets/Images/login updated.png";
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Button, message, Modal } from 'antd';
+import axios from 'axios';
 import {
   clearError,
   googleSignIn,
   LoadUser,
-  LoginUser,
 } from "../../Actions/userActions";
-import Loader from "../Loader/Loader";
-import { GoogleOutlined } from "@ant-design/icons";
-import { Button, message } from "antd";
+import { useDispatch, useSelector } from 'react-redux';
+import { GoogleOutlined } from '@ant-design/icons';
+import useSelection from 'antd/es/table/hooks/useSelection';
 
 const Login = () => {
-  const dispatch = useDispatch();
-  const alert = useAlert();
   const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch=useDispatch()
+  
+  // Form state
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  const { error, loading, isAuthenticated, user } = useSelector(
+  // MFA state
+  const [isOtpModalVisible, setIsOtpModalVisible] = useState(false);
+  const [pendingUserId, setPendingUserId] = useState(null);
+
+  const API = 'https://campus-link-hbro.onrender.com/api/auth';
+
+
+  const { error,isAuthenticated, user } = useSelector(
     (state) => state.User
   );
 
   useEffect(() => {
     if (error) {
-    message.error(error);
-    dispatch(clearError());
+      message.error(error);
+      dispatch(clearError());
     }
+  
+    if (isAuthenticated && user) {
+      dispatch(LoadUser()); // Keep this if you need fresh user data
+      navigateToDashboard(user);
+    }
+  }, [dispatch, navigate, isAuthenticated, user, error]);
 
-    if (isAuthenticated) {
-      dispatch(LoadUser());
-      if (user.role === "user") {
-        navigate(`/${user.name}/${user.role}/Profile`);
-        message["success"]("Login Successfully");
-      } else if (user.role === "admin") {
-        navigate(`/${user.name}/${user.role}/AdminProfile`);
-        message["success"]("Login Successfully");
-      } else if (user.role === "lead") {
-        navigate(`/${user.name}/${user.role}/MyProfile`);
-        message["success"]("Login Successfully");
-      }else if (user.role === "creator") {
-        navigate(`/${user.name}/${user.role}/CreatorProfile`);
-        message["success"]("Login Successfully");
+
+  // 1) Email/Password login
+  const handleLogin = async e => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const { data } = await axios.post(
+        "https://campus-link-hbro.onrender.com/api/auth/login",
+        { email, password },
+        { withCredentials: true }
+      );
+   
+      if (data.isMFAEnabled) {
+        setPendingUserId(data.userId);
+        setIsOtpModalVisible(true);
+        message.success(data.message || 'OTP sent to your email');
+      } else {
+        dispatch(LoadUser());
+        navigateToDashboard(data.user)
       }
+    } catch (err) {
+      console.error('Login error:', err);
+      message.error(err.response?.data?.message || 'Login failed');
+    } finally {
+      setLoading(false);
     }
-  }, [dispatch, alert, navigate, isAuthenticated,error]);
-
-  const handleLogin = (data) => {
-    dispatch(LoginUser(data?.email, data?.password));
-  };
-  const handleGoogleSignIn = () => {
-    dispatch(googleSignIn());
   };
 
-  const extraInputs = () => {
-    return (
-      <>
-        <Link to="/forgotpassword">Forgot Password</Link>
-      </>
-    );
+  // 2) Verify OTP
+  const handleOtpVerify = async () => {
+    setOtpLoading(true);
+    try {
+      const { data } = await axios.post(
+        `https://campus-link-hbro.onrender.com/api/mfa/verify-OTP`,
+        { email, otp },
+        { withCredentials: true }
+      );
+      setIsOtpModalVisible(false);
+      console.log("The role of the logged in user is: ",data.user.role)
+      dispatch(LoadUser());
+      navigateToDashboard(data.user);
+      message.success('OTP verified, welcome!');
+    } catch (err) {
+      console.error('OTP verify error:', err);
+      message.error(err.response?.data?.message || 'OTP verification failed');
+    } finally {
+      setOtpLoading(false);
+    }
   };
+  
+  const handleGoogleSignIn = async () => {
+    try {
+      setGoogleLoading(true);
+      await dispatch(googleSignIn());
+      // Remove direct navigation from here
+    } catch (error) {
+      // Handle errors
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+//  Navigation helper
+ const navigateToDashboard = (user) => {
+  let path = '/';
+
+  if (user.role === 'user') {
+    console.log("Entered Navigation block under user coondition")
+    path = `/${user.name}/user/Profile`;
+  } else if (user.role === 'admin') {
+    path = `/${user.name}/admin/AdminProfile`;
+  } else if (user.role === 'lead') {
+    path = `/${user.name}/lead/MyProfile`;
+  } else if (user.role === 'creator') {
+    path = `/${user.name}/creator/CreatorProfile`;
+  }
+
+  navigate(path, { replace: true });
+};
+
+  // Cancel OTP
+  const handleModalCancel = () => {
+    setIsOtpModalVisible(false);
+    message.warning('OTP flow cancelled');
+  };
+
+  // Toggle password visibility
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
+
+
+  // OTP Modal
+  const renderOtpModal = () => (
+    <Modal
+      title={
+        <div className="text-center">
+          <h3 className="text-2xl font-bold text-blue-600">Two-Factor Authentication</h3>
+          <p className="text-gray-600 mt-2">Enter the verification code</p>
+        </div>
+      }
+      open={isOtpModalVisible}
+      onCancel={handleModalCancel}
+      footer={null}
+      centered
+      width={400}
+      maskClosable={false}
+    >
+      <div className="p-4">
+        <div className="text-center mb-6">
+          <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-8 w-8 text-blue-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
+            </svg>
+          </div>
+          <p className="text-gray-700">
+            We've sent a 6-digit verification code to<br />
+            <span className="font-semibold">{email}</span>
+          </p>
+        </div>
+
+        <div className="mb-6">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Verification Code
+          </label>
+          <input
+            type="text"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            placeholder="Enter OTP"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            maxLength={6}
+          />
+        </div>
+
+        <button
+          onClick={handleOtpVerify}
+          disabled={otpLoading || otp.length < 6}
+          className={`w-full py-3 px-4 rounded-lg font-medium text-white ${
+            otpLoading || otp.length < 6
+              ? 'bg-blue-400 cursor-not-allowed'
+              : 'bg-blue-600 hover:bg-blue-700'
+          } transition-colors`}
+        >
+          {otpLoading ? (
+            <span className="flex items-center justify-center">
+              <svg
+                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              Verifying...
+            </span>
+          ) : (
+            'Verify & Continue'
+          )}
+        </button>
+
+        <div className="mt-4 text-center text-sm text-gray-600">
+          Didn't receive code?{' '}
+          <button
+            className="text-blue-600 hover:underline focus:outline-none"
+            onClick={() => {
+              handleLogin({ preventDefault: () => {} });
+              message.info("New OTP sent to your email");
+            }}
+          >
+            Resend
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
 
   return (
-    <>
-      {loading ? (
-        <Loader />
-      ) : (
-        <div className="flex justify-center items-center min-h-screen bg-green-200 p-4">
-          <div className="bg-white flex flex-col lg:flex-row shadow-lg rounded-2xl overflow-hidden max-w-4xl w-full">
-            {/* Left side: Image */}
-            <div className="hidden sm:flex w-[50%] flex-col bg-green-100 p-6 justify-center items-center">
-               {/* Title */}
-               <h1 className="text-3xl font-bold text-green-700 mb-4">Campus Link</h1>
-  
-               {/* Image */}
-               <img
-                 src={loginImage}
-                 alt="Login"
-                 className="w-[80%] h-auto object-contain mb-4 transform scale-90"
-               />
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      {renderOtpModal()}
+      
+      {/* Main Container - Full Width and Height */}
+      <div className="flex w-full h-screen">
+        {/* Left Section: Branding and Testimonial */}
+        <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-900 text-white p-10 flex-col justify-between relative">
+          {/* Logo */}
+          <div className="absolute top-6 left-6">
+            <h1 className="text-2xl font-bold">CampusLink</h1>
+          </div>
 
-               {/* Subtitle */}
-               <h2 className="text-xl font-semibold text-gray-800 mb-2">Welcome Mate</h2>
-  
-               {/* Description */}
-               <p className="text-center text-gray-600 px-4 mb-36">
-                 Embark on a seamless journey of collaboration, organization, and academic success with Campus Link.
-               </p>
-            </div>
+          {/* Welcome Text */}
+          <div className="mt-20">
+            <h2 className="text-4xl font-bold mb-4">Welcome Back</h2>
+            <p className="text-lg">Your community awaits. Sign in to continue your journey.</p>
+          </div>
 
+          {/* Testimonial */}
+          <div className="mt-auto">
+            <p className="text-sm italic mb-2">
+              "CampusLink has transformed how I connect with my peers and manage my academic life."
+            </p>
+            <p className="text-sm font-semibold">Alex Carter</p>
+            <p className="text-xs text-gray-200">Student, University of Example</p>
+          </div>
 
-            {/* Right side: Content */}
-            <div className="flex flex-col justify-center items-center p-8 lg:w-[50%]">
-        
-              {/* Form Section */}
-              <div className="p-8 w-full flex flex-col justify-center items-center border-t border-gray-200">
-                <h1 className="text-2xl font-semibold text-center my-6">
-                  Welcome Back!
-                </h1>
-                <div className="mb-6">
-                  <Button
-                    type="default"
-                    icon={<GoogleOutlined />}
-                    className="mb-3 bg-blue-500 text-white hover:bg-blue-600 transition-colors duration-300 px-6 py-2"
-                    onClick={handleGoogleSignIn}
-                  >
-                    Sign in with Google
-                  </Button>
+          {/* Decorative Circles */}
+          <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"></div>
+          <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"></div>
+          <div className="absolute bottom-1/4 right-16 w-32 h-32 bg-blue-500 rounded-full opacity-20"></div>
+        </div>
+
+        {/* Right Section: Login Form */}
+        <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-10">
+
+        <div className="mb-6">
+        <Button
+              type="default"
+              icon={<GoogleOutlined />}
+              className="mb-3 bg-blue-500 text-white hover:bg-blue-600 transition-colors duration-300 px-6 py-2"
+              onClick={handleGoogleSignIn}
+              loading={googleLoading}
+              disabled={googleLoading}
+            >
+              {googleLoading ? 'Signing in...' : 'Sign in with Google'}
+            </Button>
                 </div>
+          {/* Sign In Header */}
+          <h3 className="text-2xl font-semibold mb-2">Sign in</h3>
+          <p className="text-sm text-gray-600 mb-6">Enter your credentials to continue</p>
 
-                <div className="flex items-center justify-center text-sm text-black mb-3 w-full">
-                  <hr className="flex-1" />
-                  <span className="mx-2">Or</span>
-                  <hr className="flex-1" />
-                </div>
-
-                <ReusableForm
-                  inputs={loginInputs}
-                  onSubmit={handleLogin}
-                  butttonTxt="Login"
-                  extraInputs={extraInputs()}
-                />
-
-                <div className="mt-3 text-center">
-                  Not a member?{" "}
-                  <Link className="text-blue-500 hover:underline" to="/signup">
-                    Register now!
-                  </Link>
-                </div>
-              </div>
+          {/* Email Input */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <div className="relative">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+              <svg className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+              </svg>
             </div>
           </div>
+
+          {/* Password Input */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+              <button
+                type="button"
+                onClick={togglePasswordVisibility}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2"
+              >
+                {showPassword ? (
+                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Remember Me and Forgot Password */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="remember-me"
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              />
+              <label htmlFor="remember-me" className="ml-2 text-sm text-gray-600">
+                Remember me
+              </label>
+            </div>
+            <Link to="/forgotpassword" className="text-sm text-blue-600 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+
+          {/* Sign In Button */}
+          <button
+            onClick={handleLogin}
+            disabled={loading}
+            className="w-full bg-blue-800 text-white py-2 rounded-md hover:bg-blue-900 transition-colors duration-300 disabled:opacity-50"
+          >
+            {loading ? (
+              <div className="flex items-center justify-center">
+                <svg className="animate-spin h-5 w-5 text-white mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                Loading...
+              </div>
+            ) : (
+              "Sign In"
+            )}
+          </button>
+
+          {/* Register Link */}
+          <p className="text-center text-sm text-gray-600 mt-4">
+            Don't have an account?{' '}
+            <Link to="/signup" className="text-blue-600 hover:underline">
+              Register
+            </Link>
+          </p>
         </div>
-      )}
-    </>
+      </div>
+    </div>
   );
 };
 

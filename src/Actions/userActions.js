@@ -23,6 +23,9 @@ import {
   UPDATE_PROFILE_FAIL,
   UPDATE_PROFILE_REQUEST,
   UPDATE_PROFILE_SUCCESS,
+  VERIFY_OTP_FAIL,
+  VERIFY_OTP_REQUEST,
+  VERIFY_OTP_SUCCESS,
 } from "../Constants/UserConstants";
 import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
@@ -46,11 +49,39 @@ export const LoginUser = (email, password) => async (dispatch) => {
       { email, password },
       config
     );
-    dispatch({ type: LOGIN_SUCCESS, payload: data.user }); //becasue there is a token in the response
+
+    if (data.userId) {
+      // MFA is enabled
+      dispatch({
+        type: LOGIN_SUCCESS,
+        payload: {
+          userId: data.userId,
+          isMFAEnabled: true,
+          isAuthenticated: true, // <--- Important
+        },
+      });
+    } else {
+      // MFA not enabled
+      dispatch({
+        type: LOGIN_SUCCESS,
+        payload: {
+          user: data.user,
+          isMFAEnabled: false,
+          isAuthenticated: true,
+        },
+      });
+    }
+
+    return data;
   } catch (error) {
-    dispatch({ type: LOGIN_FAIL, payload: error.response?.data?.message || "Login failed. Please try again.", });
+    dispatch({
+      type: LOGIN_FAIL,
+      payload:
+        error.response?.data?.message || "Login failed. Please try again.",
+    });
   }
 };
+
 
 // SignIn Using Google
 
@@ -58,30 +89,39 @@ export const googleSignIn = () => async (dispatch) => {
   try {
     dispatch({ type: LOGIN_REQUEST });
     const result = await signInWithPopup(auth, googleProvider);
-    const user = result.user;
-    console.log(user);
-    const config = {
-      headers: { "Content-Type": "application/json" },
-      withCredentials: true,
-    };
+    const firebaseUser = result.user;
+
     const { data } = await axios.patch(
       `${backendUrl}/api/auth/signInUsingGoogle`,
       {
-        email: user.email,
-        password: user.uid,
-        photoUrl: user.photoURL,
-        name: user.displayName,
+        email: firebaseUser.email,
+        password: firebaseUser.uid,
+        photoUrl: firebaseUser.photoURL,
+        name: firebaseUser.displayName,
       },
-      config
+      {
+        headers: { "Content-Type": "application/json" },
+        withCredentials: true,
+      }
     );
+
+    // Dispatch the actual user data from your backend
     dispatch({
       type: LOGIN_SUCCESS,
-      payload: user,
+      payload: data.user, // Use the user data from your backend response
     });
+
+    // Store the token if needed
+    localStorage.setItem('token', data.token);
+
   } catch (error) {
-    dispatch({ type: LOGIN_FAIL, payload: error.message });
+    dispatch({ 
+      type: LOGIN_FAIL, 
+      payload: error.response?.data?.message || error.message 
+    });
   }
 };
+
 
 export const SignupUser = (formData) => async (dispatch) => {
   try {
@@ -185,6 +225,35 @@ export const resetPassword = (token, passwords) => async (dispatch) => {
   }
 };
 
+
+// Verify OTP
+export const verifyOtp = (userId, otp) => async (dispatch) => {
+  try {
+    dispatch({ type: VERIFY_OTP_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+    };
+
+    const { data } = await axios.post(
+      '/api/mfa/verify-OTP',
+      { userId, otp },
+      config
+    );
+
+    dispatch({
+      type: VERIFY_OTP_SUCCESS,
+      payload: data.user,
+    });
+  } catch (error) {
+    dispatch({
+      type: VERIFY_OTP_FAIL,
+      payload: error.response?.data?.message || error.message,
+    });
+    throw error;
+  }
+};
 // Reset password
 export const UpdateProfile = (formdata) => async (dispatch) => {
   try {

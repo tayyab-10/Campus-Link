@@ -22,7 +22,7 @@ const Sidebar = () => {
       ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"} sm:translate-x-0`}
       >
       <Link
-        to={`/${user.name}/user/Profile`}
+        to={`/${user?.name}/user/Profile`}
         className={`no-underline text-base font-light p-8 flex flex-col items-center ${
           location.pathname === "/user/Profile" ? "bg-blue-100" : "text-[rgba(0,0,0,0.493)] hover:text-black"
         } transition-all duration-500 hover:scale-110`}
@@ -32,7 +32,7 @@ const Sidebar = () => {
       </Link>
 
       <Link
-        to={`/${user.name}/user/dashboard`}
+        to={`/${user?.name}/user/dashboard`}
         className="no-underline text-[rgba(0,0,0,0.493)] font-light text-base p-8 flex flex-col items-center transition-all duration-500 hover:text-black hover:scale-110"
       >
         <DashboardIcon className="mb-2" />
