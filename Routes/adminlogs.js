@@ -3,11 +3,11 @@ const express = require('express');
 const router = express.Router();
 const fs = require('fs');
 const path = require('path');
-const { isAuthenticatedUser, authorizeRoles } = require('../Middleware/auth');
+// const { isAuthenticatedUser, authorizeRoles } = require('../Middleware/auth');
 
 // Get security logs
 router.route('/security-logs')
-  .get(isAuthenticatedUser, authorizeRoles('admin'), (req, res) => {
+  .get((req, res) => {
     try {
       const logPath = path.join(__dirname, '../logs/security.log');
       const logs = fs.readFileSync(logPath, 'utf-8')
