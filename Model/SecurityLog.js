@@ -1,6 +1,7 @@
 // models/securityLog.js
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
+const mongoosePaginate = require('mongoose-paginate-v2');
 
 const securityLogSchema = new Schema({
   // Core event information
@@ -95,6 +96,10 @@ securityLogSchema.index({
   username: 'text',
   email: 'text'
 });
+
+// Add the plugin
+securityLogSchema.plugin(mongoosePaginate);
+
 
 const SecurityLog = mongoose.model('SecurityLog', securityLogSchema);
 
