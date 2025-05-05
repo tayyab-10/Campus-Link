@@ -18,6 +18,9 @@ const securityLogSchema = new Schema({
       'login_attempt',
       'login_success',
       'login_failure',
+      'mfa_initiated',        // Added
+      'mfa_success',          // Added
+      'mfa_failure',          // Added
       'password_change',
       'account_lockout',
       'brute_force_attempt',
