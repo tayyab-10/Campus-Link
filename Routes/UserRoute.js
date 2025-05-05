@@ -12,6 +12,8 @@ const {
 } = require("../Controllers/userController");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 const { isAuthenticatedUser } = require("../Middleware/auth");
+const authLimiter  = require("../Middleware/authLimiter");
+
 const router = express.Router();
 
 router
@@ -25,7 +27,7 @@ router
     uploadFileToCloudinary("avatar", "avatars", false),
     updateUser
   );
-router.route("/login").post(loginuser);
+router.route("/login").post(authLimiter,loginuser);
 router.route("/logout").get(logout);
 router.route("/userdetail").get(isAuthenticatedUser("user"), GetUserDetails);
 router.route("/fetchUsers").get(getAllUsers);

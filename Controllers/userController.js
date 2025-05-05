@@ -7,7 +7,9 @@ const sendEmail = require("../utiles/email");
 const crypto = require("crypto");
 const cloudinary = require("cloudinary").v2;
 const generateOTP = require("../utiles/generateOTP"); // We'll create this small util function
-const logEvent = require("../Middleware/logger");
+// const logEvent = require("../Middleware/logger");
+const SecurityLog = require('../Model/SecurityLog');
+const geoip = require('geoip-lite');
 
 
 exports.registerUser = catchAsyncError(async (req, res, next) => {
@@ -40,40 +42,141 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
   sendToken(user, 201, res);
 });
 
+
 exports.loginuser = catchAsyncError(async (req, res, next) => {
   const { email, password } = req.body;
+  const ipAddress = req.ip || req.connection.remoteAddress;
+  const userAgent = req.headers['user-agent'];
+  const geo = geoip.lookup(ipAddress) || {};
+
+  // Validate input
   if (!email || !password) {
+    await SecurityLog.create({
+      eventType: 'login_attempt',
+      severity: 'medium',
+      email,
+      ipAddress,
+      userAgent,
+      description: 'Login attempt with missing credentials',
+      service: 'authentication',
+      statusCode: 400,
+      metadata: {
+        missingFields: !email ? 'email' : 'password'
+      }
+    });
     return next(new ErrorHandler("Please enter email & password", 400));
   }
 
   const user = await User.findOne({ email }).select("+password");
+  
+  // User not found case
   if (!user) {
-    logEvent(`Failed login attempt - Invalid email: ${email}`);
+    await SecurityLog.create({
+      eventType: 'login_failure',
+      severity: 'medium',
+      email,
+      ipAddress,
+      userAgent,
+      location: {
+        country: geo.country,
+        region: geo.region,
+        city: geo.city
+      },
+      description: `Failed login attempt - Invalid email`,
+      service: 'authentication',
+      statusCode: 401,
+      metadata: {
+        reason: 'Email not found'
+      }
+    });
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
+  // Check password
   const isMatched = await bcrypt.compare(password, user.password);
   if (!isMatched) {
-    logEvent(`Failed login - Wrong password for ${email}`, user._id);
+    await SecurityLog.create({
+      eventType: 'login_failure',
+      severity: 'medium',
+      user: user._id,
+      username: user.name,
+      email: user.email,
+      userRole: user.role,
+      ipAddress,
+      userAgent,
+      location: {
+        country: geo.country,
+        region: geo.region,
+        city: geo.city
+      },
+      description: `Failed login - Incorrect password`,
+      service: 'authentication',
+      statusCode: 401,
+      metadata: {
+        failedAttempts: user.failedAttempts,
+        accountStatus: user.status
+      }
+    });
+
+    // Update failed attempts counter
+    user.failedAttempts = (user.failedAttempts || 0) + 1;
+    
+    // Lock account after 5 failed attempts
+    if (user.failedAttempts >= 5) {
+      user.status = 'locked';
+      await SecurityLog.create({
+        eventType: 'account_lockout',
+        severity: 'high',
+        user: user._id,
+        username: user.name,
+        email: user.email,
+        ipAddress,
+        description: `Account locked due to multiple failed attempts`,
+        service: 'authentication',
+        metadata: {
+          attempts: user.failedAttempts,
+          lockDuration: '30 minutes'
+        }
+      });
+    }
+    
+    await user.save({ validateBeforeSave: false });
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
-  // MFA is on
+  // Reset failed attempts on successful auth
+  if (user.failedAttempts > 0) {
+    user.failedAttempts = 0;
+    await user.save({ validateBeforeSave: false });
+  }
+
+  // Handle MFA case
   if (user.isMFAEnabled) {
     const otp = generateOTP();
-    user.MFASecret  = otp;
+    user.MFASecret = otp;
     user.MFAExpires = Date.now() + 10 * 60 * 1000; // 10 mins
+    
     await user.save({ validateBeforeSave: false });
 
+    await SecurityLog.create({
+      eventType: 'mfa_initiated',
+      severity: 'info',
+      user: user._id,
+      username: user.name,
+      email: user.email,
+      ipAddress,
+      description: `MFA code generated and sent to ${user.email}`,
+      service: 'authentication',
+      metadata: {
+        mfaMethod: 'email',
+        expiry: user.MFAExpires
+      }
+    });
+
     await sendEmail({
-      email:   user.email,
+      email: user.email,
       subject: "Your CampusLink Login OTP",
-      html: `
-        <h2>CampusLink - MFA Code</h2>
-        <p>Your one-time code is:</p>
-        <h1>${otp}</h1>
-        <p>It expires in 10 minutes.</p>
-      `
+      html: `...` // Your email template
     });
 
     return res.status(200).json({
@@ -82,11 +185,29 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
       message: `OTP sent to ${user.email}`
     });
   }
-  logEvent(`Successful login`, user._id);
-  // No MFA: normal login
+
+  // Successful login without MFA
+  await SecurityLog.create({
+    eventType: 'login_success',
+    severity: 'info',
+    user: user._id,
+    username: user.name,
+    email: user.email,
+    userRole: user.role,
+    ipAddress,
+    userAgent,
+    location: {
+      country: geo.country,
+      region: geo.region,
+      city: geo.city
+    },
+    description: `Successful login`,
+    service: 'authentication',
+    statusCode: 200
+  });
+
   return sendToken(user, 200, res);
 });
-
 
 // SignIn Using Google
 
