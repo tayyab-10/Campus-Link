@@ -1,17 +1,17 @@
 import React from "react";
 import { useDispatch } from "react-redux";
 import { updateTaskStatus } from "../../Actions/TaskActions";
-import { FiCheckCircle, FiClock, FiTrash2 } from "react-icons/fi"; // Importing icons for status representation
+import { FiCheckCircle, FiClock, FiTrash2 } from "react-icons/fi";
 
 const TaskList = ({ title, tasks }) => {
   const dispatch = useDispatch();
   
   const handleStatusChange = (taskId, newStatus) => {
-    dispatch(updateTaskStatus(taskId, newStatus)); // Dispatching action for status update
+    dispatch(updateTaskStatus(taskId, newStatus));
   };
 
   const handleRemoveTask = (taskId) => {
-    // dispatch(removeTaskFromList(taskId)); // Dispatching action to remove task from list
+    // dispatch(removeTaskFromList(taskId));
   };
 
   const renderStatusIcon = (status) => {
@@ -26,21 +26,21 @@ const TaskList = ({ title, tasks }) => {
   };
 
   return (
-    <div className="flex-1 bg-gray-100 rounded-lg p-6 shadow-lg">
-      <h4 className="text-lg font-medium mb-4 text-gray-400">{title}</h4>
-      <ul className="space-y-4">
+    <div className="w-full bg-gray-100 rounded-lg p-3 sm:p-4 shadow-lg">
+      <h4 className="text-lg sm:text-base font-medium mb-2 sm:mb-4 text-gray-400">{title}</h4>
+      <ul className="space-y-4 sm:space-y-4">
         {tasks && tasks.length > 0 ? (
           tasks.map((task) => (
             <li
               key={task._id}
-              className="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out"
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-2 sm:p-3 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out"
             >
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 sm:space-x-4 mb-2 sm:mb-0">
                 {renderStatusIcon(task.status)}
                 <div>
-                  <h5 className="text-lg font-semibold text-gray-800">{task.title}</h5>
-                  <p className="text-sm text-gray-600">{task.description}</p>
-                  <div className="mt-2">
+                  <h5 className="text-sm sm:text-base font-semibold text-gray-800">{task.title}</h5>
+                  <p className="text-xs sm:text-sm text-gray-600">{task.description}</p>
+                  <div className="mt-1 sm:mt-2">
                     <span
                       className={`${
                         task.status === "completed"
@@ -48,40 +48,36 @@ const TaskList = ({ title, tasks }) => {
                           : task.status === "in progress"
                           ? "text-yellow-500"
                           : "text-red-500"
-                      }`}
+                      } text-xs sm:text-sm`}
                     >
                       {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
                     </span>
                   </div>
-
                 </div>
               </div>
-              <div className="flex items-center space-x-4">
-                {/* Status Dropdown */}
+              <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2 sm:space-x-4">
                 <select
                   value={task.status}
                   onChange={(e) => handleStatusChange(task._id, e.target.value)}
-                  className="bg-gray-200 text-gray-700 border border-gray-300 px-3 py-1 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="bg-gray-200 text-gray-700 border border-gray-300 px-1 sm:px-2 py-1 text-xs sm:text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-auto"
                 >
                   <option value="pending">Pending</option>
                   <option value="in progress">In Progress</option>
                   <option value="completed">Completed</option>
                 </select>
-
-                {/* Remove Task Button */}
                 {task.status === "completed" && (
                   <button
                     onClick={() => handleRemoveTask(task._id)}
                     className="text-red-500 hover:text-red-700 transition-colors duration-300"
                   >
-                    <FiTrash2 className="text-xl" />
+                    <FiTrash2 className="text-sm sm:text-lg" />
                   </button>
                 )}
               </div>
             </li>
           ))
         ) : (
-          <li className="text-gray-500">No tasks available.</li>
+          <li className="text-gray-500 text-sm sm:text-lg">No tasks available.</li>
         )}
       </ul>
     </div>

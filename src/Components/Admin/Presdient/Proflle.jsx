@@ -51,12 +51,12 @@ const AdminProfile = () => {
     <div>
       {/* Top Members Section */}
           
-           <div className="w-full sm:w-[70%] pr-2 bg-gray-100 rounded-lg p-4 mr-3 mb-6">
+      <div className="w-full lg:ml-0 lg:w-full sm:w-3/4 md:w-2/3 mx-auto bg-gray-100 rounded-lg p-4 mb-6">
              <h2 className="text-lg font-medium mb-4 text-gray-400">Team Leads</h2>
              <ul className="space-y-3 list-none">
                 {Leads && Leads.map((member, index) => (
                   <li key={index} className="border bg-white rounded-lg pl-4 mt-2 py-2 hover:translate-x-1 transition-transform duration-200 hover:bg-gray-300 hover:shadow-lg">
-                   <span className="font-medium">{member.userId.name}</span> - {member.role} of{" "}
+                   <span className="font-medium">{member.userId?.name}</span> - {member.role} of{" "}
                     <span className="text-blue-500 font-semibold">
                         {member.teamId?.name}
                       </span>

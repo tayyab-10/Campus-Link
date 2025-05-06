@@ -93,12 +93,13 @@ const Signup = () => {
               </div>
 
               <div className="mt-auto">
-                <p className="text-sm italic mb-2">
-                  "CampusLink transformed how I manage my university life."
-                </p>
-                <p className="text-sm font-semibold">Emily Rodriguez</p>
-                <p className="text-xs text-gray-200">Computer Science Major</p>
-              </div>
+            <p className="text-sm italic mb-2">
+              "CampusLink has transformed how I connect with my peers and manage my academic life."
+            </p>
+            <p className="text-sm font-semibold">Muhammad Tayyab</p>
+            <p className="text-xs text-gray-200">Student, University of Engineering and Technology, Lahore</p>
+          </div>
+
 
               <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"></div>
               <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"></div>

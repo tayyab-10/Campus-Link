@@ -31,75 +31,73 @@ const Home = () => {
     </div>
   </div>
 
-  {/* Right Section: Illustration */}
-  <div className="md:w-1/2 flex justify-center pl-10">
-              <div className="relative w-full max-w-xl">
-                <div className="absolute inset-0 bg-blue-400 rounded-2xl transform rotate-6"></div>
-    <img
-      src={Heroimage}
-      alt="Campus Illustration"
-      className="relative z-10 rounded-2xl shadow-2xl transform hover:scale-95 transition-all duration-300"
-    />
-  </div>
+  <div className="md:w-1/2 flex justify-center px-4 sm:px-6 mt-8 md:mt-0">
+    <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md">
+      <div className="absolute inset-0 bg-blue-400 rounded-2xl transform rotate-6"></div>
+      <img
+        src={Heroimage}
+        alt="Campus Illustration"
+        className="relative z-10 w-full h-auto rounded-2xl shadow-2xl transform hover:scale-95 transition-all duration-300 object-cover"
+      />
+    </div>
   </div>
 
   {/* Subtle Background Shapes */}
   <div className="absolute top-0 left-0 w-full h-full -z-10">
-    <div className="absolute top-20 left-16 w-40 h-40 bg-blue-100 rounded-full blur-[100px] opacity-50"></div>
-    <div className="absolute bottom-10 right-16 w-40 h-40 bg-blue-100 rounded-full blur-[100px] opacity-50"></div>
+    <div className="absolute top-16 left-10 w-32 h-32 sm:w-40 sm:h-40 bg-blue-100 rounded-full blur-[100px] opacity-50"></div>
+    <div className="absolute bottom-8 right-10 w-32 h-32 sm:w-40 sm:h-40 bg-blue-100 rounded-full blur-[100px] opacity-50"></div>
   </div>
 </section>
 
 
 
 
-    {/* About Section */}
+ {/* About Section */}
 <section
   id="about"
-  className="bg-gradient-to-b from-blue-50 to-white py-24 px-6"
+  className="bg-gradient-to-b from-blue-50 to-white py-12 sm:py-16 md:py-24 px-4 sm:px-6"
 >
-   
-  <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+  <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10 items-center">
     {/* Left Content */}
-    <div className="space-y-6 text-center ml-10 md:text-left">
-      <h2 className="text-4xl md:text-5xl font-bold text-blue-500 leading-tight">
+    <div className="space-y-4 sm:space-y-6 text-center md:text-left">
+      <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-500 leading-tight">
         Redefining Campus Collaboration
       </h2>
-      <p className="text-lg text-gray-600 leading-relaxed">
+      <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
         Campus Link is not just a platform; it’s an ecosystem designed to simplify 
         collaboration, streamline event management, and foster meaningful connections 
         between students, societies, and institutions.
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div className="flex items-center space-x-4">
-          <div className="text-blue-500 text-3xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <div className="flex items-center space-x-3 sm:space-x-4">
+          <div className="text-blue-500 text-2xl sm:text-3xl">
             <i className="fas fa-users"></i>
           </div>
-          <p className="text-gray-700 text-sm md:text-md">
+          <p className="text-gray-700 text-sm sm:text-base">
             Build strong communities and lasting networks.
           </p>
         </div>
-        <div className="flex items-center space-x-4">
-          <div className="text-green-500 text-3xl">
+        <div className="flex items-center space-x-3 sm:space-x-4">
+          <div className="text-green-500 text-2xl sm:text-3xl">
             <i className="fas fa-calendar-alt"></i>
           </div>
-          <p className="text-gray-700 text-sm md:text-md">
+          <p className="text-gray-700 text-sm sm:text-base">
             Manage events seamlessly and stay organized.
           </p>
         </div>
-        <div className="flex items-center space-x-4">
-          <div className="text-yellow-500 text-3xl">
+        <div className="flex items-center space-x-3 sm:space-x-4">
+          <div className="text-yellow-500 text-2xl sm:text-3xl">
             <i className="fas fa-lightbulb"></i>
           </div>
-          <p className="text-gray-700 text-sm md:text-md">
+          <p className="text-gray-700 text-sm sm:text-base">
             Empower innovation with intuitive tools.
           </p>
         </div>
-        <div className="flex items-center space-x-4">
-          <div className="text-purple-500 text-3xl">
+        <div className="flex items-center space-x-3 sm:space-x-4">
+          <div className="text-purple-500 text-2xl sm:text-3xl">
             <i className="fas fa-chart-line"></i>
           </div>
-          <p className="text-gray-700 text-sm md:text-md">
+          <p className="text-gray-700 text-sm sm:text-base">
             Track and measure progress effectively.
           </p>
         </div>
@@ -107,14 +105,14 @@ const Home = () => {
     </div>
 
     {/* Right Content */}
-    <div className="flex justify-center sm:justify-start md:justify-end ml-10 sm:mr-10 md:mr-20 relative">
-  <div className="w-40 h-40 sm:w-80 sm:h-80 md:w-80 md:h-80 bg-blue-100 rounded-full overflow-hidden shadow-lg relative">
-    <img
-      src={AboutImage}
-      alt="Campus Collaboration"
-      className="w-full h-full object-cover"
-    />
-  </div>
+    <div className="flex justify-center md:justify-end">
+      <div className="w-32 h-32 sm:w-64 sm:h-64 md:w-80 md:h-80 bg-blue-100 rounded-full overflow-hidden shadow-lg">
+        <img
+          src={AboutImage}
+          alt="Campus Collaboration"
+          className="w-full h-full object-cover"
+        />
+      </div>
     </div>
   </div>
 </section>

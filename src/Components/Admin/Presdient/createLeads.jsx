@@ -112,8 +112,8 @@ const SocietyMember = () => {
             <tbody>
               {fetchedLeads.map((lead) => (
                 <tr key={lead._id} className="border-b hover:bg-gray-100">
-                  <td className="py-3 px-4">{lead.userId.name}</td>
-                  <td className="py-3 px-4">{lead.userId.email}</td>
+                  <td className="py-3 px-4">{lead.userId?.name}</td>
+                  <td className="py-3 px-4">{lead.userId?.email}</td>
                   <td className="py-3 px-4">
                     {lead.teamId ? (
                       <span className="text-blue-500 font-semibold">
@@ -171,8 +171,8 @@ const SocietyMember = () => {
             <tbody>
               {members.map((member) => (
                 <tr key={member._id} className="border-b hover:bg-gray-100">
-                  <td className="py-3 px-4">{member.userId.name}</td>
-                  <td className="py-3 px-4">{member.userId.email}</td>
+                  <td className="py-3 px-4">{member.userId?.name}</td>
+                  <td className="py-3 px-4">{member.userId?.email}</td>
                   <td className="py-3 px-4">
                     {member.teamId ? member.teamId.name : "No team assigned"}
                   </td>

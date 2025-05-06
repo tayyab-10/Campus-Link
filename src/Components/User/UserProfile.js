@@ -56,7 +56,7 @@ const UserProfile = () => {
       const result = await dispatch(RegisterEvent(event._id));
       if (result?.success) {
         message.success("Successfully registered for the event!");
-        dispatch(getuserRegisteredEvent(user._id)); // Refresh the registered events list
+        dispatch(getuserRegisteredEvent(user._id));
       } else {
         message.error(result?.message || "Failed to register for the event.");
       }
@@ -67,22 +67,22 @@ const UserProfile = () => {
 
   const TopBar = () => (
     <ProfileHeader
-      name={user?.name }
-      department={`Department of ${user?.department}`}
+      name={user?.name}
+      department="University of Engineering and Technology, Lahore"
       imageSrc={user?.avatar?.url}
     />
   );
 
   const MiddleComp = () => (
-    <div>
+    <div className="px-4 sm:px-6">
       <div className="w-full mb-6">
-        <div className="flex flex-col md:flex-row justify-between gap-6">
+        <div className="flex flex-col md:flex-row justify-between gap-4 sm:gap-6">
           <TaskList title="TO DO" tasks={userTasks} />
         </div>
       </div>
       <div className="w-full mb-6">
         {loading ? (
-          <p>Loading societies...</p>
+          <p className="text-center text-gray-500">Loading societies...</p>
         ) : (
           <SocietiesList societies={societies} />
         )}
@@ -98,8 +98,8 @@ const UserProfile = () => {
   });
 
   const BottomComp = () => (
-    <div className="w-full bg-gray-100 rounded-lg p-4 mb-6">
-      <h4 className="text-lg font-medium mb-1 ml-4 text-gray-400">
+    <div className="w-full bg-gray-100 rounded-lg p-4 sm:p-6 mb-6">
+      <h4 className="text-lg font-medium mb-4 text-gray-400">
         Upcoming Events
       </h4>
       {upcomingEvents && upcomingEvents.length > 0 ? (
@@ -107,12 +107,12 @@ const UserProfile = () => {
           {upcomingEvents.map((event, index) => (
             <div
               key={index}
-            className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+              className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
             >
               {/* Event Card */}
               <div className="flex-grow">
                 <EventList
-                  events={[event]} // Pass each event as a single-item array
+                  events={[event]}
                   societies={societies}
                   onEventClick={(e) => console.log("Event clicked:", e)}
                 />
@@ -120,18 +120,17 @@ const UserProfile = () => {
 
               {/* Register Button or Registered Text */}
               {UserRegisteredEvents?.some((e) => e._id === event._id) ? (
-                  <span className="px-3 py-1 text-sm font-medium text-green-700 bg-green-100 rounded-full border border-green-500 shadow-md">
-                    ✔ Registered
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => handleRegisterEvent(event)}
-                    className="px-4 py-2 ml-1 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-200 ease-in-out"
-                  >
-                    Register Event
-                  </button>
-                )}
-
+                <span className="mt-2 sm:mt-0 px-3 py-1 text-sm font-medium text-green-700 bg-green-100 rounded-full border border-green-500 shadow-md">
+                  ✔ Registered
+                </span>
+              ) : (
+                <button
+                  onClick={() => handleRegisterEvent(event)}
+                  className="mt-2 sm:mt-0 px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-200 ease-in-out text-sm sm:text-base"
+                >
+                  Register Event
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -145,15 +144,17 @@ const UserProfile = () => {
   );
 
   return (
-    <div className="flex flex-row bg-gray-100 min-h-screen">
-      <div className="h-96">
+    <div className="flex flex-col sm:flex-row bg-gray-100 min-h-screen">
+      <div className="w-full sm:w-64 sm:h-screen">
         <Sidebar />
       </div>
-      <ReusableProfile
-        TopBar={TopBar}
-        MiddleComp={MiddleComp}
-        BottomComp={BottomComp}
-      />
+      <div className="flex-1 p-4 sm:p-6">
+        <ReusableProfile
+          TopBar={TopBar}
+          MiddleComp={MiddleComp}
+          BottomComp={BottomComp}
+        />
+      </div>
     </div>
   );
 };
