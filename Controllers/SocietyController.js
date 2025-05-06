@@ -138,8 +138,10 @@ exports.getAllSocieties = async (req, res) => {
   try {
     const { universityName } = req.body;
 
-    const societies = await Society.find({ university: universityName }).populate("PresidentName");
-
+    const societies = await Society.find({
+      university: { $regex: `^${universityName}$`, $options: "i" }
+    }).populate("PresidentName");
+    
     if (!societies.length) {
       return res.status(404).json({
         success: false,

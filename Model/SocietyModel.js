@@ -51,7 +51,8 @@ const SocietySchema = new mongoose.Schema({
   social_links: [socialMediaSchema],
   university:{
     type:String,
-    // required:[true,"PLease Enter University Name"]
+    lowercase: true,
+    trim: true,
   },
   createdAt: {
     type: Date,
