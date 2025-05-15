@@ -10,10 +10,10 @@ const sendEmail = async (options) => {
   });
 
   const mailOptions = {
-    from: `CampusLink 🔒 <${process.env.SMPT_MAIL}>`, // More professional From
+    from: `CampusLink 🔒 <${process.env.SMPT_MAIL}>`, 
     to: options.email,
     subject: options.subject,
-    html: options.html || `<p>${options.message}</p>`, // Prefer HTML if provided
+    html: options.html || `<p>${options.message}</p>`, 
   };
 
   await transporter.sendMail(mailOptions);

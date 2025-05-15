@@ -6,8 +6,7 @@ const sendToken = require("../utiles/jwtToken");
 const sendEmail = require("../utiles/email");
 const crypto = require("crypto");
 const cloudinary = require("cloudinary").v2;
-const generateOTP = require("../utiles/generateOTP"); // We'll create this small util function
-// const logEvent = require("../Middleware/logger");
+const generateOTP = require("../utiles/generateOTP"); 
 const SecurityLog = require('../Model/SecurityLog');
 const geoip = require('geoip-lite');
 
@@ -118,10 +117,9 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
       }
     });
 
-    // Update failed attempts counter
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     
-    // Lock account after 5 failed attempts
+
     if (user.failedAttempts >= 5) {
       user.status = 'locked';
       await SecurityLog.create({
@@ -144,17 +142,16 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
-  // Reset failed attempts on successful auth
   if (user.failedAttempts > 0) {
     user.failedAttempts = 0;
     await user.save({ validateBeforeSave: false });
   }
 
-  // Handle MFA case
   if (user.isMFAEnabled) {
     const otp = generateOTP();
     user.MFASecret = otp;
     user.MFAExpires = Date.now() + 10 * 60 * 1000; // 10 mins
+    console.log("The otp of the given user is ",otp)
     
     await user.save({ validateBeforeSave: false });
 
@@ -176,7 +173,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     await sendEmail({
       email: user.email,
       subject: "Your CampusLink Login OTP",
-      html: `...` // Your email template
+       html: `<h1>Your OTP is ${otp}</h1><p>This OTP is valid for 10 minutes.</p>` 
     });
 
     return res.status(200).json({
@@ -186,7 +183,6 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     });
   }
 
-  // Successful login without MFA
   await SecurityLog.create({
     eventType: 'login_success',
     severity: 'info',
@@ -214,14 +210,13 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 exports.signInUsingGoogle = async (req, res, next) => {
   console.log(req.body);
   const { email, name, password, photoUrl } = req.body;
-  // Check if email and password are provided
+ 
   if (!email || !password) {
     return next(new ErrorHandler("Please Enter Email & Password", 400));
   }
-  // Find user in database
-
+ 
   let user = await User.findOne({ email });
-  // Check if user exists
+ 
   if (!user) {
     user = await User.create({
       name,
@@ -359,19 +354,16 @@ exports.GetUserDetails=catchAsyncError(async(req,res,next)=>{
   });
 });
 
-// Update User Profile
 exports.updateUser = catchAsyncError(async (req, res, next) => {
   // Construct update data
-  const data = { ...req.body }; // Spread allowed fields from req.body
+  const data = { ...req.body }; 
 
-  // Handle password update
   if (req.body.password) {
     // Hash the new password
     const salt = await bcrypt.genSalt(10);
     data.password = await bcrypt.hash(req.body.password, salt);
   }
 
-  // Handle avatar update (if provided)
   if (req.filesUploaded && req.filesUploaded.length > 0) {
     data.avatar = {
       public_id: req.filesUploaded[0].public_id,
@@ -379,10 +371,9 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
     };
   }
 
-  // Update user
   const user = await User.findByIdAndUpdate(req.user._id, data, {
     new: true,
-    runValidators: true, // Enforce validation
+    runValidators: true, 
   });
 
   if (!user) {

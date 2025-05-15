@@ -69,7 +69,7 @@ const createChannels = async () => {
 
 app.get("/", async (req, res) => {
   res.send("Hello World");
-  // await createChannels(); 
+  
 });
 
 const allowedOrigins = process.env.FRONTEND_URL.split(",");
@@ -77,8 +77,8 @@ const allowedOrigins = process.env.FRONTEND_URL.split(",");
 
 app.use(
   fileUpload({
-    useTempFiles: true, // Required for Cloudinary
-    tempFileDir: "/tmp/", // Temporary directory to store files before uploading to Cloudinary
+    useTempFiles: true,
+    tempFileDir: "/tmp/", 
   })
 );
 
