@@ -18,8 +18,13 @@ const router = express.Router();
 
 router
   .route("/register")
-  .post(uploadFileToCloudinary("avatar", "avatars", false), registerUser);
-router.route("/signInUsingGoogle").patch(signInUsingGoogle);
+  .post(
+    uploadFileToCloudinary("avatar", "avatars", false),
+    uploadFileToCloudinary("universityIdCard", "idCards", false, true),
+    registerUser
+  );
+
+router.route("/signInUsingGoogle").patch( uploadFileToCloudinary("universityIdCard", "idCards", false, false),signInUsingGoogle);
 router
   .route("/updateUser")
   .patch(

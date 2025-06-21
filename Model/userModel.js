@@ -25,7 +25,6 @@ const userSchema = new mongoose.Schema({
     },
     university:{
        type:String,
-       required:[true,"Please Enter your University name"],  
     },
     avatar: {
       public_id: {

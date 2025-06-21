@@ -5,14 +5,15 @@ const bcrypt = require("bcryptjs");
 const sendToken = require("../utiles/jwtToken");
 const sendEmail = require("../utiles/email");
 const crypto = require("crypto");
-const cloudinary = require("cloudinary").v2;
 const generateOTP = require("../utiles/generateOTP"); 
 const SecurityLog = require('../Model/SecurityLog');
 const geoip = require('geoip-lite');
+const {extractTextFromImage } = require("../utiles/ocr");
+const { extractUniversityName } = require("../utiles/universityExtractor");
 
 
 exports.registerUser = catchAsyncError(async (req, res, next) => {
-  const { name, email, password, university } = req.body;
+  const { name, email, password } = req.body;
   
   // Check for existing user
   const foundUser = await User.findOne({ email });
@@ -26,12 +27,28 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
     url: "https://res.cloudinary.com/your-cloud/image/upload/v123/default_avatar.png"
   };
 
-  // Create user
+  const universityCard = req.filesUploaded?.universityIdCard?.[0];
+
+   if (!universityCard) {
+    return res.status(400).json({ message: "University ID card is required" });
+  }
+ 
+  const ocrText = await extractTextFromImage(universityCard.url);
+console.log("🧾 OCR TEXT:", ocrText);
+
+const universityName = extractUniversityName(ocrText);
+console.log("📌 Final Extracted University Name:", universityName);
+
+if (!universityName) {
+  return res.status(400).json({ message: "Unable to extract university name from ID card" });
+}
+
+
   const user = await User.create({
     name,
     email,
     password,
-    university,
+    university: universityName,
     avatar: {
       public_id: avatar.public_id,
       url: avatar.url
@@ -208,30 +225,47 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 // SignIn Using Google
 
 exports.signInUsingGoogle = async (req, res, next) => {
-  console.log(req.body);
   const { email, name, password, photoUrl } = req.body;
- 
-  if (!email || !password) {
-    return next(new ErrorHandler("Please Enter Email & Password", 400));
+
+  if (!email || !password || !name || !photoUrl) {
+    return next(new ErrorHandler("Incomplete Google user data", 400));
   }
- 
+
   let user = await User.findOne({ email });
- 
-  if (!user) {
-    user = await User.create({
-      name,
-      email,
-      password,
-      university: "University of Engineering and Technology, Lahore",
-      avatar: {
-        public_id: "public id",
-        url: photoUrl,
-      },
-    });
+
+  if (user) {
+    return sendToken(user, 200, res);
   }
+
+  const universityCard = req.filesUploaded?.universityIdCard?.[0];
+
+  if (!universityCard) {
+    return res.status(400).json({ message: "University ID card is required for new users" });
+  }
+
+  const ocrText = await extractTextFromImage(universityCard.url);
+  console.log("🧾 OCR TEXT:", ocrText);
+
+  const universityName = extractUniversityName(ocrText);
+  console.log("📌 Final Extracted University Name:", universityName);
+
+  if (!universityName) {
+    return res.status(400).json({ message: "Unable to extract university name from ID card" });
+  }
+
+  user = await User.create({
+    name,
+    email,
+    password,
+    university: universityName,
+    avatar: {
+      public_id: "public id", 
+      url: photoUrl,
+    },
+  });
+
   sendToken(user, 200, res);
 };
-
 //logout User
 exports.logout = catchAsyncError(async (req, res, next) => {
   res.cookie("token", null, {
