@@ -30,7 +30,6 @@ import {
 import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
 axios.defaults.withCredentials = true;
 
 // Login
@@ -45,7 +44,7 @@ export const LoginUser = (email, password) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/auth/login`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/auth/login`,
       { email, password },
       config
     );
@@ -85,42 +84,44 @@ export const LoginUser = (email, password) => async (dispatch) => {
 
 // SignIn Using Google
 
-export const googleSignIn = () => async (dispatch) => {
+export const googleSignIn = (formData) => async (dispatch) => {
   try {
     dispatch({ type: LOGIN_REQUEST });
+
     const result = await signInWithPopup(auth, googleProvider);
     const firebaseUser = result.user;
 
+    formData.append("email", firebaseUser.email);
+    formData.append("password", firebaseUser.uid);
+    formData.append("photoUrl", firebaseUser.photoURL);
+    formData.append("name", firebaseUser.displayName);
+
     const { data } = await axios.patch(
-      `${backendUrl}/api/auth/signInUsingGoogle`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/auth/signInUsingGoogle`,
+      formData,
       {
-        email: firebaseUser.email,
-        password: firebaseUser.uid,
-        photoUrl: firebaseUser.photoURL,
-        name: firebaseUser.displayName,
-      },
-      {
-        headers: { "Content-Type": "application/json" },
-        withCredentials: true,
+        headers: {
+          "Content-Type": "multipart/form-data"
+        },
+        withCredentials: true
       }
     );
 
-    // Dispatch the actual user data from your backend
     dispatch({
       type: LOGIN_SUCCESS,
-      payload: data.user, // Use the user data from your backend response
+      payload: data.user,
     });
 
-    // Store the token if needed
     localStorage.setItem('token', data.token);
 
   } catch (error) {
-    dispatch({ 
-      type: LOGIN_FAIL, 
-      payload: error.response?.data?.message || error.message 
+    dispatch({
+      type: LOGIN_FAIL,
+      payload: error.response?.data?.message || error.message,
     });
   }
 };
+
 
 
 export const SignupUser = (formData) => async (dispatch) => {
@@ -134,7 +135,7 @@ export const SignupUser = (formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/auth/register`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/auth/register`,
       formData,
       config
     );
@@ -158,7 +159,7 @@ export const LoadUser = () => async (dispatch) => {
 
     const config = { withCredentials: true,credentials: "include",}; // if you are not getting token in the response
     const { data } = await axios.get(
-      `${backendUrl}/api/auth/userdetail`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/auth/userdetail`,
       config
     );
 
@@ -171,7 +172,7 @@ export const LoadUser = () => async (dispatch) => {
 //Logout User
 export const LogoutUser = () => async (dispatch) => {
   try {
-    await axios.get(`${backendUrl}/api/auth/logout`, {
+    await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/logout`, {
       withCredentials: true,
     });
 
@@ -189,7 +190,7 @@ export const forgotPassword = (email) => async (dispatch) => {
     const config = { headers: { "Content-Type": "application/json" } };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/auth/password/forgot`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/auth/password/forgot`,
       email,
       config
     );
@@ -211,7 +212,7 @@ export const resetPassword = (token, passwords) => async (dispatch) => {
     const config = { headers: { "Content-Type": "application/json" } };
 
     const { data } = await axios.put(
-      `${backendUrl}/api/auth/password/reset/${token}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/auth/password/reset/${token}`,
       passwords,
       config
     );
@@ -262,7 +263,7 @@ export const UpdateProfile = (formdata) => async (dispatch) => {
     const config = { headers: { "Content-Type": "multipart/form-data" } };
 
     const { data } = await axios.patch(
-      `${backendUrl}/api/auth/updateUser`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/auth/updateUser`,
       formdata,
       config
     );

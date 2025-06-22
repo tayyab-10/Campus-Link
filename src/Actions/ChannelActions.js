@@ -9,7 +9,7 @@ import {
   CLEAR_ERRORS,
 } from "../Constants/ChannelConstants";
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
+
 
 // Create Society action
 
@@ -26,7 +26,7 @@ export const createChannel = (societyId, values) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/channels/createChannel/${societyId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/channels/createChannel/${societyId}`,
       values,
       config
     );
@@ -58,7 +58,7 @@ export const getChannels = (societyId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${backendUrl}/api/channels/getAllChannels/${societyId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/channels/getAllChannels/${societyId}`,
       config
     );
     console.log(data);
@@ -89,7 +89,7 @@ export const getuserRegisteredEvent = (userId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${backendUrl}/api/events/getUserRegisteredSocietyEvents/${userId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
       config
     );
 

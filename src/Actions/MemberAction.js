@@ -1,6 +1,5 @@
 import axios from "axios";
 import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
-const backendUrl = "https://campus-link-hbro.onrender.com";
 
 
 axios.defaults.withCredentials = true;
@@ -12,7 +11,7 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
             withCredentials: true,
             credentials: "include",
           };
-      const { data } = await axios.put(`${backendUrl}/api/member/updateMember/${memberId}`, 
+      const { data } = await axios.put(`${process.env.REACT_APP_BACKEND_URL}/api/member/updateMember/${memberId}`, 
         {role: newRole},
         config
       );
@@ -41,7 +40,7 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
       };
   
       const { data } = await axios.put(
-        `${backendUrl}/api/member/updateLead/${memberId}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/member/updateLead/${memberId}`,
         { teamId }, // Correct request body
         config // Configuration
       );
@@ -69,7 +68,7 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
             withCredentials: true,
             credentials: "include",
           };
-      const { data } = await axios.post(`${backendUrl}/api/member/getLeads/${societyId}`,
+      const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/member/getLeads/${societyId}`,
         { role },
         config
       );

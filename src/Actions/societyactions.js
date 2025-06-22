@@ -28,8 +28,7 @@ import {
   UPDATE_SOCIETY_SUCCESS,
 } from "../Constants/SocietyConstants";
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
-// const backendUrl = "https://campus-link-hbro.onrender.com";
+
 
 // Create Society action
 
@@ -46,7 +45,7 @@ export const createSociety = (formdata) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/societies/createSociety`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/createSociety`,
       formdata,
       config
     );
@@ -78,7 +77,7 @@ export const updateSociety = (societyId,formdata) => async (dispatch) => {
     };
 
     const { data } = await axios.patch(
-      `${backendUrl}/api/societies/updateSociety/${societyId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/updateSociety/${societyId}`,
       formdata,
        config
     );
@@ -110,7 +109,7 @@ export const getSocieties = (universityName) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/societies/getAllSocieties`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/getAllSocieties`,
       {universityName},
       config
     );
@@ -142,7 +141,7 @@ export const DeleteMemberFromSociety = (societyId,memberId) => async (dispatch) 
     };
 
     const { data } = await axios.delete(
-      `${backendUrl}/api/societies/removeMemberFromSociety/${societyId}/${memberId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/removeMemberFromSociety/${societyId}/${memberId}`,
       config
     );
 
@@ -173,7 +172,7 @@ export const getsocietyById=(formId)=>async (dispatch)=>{
     };
 
     const { data } = await axios.get(
-      `${backendUrl}/api/societies/getSocietyByformId/${formId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/getSocietyByformId/${formId}`,
       config
     );
     console.log('Society data received:', data); // Check if data is correct
@@ -204,7 +203,7 @@ export const getUserSocieties=(userId)=>async (dispatch)=>{
     };
 
     const { data } = await axios.get(
-      `${backendUrl}/api/societies/getUserSocieties/${userId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/getUserSocieties/${userId}`,
       config
     );
     
@@ -235,7 +234,7 @@ export const getSocietyMembers=(societyId,role)=>async (dispatch)=>{
     const body = role ? { role } : {}; 
 
     const { data } = await axios.get(
-      `${backendUrl}/api/societies/getMembersOfSociety/${societyId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/getMembersOfSociety/${societyId}`,
       body,
       config
     );
@@ -266,7 +265,7 @@ export const AddMemberTosociety=(societyId,memberId,teamId,role)=>async (dispatc
     };
   
     const { data } = await axios.post(
-      `${backendUrl}/api/societies/addMemberToSociety/${societyId}/${memberId}/${teamId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/addMemberToSociety/${societyId}/${memberId}/${teamId}`,
       {role},
       config
     );

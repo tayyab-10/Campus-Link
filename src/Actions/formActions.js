@@ -2,8 +2,6 @@ import axios from "axios";
 import { CLEAR_ERRORS, CREATE_FORM_FAIL, CREATE_FORM_REQUEST, CREATE_FORM_SUCCESS, GET_ALL_FORM_FAIL, GET_ALL_FORM_REQUEST, GET_ALL_FORM_SUCCESS, GET_FORM_FAIL, GET_FORM_REQUEST, GET_FORM_SUCCESS } from "../Constants/Formconstants";
 
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
-
 // Create Form
 export const createForm = (formdata) => async (dispatch) => {
     try {
@@ -15,7 +13,7 @@ export const createForm = (formdata) => async (dispatch) => {
       };
   
       const { data } = await axios.post(
-        `${backendUrl}/api/form/createform`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/form/createform`,
         formdata,
         config
       );
@@ -29,7 +27,7 @@ export const createForm = (formdata) => async (dispatch) => {
     try {
       dispatch({ type: GET_FORM_REQUEST });
       
-      const { data } = await axios.get(`${backendUrl}/api/form/forms/${id}`);
+      const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/form/forms/${id}`);
       
       dispatch({
         type: GET_FORM_SUCCESS,
@@ -49,7 +47,7 @@ export const createForm = (formdata) => async (dispatch) => {
   //   try {
   //     dispatch({ type:  GET_ALL_FORM_REQUEST});
       
-  //     const { data } = await axios.get(`${backendUrl}/api/form/forms`);
+  //     const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/form/forms`);
       
   //     dispatch({
   //       type: GET_ALL_FORM_SUCCESS,

@@ -2,8 +2,6 @@ import axios from "axios";
 import { GET_ALL_SOCIETY_RESPONSES_FAIL, GET_ALL_SOCIETY_RESPONSES_REQUEST, GET_ALL_SOCIETY_RESPONSES_SUCCESS, SAVE_RESPONSE_FAIL, SAVE_RESPONSE_REQUEST, SAVE_RESPONSE_SUCCESS, UPDATE_USER_RESPONSE_STATUS_FAIL, UPDATE_USER_RESPONSE_STATUS_REQUEST, UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 import { GET_ALL_FORM_FAIL, GET_ALL_FORM_REQUEST, GET_ALL_FORM_SUCCESS } from "../Constants/Formconstants";
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
-
 
 axios.defaults.withCredentials = true;
 export const saveFormResponse = (formId, responses) => async (dispatch) => {
@@ -18,7 +16,7 @@ export const saveFormResponse = (formId, responses) => async (dispatch) => {
 
     // Ensure the payload is correctly formatted
     const { data } = await axios.post(
-      `${backendUrl}/api/responses/userResponse/${formId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/responses/userResponse/${formId}`,
       { responses }, // Changed from 'Responses' to 'responses'
       config
     );
@@ -42,7 +40,7 @@ export const GetAllForms = () => async (dispatch) => {
   try {
     dispatch({ type:  GET_ALL_FORM_REQUEST});
     
-    const { data } = await axios.get(`${backendUrl}/api/responses/getAllUserResponses`);
+    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllUserResponses`);
     
     dispatch({
       type: GET_ALL_FORM_SUCCESS,
@@ -62,7 +60,7 @@ export const GetSingleSocietyResponses = (formId) => async (dispatch) => {
   try {
     dispatch({ type:  GET_ALL_SOCIETY_RESPONSES_REQUEST});
     
-    const { data } = await axios.post(`${backendUrl}/api/responses/getAllResponses/${formId}`);
+    const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllResponses/${formId}`);
     
     dispatch({
       type: GET_ALL_SOCIETY_RESPONSES_SUCCESS,
@@ -82,7 +80,7 @@ export const UpdateUserResponseStatus = (userId,formId,status) => async (dispatc
   try {
     dispatch({ type:  UPDATE_USER_RESPONSE_STATUS_REQUEST});
      console.log("Requesting for the formId")
-    const { data } = await axios.put(`${backendUrl}/api/responses/processUserResponse/${userId}/${formId}`,{status});
+    const { data } = await axios.put(`${process.env.REACT_APP_BACKEND_URL}/api/responses/processUserResponse/${userId}/${formId}`,{status});
     
     dispatch({
       type: UPDATE_USER_RESPONSE_STATUS_SUCCESS,

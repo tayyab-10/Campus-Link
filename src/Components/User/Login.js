@@ -13,7 +13,6 @@ import loginImage from "../../Assets/Images/login updated.png";
 
 const Login = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const dispatch=useDispatch()
   
   // Form state
@@ -28,8 +27,6 @@ const Login = () => {
   // MFA state
   const [isOtpModalVisible, setIsOtpModalVisible] = useState(false);
   const [pendingUserId, setPendingUserId] = useState(null);
-
-  const API = 'https://campus-link-hbro.onrender.com/api/auth';
 
 
   const { error,isAuthenticated, user } = useSelector(
@@ -55,7 +52,7 @@ const Login = () => {
     setLoading(true);
     try {
       const { data } = await axios.post(
-        "https://campus-link-hbro.onrender.com/api/auth/login",
+        `${process.env.REACT_APP_BACKEND_URL}/api/auth/login`,
         { email, password },
         { withCredentials: true }
       );
@@ -81,7 +78,7 @@ const Login = () => {
     setOtpLoading(true);
     try {
       const { data } = await axios.post(
-        `https://campus-link-hbro.onrender.com/api/mfa/verify-OTP`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/mfa/verify-OTP`,
         { email, otp },
         { withCredentials: true }
       );

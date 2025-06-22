@@ -2,7 +2,7 @@ import axios from "axios";
 import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, FEEDBACK_EVENT_REQUEST, FEEDBACK_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
+
 
 // Create Society action
 
@@ -19,7 +19,7 @@ export const createEvent = (societyId, formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/events/createEvent/${societyId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/createEvent/${societyId}`,
       formData, 
       config
     );
@@ -49,7 +49,7 @@ export const updateEvent = (eventId, formData) => async (dispatch) => {
     };
 
     const { data } = await axios.patch(
-      `${backendUrl}/api/events/updateEvent/${eventId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/updateEvent/${eventId}`,
       formData, 
       config
     );
@@ -81,7 +81,7 @@ export const getuserRegisteredEvent = (userId) => async (dispatch) => {
       };
   
       const { data } = await axios.get(
-        `${backendUrl}/api/events/getUserRegisteredSocietyEvents/${userId}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
          config
       );
   
@@ -112,7 +112,7 @@ export const getAllSocietyEvents = (societyId) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/events/getEventsForSociety/${societyId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/getEventsForSociety/${societyId}`,
        config
     );
 
@@ -142,7 +142,7 @@ export const RegisterEvent = (eventId,formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/events/registerEvent/${eventId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/registerEvent/${eventId}`,
       formData,
        config
     );
@@ -173,7 +173,7 @@ export const EventFeedback=(eventId,userId)=> async(dispatch)=>{
     }
      console.log("The id of the user in Feedback controller is",userId)
     const {data}=await axios.post(
-      `${backendUrl}/api/events/giveFeedback/${eventId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/giveFeedback/${eventId}`,
       {userId},
       config
     )

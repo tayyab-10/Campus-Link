@@ -3,7 +3,6 @@ import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCE
 import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
 
 // Create Society action
 
@@ -20,7 +19,7 @@ export const createTask = (teamId,userId,formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/tasks/createTask/${teamId}/${userId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/createTask/${teamId}/${userId}`,
       formData, 
       config
     );
@@ -52,7 +51,7 @@ export const GetUserTasks = (userId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${backendUrl}/api/tasks/getUserTasks/${userId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/getUserTasks/${userId}`,
       config
     );
 
@@ -84,7 +83,7 @@ export const GetTeamTasks = (teamId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${backendUrl}/api/tasks/getTasks/${teamId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/getTasks/${teamId}`,
       config
     );
 
@@ -114,7 +113,7 @@ export const updateTaskStatus = (taskId,newStatus) => async (dispatch) => {
     };
 
     const { data } = await axios.put(
-      `${backendUrl}/api/tasks/updateTask/${taskId}`,{ status: newStatus },
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/updateTask/${taskId}`,{ status: newStatus },
       config
     );
 

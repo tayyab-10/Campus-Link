@@ -2,9 +2,6 @@ import axios from "axios";
 import { REGISTER_SOCIETY_REQUEST, REGISTER_SOCIETY_REQUEST_FAIL, REGISTER_SOCIETY_REQUEST_SUCCESS } from "../Constants/SocietyConstants";
 
 
-const backendUrl = "https://campus-link-hbro.onrender.com";
-
-
 export const RegisterSocietyRequest = (formdata) => async (dispatch) => {
   try {
     dispatch({ type: REGISTER_SOCIETY_REQUEST });
@@ -16,7 +13,7 @@ export const RegisterSocietyRequest = (formdata) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${backendUrl}/api/Society/createSocietyRequest`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/Society/createSocietyRequest`,
       formdata,
       config
     );

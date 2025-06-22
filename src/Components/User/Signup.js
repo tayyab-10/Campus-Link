@@ -1,4 +1,4 @@
-import { useState,useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAlert } from "react-alert";
@@ -21,6 +21,11 @@ const Signup = () => {
   const [university, setUniversity] = useState('');
   const [avatar, setAvatar] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState('');
+  const [showIdCardModal, setShowIdCardModal] = useState(false);
+  const [universityCard, setUniversityCard] = useState(null);
+  const [universityCardPreview, setUniversityCardPreview] = useState('');
+  const [expandedImage, setExpandedImage] = useState(null);
+  const [expandedImageType, setExpandedImageType] = useState(null); // 'avatar' or 'universityCard'
 
   useEffect(() => {
     if (error) {
@@ -41,7 +46,7 @@ const Signup = () => {
     formData.append("name", name);
     formData.append("email", email);
     formData.append("password", password);
-    formData.append("university", university);
+    formData.append("universityIdCard", universityCard);
     formData.append("avatar", avatar);
     dispatch(SignupUser(formData));
   };
@@ -61,9 +66,47 @@ const Signup = () => {
       reader.readAsDataURL(file);
     }
   };
+  const handleExpandImage = (imageSrc, type) => {
+  setExpandedImage(imageSrc);
+  setExpandedImageType(type);
+};
+
+const handleDeleteImage = (type) => {
+  if (type === 'avatar') {
+    setAvatar(null);
+    setAvatarPreview('');
+  } else {
+    setUniversityCard(null);
+    setUniversityCardPreview('');
+  }
+};
+
+  const handleUniversityCardChange = (e) => {
+    const reader = new FileReader();
+    const file = e.target.files[0];
+    
+    reader.onload = () => {
+      if (reader.readyState === 2) {
+        setUniversityCardPreview(reader.result);
+        setUniversityCard(file);
+      }
+    };
+    
+    if (file) {
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleGoogleSignIn = () => {
-    dispatch(googleSignIn());
+    setShowIdCardModal(true);
+  };
+
+  const handleGoogleSignupWithIdCard = async () => {
+    const formData = new FormData();
+    formData.append("universityIdCard", universityCard); 
+
+    dispatch(googleSignIn(formData));
+    setShowIdCardModal(false);
   };
 
   return (
@@ -93,13 +136,12 @@ const Signup = () => {
               </div>
 
               <div className="mt-auto">
-            <p className="text-sm italic mb-2">
-              "CampusLink has transformed how I connect with my peers and manage my academic life."
-            </p>
-            <p className="text-sm font-semibold">Muhammad Tayyab</p>
-            <p className="text-xs text-gray-200">Student, University of Engineering and Technology, Lahore</p>
-          </div>
-
+                <p className="text-sm italic mb-2">
+                  "CampusLink has transformed how I connect with my peers and manage my academic life."
+                </p>
+                <p className="text-sm font-semibold">Muhammad Tayyab</p>
+                <p className="text-xs text-gray-200">Student, University of Engineering and Technology, Lahore</p>
+              </div>
 
               <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"></div>
               <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"></div>
@@ -181,54 +223,166 @@ const Signup = () => {
                     </div>
                   </div>
 
-                  {/* University Input */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      University
-                    </label>
-                    <div className="relative">
-                      <BankOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                      <input
-                        type="text"
-                        value={university}
-                        onChange={(e) => setUniversity(e.target.value)}
-                        placeholder="University Name"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                        required
-                      />
+                  {/* Profile Picture and University Card in the same row */}
+                  <div className="grid grid-cols-2 gap-4">
+                    {/* Profile Picture */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Profile Picture
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <div className="relative">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAvatarChange}
+                            className="hidden"
+                            id="avatar-upload"
+                          />
+                          <label
+                            htmlFor="avatar-upload"
+                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                          >
+                            Choose
+                          </label>
+                        </div>
+                       {avatarPreview ? (
+                       <div className="relative group">
+                         <img
+                           src={avatarPreview}
+                           alt="Avatar Preview"
+                           className="w-10 h-10 rounded-full object-cover border-2 border-blue-200 cursor-pointer"
+                           onClick={() => handleExpandImage(avatarPreview, 'avatar')}
+                         />
+                         <button
+                           onClick={() => handleDeleteImage('avatar')}
+                           className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                           title="Remove"
+                         >
+                           ×
+                         </button>
+                       </div>
+                     ) : (
+                       <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                         <UserOutlined className="text-gray-400" />
+                       </div>
+                     )}
+                      </div>
+                    </div>
+
+                    {/* University Card */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        University ID Card
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <div className="relative">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUniversityCardChange}
+                            className="hidden"
+                            id="university-card-upload"
+                          />
+                          <label
+                            htmlFor="university-card-upload"
+                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                          >
+                            Choose
+                          </label>
+                        </div>
+                        {universityCardPreview ? (
+  <div className="relative group">
+    <img
+      src={universityCardPreview}
+      alt="University Card Preview"
+      className="w-10 h-10 rounded object-cover border-2 border-blue-200 cursor-pointer"
+      onClick={() => handleExpandImage(universityCardPreview, 'universityCard')}
+    />
+    <button
+      onClick={() => handleDeleteImage('universityCard')}
+      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+      title="Remove"
+    >
+      ×
+    </button>
+  </div>
+) : (
+  <div className="w-10 h-10 rounded bg-gray-200 flex items-center justify-center">
+    <BankOutlined className="text-gray-400" />
+  </div>
+)}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Avatar Upload */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Profile Picture
-                    </label>
-                    <div className="flex items-center space-x-4">
-                      <div className="relative">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleAvatarChange}
-                          className="hidden"
-                          id="avatar-upload"
-                        />
-                        <label
-                          htmlFor="avatar-upload"
-                          className="cursor-pointer px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                        >
-                          Choose File
-                        </label>
+                  {showIdCardModal && (
+                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                      <div className="bg-white rounded-lg shadow-lg p-6 w-96 relative">
+                        <h2 className="text-lg font-semibold mb-4 text-center text-gray-800">Upload University ID Card</h2>
+                        
+                        <div className="flex flex-col items-center mb-4">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUniversityCardChange}
+                            className="mb-2 w-full"
+                          />
+                          {universityCardPreview && (
+                            <img
+                              src={universityCardPreview}
+                              alt="University Card Preview"
+                              className="w-32 h-auto mt-2 border rounded"
+                            />
+                          )}
+                        </div>
+
+                        <div className="flex justify-end space-x-2">
+                          <button
+                            onClick={() => setShowIdCardModal(false)}
+                            className="px-4 py-1 border border-gray-400 text-gray-600 rounded hover:bg-gray-100"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={handleGoogleSignupWithIdCard}
+                            className="px-4 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+                            disabled={!universityCard}
+                          >
+                            Continue
+                          </button>
+                        </div>
                       </div>
-                      {avatarPreview && (
-                        <img
-                          src={avatarPreview}
-                          alt="Avatar Preview"
-                          className="w-12 h-12 rounded-full object-cover border-2 border-blue-200"
-                        />
-                      )}
                     </div>
-                  </div>
+                  )}
+
+                  {expandedImage && (
+  <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+    <div className="relative bg-white rounded-lg max-w-4xl max-h-[90vh]">
+      <div className="absolute top-2 right-2 flex space-x-2 z-10">
+        <button
+          onClick={() => handleDeleteImage(expandedImageType)}
+          className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600"
+          title="Delete image"
+        >
+          ✕
+        </button>
+        <button
+          onClick={() => setExpandedImage(null)}
+          className="p-2 bg-gray-500 text-white rounded-full hover:bg-gray-600"
+          title="Close"
+        >
+          ×
+        </button>
+      </div>
+      <img
+        src={expandedImage}
+        alt="Expanded preview"
+        className="w-full h-full object-contain max-h-[85vh] p-4"
+      />
+    </div>
+  </div>
+)}
 
                   <Button
                     htmlType="submit"
@@ -256,4 +410,4 @@ const Signup = () => {
   );
 };
 
-export default Signup
+export default Signup;
