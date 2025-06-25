@@ -84,15 +84,20 @@ export const LoginUser = (email, password) => async (dispatch) => {
 
 // SignIn Using Google
 
-export const googleSignIn = (formData) => async (dispatch) => {
+export const googleSignIn = (formData = null) => async (dispatch) => {
   try {
     dispatch({ type: LOGIN_REQUEST });
 
     const result = await signInWithPopup(auth, googleProvider);
     const firebaseUser = result.user;
 
+    // If no formData provided, create a new one (login case)
+    if (!formData) {
+      formData = new FormData();
+    }
+
     formData.append("email", firebaseUser.email);
-    formData.append("password", firebaseUser.uid);
+    formData.append("password", firebaseUser.uid); // Used as identifier
     formData.append("photoUrl", firebaseUser.photoURL);
     formData.append("name", firebaseUser.displayName);
 
@@ -100,10 +105,8 @@ export const googleSignIn = (formData) => async (dispatch) => {
       `${process.env.REACT_APP_BACKEND_URL}/api/auth/signInUsingGoogle`,
       formData,
       {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        },
-        withCredentials: true
+        headers: { "Content-Type": "multipart/form-data" },
+        withCredentials: true,
       }
     );
 
@@ -112,8 +115,7 @@ export const googleSignIn = (formData) => async (dispatch) => {
       payload: data.user,
     });
 
-    localStorage.setItem('token', data.token);
-
+    localStorage.setItem("token", data.token);
   } catch (error) {
     dispatch({
       type: LOGIN_FAIL,
@@ -121,6 +123,7 @@ export const googleSignIn = (formData) => async (dispatch) => {
     });
   }
 };
+
 
 
 

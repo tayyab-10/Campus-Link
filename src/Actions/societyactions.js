@@ -14,11 +14,14 @@ import {
   GET_SINGLE_SOCIETY_REQUEST,
   GET_SINGLE_SOCIETY_SUCCESS,
   GET_SOCIETY_FAIL,
+  GET_SOCIETY_FAIL_ADMIN,
   GET_SOCIETY_MEMBER_FAIL,
   GET_SOCIETY_MEMBER_REQUEST,
   GET_SOCIETY_MEMBER_SUCCESS,
   GET_SOCIETY_REQUEST,
+  GET_SOCIETY_REQUEST_ADMIN,
   GET_SOCIETY_SUCCESS,
+  GET_SOCIETY_SUCCESS_ADMIN,
   GET_USER_SOCIETY_FAIL,
   GET_USER_SOCIETY_REQUEST,
   GET_USER_SOCIETY_SUCCESS,
@@ -121,6 +124,36 @@ export const getSocieties = (universityName) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_SOCIETY_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message, // Fallback to error message if response is undefined
+    });
+  }
+};
+
+export const getSocietiesAdmin = () => async (dispatch) => {
+  try {
+    dispatch({ type: GET_SOCIETY_REQUEST_ADMIN });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/societies/getAllSocietiesAdmin`,
+      config
+    );
+
+    dispatch({
+      type: GET_SOCIETY_SUCCESS_ADMIN,
+      payload: data.societies,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_SOCIETY_FAIL_ADMIN,
       payload:
         error.response && error.response.data
           ? error.response.data.error

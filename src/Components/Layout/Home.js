@@ -56,8 +56,8 @@ const LandingPage = () => {
     if (values.societybanner?.[0]?.originFileObj) {
       formData.append('societybanner', values.societybanner[0].originFileObj);
     }
-    if (values.universityCard?.[0]?.originFileObj) {
-      formData.append('universityCard', values.universityCard[0].originFileObj);
+    if (values.presidentialProof?.[0]?.originFileObj) {
+      formData.append('presidentialProof', values.presidentialProof[0].originFileObj);
     }
 
     dispatch(RegisterSocietyRequest(formData));
@@ -88,7 +88,7 @@ const LandingPage = () => {
             className="fixed top-6 right-6 bg-blue-600 text-white px-5 py-2 rounded-lg shadow-md hover:bg-blue-700 transition-all"
             onClick={() => setOpen(true)}
           >
-            Register Society
+            Request for a Society
           </button>
 
           <div className="mt-10">
@@ -123,7 +123,7 @@ const LandingPage = () => {
           form={form}
           layout="vertical"
           onFinish={handleSubmit}
-          initialValues={{ societybanner: [], universityCard: [] }}
+          initialValues={{ societybanner: [], presidentialProof: [] }}
         >
           {/* Text Input Fields */}
           <Form.Item name="societyName" label="Society Name" rules={[{ required: true }]}>
@@ -162,8 +162,8 @@ const LandingPage = () => {
           </Form.Item>
 
           <Form.Item
-            name="universityCard"
-            label="University ID Card"
+            name="presidentialProof"
+            label="Presidential Proof (Any)"
             valuePropName="fileList"
             getValueFromEvent={(e) => e.fileList}
             rules={[{ required: true, message: "Please upload a university ID card" }]}

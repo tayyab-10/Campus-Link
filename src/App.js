@@ -68,7 +68,7 @@ function App() {
         
         <Route path='/:name/:role/Settings' element={<UserSettings/>}/>
         <Route path='/:name/:role/Societies' element={<LandingPage/>}/>
-        <Route path='/createSociety' element={<SocietyForm/>} />
+        <Route path='/' element={<SocietyForm/>} />
 
         <Route path='/leadsComponent' element={<LeadsComponent/>} />
 

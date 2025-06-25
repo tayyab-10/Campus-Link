@@ -1,17 +1,50 @@
-import React, { useEffect } from 'react';
-import { BarChart, PieChart, Bar, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
-import { BriefcaseIcon, UserGroupIcon, ChartBarIcon, ClipboardDocumentCheckIcon } from '@heroicons/react/24/outline';
-import Sidebar from './SpeedDial';
+import React, { useEffect, useState } from 'react';
+import {
+  BarChart, PieChart, Bar, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+} from 'recharts';
+import {
+  BriefcaseIcon, UserGroupIcon,
+  ChartBarIcon, ClipboardDocumentCheckIcon,
+} from '@heroicons/react/24/outline';
+
 import UserOptions from './SpeedDial';
 
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  getAllSocietyRequests,
+  approveSocietyRequest,
+  rejectSocietyRequest,
+} from '../../../Actions/RegisterSocietyAction';
+import { getSocietiesAdmin } from '../../../Actions/societyactions';
+import ReusableModal from '../../ReuseableModal2/reuseableModal';
+import SocietyDetailsModal from './SocietyDetailsModal';
+// import {ReusableModal} from "../../ReuseableModal2/reuseableModal"
+const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
+
 const CreatorProfile = () => {
-  // Dummy data - replace with real data from your API
+  const dispatch = useDispatch();
+
+  const [selectedRequest, setSelectedRequest] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [expandedImage, setExpandedImage] = useState({
+    isExpanded: false,
+    src: null,
+    alt: ''
+  });
+  const [selectedSociety, setSelectedSociety] = useState(null);
+  const [societyModalOpen, setSocietyModalOpen] = useState(false);
+
+
+  const { requests = [], loading } = useSelector((state) => state.RequestSocitey);
+  const { societies = []} = useSelector((state) => state.GetSocieties);
+
   const creatorDetails = {
     name: "Muhammad Tayyab",
     role: "Platform Administrator",
     email: "mu.tayyab001@gmail.com",
-    totalSocieties: 13,
-    pendingRequests: 5,
+    totalSocieties: societies?.length || 0,
+    pendingRequests: requests?.length || 0,
   };
 
   const analyticsData = [
@@ -29,20 +62,71 @@ const CreatorProfile = () => {
     { name: 'Academic', value: 2 },
   ];
 
-  const pendingRequests = [
-    { id: 1, societyName: 'Tech Innovators', category: 'Technical', requester: 'Umaima@gmail.com' },
-    { id: 2, societyName: 'Drama Club', category: 'Cultural', requester: 'laiba@gmail.com' },
-  ];
-
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
-
   useEffect(() => {
-    // Fetch creator analytics and pending requests here
-  }, []);
+    dispatch(getAllSocietyRequests());
+    dispatch(getSocietiesAdmin())
+  }, [dispatch]);
+
+  const openModal = (request) => {
+    setSelectedRequest(request);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setSelectedRequest(null);
+    setExpandedImage({
+      isExpanded: false,
+      src: null,
+      alt: ''
+    });
+  };
+
+  const handleApprove = (id) => {
+    dispatch(approveSocietyRequest(id)).then(() => {
+      dispatch(getAllSocietyRequests());
+      closeModal();
+    });
+  };
+
+  const handleReject = (id) => {
+    dispatch(rejectSocietyRequest(id)).then(() => {
+      dispatch(getAllSocietyRequests());
+      closeModal();
+    });
+  };
+
+  const handleExpandImage = (src, alt) => {
+    setExpandedImage({
+      isExpanded: true,
+      src,
+      alt
+    });
+  };
+
+  const handleCloseExpandedImage = () => {
+    setExpandedImage({
+      isExpanded: false,
+      src: null,
+      alt: ''
+    });
+  };
+
+  
+const openSocietyModal = (society) => {
+  setSelectedSociety(society);
+  setSocietyModalOpen(true);
+};
+
+const closeSocietyModal = () => {
+  setSocietyModalOpen(false);
+  setSelectedSociety(null);
+};
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <UserOptions/>
+      <UserOptions />
+
       {/* Profile Header */}
       <div className="bg-white rounded-2xl shadow-sm p-6 mb-8">
         <div className="flex items-center gap-6">
@@ -136,61 +220,190 @@ const CreatorProfile = () => {
       <div className="bg-white rounded-xl shadow-sm p-6">
         <h3 className="text-lg font-semibold mb-4">Pending Society Requests</h3>
         <div className="space-y-4">
-          {pendingRequests.map((request) => (
-            <div key={request.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-              <div>
-                <h4 className="font-medium text-gray-900">{request.societyName}</h4>
-                <p className="text-sm text-gray-500">{request.category} • {request.requester}</p>
+          {loading ? (
+            <p>Loading...</p>
+          ) : requests?.length === 0 ? (
+            <p className="text-gray-500">No pending requests.</p>
+          ) : (
+            requests.map((request) => (
+              <div
+                key={request._id}
+                onClick={() => openModal(request)}
+                className="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition"
+              >
+                <div>
+                  <h4 className="font-medium text-gray-900">{request.societyName}</h4>
+                  <p className="text-sm text-gray-500">
+                    {request.category} • {request.contactEmail}
+                  </p>
+                </div>
+                <span className="text-sm text-blue-500">View</span>
               </div>
-              <div className="flex gap-2">
-                <button className="px-4 py-2 bg-green-100 text-green-800 rounded-lg hover:bg-green-200 transition">
-                  Approve
-                </button>
-                <button className="px-4 py-2 bg-red-100 text-red-800 rounded-lg hover:bg-red-200 transition">
-                  Reject
-                </button>
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
-      {/* Societies Table (You can paginate this in real implementation) */}
+      {/* Societies Table */}
       <div className="bg-white rounded-xl shadow-sm p-6 mt-8">
-        <h3 className="text-lg font-semibold mb-4">All Societies</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="text-left text-gray-500 border-b">
-                <th className="pb-3">Society Name</th>
-                <th className="pb-3">President</th>
-                <th className="pb-3">Members</th>
-                <th className="pb-3">Status</th>
-                <th className="pb-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...Array(5)].map((_, i) => (
-                <tr key={i} className="border-b last:border-b-0">
-                  <td className="py-4">Tech Society {i + 1}</td>
-                  <td className="py-4">president{i}@uni.edu</td>
-                  <td className="py-4">{(i + 1) * 15}</td>
-                  <td className="py-4">
-                    <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-                      Active
-                    </span>
-                  </td>
-                  <td className="py-4">
-                    <button className="text-blue-600 hover:text-blue-800">
-                      View Details
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+  <h3 className="text-lg font-semibold mb-4">All Societies</h3>
+  <div className="overflow-x-auto">
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="text-left text-gray-500 border-b">
+          <th className="pb-3">Society Name</th>
+          <th className="pb-3">President</th>
+          <th className="pb-3">Email</th>
+          <th className="pb-3">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {societies.length === 0 ? (
+          <tr><td className="py-4 text-gray-500" colSpan={4}>No societies found.</td></tr>
+        ) : (
+          societies.map((society) => (
+            <tr key={society._id} className="border-b last:border-b-0">
+              <td className="py-4 font-medium text-gray-800">{society.Societyname}</td>
+              <td className="py-4">{society.PresidentName}</td>
+              <td className="py-4">{society.email}</td>
+              <td className="py-4">
+                <button
+                  onClick={() => openSocietyModal(society)}
+                  className="text-blue-600 hover:text-blue-800"
+                >
+                  View Details
+                </button>
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+     {/* Society Requests Modal */}
+      <ReusableModal
+        isOpen={modalOpen}
+        onClose={closeModal}
+        actions={
+          <>
+            <button
+              onClick={() => handleReject(selectedRequest?._id)}
+              className="px-6 py-2.5 bg-white border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors focus:outline-none focus:ring-2 focus:ring-red-100"
+            >
+              Reject Request
+            </button>
+            <button
+              onClick={() => handleApprove(selectedRequest?._id)}
+              className="px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors focus:outline-none focus:ring-2 focus:ring-green-100"
+            >
+              Approve Society
+            </button>
+          </>
+        }
+      >
+        {selectedRequest && (
+          <SocietyDetailsModal 
+            society={selectedRequest} 
+            onClose={closeModal}
+          />
+        )}
+      </ReusableModal>
+
+      {/* Society Details Modal */}
+      <ReusableModal
+  isOpen={societyModalOpen}
+  onClose={closeSocietyModal}
+  title={selectedSociety?.Societyname || 'Society Details'}
+>
+  {selectedSociety && (
+    <div className="space-y-6">
+      {/* Society Picture */}
+      {selectedSociety.picture?.url && (
+        <img
+          src={selectedSociety.picture.url}
+          alt="Society"
+          className="w-full h-56 object-cover rounded-lg shadow"
+        />
+      )}
+
+      {/* Info Section */}
+      <div className="bg-gray-50 p-4 rounded-lg">
+        <h3 className="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Society Information</h3>
+        <div className="space-y-3">
+          <div>
+            <p className="text-sm font-medium text-gray-500">President</p>
+            <p className="text-gray-800">{selectedSociety.PresidentName}</p>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-gray-500">Email</p>
+            <p className="text-gray-800">{selectedSociety.email}</p>
+          </div>
         </div>
       </div>
+
+      {/* Description */}
+      <div className="bg-gray-50 p-4 rounded-lg">
+        <h3 className="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Description</h3>
+        <p className="text-gray-700">{selectedSociety.description}</p>
+      </div>
+
+      {/* Social Links */}
+      {selectedSociety.social_links?.length > 0 && (
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h3 className="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Social Links</h3>
+          <ul className="space-y-2 list-disc list-inside text-blue-600">
+            {selectedSociety.social_links.map((link, index) => (
+              <li key={index}>
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                >
+                  {link}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )}
+</ReusableModal>
+
+
+      {/* Expanded Image Overlay */}
+      {expandedImage.isExpanded && (
+        <div 
+          className="fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4"
+          onClick={handleCloseExpandedImage}
+        >
+          <div className="relative max-w-full max-h-full">
+            <img
+              src={expandedImage.src}
+              alt={expandedImage.alt}
+              className="max-w-full max-h-[90vh] object-contain"
+            />
+            <button
+              className="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white rounded-full p-2 transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCloseExpandedImage();
+              }}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <div className="absolute bottom-4 left-0 right-0 text-center text-white text-sm opacity-80">
+              Click anywhere or press ESC to close
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

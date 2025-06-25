@@ -1,115 +1,83 @@
-import { ADD_SOCIETY_MEMBER_FAIL, ADD_SOCIETY_MEMBER_REQUEST, ADD_SOCIETY_MEMBER_SUCCESS, CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_MEMBER_FAIL, GET_SOCIETY_MEMBER_REQUEST, GET_SOCIETY_MEMBER_SUCCESS, GET_SOCIETY_REQUEST, GET_SOCIETY_SUCCESS, GET_USER_SOCIETY_FAIL, GET_USER_SOCIETY_REQUEST, GET_USER_SOCIETY_SUCCESS, REGISTER_SOCIETY_REQUEST, REGISTER_SOCIETY_REQUEST_FAIL, REGISTER_SOCIETY_REQUEST_SUCCESS, UPDATE_SOCIETY_FAIL, UPDATE_SOCIETY_REQUEST, UPDATE_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
+import {
+  REGISTER_SOCIETY_REQUEST,
+  REGISTER_SOCIETY_REQUEST_SUCCESS,
+  REGISTER_SOCIETY_REQUEST_FAIL,
+  GET_ALL_SOCIETY_REQUESTS,
+  GET_ALL_SOCIETY_REQUESTS_SUCCESS,
+  GET_ALL_SOCIETY_REQUESTS_FAIL,
+  APPROVE_SOCIETY_REQUEST,
+  APPROVE_SOCIETY_REQUEST_SUCCESS,
+  APPROVE_SOCIETY_REQUEST_FAIL,
+  REJECT_SOCIETY_REQUEST,
+  REJECT_SOCIETY_REQUEST_SUCCESS,
+  REJECT_SOCIETY_REQUEST_FAIL,
+  DELETE_SOCIETY_REQUEST,
+  DELETE_SOCIETY_REQUEST_SUCCESS,
+  DELETE_SOCIETY_REQUEST_FAIL,
+  CLEAR_SOCIETY_ERRORS,
+} from "../Constants/SocietyConstants";
 
-// Initial states for each reducer
-const initialSocietyState = {
-    loading: false,
-    societies: [],
-    error: null,
-  };
-  
+const initialState = {
+  loading: false,
+  requests: [],
+  error: null,
+  message: null,
+};
 
-  
-  const initialCreateSocietyState = {
-    loading: false,
-    isAuthenticated: false,
-    error: null,
-    updatedSociety:{}
-  };
-  
+export const societyReducer = (state = initialState, action) => {
+  switch (action.type) {
+    case REGISTER_SOCIETY_REQUEST:
+    case GET_ALL_SOCIETY_REQUESTS:
+    case APPROVE_SOCIETY_REQUEST:
+    case REJECT_SOCIETY_REQUEST:
+    case DELETE_SOCIETY_REQUEST:
+      return {
+        ...state,
+        loading: true,
+      };
 
-  // Reducer for getting multiple societies
-//   export const societiesReducer = (state = initialSocietyState, action) => {
-//     switch (action.type) {
-//       case GET_SOCIETY_REQUEST:
-//         case GET_USER_SOCIETY_REQUEST:
-//         return {
-//           ...state,
-//           loading: true,
-//         };
-//       case GET_SOCIETY_SUCCESS:
-//         case GET_USER_SOCIETY_SUCCESS:
-//         return {
-//           ...state,
-//           loading: false,
-//           societies: action.payload,
-//         };
-//       case GET_SOCIETY_FAIL:
-//         case GET_USER_SOCIETY_FAIL:
-//         return {
-//           ...state,
-//           loading: false,
-//           error: action.payload,
-//         };
-//       case CLEAR_ERRORS:
-//         return {
-//           ...state,
-//           error: null,
-//         };
-//       default:
-//         return state;
-//     }
-//   };
-  
-//   // Reducer for getting a single society
-//   export const singleSocietyReducer = (state = initialSingleSocietyState, action) => {
-//     switch (action.type) {
-//       case GET_SINGLE_SOCIETY_REQUEST:
-//         return {
-//           ...state,
-//           loading: true,
-//         };
-//       case GET_SINGLE_SOCIETY_SUCCESS:
-//         return {
-//           ...state,
-//           loading: false,
-//           society: action.payload,
-//         };
-//       case GET_SINGLE_SOCIETY_FAIL:
-//         return {
-//           ...state,
-//           loading: false,
-//           error: action.payload,
-//         };
-//       case CLEAR_ERRORS:
-//         return {
-//           ...state,
-//           error: null,
-//         };
-//       default:
-//         return state;
-//     }
-//   };
-  
-  // Reducer for creating a society
-  export const RegisterSocietyReducer = (state = initialCreateSocietyState, action) => {
-    switch (action.type) {
-      case REGISTER_SOCIETY_REQUEST:
-        return {
-          ...state,
-          loading: true,
-        };
-      case REGISTER_SOCIETY_REQUEST_SUCCESS:
-        return {
-          ...state,
-          loading: false,
-          isAuthenticated: action.payload,
-          newSociety:action.payload
-        };
-      case REGISTER_SOCIETY_REQUEST_FAIL:
-        return {
-          ...state,
-          loading: false,
-          error: action.payload,
-        };
-      case CLEAR_ERRORS:
-        return {
-          ...state,
-          error: null,
-        };
-      default:
-        return state;
-    }
-  };
+    case REGISTER_SOCIETY_REQUEST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: action.payload.message,
+      };
 
+    case GET_ALL_SOCIETY_REQUESTS_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        requests: action.payload,
+      };
 
-  
+    case APPROVE_SOCIETY_REQUEST_SUCCESS:
+    case REJECT_SOCIETY_REQUEST_SUCCESS:
+    case DELETE_SOCIETY_REQUEST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: action.payload,
+      };
+
+    case REGISTER_SOCIETY_REQUEST_FAIL:
+    case GET_ALL_SOCIETY_REQUESTS_FAIL:
+    case APPROVE_SOCIETY_REQUEST_FAIL:
+    case REJECT_SOCIETY_REQUEST_FAIL:
+    case DELETE_SOCIETY_REQUEST_FAIL:
+      return {
+        ...state,
+        loading: false,
+        error: action.payload,
+      };
+
+    case CLEAR_SOCIETY_ERRORS:
+      return {
+        ...state,
+        error: null,
+        message: null,
+      };
+
+    default:
+      return state;
+  }
+};

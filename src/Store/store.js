@@ -9,7 +9,7 @@ import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberRed
 import { AddMemberTeamReducer, GetmemberofteamReducer, teamReducer } from "../Reducers/TeamReducers";
 import { CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer } from "../Reducers/TaskReducer";
 import { ChannelReducer ,GetChannelReducer} from "../Reducers/ChannelReducers";
-import { RegisterSocietyReducer } from "../Reducers/RegisterSocietReducer";
+import { RegisterSocietyReducer, societyReducer } from "../Reducers/RegisterSocietReducer";
 
 // Combine all your reducers
 const reducer = combineReducers({
@@ -42,7 +42,7 @@ const reducer = combineReducers({
     channel:ChannelReducer,
     GetuserREgisterEvents:GetUserRegisterEvents,
     userEventFeedback:UserEventFeedback,
-    RequestSocitey:RegisterSocietyReducer
+    RequestSocitey:societyReducer
     
 
 });

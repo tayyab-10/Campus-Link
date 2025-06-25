@@ -22,7 +22,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false)
 
   // MFA state
   const [isOtpModalVisible, setIsOtpModalVisible] = useState(false);
@@ -111,7 +111,6 @@ const Login = () => {
   let path = '/';
 
   if (user.role === 'user') {
-    console.log("Entered Navigation block under user coondition")
     path = `/${user.name}/user/Profile`;
   } else if (user.role === 'admin') {
     path = `/${user.name}/admin/AdminProfile`;
