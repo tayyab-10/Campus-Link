@@ -63,32 +63,37 @@ exports.approveSocietyRequest = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "Request already approved" });
     }
 
-    // Create the society in your society collection
+    // Step 1: Create the Society
     const society = await Society.create({
-  Societyname: request.societyName,
-  universityName: request.universityName,
-  category: request.category,
-  description: request.description,
-  PresidentName: request.contactName || "President", 
-  email: request.contactEmail,
-  picture: {
-    url: request.societybanner.url,
-    public_id: request.societybanner.public_id || "default",
-  },
-});
+      Societyname: request.societyName,
+      university: request.universityName,
+      category: request.category,
+      description: request.description,
+      PresidentName: request.contactName || "President",
+      email: request.contactEmail,
+      picture: {
+        url: request.societybanner.url,
+        public_id: request.societybanner.public_id || "default",
+      },
+    });
 
-
-    // Mark request as approved
+    // Step 2: Update request status
     request.status = "approved";
     await request.save();
 
-    // Assign president role to the contact user (if account exists)
+    // Step 3: Find the user and assign role/admin
     const presidentUser = await User.findOne({ email: request.contactEmail });
     if (presidentUser) {
       presidentUser.role = "admin";
-      presidentUser.society = society._id; // Link society
-      console.log("the role of the user is ",presidentUser.role)
       await presidentUser.save();
+
+      // Step 4: Create society member record for admin
+      await SocietyMember.create({
+        userId: presidentUser._id,
+        societyId: society._id,
+        teamId: null, // Set teamId if needed, or handle it later
+        role: "admin",
+      });
     }
 
     res.status(200).json({
@@ -100,6 +105,7 @@ exports.approveSocietyRequest = async (req, res, next) => {
     next(error);
   }
 };
+
 
 // 4️⃣ Reject society request
 exports.rejectSocietyRequest = async (req, res, next) => {

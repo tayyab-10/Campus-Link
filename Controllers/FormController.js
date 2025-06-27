@@ -48,6 +48,17 @@ exports.getFormById = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+// GET /api/form/society/:id
+exports.getFormBySocietyId = catchAsyncErrors(async (req, res, next) => {
+  const form = await Form.findOne({ societyId: req.params.id });
+
+  if (!form) {
+    return res.status(200).json({ success: true, form: null });
+  }
+
+  res.status(200).json({ success: true, form });
+});
+
 // Update form by ID
 exports.updateFormById = catchAsyncErrors(async (req, res, next) => {
   const formId = req.params.id;
