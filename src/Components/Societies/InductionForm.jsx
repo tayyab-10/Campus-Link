@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAlert } from "react-alert";
 import { useDispatch, useSelector } from "react-redux";
-import { createForm, fetchFormById } from "../../Actions/formActions";
+import { createForm, fetchFormById, fetchFormBySocietyId } from "../../Actions/formActions";
 import { useNavigate } from "react-router-dom";
 import Loader from "../Loader/Loader";
+import { getUserSocieties } from "../../Actions/societyactions";
 
 const InductionForm = () => {
   const navigate = useNavigate();
@@ -25,7 +26,17 @@ const InductionForm = () => {
 
   const dispatch = useDispatch();
   const alert = useAlert();
-  const { loading } = useSelector((state) => state.Inductionform || {});
+  const { form,loading } = useSelector((state) => state.GetForm || {});
+  const { user } = useSelector((state) => state.User || {});
+  const { societies = []} = useSelector((state) => state.GetSocieties);
+
+  useEffect(() => {
+    dispatch(getUserSocieties(user?._id))
+  }, [])
+  
+  const adminSociety = societies.find(
+  (membership) => membership.role === "admin"
+  );
 
   const handleSocietyChange = (e) => {
     const { name, value } = e.target;
@@ -73,8 +84,13 @@ const InductionForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+   if (!adminSociety) {
+    alert.error("You must be an admin of a society to create a form.");
+    return;
+  }
     const socialLinksArray = Object.values(socialLinks);
     const formData = {
+      societyId:adminSociety.societyId?._id,
       societyType,
       societyName,
       universityName,
@@ -84,7 +100,7 @@ const InductionForm = () => {
       fields,
       sessionOptions,
     };
-
+    console.log("The society of ther user where his role is ", adminSociety.societyId?._id)
     const response = await dispatch(createForm(formData));
     if (response && response.formId) {
       alert.success("Form Created Successfully");
@@ -202,8 +218,8 @@ const InductionForm = () => {
                   />
                 </div>
               </div>
-{/* Dynamic Session Options */}
-<div className="mb-4">
+            {/* Dynamic Session Options */}
+          <div className="mb-4">
             <label className="block text-gray-700 font-medium mb-2">Session Options:</label>
             <div className="flex items-center mb-2">
               <input
@@ -214,6 +230,7 @@ const InductionForm = () => {
                 className="w-full px-4 py-2 border border-gray-300 rounded-md mr-2"
               />
               <button
+                type="button"
                 onClick={handleAddSessionOption}
                 className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-500"
               >
@@ -225,12 +242,11 @@ const InductionForm = () => {
             {sessionOptions.length > 0 && (
               <div className="mt-4">
                 <h2 className="text-lg font-medium">Sessions:</h2>
-                {sessionOptions.map((option, index) => (
-                  <label key={index} className="block text-gray-700">
-                    <input type="checkbox" name={`session_${option}`} className="mr-2" />
-                    {option}
-                  </label>
-                ))}
+                <ul className="list-disc ml-6 text-gray-700">
+                  {sessionOptions.map((option, index) => (
+                    <li key={index}>{option}</li>
+                  ))}
+                </ul>
               </div>
             )}
           </div>

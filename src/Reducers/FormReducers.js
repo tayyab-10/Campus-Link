@@ -1,4 +1,4 @@
-import { CREATE_FORM_FAIL, CREATE_FORM_REQUEST, CREATE_FORM_SUCCESS,CLEAR_ERRORS, GET_FORM_REQUEST, GET_FORM_SUCCESS, GET_FORM_FAIL} from "../Constants/Formconstants";
+import { CREATE_FORM_FAIL, CREATE_FORM_REQUEST, CREATE_FORM_SUCCESS,CLEAR_ERRORS, GET_FORM_REQUEST, GET_FORM_SUCCESS, GET_FORM_FAIL, UPDATE_FORM_REQUEST, UPDATE_FORM_SUCCESS, UPDATE_FORM_FAIL, DELETE_FORM_REQUEST, DELETE_FORM_SUCCESS, DELETE_FORM_FAIL} from "../Constants/Formconstants";
 
 const initialState = {
     error: null,
@@ -8,11 +8,15 @@ const initialState = {
 export const formreducer=(state=initialState,action)=>{
     switch (action.type) {
         case CREATE_FORM_REQUEST:
+            case UPDATE_FORM_REQUEST:
+                case DELETE_FORM_REQUEST:
             return {
                 ...state,
                 loading: true,
             };
         case CREATE_FORM_SUCCESS:
+            case UPDATE_FORM_SUCCESS:
+                case DELETE_FORM_SUCCESS:
             return{
                 ...state,
                 loading:false,
@@ -20,6 +24,8 @@ export const formreducer=(state=initialState,action)=>{
             }
 
         case CREATE_FORM_FAIL:
+            case UPDATE_FORM_FAIL:
+                case DELETE_FORM_FAIL:
             return {
                 ...state,
                 loading: false,
