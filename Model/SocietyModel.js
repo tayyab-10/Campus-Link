@@ -21,7 +21,7 @@ const SocietySchema = new mongoose.Schema({
     required: true,
     trim: true,
     maxLength: [20, "Name cannot exceed 20 characters"],
-    minLength: [4, "Name should have more than 4 characters"],
+    minLength: [3, "Name should have more than 3 characters"],
   },
 
   email: {

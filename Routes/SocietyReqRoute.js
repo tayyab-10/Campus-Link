@@ -1,20 +1,22 @@
 const express = require("express");
-const { createSocietyRequest, getAllPendingRequests, approveSocietyRequest, rejectSocietyRequest } = require("../Controllers/SocietyRequestController");
+const { createSocietyRequest, getAllPendingRequests, approveSocietyRequest, rejectSocietyRequest, deleteSocietyRequest } = require("../Controllers/SocietyRequestController");
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 const router = express.Router();
 
 router.route("/createSocietyRequest").post(
     uploadFileToCloudinary("societybanner", "society_banners", false, true),
-  uploadFileToCloudinary("universityCard", "university_cards", false, true),
+  uploadFileToCloudinary("presidentialProof", "presidentialProof", false, true),
     createSocietyRequest
   );
   
 
-router.route("/getAllRequests").post(isAuthenticatedUser("admin"),getAllPendingRequests);
+router.route("/getAllRequests").get(isAuthenticatedUser("admin"),getAllPendingRequests);
 
-router.route("/approveSocietyRequset").post(isAuthenticatedUser("admin"),approveSocietyRequest);
+router.route("/approveSocietyRequset/:id").patch(isAuthenticatedUser("admin"),approveSocietyRequest);
 
-router.route("/rejectSocietyRequset").post(isAuthenticatedUser("admin"),rejectSocietyRequest);
+router.route("/rejectSocietyRequset/:id").delete(isAuthenticatedUser("admin"),rejectSocietyRequest);
+
+router.route("/deleteSocietyRequest/:id").delete(isAuthenticatedUser("admin"),deleteSocietyRequest);
 
 module.exports = router;

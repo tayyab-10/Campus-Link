@@ -12,6 +12,7 @@ const {
   getSocietyByformId,
   getSocietiesOfUser,
   getSocietyByUserId,
+  getAllSocietiesAdmin,
 } = require("../Controllers/SocietyController");
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
@@ -36,6 +37,11 @@ router
 router
   .route("/getAllSocieties")
   .post(isAuthenticatedUser("admin"), getAllSocieties);
+
+router
+  .route("/getAllSocietiesAdmin")
+  .get(isAuthenticatedUser("admin"), getAllSocietiesAdmin);
+
 router
   .route("/getSocietyById/:societyId")
   .get(isAuthenticatedUser("admin"), getSocietyById);

@@ -12,7 +12,7 @@ exports.createForm = catchAsyncErrors(async (req, res, next) => {
     socialLinks,
     description,
     fields,
-    sessionOptions
+    sessionOptions,
   } = req.body;
 
   const form = new Form({
@@ -23,7 +23,7 @@ exports.createForm = catchAsyncErrors(async (req, res, next) => {
     societybanner,
     socialLinks,
     fields,
-    sessionOptions
+    sessionOptions,
   });
 
   const savedForm = await form.save();
@@ -48,7 +48,44 @@ exports.getFormById = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-//For Testing Purpusoes
+// Update form by ID
+exports.updateFormById = catchAsyncErrors(async (req, res, next) => {
+  const formId = req.params.id;
+
+  let form = await Form.findById(formId);
+  if (!form) {
+    return next(new ErrorHandler("Form not found", 404));
+  }
+
+  form = await Form.findByIdAndUpdate(formId, req.body, {
+    new: true,
+    runValidators: true,
+    useFindAndModify: false,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Form updated successfully",
+    form,
+  });
+});
+
+// Delete form by ID
+exports.deleteFormById = catchAsyncErrors(async (req, res, next) => {
+  const form = await Form.findById(req.params.id);
+  if (!form) {
+    return next(new ErrorHandler("Form not found", 404));
+  }
+
+  await form.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    message: "Form deleted successfully",
+  });
+});
+
+// Get all forms (for testing purposes)
 exports.getAllForms = catchAsyncErrors(async (req, res, next) => {
   const forms = await Form.find();
 

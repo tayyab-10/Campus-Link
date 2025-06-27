@@ -32,7 +32,7 @@ const societyRequestSchema = new mongoose.Schema({
       required: true,
     }
   },
-  universityCard:{
+  presidentialProof:{
     public_id: {
       type: String,
     },
@@ -45,6 +45,9 @@ const societyRequestSchema = new mongoose.Schema({
     type: String,
     required: [true, "Description is required"],
     trim: true,
+  },
+   contactName: {
+    type: String,
   },
   contactEmail: {
     type: String,

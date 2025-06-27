@@ -9,11 +9,11 @@ exports.createSocietyRequest = async (req, res, next) => {
     // Validate required files
     if (
       !req.filesUploaded?.societybanner?.[0]?.url ||
-      !req.filesUploaded?.universityCard?.[0]?.url
+      !req.filesUploaded?.presidentialProof?.[0]?.url
     ) {
       return res.status(400).json({
         success: false,
-        error: "Both society banner and university card are required.",
+        error: "Both society banner and presidentialProof are required.",
       });
     }
 
@@ -23,7 +23,7 @@ exports.createSocietyRequest = async (req, res, next) => {
       description,
       contactEmail,
       societybanner: { url: req.filesUploaded.societybanner[0].url },
-      universityCard: { url: req.filesUploaded.universityCard[0].url },
+      presidentialProof: { url: req.filesUploaded.presidentialProof[0].url }
     });
 
     res.status(201).json({
@@ -65,11 +65,18 @@ exports.approveSocietyRequest = async (req, res, next) => {
 
     // Create the society in your society collection
     const society = await Society.create({
-      universityName: request.universityName,
-      name: request.societyName,
-      category: request.category,
-      description: request.description,
-    });
+  Societyname: request.societyName,
+  universityName: request.universityName,
+  category: request.category,
+  description: request.description,
+  PresidentName: request.contactName || "President", 
+  email: request.contactEmail,
+  picture: {
+    url: request.societybanner.url,
+    public_id: request.societybanner.public_id || "default",
+  },
+});
+
 
     // Mark request as approved
     request.status = "approved";
@@ -78,8 +85,9 @@ exports.approveSocietyRequest = async (req, res, next) => {
     // Assign president role to the contact user (if account exists)
     const presidentUser = await User.findOne({ email: request.contactEmail });
     if (presidentUser) {
-      presidentUser.role = "president";
+      presidentUser.role = "admin";
       presidentUser.society = society._id; // Link society
+      console.log("the role of the user is ",presidentUser.role)
       await presidentUser.save();
     }
 

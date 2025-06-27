@@ -161,6 +161,31 @@ exports.getAllSocieties = async (req, res) => {
   }
 };
 
+//Get all societies for the superuser
+exports.getAllSocietiesAdmin = async (req, res) => {
+  try {
+  
+    const societies = await Society.find();
+
+    if (!societies.length) {
+      return res.status(404).json({
+        success: false,
+        message: "There are not Societies present in the Database",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      societies,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching societies",
+      error: error.message,
+    });
+  }
+};
+
 // ADD a new member to society and save form response
 exports.addMemberToSociety = async (req, res) => {
   try {
