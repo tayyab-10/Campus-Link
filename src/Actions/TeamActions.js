@@ -70,7 +70,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
   };
 
 
-  export const AddMembertoTeam = (teamId,memberId,role) => async (dispatch) => {
+  export const AddMembertoTeam = (teamId,userId,role) => async (dispatch) => {
     try {
       dispatch({ type: ADD_MEMBER_TO_TEAM_REQUEST });
   
@@ -81,7 +81,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
       };
   
       const { data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}/api/teams/addMemberToTeam/${teamId}/${memberId}`,
+        `${process.env.REACT_APP_BACKEND_URL}/api/teams/addMemberToTeam/${teamId}/${userId}`,
         {role},
         config
       );

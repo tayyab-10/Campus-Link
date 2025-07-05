@@ -11,30 +11,31 @@ import { message } from 'antd';
 
 const FormComponent = () => {
   const dispatch = useDispatch();
- 
   const { formId } = useParams();
-  // const {societyId}=useParams();
   const navigate = useNavigate();
-  const [responses, setResponses] = useState([]);  // Changed to an array
+  const [responses, setResponses] = useState([]);
+  const alert = useAlert();
 
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;
 
   useEffect(() => {
     if (error) {
-      message["error"](error)
+      alert.error(error);
       dispatch(clearError());
     }
     
     dispatch(fetchFormById(formId));
-  }, [dispatch, formId, error]);
+  }, [dispatch, formId, error, alert]);
+
+  useEffect(() => {
+    console.log("Form:", form); // Debug form structure
+  }, [form]);
 
   const handleInputChange = (e, fieldName) => {
     const value = e.target.value;
 
-    // Check if the response for the field already exists
     setResponses((prevResponses) => {
-      // Update the response for the field or add a new one
       const updatedResponses = prevResponses.filter((response) => response.fieldName !== fieldName);
       updatedResponses.push({ fieldName, value });
       return updatedResponses;
@@ -45,10 +46,10 @@ const FormComponent = () => {
     e.preventDefault();
     try {
       await dispatch(saveFormResponse(formId, responses));
-      message.success("Form submitted successfully");
+      alert.success("Form submitted successfully");
       navigate(`/forms/${formId}/success`);
     } catch (error) {
-      message.error("Failed to submit the form");
+      alert.error("Failed to submit the form");
     }
   };
 
@@ -70,8 +71,7 @@ const FormComponent = () => {
             {form?.socialLinks?.map((link, index) => {
               if (!link) return null;
 
-              // Infer the platform name from the URL
-              let platformName = "globe"; // Default icon for generic links
+              let platformName = "globe";
               if (link.includes("facebook")) platformName = "facebook";
               else if (link.includes("twitter")) platformName = "twitter";
               else if (link.includes("instagram")) platformName = "instagram";
@@ -94,19 +94,44 @@ const FormComponent = () => {
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
-          {form?.fields?.map((field, index) => (
-            <div key={index} className="flex flex-col mb-4">
-              <label className="text-gray-600 mb-2">{field.fieldLabel}</label>
-              <input
-                type={field.fieldType}
-                name={field.fieldName}
-                className="border border-gray-300 rounded-md px-4 py-2"
-                placeholder={field.fieldLabel}
-                onChange={(e) => handleInputChange(e, field.fieldName)}
-                required
-              />
-            </div>
-          ))}
+          {form?.fields?.map((field, index) => {
+            console.log("Field:", field); // Debug each field
+            return (
+              <div key={index} className="flex flex-col mb-4">
+                <label className="text-gray-600 mb-2">{field.fieldLabel}</label>
+                {field.fieldType === "radio" ? (
+                  <div className="space-y-2">
+                    {Array.isArray(field.options) && field.options.length > 0 ? (
+                      field.options.map((option, optIndex) => (
+                        <div key={optIndex} className="flex items-center">
+                          <input
+                            type="radio"
+                            name={field.fieldName}
+                            value={option}
+                            onChange={(e) => handleInputChange(e, field.fieldName)}
+                            className="form-radio h-4 w-4 text-indigo-600"
+                            required={field.required}
+                          />
+                          <span className="ml-2 text-gray-700">{option}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-gray-500">No team options available</p>
+                    )}
+                  </div>
+                ) : (
+                  <input
+                    type={field.fieldType}
+                    name={field.fieldName}
+                    className="border border-gray-300 rounded-md px-4 py-2"
+                    placeholder={field.fieldLabel}
+                    onChange={(e) => handleInputChange(e, field.fieldName)}
+                    required={field.required}
+                  />
+                )}
+              </div>
+            );
+          })}
           <button
             type="submit"
             className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded"

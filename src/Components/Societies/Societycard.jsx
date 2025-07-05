@@ -1,14 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import dummyimg from "../../Assets/Images/Profile.jpg";
 // import FormComponent from "./FormComponent";
 import { useNavigate } from "react-router-dom";
+import { fetchFormBySocietyId } from "../../Actions/formActions";
+import { useDispatch, useSelector } from "react-redux";
 
-const SocietyCard = ({ society,formId,fetchedLeads}) => {
+const SocietyCard = ({ society,fetchedLeads}) => {
    const navigate=useNavigate();
+   const dispatch=useDispatch();
+   const {form}=useSelector((state)=>state.GetForm)
+
+    useEffect(() => {
+      
+       dispatch(fetchFormBySocietyId(society?._id));
+     }, [dispatch, society?._id]);
    
   const handlejoinButton = () => {
     // console.log("The Form ID is ", formId)
-    navigate(`/forms/${formId}/${society._id}`)
+
+    navigate(`/forms/${form._id}/${society?._id}`)
   };
 
   return (

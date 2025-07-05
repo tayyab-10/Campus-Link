@@ -1,4 +1,4 @@
-import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
+import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
 
 const initialState = {
     member: {},
@@ -77,4 +77,32 @@ const initialState = {
         return state;
     }
   };
+
+
+export const InviteLeadReducer = (state = {}, action) => {
+  switch (action.type) {
+    case INVITE_LEAD_REQUEST:
+      return { loading: true };
+    case INVITE_LEAD_SUCCESS:
+      return { loading: false, message: action.payload };
+    case INVITE_LEAD_FAIL:
+      return { loading: false, error: action.payload };
+    default:
+      return state;
+  }
+};
+
+export const SendInterviewReducer = (state = {}, action) => {
+  switch (action.type) {
+    case SEND_INTERVIEW_REQUEST:
+      return { loading: true };
+    case SEND_INTERVIEW_SUCCESS:
+      return { loading: false, message: action.payload };
+    case SEND_INTERVIEW_FAIL:
+      return { loading: false, error: action.payload };
+    default:
+      return state;
+  }
+};
+
   

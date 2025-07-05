@@ -35,6 +35,8 @@ import ChatbotWidget from "./Components/Chatbot/chatbotWidget";
 import Profile from "./Components/Admin/Creator/Profile";
 import CreatorProfile from "./Components/Admin/Creator/Profile";
 import SecurityLogs from "./Components/Admin/Creator/securityLogs";
+import SocietySelector from "./Components/Layout/SocietySelector";
+import InviteConfirm from "./Components/Layout/inviteConfirm";
 function App() {
   const dispatch=useDispatch()
   const { loading,user} = useSelector(
@@ -78,6 +80,13 @@ function App() {
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminProfile' element={<AdminProfile/>}/>
         </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/select-Society' element={<SocietySelector/>}/>
+        </Route>
+
+        <Route path='/accept-invite/:societyId/:userId/:teamId' element={<InviteConfirm/>}/>
+
         
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminProfile/createLeads' element={<SocietyMembers/>}/>
@@ -124,6 +133,12 @@ function App() {
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile/InductionReponses' element={<ApproveRequest/>}/>
         </Route>
+
+{/* Temp Routes */}
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/AdminProfile/InductionReponses' element={<ApproveRequest/>}/>
+        </Route>
+{/* Temp Route */}
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/CreatorProfile' element={<CreatorProfile/>}/>

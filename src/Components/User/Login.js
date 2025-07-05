@@ -10,6 +10,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { GoogleOutlined } from '@ant-design/icons';
 import loginImage from "../../Assets/Images/login updated.png";
+import { getUserSocieties } from '../../Actions/societyactions';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -32,19 +33,41 @@ const Login = () => {
   const { error,isAuthenticated, user } = useSelector(
     (state) => state.User
   );
+  const { societies } = useSelector((state) => state.GetSocieties);
 
-  useEffect(() => {
-    if (error) {
-      message.error(error);
-      dispatch(clearError());
-    }
-  
-    if (isAuthenticated && user) {
-      dispatch(LoadUser()); // Keep this if you need fresh user data
-      navigateToDashboard(user);
-    }
-  }, [dispatch, navigate, isAuthenticated, user, error]);
 
+useEffect(() => {
+  if (isAuthenticated && user) {
+    dispatch(LoadUser());
+    dispatch(getUserSocieties(user._id));
+  }
+}, [isAuthenticated, user, dispatch]);
+
+useEffect(() => {
+  if (!user) return;
+
+  const role = user?.role;
+  const name = user?.name;
+
+  if (societies.length === 0 && role === "user") {
+    navigate(`/${name}/${role}/Societies`, { replace: true });
+    return;
+  }
+
+  const societyId = societies[0]?.societyId?._id;
+
+  if (societies.length === 1) {
+    let path = "/";
+    if (role === "admin") path = `/${name}/admin/AdminProfile`;
+    else if (role === "lead") path = `/${name}/lead/MyProfile`;
+    else if (role === "creator") path = `/${name}/creator/CreatorProfile`;
+    else if (role === "user") path = `/${name}/user/Profile`;
+
+    navigate(path, { state: { societyId }, replace: true });
+  } else {
+    navigate(`/${name}/select-Society`, { state: { user, societies }, replace: true });
+  }
+}, [societies, user, navigate]);
 
   // 1) Email/Password login
   const handleLogin = async e => {
@@ -63,7 +86,7 @@ const Login = () => {
         message.success(data.message || 'OTP sent to your email');
       } else {
         dispatch(LoadUser());
-        navigateToDashboard(data.user)
+        // navigateToDashboard(data.user)
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -85,7 +108,7 @@ const Login = () => {
       setIsOtpModalVisible(false);
       console.log("The role of the logged in user is: ",data.user.role)
       dispatch(LoadUser());
-      navigateToDashboard(data.user);
+      // navigateToDashboard(data.user);
       message.success('OTP verified, welcome!');
     } catch (err) {
       console.error('OTP verify error:', err);
@@ -106,23 +129,6 @@ const Login = () => {
       setGoogleLoading(false);
     }
   };
-//  Navigation helper
- const navigateToDashboard = (user) => {
-  let path = '/';
-
-  if (user.role === 'user') {
-    path = `/${user.name}/user/Profile`;
-  } else if (user.role === 'admin') {
-    path = `/${user.name}/admin/AdminProfile`;
-  } else if (user.role === 'lead') {
-    path = `/${user.name}/lead/MyProfile`;
-  } else if (user.role === 'creator') {
-    path = `/${user.name}/creator/CreatorProfile`;
-  }
-
-  navigate(path, { replace: true });
-};
-
   // Cancel OTP
   const handleModalCancel = () => {
     setIsOtpModalVisible(false);

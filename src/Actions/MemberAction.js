@@ -1,5 +1,5 @@
 import axios from "axios";
-import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
+import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
 
 
 axios.defaults.withCredentials = true;
@@ -85,3 +85,49 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
       });
     }
   };
+
+// Invite a Lead
+export const inviteLeadToSociety = (societyId, userId, teamId) => async (dispatch) => {
+  try {
+    dispatch({ type: INVITE_LEAD_REQUEST });
+
+    const { data } = await axios.post(
+      `${process.env.REACT_APP_BACKEND_URL}/api/member/invite-lead/${societyId}/${userId}`,
+      { teamId },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    dispatch({
+      type: INVITE_LEAD_SUCCESS,
+      payload: data.message,
+    });
+  } catch (error) {
+    dispatch({
+      type: INVITE_LEAD_FAIL,
+      payload: error.response?.data?.message || error.message,
+    });
+  }
+};
+
+// Send Interview Invite to a Member
+export const sendInterviewInvite = (societyId, userId) => async (dispatch) => {
+  try {
+    dispatch({ type: SEND_INTERVIEW_REQUEST });
+
+    const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/society/send-interview-request/${societyId}/${userId}`);
+
+    dispatch({
+      type: SEND_INTERVIEW_SUCCESS,
+      payload: data.message,
+    });
+  } catch (error) {
+    dispatch({
+      type: SEND_INTERVIEW_FAIL,
+      payload: error.response?.data?.message || error.message,
+    });
+  }
+};

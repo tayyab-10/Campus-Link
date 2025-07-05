@@ -6,6 +6,7 @@ import { Modal, Form, Input, Upload, Button, message } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import SocietyCard from "../Societies/Societycard";
 import { RegisterSocietyRequest } from "../../Actions/RegisterSocietyAction";
+import { fetchFormBySocietyId } from "../../Actions/formActions";
 
 const LandingPage = () => {
   const dispatch = useDispatch();
@@ -23,8 +24,8 @@ const LandingPage = () => {
       message.error(error);
       dispatch(clearError());
     }
-    dispatch(getSocieties(user.university));
-  }, [dispatch, user.university, error]);
+    dispatch(getSocieties(user?.university));
+  }, [dispatch, user?.university, error]);
 
   useEffect(() => {
     if (societies.length > 0) {
@@ -99,7 +100,6 @@ const LandingPage = () => {
                   <SocietyCard
                     key={society._id}
                     society={society}
-                    formId={society.formId}
                     fetchedLeads={leads}
                   />
                 );

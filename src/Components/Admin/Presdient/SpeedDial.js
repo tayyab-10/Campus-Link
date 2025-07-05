@@ -7,18 +7,49 @@ import image from "../../../Assets/Images/ProfilePic.jpg";
 import { useNavigate } from 'react-router-dom';
 import { Announcement, Create, CreateNewFolder, EventAvailable } from '@material-ui/icons';
 import { ProfileFilled, TeamOutlined } from '@ant-design/icons';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { message } from 'antd';
+import { getSocieties, getSocietyMembers, getUserSocieties } from '../../../Actions/societyactions';
+import { clearError } from '../../../Actions/formActions';
 
 export default function UserOptions() {
+  const dispatch=useDispatch();
   const [open, setOpen] = React.useState(false);
   const navigate=useNavigate();
 
   const {user}=useSelector((state)=>state.User)
+  const {members}=useSelector((state)=>state.GetSocietyMembers)
+  const { error,societies = []} = useSelector((state) => state.GetSocieties);
 
-  // Define the options for the SpeedDial actions
+  const hasLead = members.some(member => member.role === 'lead');
+  const adminSociety = societies.find(m => m.role === "admin");
+
+  React.useEffect(() => {
+  if (!societies.length) {
+    dispatch(getUserSocieties(user?._id));
+  }
+  if (error) {
+    message.error(error);
+    dispatch(clearError());
+  }
+}, [dispatch, error]);
+
+React.useEffect(() => {
+
+  if (adminSociety?.societyId) {
+    dispatch(getSocietyMembers(adminSociety.societyId));
+  }
+}, [dispatch, societies]);
+
+  
+  
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},
     { icon: <TeamOutlined/>, name: 'Create Teams',func: CreateTeams},
+    ...(adminSociety && !hasLead
+      ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
+      : []
+    ),
     { icon: <EventAvailable />, name: 'Create Events',func: CreateEvent},
     { icon: <Announcement />, name: 'Create Induction Form',func: CreateInductionForm },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
@@ -30,6 +61,9 @@ export default function UserOptions() {
   }
   function CreateLeads(){
     navigate("createLeads")
+  }
+  function approveReq(){
+    navigate("InductionReponses")
   }
   function Profile(){
     navigate(`/${user.name}/admin/AdminProfile`)
