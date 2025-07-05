@@ -2,7 +2,7 @@
 const Society = require("../Model/SocietyModel");
 const SocietyMember = require("../Model/SocietyMember");
 const FormResponses = require("../Model/FormResponses");
-
+const User = require("../Model/userModel")
 // CREATE a new Society
 exports.createSociety = async (req, res) => {
 
@@ -55,8 +55,6 @@ exports.getSocietyById = async (req, res) => {
 
 //get Society by form iD
 exports.getSocietyByformId = async (req, res) => {
-  console.log(req.params);
-  // try {
   const { formId } = req.params;
   const society = await Society.findOne({ formId })
     .populate("PresidentName") // if the founder is linked to a user
@@ -189,16 +187,37 @@ exports.getAllSocietiesAdmin = async (req, res) => {
 // ADD a new member to society and save form response
 exports.addMemberToSociety = async (req, res) => {
   try {
-    const { societyId, memberId,teamId} = req.params;
+    const { societyId, userId,teamId} = req.params;
     const { role } = req.body;
 
+    const existingMember = await SocietyMember.findOne({
+      societyId,
+      userId,
+    });
+
+    if (existingMember) {
+      return res.status(200).json({
+        message: "User is already a member of this society",
+        member: existingMember,
+      });
+    }
     const newMember = new SocietyMember({
       societyId,
-      userId: memberId,
+      userId,
       teamId,
       role,
       dateOfJoining: Date.now(),
     });
+     const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { role },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
     await newMember.save();
     res.status(201).json({
       message: "Member added to society successfully and form response saved",
@@ -249,11 +268,11 @@ exports.getMembersOfSociety = async (req, res) => {
 exports.removeMemberFromSociety = async (req, res) => {
   try {
    
-    const { societyId, memberId } = req.params;
+    const { societyId, userId } = req.params;
 
     const member = await SocietyMember.findOneAndDelete({
       societyId,
-      userId: memberId, 
+      userId, 
     });
 
     if (!member) {
@@ -295,3 +314,41 @@ exports.getSocietiesOfUser = async (req, res) => {
     res.status(500).json({ message: "Error fetching societies", error });
   }
 };
+
+exports.acceptInterview = async (req, res) => {
+  const { userId } = req.params;
+
+  const member = await SocietyMember.findOne({ userId });
+  if (!member || member.status !== "interview") {
+    return res.status(400).json({ success: false, message: "No interview scheduled." });
+  }
+
+  member.interview.accepted = true;
+  member.status = "pending"; // Ready for lead to approve after interview
+  await member.save();
+
+  res.status(200).json({ success: true, message: "Interview accepted." });
+};
+
+exports.approveMember = async (req, res) => {
+  const { societyId, userId } = req.params;
+  const member = await SocietyMember.findOne({ societyId, userId });
+
+  if (!member || !member.interview.accepted) {
+    return res.status(403).json({ success: false, message: "Interview not accepted yet." });
+  }
+
+  member.status = "approved";
+  member.dateOfJoining = new Date();
+  await member.save();
+
+  res.status(200).json({ success: true, message: "Member approved and added to society." });
+};
+
+exports.rejectUser = async (req, res) => {
+  const { societyId, userId } = req.params;
+  await SocietyMember.deleteOne({ societyId, userId });
+  res.status(200).json({ success: true, message: "Application rejected." });
+};
+
+

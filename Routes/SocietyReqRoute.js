@@ -5,8 +5,9 @@ const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 const router = express.Router();
 
 router.route("/createSocietyRequest").post(
-    uploadFileToCloudinary("societybanner", "society_banners", false, true),
+  uploadFileToCloudinary("societybanner", "society_banners", false, true),
   uploadFileToCloudinary("presidentialProof", "presidentialProof", false, true),
+    isAuthenticatedUser("user"),
     createSocietyRequest
   );
   

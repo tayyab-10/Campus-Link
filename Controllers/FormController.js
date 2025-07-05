@@ -5,6 +5,7 @@ const ErrorHandler = require("../utiles/Errorhandler");
 // Create a form
 exports.createForm = catchAsyncErrors(async (req, res, next) => {
   const {
+    societyId,
     societyType,
     societyName,
     universityName,
@@ -16,6 +17,7 @@ exports.createForm = catchAsyncErrors(async (req, res, next) => {
   } = req.body;
 
   const form = new Form({
+    societyId,
     societyType,
     societyName,
     universityName,

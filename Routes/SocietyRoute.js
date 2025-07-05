@@ -56,10 +56,10 @@ router
   .route("/getUserSocieties/:userId")
   .get(isAuthenticatedUser("user"), getSocietiesOfUser);
 router
-  .route("/addMemberToSociety/:societyId/:memberId/:teamId")
+  .route("/addMemberToSociety/:societyId/:userId/:teamId")
   .post(isAuthenticatedUser("admin"), addMemberToSociety);
 router
-  .route("/removeMemberFromSociety/:societyId/:memberId")
+  .route("/removeMemberFromSociety/:societyId/:userId")
   .delete(isAuthenticatedUser("admin"), removeMemberFromSociety);
 
 module.exports = router;

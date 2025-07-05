@@ -82,14 +82,24 @@ exports.deleteTeam = catchAsyncErrors(async (req, res, next) => {
 
 // Create a new team member
 exports.createTeamMember = catchAsyncErrors(async (req, res, next) => {
-  const { teamId, memberId } = req.params;
+  const { teamId, userId } = req.params;
   const {role}=req.body;
-  
-  if (!teamId || !memberId) {
+  const existingTeamMember = await TeamMember.findOne({
+    teamId,
+    userId,
+  });
+
+  if (existingTeamMember) {
+    return res.status(200).json({
+      message: "User is already a member of this team",
+      member: existingTeamMember,
+    });
+  }
+  if (!teamId || !userId) {
     return next(new ErrorHandler("Please provide team Id and member Id", 400));
   }
 
-  const data = { teamId, userId: memberId,role};
+  const data = { teamId, userId,role};
 
   // Create a new team member
   const teamMember = await TeamMember.create(data);

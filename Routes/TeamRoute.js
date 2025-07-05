@@ -41,10 +41,10 @@ router
   .route("/getMembersOfTeam/:teamId")
   .get(isAuthenticatedUser("admin"), getAllTeamMembers);
 router
-  .route("/addMemberToTeam/:teamId/:memberId")
+  .route("/addMemberToTeam/:teamId/:userId")
   .post(isAuthenticatedUser("admin"), createTeamMember);
 router
-  .route("/removeMemberFromTeam/:teamId/:memberId")
+  .route("/removeMemberFromTeam/:teamId/:userId")
   .delete(isAuthenticatedUser("admin"), deleteTeamMember);
 
 module.exports = router;

@@ -49,10 +49,12 @@ const SocietySchema = new mongoose.Schema({
   },
 
   social_links: [socialMediaSchema],
+
   university:{
     type:String,
     lowercase: true,
     trim: true,
+    required:true
   },
   createdAt: {
     type: Date,

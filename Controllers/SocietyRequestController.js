@@ -1,11 +1,13 @@
 const SocietyRequest = require("../Model/SocietyRequest");
 const Society = require("../Model/SocietyModel"); 
 const User = require("../Model/userModel"); 
+const SocietyMember=require("../Model/SocietyMember")
 
 exports.createSocietyRequest = async (req, res, next) => {
   try {
     const { societyName, category, description, contactEmail } = req.body;
-
+    const university=req.user?.university;
+    const contactName=req.user?.name;
     // Validate required files
     if (
       !req.filesUploaded?.societybanner?.[0]?.url ||
@@ -22,6 +24,8 @@ exports.createSocietyRequest = async (req, res, next) => {
       category,
       description,
       contactEmail,
+      contactName,
+      university,
       societybanner: { url: req.filesUploaded.societybanner[0].url },
       presidentialProof: { url: req.filesUploaded.presidentialProof[0].url }
     });
@@ -66,7 +70,7 @@ exports.approveSocietyRequest = async (req, res, next) => {
     // Step 1: Create the Society
     const society = await Society.create({
       Societyname: request.societyName,
-      university: request.universityName,
+      university: request.university,
       category: request.category,
       description: request.description,
       PresidentName: request.contactName || "President",

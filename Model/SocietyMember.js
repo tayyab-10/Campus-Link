@@ -12,10 +12,34 @@ const societyMemberSchema = new mongoose.Schema({
     ref: 'User', // Reference to the User model
     required: true,
   },
+  interview: {
+  invitedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  },
+  scheduled: {
+    type: Boolean,
+    default: false,
+  },
+  accepted: {
+    type: Boolean,
+    default: false,
+  },
+  emailSent: {
+    type: Boolean,
+    default: false,
+  },
+},
+status: {
+  type: String,
+  enum: ['pending', 'interview', 'approved', 'rejected'],
+  default: 'pending',
+},
+
   teamId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Team",
-    required: true,
+    // required: true,
   },
   role: {
     type: String,

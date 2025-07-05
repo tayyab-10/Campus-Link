@@ -46,6 +46,12 @@ const societyRequestSchema = new mongoose.Schema({
     required: [true, "Description is required"],
     trim: true,
   },
+  university:{
+    type:String,
+    lowercase: true,
+    trim: true,
+    required:true
+  },
    contactName: {
     type: String,
   },

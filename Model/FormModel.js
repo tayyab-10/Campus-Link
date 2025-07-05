@@ -2,21 +2,29 @@ const mongoose = require('mongoose');
 
 const fieldSchema = new mongoose.Schema({
   fieldName: { 
-    type: String, required: true 
-},
+    type: String, 
+    required: true 
+  },
   fieldLabel: {
-    type: String, required: true
- },
+    type: String, 
+    required: true 
+  },
   fieldType: { 
-    type: String, required: true 
-},
+    type: String, 
+    required: true 
+  },
   required: {
-    type: Boolean, default: false
-    },
+    type: Boolean, 
+    default: false 
+  },
+  options: {
+    type: [String], // Array of strings for radio field options
+    default: [], // Default to empty array to avoid undefined
+  },
 });
 
 const formSchema = new mongoose.Schema({
-   societyId: {
+  societyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Society",  
     required: true,
@@ -25,18 +33,18 @@ const formSchema = new mongoose.Schema({
   societyType: {
     type: String,
     required: true 
-},
-  societyName:{
-    type:String,
+  },
+  societyName: {
+    type: String,
   },
   universityName: { 
     type: String, 
-    required: true
- },
-  description:{
-    type:String,
+    required: true 
   },
-  societybanner:{
+  description: {
+    type: String,
+  },
+  societybanner: {
     public_id: {
       type: String,
     },
@@ -46,10 +54,10 @@ const formSchema = new mongoose.Schema({
     }
   },
   socialLinks: {
-    type: [String], // Array of strings to hold multiple social media links
+    type: [String],
     validate: {
       validator: function (v) {
-        return v.every(link => /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i.test(link)); // Validate URLs
+        return v.every(link => /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i.test(link));
       },
       message: props => `${props.value} is not a valid URL!`,
     },
@@ -60,7 +68,6 @@ const formSchema = new mongoose.Schema({
     required: true, 
     default: [] 
   }
-  
 });
 
 module.exports = mongoose.model('Form', formSchema);
