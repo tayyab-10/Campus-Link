@@ -37,6 +37,7 @@ import CreatorProfile from "./Components/Admin/Creator/Profile";
 import SecurityLogs from "./Components/Admin/Creator/securityLogs";
 import SocietySelector from "./Components/Layout/SocietySelector";
 import InviteConfirm from "./Components/Layout/inviteConfirm";
+import InterviewCalendar from "./Components/Admin/Leads/interviewCalendar";
 function App() {
   const dispatch=useDispatch()
   const { loading,user} = useSelector(
@@ -132,6 +133,10 @@ function App() {
         
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile/InductionReponses' element={<ApproveRequest/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/MyProfile/interviewCalender' element={<InterviewCalendar/>}/>
         </Route>
 
 {/* Temp Routes */}

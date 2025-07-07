@@ -3,7 +3,7 @@ import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL,
 
 
 axios.defaults.withCredentials = true;
-export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
+export const updateMemberRole = (memberId, newRole,status) => async (dispatch) => {
     try {
         dispatch({type: UPDATE_MEMBER_ROLE_REQUEST})
         const config = {
@@ -12,7 +12,7 @@ export const updateMemberRole = (memberId, newRole) => async (dispatch) => {
             credentials: "include",
           };
       const { data } = await axios.put(`${process.env.REACT_APP_BACKEND_URL}/api/member/updateMember/${memberId}`, 
-        {role: newRole},
+        {role: newRole,status},
         config
       );
       
@@ -118,7 +118,7 @@ export const sendInterviewInvite = (societyId, userId) => async (dispatch) => {
   try {
     dispatch({ type: SEND_INTERVIEW_REQUEST });
 
-    const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/society/send-interview-request/${societyId}/${userId}`);
+    const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/member/send-interview-request/${societyId}/${userId}`);
 
     dispatch({
       type: SEND_INTERVIEW_SUCCESS,

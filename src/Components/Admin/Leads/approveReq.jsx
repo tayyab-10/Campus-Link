@@ -59,6 +59,7 @@ const LeadInductionResponses = () => {
     }
 
     dispatch(sendInterviewInvite(SocietyId, memberId, details.date, details.time))
+    dispatch(UpdateUserResponseStatus(memberId,form?._id,"interview"))
       .then(() => message.success("Interview invite sent to member."))
       .catch(() => message.error("Failed to send interview invite."));
   }

@@ -5,9 +5,10 @@ import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded } from '
 import { Backdrop } from '@mui/material';
 import image from "../../../Assets/Images/ProfilePic.jpg";
 import { useNavigate } from 'react-router-dom';
-import { Announcement, Create, EventAvailable } from '@material-ui/icons';
-import { ProfileFilled } from '@ant-design/icons';
+import { Announcement, CalendarViewDay, CalendarViewDayRounded, Create, EventAvailable } from '@material-ui/icons';
+import { CalendarFilled, ProfileFilled } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
+
 
 
 export default function UserOptions() {
@@ -19,6 +20,7 @@ export default function UserOptions() {
   // Define the options for the SpeedDial actions
   const options = [
     { icon: <Create />, name: 'Approve Request',func: approveReq},
+    { icon: <CalendarFilled />, name: 'View Interviews',func: interviewCalender},
     { icon: <EventAvailable />, name: 'Assign Tasks',func: AssinTasks},
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
@@ -29,6 +31,9 @@ export default function UserOptions() {
   }
   function approveReq(){
     navigate("InductionReponses")
+  }
+  function interviewCalender(){
+    navigate("interviewCalender")
   }
   function Profile(){
     navigate(`/${user.name}/lead/MyProfile`)

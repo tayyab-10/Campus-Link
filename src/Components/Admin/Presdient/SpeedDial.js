@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { message } from 'antd';
 import { getSocieties, getSocietyMembers, getUserSocieties } from '../../../Actions/societyactions';
 import { clearError } from '../../../Actions/formActions';
+import { getSelectedSociety } from '../../../Utils/societyStorage';
 
 export default function UserOptions() {
   const dispatch=useDispatch();
@@ -19,34 +20,23 @@ export default function UserOptions() {
 
   const {user}=useSelector((state)=>state.User)
   const {members}=useSelector((state)=>state.GetSocietyMembers)
-  const { error,societies = []} = useSelector((state) => state.GetSocieties);
 
   const hasLead = members.some(member => member.role === 'lead');
-  const adminSociety = societies.find(m => m.role === "admin");
-
-  React.useEffect(() => {
-  if (!societies.length) {
-    dispatch(getUserSocieties(user?._id));
-  }
-  if (error) {
-    message.error(error);
-    dispatch(clearError());
-  }
-}, [dispatch, error]);
+   const SocietyId = getSelectedSociety();
 
 React.useEffect(() => {
 
-  if (adminSociety?.societyId) {
-    dispatch(getSocietyMembers(adminSociety.societyId));
+  if (SocietyId) {
+    dispatch(getSocietyMembers(SocietyId));
   }
-}, [dispatch, societies]);
+}, [dispatch, SocietyId]);
 
   
   
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},
     { icon: <TeamOutlined/>, name: 'Create Teams',func: CreateTeams},
-    ...(adminSociety && !hasLead
+    ...(SocietyId && !hasLead
       ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
       : []
     ),

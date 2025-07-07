@@ -12,7 +12,7 @@ import Loader from "../Loader/Loader";
 const InviteConfirm = () => {
   const { societyId, userId, teamId } = useParams();
   const [status, setStatus] = useState("loading");
-  const [stepDone, setStepDone] = useState(false); // Flag to control second useEffect
+  const [stepDone, setStepDone] = useState(false); 
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -22,7 +22,7 @@ const InviteConfirm = () => {
   useEffect(() => {
     const processInvitation = async () => {
       try {
-        await dispatch(AddMemberTosociety(societyId, userId, teamId, "lead"));
+        await dispatch(AddMemberTosociety(societyId, userId, teamId, "lead","approved"));
         await dispatch(AddMembertoTeam(teamId, userId, "lead"));
         await dispatch(fetchFormBySocietyId(societyId));
         setStepDone(true); // Ready for next phase
