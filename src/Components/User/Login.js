@@ -44,19 +44,25 @@ useEffect(() => {
 }, [isAuthenticated, user, dispatch]);
 
 useEffect(() => {
-  if (!user) return;
+  if (!user || !isAuthenticated) return;
 
-  const role = user?.role;
-  const name = user?.name;
+  // Make sure societies are fetched
+  if (societies.length === 0) {
+    dispatch(getUserSocieties(user._id));
+    return;
+  }
+
+  const role = user.role;
+  const name = user.name;
 
   if (societies.length === 0 && role === "user") {
     navigate(`/${name}/${role}/Societies`, { replace: true });
     return;
   }
 
-  const societyId = societies[0]?.societyId?._id;
-
   if (societies.length === 1) {
+    const societyId = societies[0].societyId?._id;
+
     let path = "/";
     if (role === "admin") path = `/${name}/admin/AdminProfile`;
     else if (role === "lead") path = `/${name}/lead/MyProfile`;
@@ -64,10 +70,15 @@ useEffect(() => {
     else if (role === "user") path = `/${name}/user/Profile`;
 
     navigate(path, { state: { societyId }, replace: true });
-  } else {
-    navigate(`/${name}/select-Society`, { state: { user, societies }, replace: true });
   }
-}, [societies, user, navigate]);
+
+  if (societies.length > 1) {
+    navigate(`/${name}/select-Society`, {
+      state: { user, societies },
+      replace: true,
+    });
+  }
+}, [user, isAuthenticated, societies, dispatch, navigate]);
 
   // 1) Email/Password login
   const handleLogin = async e => {

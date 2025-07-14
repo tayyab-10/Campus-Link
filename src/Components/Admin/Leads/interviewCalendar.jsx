@@ -6,6 +6,8 @@ import { CalendarDays } from "lucide-react";
 import { GetAllForms, UpdateUserResponseStatus } from "../../../Actions/FormResponse";
 import { fetchFormBySocietyId } from "../../../Actions/formActions";
 import { message, Modal } from "antd";
+import { updateMemberRole } from "../../../Actions/MemberAction";
+import { AddMembertoTeam } from "../../../Actions/TeamActions";
 
 const InterviewCalendar = () => {
   const [candidates, setCandidates] = useState([]);
@@ -43,6 +45,7 @@ useEffect(() => {
     const lead = members.find((member) => member.userId._id === userId);
     const leadMemberId = lead?.userId?._id;
 
+
     if (leadMemberId) {
       const filteredCandidates = members.filter(
         (member) =>
@@ -56,7 +59,7 @@ useEffect(() => {
   }
 }, [members, userId]);
 
-const handleAction = (actionType, userId) => {
+const handleAction = async (memberId, actionType, candidateUserId) => {
   if (actionType === "rejected") {
     Modal.confirm({
       title: "Confirm Rejection",
@@ -66,22 +69,43 @@ const handleAction = (actionType, userId) => {
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          await dispatch(DeleteMemberFromSociety(SocietyId, userId));
+          await dispatch(DeleteMemberFromSociety(SocietyId, candidateUserId));
+
           if (userResponseFormId) {
-            await dispatch(UpdateUserResponseStatus(userId, userResponseFormId, "rejected"));
+            await dispatch(UpdateUserResponseStatus(candidateUserId, userResponseFormId, "rejected"));
           }
+
           message.success("Candidate rejected and removed from the society.");
-          dispatch(getSocietyMembers(SocietyId)); // Refresh
+          dispatch(getSocietyMembers(SocietyId)); // Refresh members
         } catch (error) {
           message.error("Failed to reject candidate.");
         }
       }
     });
-  } else if (actionType === "approved" || actionType === "selected") {
-    message.success("Candidate marked as successful!");
-    // Optional backend update can go here
+  } 
+  else if (actionType === "approved" || actionType === "selected") {
+    try {
+      if (userResponseFormId) {
+        await dispatch(UpdateUserResponseStatus(candidateUserId, userResponseFormId, "approved"));
+        await dispatch(updateMemberRole(memberId, "member", "approved"));
+
+        const lead = members.find((member) => member.userId._id === userId);
+        const leadTeamId = lead?.teamId?._id;
+
+        if (leadTeamId) {
+          await dispatch(AddMembertoTeam(leadTeamId, candidateUserId, "member"));
+        }
+      }
+
+      message.success("Candidate has been successfully added to the society.");
+      dispatch(getSocietyMembers(SocietyId)); // Refresh
+    } catch (error) {
+      message.error("Failed to approve candidate.");
+    }
   }
 };
+
+
 
 
   if (loading || membersLoading) {
@@ -141,13 +165,13 @@ const handleAction = (actionType, userId) => {
                 </td>
                 <td className="p-4 space-x-2">
                  <button
-  onClick={() => handleAction(candidate._id, "approved", candidate.userId._id)}
+  onClick={() => handleAction(candidate._id,"approved", candidate.userId._id)}
   className="px-3 py-1 bg-green-100 text-green-700 text-sm rounded hover:bg-green-200"
 >
   Approve
 </button>
 <button
-  onClick={() => handleAction(candidate._id, "rejected", candidate.userId._id)}
+  onClick={() => handleAction(candidate._id,"rejected", candidate.userId._id)}
   className="px-3 py-1 bg-red-100 text-red-700 text-sm rounded hover:bg-red-200"
 >
   Reject

@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { updateTaskStatus } from "../../Actions/TaskActions";
 import { FiCheckCircle, FiClock, FiTrash2 } from "react-icons/fi";
 
-const TaskList = ({ title, tasks }) => {
+const TaskList = ({ title, tasks,onTaskClick}) => {
   const dispatch = useDispatch();
   
   const handleStatusChange = (taskId, newStatus) => {
@@ -14,6 +14,13 @@ const TaskList = ({ title, tasks }) => {
     // dispatch(removeTaskFromList(taskId));
   };
 
+  const handleTaskClick = (e, task) => {
+    // prevent if the click came from dropdown/select
+    if (e.target.tagName.toLowerCase() === 'select' || e.target.closest('select')) {
+      return;
+    }
+    onTaskClick(task);
+  };
   const renderStatusIcon = (status) => {
     switch (status) {
       case "completed":
@@ -33,7 +40,8 @@ const TaskList = ({ title, tasks }) => {
           tasks.map((task) => (
             <li
               key={task._id}
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-2 sm:p-3 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out"
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-2 sm:p-3 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out cursor-pointer"
+              onClick={(e) => handleTaskClick(e, task)}
             >
               <div className="flex items-center space-x-2 sm:space-x-4 mb-2 sm:mb-0">
                 {renderStatusIcon(task.status)}

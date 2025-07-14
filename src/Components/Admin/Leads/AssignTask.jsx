@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Modal, Button, Select, DatePicker, Input, message } from "antd";
-import { CheckCircleOutlined, ClockCircleOutlined } from "@ant-design/icons";
+import { Modal, Button, Select, DatePicker, Input, message, List, Typography } from "antd";
+import { CheckCircleOutlined, ClockCircleOutlined, FileOutlined } from "@ant-design/icons";
 import moment from "moment";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
 import { createTask, GetTeamTasks } from "../../../Actions/TaskActions";
@@ -9,9 +9,13 @@ import { clearError } from "../../../Actions/formActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
 import UserOptions from "./SpeedDial";
 
+const { Text } = Typography;
+
 const AssignTasks = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
+  const [selectedTask, setSelectedTask] = useState(null);
   const [taskDetails, setTaskDetails] = useState({
     title: "",
     description: "",
@@ -29,23 +33,21 @@ const AssignTasks = () => {
   const [taskCounts, setTaskCounts] = useState({
     pending: 0,
     completed: 0,
-    inprogress:0
+    inprogress: 0,
   });
 
-  // Fetch user societies and handle errors
   useEffect(() => {
     if (error) {
       message.error("Some error has occurred");
       dispatch(clearError());
     }
-    if (user && user._id) {
+    if (user?._id) {
       dispatch(getUserSocieties(user._id));
     }
   }, [error, dispatch, user]);
 
-  // Fetch team members and tasks
   useEffect(() => {
-    if (societies && societies.length > 0) {
+    if (societies?.length > 0) {
       const teamId = societies[0]?.teamId?._id;
       if (teamId) {
         dispatch(GetMembersOfTeam(teamId));
@@ -55,10 +57,10 @@ const AssignTasks = () => {
       }
     }
   }, [societies, dispatch]);
-  // Update task counts dynamically
+
   useEffect(() => {
     if (teamTasks && user) {
-      const pendingTasks =teamTasks?.filter(
+      const pendingTasks = teamTasks.filter(
         (task) =>
           task.assignedMembers.some((member) => member._id === user._id) &&
           task.status === "pending"
@@ -74,17 +76,21 @@ const AssignTasks = () => {
           task.status === "in progress"
       ).length;
 
-      setTaskCounts({ pending: pendingTasks, completed: completedTasks,inprogress:inProgressTasks });
+      setTaskCounts({
+        pending: pendingTasks,
+        completed: completedTasks,
+        inprogress: inProgressTasks,
+      });
     }
   }, [teamTasks, user]);
 
-  const handleOpenModal = (member) => {
+  const handleOpenAssignModal = (member) => {
     setSelectedMember(member);
-    setIsModalOpen(true);
+    setIsAssignModalOpen(true);
   };
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
+  const handleCloseAssignModal = () => {
+    setIsAssignModalOpen(false);
     setTaskDetails({
       title: "",
       description: "",
@@ -94,6 +100,16 @@ const AssignTasks = () => {
     });
   };
 
+  const handleOpenDetailsModal = (task) => {
+    setSelectedTask(task);
+    setIsDetailsModalOpen(true);
+  };
+
+  const handleCloseDetailsModal = () => {
+    setIsDetailsModalOpen(false);
+    setSelectedTask(null);
+  };
+
   const handleInputChange = (field, value) => {
     setTaskDetails((prev) => ({
       ...prev,
@@ -101,7 +117,7 @@ const AssignTasks = () => {
     }));
   };
 
-  const handleTaskSubmit = () => {
+  const handleTaskSubmit = async () => {
     if (!taskDetails.title || !taskDetails.description) {
       message.error("Title and Description are required.");
       return;
@@ -122,114 +138,284 @@ const AssignTasks = () => {
       deadline: moment(taskDetails.deadline).toISOString(),
     };
 
-    dispatch(createTask(teamId, userId, formData));
-    handleCloseModal();
+    await dispatch(createTask(teamId, userId, formData));
+    await dispatch(GetTeamTasks(teamId)); // Real-time update
+
+    handleCloseAssignModal();
     message.success("Task assigned successfully!");
   };
 
   const getMemberTaskCount = (memberId, status) => {
-    if (!teamTasks || !Array.isArray(teamTasks)) {
-      return 0;
-    }
-    const count = teamTasks.filter((task) => {
-      const isAssigned = task.assignedMembers.some((member) => {
-        return member._id === memberId;
-      });
-      return isAssigned && task.status === status;
-    }).length;
-
-    return count;
+    return teamTasks?.filter(
+      (task) =>
+        task.assignedMembers.some((member) => member._id === memberId) &&
+        task.status === status
+    ).length || 0;
   };
-  
+
   return (
-    <div className="bg-gradient-to-r min-h-screen p-6">
-      <UserOptions/>
-      <h1 className="text-3xl font-bold text-center text-black mb-8">
+    <div className="min-h-screen bg-gradient-to-r from-gray-50 to-gray-100 px-4 sm:px-6 py-6">
+      <UserOptions />
+      <h1 className="text-xl sm:text-3xl font-bold text-center text-gray-800 mb-6">
         Assign Tasks to Team Members
       </h1>
+
       {loading ? (
-        <div className="text-center text-gray-200">Loading...</div>
+        <div className="text-center text-gray-600">Loading...</div>
       ) : (
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <table className="min-w-full bg-white">
-            <thead>
-              <tr className="bg-gray-100 text-gray-700 uppercase text-sm">
-                <th className="px-6 py-3 text-left">Avatar</th>
-                <th className="px-6 py-3 text-left">Name</th>
-                <th className="px-6 py-3 text-left">Role</th>
-                <th className="px-6 py-3 text-center">Pending Tasks</th>
-                <th className="px-6 py-3 text-center">In progress Tasks</th>
-                <th className="px-6 py-3 text-center">Completed Tasks</th>
-                <th className="px-6 py-3 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <>
+          {/* Team Members Section */}
+          <div className="bg-white rounded-lg shadow-md mb-8">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+    <div className="flex items-center space-x-3">
+   <svg
+  className="w-6 h-6 text-purple-600"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="2"
+  viewBox="0 0 24 24"
+>
+  <path
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    d="M4 6h16M4 12h16M4 18h7"
+  />
+</svg>
+
+      <h2 className="text-xl font-bold text-gray-800">Team Members</h2>
+    </div>
+  </div>
+            {/* Desktop Table View */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-gray-100 text-gray-700 uppercase text-xs">
+                    <th className="px-4 py-3 text-left">Avatar</th>
+                    <th className="px-4 py-3 text-left">Name</th>
+                    <th className="px-4 py-3 text-left">Role</th>
+                    <th className="px-4 py-3 text-center">Pending</th>
+                    <th className="px-4 py-3 text-center">In Progress</th>
+                    <th className="px-4 py-3 text-center">Completed</th>
+                    <th className="px-4 py-3 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {team?.map((memberObj, index) => {
+                    const member = memberObj.userId;
+                    return (
+                      <tr
+                        key={member._id}
+                        className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t`}
+                      >
+                        <td className="px-4 py-3">
+                          <img
+                            src={member.avatar?.url || "https://via.placeholder.com/150"}
+                            alt={member.name}
+                            className="w-10 h-10 rounded-full object-cover"
+                          />
+                        </td>
+                        <td className="px-4 py-3 text-gray-800">{member.name}</td>
+                        <td className="px-4 py-3 text-gray-600">{memberObj.role || "Member"}</td>
+                        <td className="px-4 py-3 text-center">
+                          <ClockCircleOutlined className="text-yellow-500 mr-1" />
+                          {getMemberTaskCount(member._id, "pending")}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <CheckCircleOutlined className="text-blue-500 mr-1" />
+                          {getMemberTaskCount(member._id, "in progress")}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <CheckCircleOutlined className="text-green-500 mr-1" />
+                          {getMemberTaskCount(member._id, "completed")}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <button
+                            className="bg-blue-500 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-600 transition"
+                            onClick={() => handleOpenAssignModal(member)}
+                          >
+                            Assign Task
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="sm:hidden space-y-4 p-4">
               {team?.map((memberObj, index) => {
                 const member = memberObj.userId;
-                const pendingCount = getMemberTaskCount(member._id, "pending");
-                const completedCount = getMemberTaskCount(
-                  member._id,
-                  "completed"
-                );
-                const inprogresscount = getMemberTaskCount(
-                  member._id,
-                  "in progress"
-                );
-
                 return (
-                  <tr
+                  <div
                     key={member._id}
-                    className={`border-t ${
-                      index % 2 === 0 ? "bg-gray-50" : "bg-white"
-                    }`}
+                    className="bg-white border rounded-lg p-4 shadow-sm"
                   >
-                    <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
                       <img
-                        src={member?.avatar?.url || "https://via.placeholder.com/150"}
+                        src={member.avatar?.url || "https://via.placeholder.com/150"}
                         alt={member.name}
-                        className="w-10 h-10 rounded-full"
+                        className="w-12 h-12 rounded-full object-cover"
                       />
-                    </td>
-                    <td className="px-6 py-4 text-gray-800">{member.name}</td>
-                    <td className="px-6 py-4 text-gray-600">
-                      {memberObj.role || "Member"}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <ClockCircleOutlined className="text-yellow-500 mr-2" />
-                      {pendingCount}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <CheckCircleOutlined className="text-green-500 mr-2" />
-                      {inprogresscount}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <CheckCircleOutlined className="text-green-500 mr-2" />
-                      {completedCount}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <button
-                        className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition"
-                        onClick={() => handleOpenModal(member)}
-                      >
-                        Assign Task
-                      </button>
-                    </td>
-                  </tr>
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-800">{member.name}</h3>
+                        <p className="text-gray-600 text-sm">{memberObj.role || "Member"}</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                      <div>
+                        <p className="text-xs text-gray-500">Pending</p>
+                        <p className="text-sm font-medium">
+                          <ClockCircleOutlined className="text-yellow-500 mr-1" />
+                          {getMemberTaskCount(member._id, "pending")}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500">In Progress</p>
+                        <p className="text-sm font-medium">
+                          <CheckCircleOutlined className="text-blue-500 mr-1" />
+                          {getMemberTaskCount(member._id, "in progress")}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500">Completed</p>
+                        <p className="text-sm font-medium">
+                          <CheckCircleOutlined className="text-green-500 mr-1" />
+                          {getMemberTaskCount(member._id, "completed")}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      className="mt-4 w-32 mx-auto bg-blue-500 text-white text-sm py-2 rounded-md hover:bg-blue-600 transition block"
+                      onClick={() => handleOpenAssignModal(member)}
+                    >
+                      Assign Task
+                    </button>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          </div>
+
+          {/* Tasks Section */}
+         <div className="bg-white rounded-lg shadow-md">
+  {/* Header Section */}
+  <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+    <div className="flex items-center space-x-3">
+     <svg
+  className="w-6 h-6 text-blue-600"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="2"
+  viewBox="0 0 24 24"
+>
+  <path
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    d="M9 2.25h6a.75.75 0 01.75.75v.75h1.5A1.5 1.5 0 0119.5 5.25v14.25a1.5 1.5 0 01-1.5 1.5H6a1.5 1.5 0 01-1.5-1.5V5.25A1.5 1.5 0 016 3.75h1.5V3a.75.75 0 01.75-.75zM9 3v.75h6V3H9z"
+/>
+</svg>
+      <h2 className="text-xl font-bold text-gray-800">Team Tasks</h2>
+    </div>
+  </div>
+
+  {/* Desktop Table View for Tasks */}
+  <div className="hidden sm:block overflow-x-auto">
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="bg-gray-100 text-gray-700 uppercase text-xs">
+          <th className="px-4 py-3 text-left">Title</th>
+          <th className="px-4 py-3 text-left">Assigned To</th>
+          <th className="px-4 py-3 text-left">Status</th>
+          <th className="px-4 py-3 text-left">Priority</th>
+          <th className="px-4 py-3 text-left">Deadline</th>
+          <th className="px-4 py-3 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {teamTasks?.map((task, index) => (
+          <tr
+            key={task._id}
+            className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t cursor-pointer hover:bg-gray-100`}
+            onClick={() => handleOpenDetailsModal(task)}
+          >
+            <td className="px-4 py-3 text-gray-800">{task.title}</td>
+            <td className="px-4 py-3 text-gray-600">
+              {task.assignedMembers.map((m) => m.name).join(", ")}
+            </td>
+            <td className="px-4 py-3 text-gray-600">{task.status}</td>
+            <td className="px-4 py-3 text-gray-600">{task.priority}</td>
+            <td className="px-4 py-3 text-gray-600">
+              {task.deadline ? moment(task.deadline).format("DD-MM-YYYY") : "N/A"}
+            </td>
+            <td className="px-4 py-3 text-center">
+              <button
+                className="bg-blue-500 text-white text-sm px-3 py-1 rounded-md hover:bg-blue-600 transition"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenDetailsModal(task);
+                }}
+              >
+                View Details
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  {/* Mobile Card View for Tasks */}
+  <div className="sm:hidden space-y-4 p-4">
+    {teamTasks?.map((task) => (
+      <div
+        key={task._id}
+        className="bg-white border rounded-lg p-4 shadow-sm cursor-pointer"
+        onClick={() => handleOpenDetailsModal(task)}
+      >
+        <h3 className="text-lg font-semibold text-gray-800">{task.title}</h3>
+        <p className="text-gray-600 text-sm">
+          <strong>Assigned To:</strong> {task.assignedMembers.map((m) => m.name).join(", ")}
+        </p>
+        <p className="text-gray-600 text-sm">
+          <strong>Status:</strong> {task.status}
+        </p>
+        <p className="text-gray-600 text-sm">
+          <strong>Priority:</strong> {task.priority}
+        </p>
+        <p className="text-gray-600 text-sm">
+          <strong>Deadline:</strong>{" "}
+          {task.deadline ? moment(task.deadline).format("DD-MM-YYYY") : "N/A"}
+        </p>
+        <button
+          className="mt-4 w-32 mx-auto bg-blue-500 text-white text-sm py-2 rounded-md hover:bg-blue-600 transition block"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpenDetailsModal(task);
+          }}
+        >
+          View Details
+        </button>
+      </div>
+    ))}
+  </div>
+</div>
+</>
       )}
 
+
+      {/* Assign Task Modal */}
       <Modal
         title={`Assign Task to ${selectedMember?.name}`}
-        visible={isModalOpen}
-        onCancel={handleCloseModal}
+        open={isAssignModalOpen}
+        onCancel={handleCloseAssignModal}
         footer={null}
         centered
+        width="100%"
+        className="sm:max-w-lg"
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 p-2">
           <Input
             placeholder="Task Title"
             value={taskDetails.title}
@@ -244,7 +430,7 @@ const AssignTasks = () => {
           <DatePicker
             placeholder="Deadline"
             onChange={(date) => handleInputChange("deadline", date)}
-            style={{ width: "100%" }}
+            className="w-full"
           />
           <Select
             value={taskDetails.priority}
@@ -254,7 +440,7 @@ const AssignTasks = () => {
               { label: "Medium", value: "medium" },
               { label: "High", value: "high" },
             ]}
-            style={{ width: "100%" }}
+            className="w-full"
           />
           <Select
             value={taskDetails.status}
@@ -265,18 +451,117 @@ const AssignTasks = () => {
               { label: "Completed", value: "completed" },
               { label: "Closed", value: "closed" },
             ]}
-            style={{ width: "100%" }}
+            className="w-full"
           />
-          <Button
-            type="primary"
-            block
-            onClick={handleTaskSubmit}
-            className="mt-2"
-          >
+          <Button type="primary" block onClick={handleTaskSubmit}>
             Submit Task
           </Button>
         </div>
       </Modal>
+
+      {/* Task Details Modal */}
+<Modal
+  title="Task Details"
+  open={isDetailsModalOpen}
+  onCancel={handleCloseDetailsModal}
+  footer={null}
+  centered
+  width="100%"
+  className="sm:max-w-lg"
+>
+  {selectedTask && (
+    <div className="flex flex-col gap-4 p-2">
+      <div>
+        <Text strong>Title:</Text>
+        <p>{selectedTask.title}</p>
+      </div>
+      <div>
+        <Text strong>Description:</Text>
+        <p>{selectedTask.description}</p>
+      </div>
+      <div>
+        <Text strong>Assigned To:</Text>
+        <p>{selectedTask.assignedMembers.map((m) => m.name).join(", ")}</p>
+      </div>
+      <div>
+        <Text strong>Status:</Text>
+        <p>{selectedTask.status}</p>
+      </div>
+      <div>
+        <Text strong>Priority:</Text>
+        <p>{selectedTask.priority}</p>
+      </div>
+      <div>
+        <Text strong>Deadline:</Text>
+        <p>
+          {selectedTask.deadline
+            ? moment(selectedTask.deadline).format("DD-MM-YYYY")
+            : "N/A"}
+        </p>
+      </div>
+
+      {/* Updated Attachments Display */}
+      <div>
+        <Text strong>Attachments:</Text>
+        {selectedTask.attachments?.length > 0 ? (
+          <List
+            dataSource={selectedTask.attachments}
+            renderItem={(attachment) => {
+              const filename = attachment.url.split("/").pop();
+              const isImage = /\.(jpg|jpeg|png|gif)$/i.test(attachment.url);
+              const isPDF = /\.pdf$/i.test(attachment.url);
+              const uploader = selectedTask.assignedMembers.find(
+                (member) => member._id === attachment.uploadedBy
+              );
+
+              return (
+                <List.Item className="flex flex-col space-y-2">
+                  <div className="flex items-center gap-2">
+                    <FileOutlined />
+                    <a
+                      href={attachment.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline truncate"
+                    >
+                      {filename}
+                    </a>
+                    <span className="text-sm text-gray-500 ml-auto">
+                      {uploader?.name ? `by ${uploader.name}` : "Uploader unknown"} •{" "}
+                      {moment(attachment.uploadedAt).format("DD-MM-YYYY HH:mm")}
+                    </span>
+                  </div>
+
+                  {/* File preview */}
+                  {isImage ? (
+                    <img
+                      src={attachment.url}
+                      alt="Preview"
+                      className="w-full rounded-md object-contain border max-h-64"
+                    />
+                  ) : isPDF ? (
+                    <iframe
+                      src={attachment.url}
+                      className="w-full h-64 border rounded"
+                      title={filename}
+                    />
+                  ) : (
+                    <div className="text-sm text-gray-500 italic">
+                      No preview available for this file type.
+                    </div>
+                  )}
+                </List.Item>
+              );
+            }}
+          />
+        ) : (
+          <p>No attachments</p>
+        )}
+      </div>
+    </div>
+  )}
+</Modal>
+
     </div>
   );
 };

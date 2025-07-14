@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS } from "../Constants/TaskConstant";
+import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS } from "../Constants/TaskConstant";
 import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 
@@ -126,8 +126,37 @@ export const updateTaskStatus = (taskId,newStatus) => async (dispatch) => {
       type: UPDATE_USER_TASK_STATUS_FAIL,
       payload: 
         error.response && error.response.data 
-          ? error.response.data.error // Handle specific error messages from backend
-          : error.message, // Fallback to a generic error message
+          ? error.response.data.error 
+          : error.message, 
+    });
+  }
+};
+
+export const uploadTaskFile = (taskId, formData) => async (dispatch) => {
+  try {
+    dispatch({ type: UPLOAD_TASK_FILE_REQUEST });
+
+    const config = {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      withCredentials: true,
+    };
+
+    const { data } = await axios.put(
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/uploadAttachments/${taskId}`,
+      formData,
+      config
+    );
+
+    dispatch({
+      type: UPLOAD_TASK_FILE_SUCCESS,
+      payload: data.task,
+    });
+  } catch (error) {
+    dispatch({
+      type: UPLOAD_TASK_FILE_FAIL,
+      payload: error?.response?.data?.message || "Upload failed",
     });
   }
 };

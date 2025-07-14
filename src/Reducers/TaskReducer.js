@@ -1,4 +1,4 @@
-import { CLEAR_ERRORS, CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS } from "../Constants/TaskConstant";
+import { CLEAR_ERRORS, CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS } from "../Constants/TaskConstant";
 
 const initialState = {
     error: null,
@@ -127,3 +127,25 @@ export const GetTeamTaskReducer=(state=initialteamTaskState,action)=>{
             return state;
     }
 }
+export const uploadTaskFileReducer = (state = {}, action) => {
+  switch (action.type) {
+    case UPLOAD_TASK_FILE_REQUEST:
+      return {
+        loading: true,
+      };
+    case UPLOAD_TASK_FILE_SUCCESS:
+      return {
+        loading: false,
+        success: true,
+        task: action.payload,
+      };
+    case UPLOAD_TASK_FILE_FAIL:
+      return {
+        loading: false,
+        error: action.payload,
+      };
+    default:
+      return state;
+  }
+};
+

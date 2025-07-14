@@ -7,7 +7,7 @@ import { GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_
 import { EventReducer, GetUserEventReducer, GetUserRegisterEvents, UserEventFeedback } from "../Reducers/EventReducer";
 import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberReducer";
 import { AddMemberTeamReducer, GetmemberofteamReducer, teamReducer } from "../Reducers/TeamReducers";
-import { CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer } from "../Reducers/TaskReducer";
+import { CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer, uploadTaskFileReducer } from "../Reducers/TaskReducer";
 import { ChannelReducer ,GetChannelReducer} from "../Reducers/ChannelReducers";
 import { RegisterSocietyReducer, societyReducer } from "../Reducers/RegisterSocietReducer";
 
@@ -34,6 +34,7 @@ const reducer = combineReducers({
     CreateTeams:teamReducer,
     TeamMember:AddMemberTeamReducer,
     TaskReducer:CreateTaskReducer,
+    uploadTaskAttachement:uploadTaskFileReducer,
     getTeamMembers:GetmemberofteamReducer,
     GetUserTask:GetUserTaskReducer,
     GetTeamTasks:GetTeamTaskReducer,
