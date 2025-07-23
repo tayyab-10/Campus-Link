@@ -182,6 +182,7 @@ export const LogoutUser = () => async (dispatch) => {
     });
 
     localStorage.removeItem("token");
+    localStorage.removeItem("selectedSocietyId");
     document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
  
     dispatch({ type: LOGOUT_SUCCESS });

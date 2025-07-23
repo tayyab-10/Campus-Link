@@ -23,6 +23,7 @@ import {
   AddMemberTeamReducer, GetmemberofteamReducer, teamReducer
 } from "../Reducers/TeamReducers";
 import {
+  completedTasksPerMonthReducer,
   CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer, uploadTaskFileReducer
 } from "../Reducers/TaskReducer";
 import { ChannelReducer, GetChannelReducer } from "../Reducers/ChannelReducers";
@@ -61,7 +62,8 @@ const rootReducer = combineReducers({
   channel: ChannelReducer,
   GetuserREgisterEvents: GetUserRegisterEvents,
   userEventFeedback: UserEventFeedback,
-  RequestSocitey: societyReducer
+  RequestSocitey: societyReducer,
+  TaskCompletedPerMonth:completedTasksPerMonthReducer
 });
 
 // 2. Persist Config

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS } from "../Constants/TaskConstant";
+import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_COMPLETED_TASKS_FAIL, GET_COMPLETED_TASKS_REQUEST, GET_COMPLETED_TASKS_SUCCESS, GET_TASKS_COMPLETED_MONTHLY_FAIL, GET_TASKS_COMPLETED_MONTHLY_REQUEST, GET_TASKS_COMPLETED_MONTHLY_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS } from "../Constants/TaskConstant";
 import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 
@@ -157,6 +157,45 @@ export const uploadTaskFile = (taskId, formData) => async (dispatch) => {
     dispatch({
       type: UPLOAD_TASK_FILE_FAIL,
       payload: error?.response?.data?.message || "Upload failed",
+    });
+  }
+};
+
+export const getCompletedTasksByTeam = (societyId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_COMPLETED_TASKS_REQUEST });
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-tasks/completed/${societyId}`,
+      { withCredentials: true }
+    );
+
+    dispatch({
+      type: GET_COMPLETED_TASKS_SUCCESS,
+      payload: data.data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_COMPLETED_TASKS_FAIL,
+      payload: error.response?.data?.message || error.message,
+    });
+  }
+};
+
+export const getCompletedTasksPerMonth = (societyId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_TASKS_COMPLETED_MONTHLY_REQUEST });
+
+    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-Month-tasks/completed/${societyId}`);
+
+    dispatch({
+      type: GET_TASKS_COMPLETED_MONTHLY_SUCCESS,
+      payload: data.tasksCompletedPerMonth,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_TASKS_COMPLETED_MONTHLY_FAIL,
+      payload: error.response?.data?.message || error.message,
     });
   }
 };
