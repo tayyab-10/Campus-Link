@@ -143,7 +143,8 @@ export const SignupUser = (formData) => async (dispatch) => {
       formData,
       config
     );
-
+    
+    localStorage.setItem("fromSignup", "true");
     dispatch({
       type: REGISTER_USER_SUCCESS,
       payload: data.user,
@@ -180,14 +181,18 @@ export const LogoutUser = () => async (dispatch) => {
       withCredentials: true,
     });
 
-    dispatch({ type: LOGOUT_SUCCESS }); //becasue there is a token in the response
-      // Clear persisted state
-     window.localStorage.clear();
-     clearSelectedSociety()
+    localStorage.removeItem("token");
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+ 
+    dispatch({ type: LOGOUT_SUCCESS });
   } catch (error) {
-    dispatch({ type: LOGOUT_FAIL, payload: error.response.data.message });
+    dispatch({
+      type: LOGOUT_FAIL,
+      payload: error.response?.data?.message || "Logout failed",
+    });
   }
 };
+
 
 // Forgot Password
 export const forgotPassword = (email) => async (dispatch) => {

@@ -5,7 +5,7 @@ import { useAlert } from "react-alert";
 import { GoogleOutlined, UserOutlined, MailOutlined, LockOutlined, BankOutlined } from "@ant-design/icons";
 import { Button, message } from "antd";
 import loginImage from "../../Assets/Images/login updated.png";
-import { clearError, googleSignIn, LoadUser, SignupUser } from "../../Actions/userActions";
+import { clearError, googleSignIn, LoadUser, LogoutUser, SignupUser } from "../../Actions/userActions";
 import Loader from "../Loader/Loader";
 
 const Signup = () => {
@@ -28,14 +28,28 @@ const Signup = () => {
   const [showWelcomeScreen, setShowWelcomeScreen] = useState(false);
   const hasSignedUp = useRef(false);
 
-  useEffect(() => {
-    if (error) {
-      alert.error(error);
-      dispatch(clearError());
-    }
 
- if (isAuthenticated && !hasSignedUp.current) {
+   useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(LogoutUser());
+      setTimeout(() => {
+        window.location.reload(); 
+      }, 1000);
+    }
+  }, [dispatch, isAuthenticated]);
+
+  useEffect(() => {
+  if (error) {
+    alert.error(error);
+    dispatch(clearError());
+  }
+
+  const justSignedUp = localStorage.getItem("fromSignup") === "true";
+
+  if (isAuthenticated && justSignedUp && !hasSignedUp.current) {
     hasSignedUp.current = true;
+
+    localStorage.removeItem("fromSignup"); 
 
     message.success("Signup Successful");
     setShowWelcomeScreen(true);
@@ -44,8 +58,8 @@ const Signup = () => {
       navigate(`/${user.name}/${user.role}/Societies`);
     }, 3000);
   }
+}, [dispatch, error, alert, navigate, isAuthenticated, user]);
 
-  }, [dispatch, error, alert, navigate, isAuthenticated, user]);
 
   const handleSignUp = (e) => {
     e.preventDefault();

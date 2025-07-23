@@ -188,7 +188,7 @@ import {
 
 const initialState = {
   user: null,
-  loading: true, //Important for protected route
+  loading: false,
   isAuthenticated: false,
   error: null,
   isMFAEnabled: false,
@@ -205,7 +205,7 @@ export const userReducer = (state = initialState, action) => {
     case GOOGLE_SIGNIN_REQUEST:
       return {
         ...state,
-        loading: false,
+        loading: true,
         isAuthenticated: false,
         error: null,
       };
