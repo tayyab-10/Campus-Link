@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_COMPLETED_TASKS_FAIL, GET_COMPLETED_TASKS_REQUEST, GET_COMPLETED_TASKS_SUCCESS, GET_TASKS_COMPLETED_MONTHLY_FAIL, GET_TASKS_COMPLETED_MONTHLY_REQUEST, GET_TASKS_COMPLETED_MONTHLY_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS } from "../Constants/TaskConstant";
+import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_COMPLETED_TASKS_FAIL, GET_COMPLETED_TASKS_REQUEST, GET_COMPLETED_TASKS_SUCCESS, GET_TASKS_COMPLETED_MONTHLY_FAIL, GET_TASKS_COMPLETED_MONTHLY_REQUEST, GET_TASKS_COMPLETED_MONTHLY_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, TASKS_COMPLETED_PER_MEMBER_FAIL, TASKS_COMPLETED_PER_MEMBER_REQUEST, TASKS_COMPLETED_PER_MEMBER_SUCCESS, TASKS_PENDING_PER_MEMBER_FAIL, TASKS_PENDING_PER_MEMBER_REQUEST, TASKS_PENDING_PER_MEMBER_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS } from "../Constants/TaskConstant";
 import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 
@@ -200,3 +200,49 @@ export const getCompletedTasksPerMonth = (societyId) => async (dispatch) => {
   }
 };
 
+// Get tasks completed per member
+export const getTasksCompletedPerMember = (societyId) => async (dispatch) => {
+  try {
+    dispatch({ type: TASKS_COMPLETED_PER_MEMBER_REQUEST });
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-tasks-per-Member/completed/${societyId}`
+    );
+
+    dispatch({
+      type: TASKS_COMPLETED_PER_MEMBER_SUCCESS,
+      payload: data.tasksCompletedPerMember,
+    });
+  } catch (error) {
+    dispatch({
+      type: TASKS_COMPLETED_PER_MEMBER_FAIL,
+      payload:
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message,
+    });
+  }
+};
+
+export const getTasksPendingPerMember = (societyId) => async (dispatch) => {
+  try {
+    dispatch({ type: TASKS_PENDING_PER_MEMBER_REQUEST });
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-tasks-per-Member/pending/${societyId}`
+    );
+
+    dispatch({
+      type: TASKS_PENDING_PER_MEMBER_SUCCESS,
+      payload: data.pendingTasksPerMember,
+    });
+  } catch (error) {
+    dispatch({
+      type: TASKS_PENDING_PER_MEMBER_FAIL,
+      payload:
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message,
+    });
+  }
+};

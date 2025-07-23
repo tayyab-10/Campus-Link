@@ -1,4 +1,4 @@
-import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, CLEAR_ERRORS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS, GET_USER_TEAMS_FAIL, GET_USER_TEAMS_REQUEST, GET_USER_TEAMS_SUCCESS } from "../Constants/TeamConstants";
+import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, ALL_TEAM_MEMBER_FAIL, ALL_TEAM_MEMBER_REQUEST, ALL_TEAM_MEMBER_SUCCESS, CLEAR_ERRORS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS, GET_USER_TEAMS_FAIL, GET_USER_TEAMS_REQUEST, GET_USER_TEAMS_SUCCESS } from "../Constants/TeamConstants";
 
 const initialState = {
     error: null,
@@ -18,6 +18,7 @@ export const teamReducer=(state=initialState,action)=>{
         case CREATE_TEAM_REQUEST:
             case GET_ALL_TEAMS_REQUEST:
                 case GET_USER_TEAMS_REQUEST:
+                    case ALL_TEAM_MEMBER_REQUEST:
             
             return {
                 ...state,
@@ -32,6 +33,7 @@ export const teamReducer=(state=initialState,action)=>{
 
         case GET_ALL_TEAMS_SUCCESS:
              case GET_USER_TEAMS_SUCCESS:
+                case ALL_TEAM_MEMBER_SUCCESS:
                 return{
                     ...state,
                     loading:false,
@@ -43,6 +45,7 @@ export const teamReducer=(state=initialState,action)=>{
         case CREATE_TEAM_FAIL:
            case GET_ALL_TEAMS_FAIL:
             case GET_USER_TEAMS_FAIL:
+                case ALL_TEAM_MEMBER_FAIL:
          
             return {
                 ...state,

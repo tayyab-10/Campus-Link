@@ -1,49 +1,44 @@
-import React, { useEffect } from 'react';
-import Chart from 'chart.js/auto';
+import { useEffect } from 'react';
 import Sidebar from './Sidebar';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 
 import Loader from '../../Loader/Loader';
 import ChartComponent from '../../ChartComponent/ChartComponent';
 import DashboardWrapper from '../../ReusableDashboard/ReusableDashboard';
 import StatBox from '../../StatBox/StatBox';
+import { getSelectedSociety } from '../../../Utils/societyStorage';
+import { getCompletedTasksPerMonth, getTasksCompletedPerMember, getTasksPendingPerMember } from '../../../Actions/TaskActions';
+import { getTotalTeamMembers } from '../../../Actions/TeamActions';
 
 const LeadDashboard = () => {
+  const dispatch=useDispatch()
 
   const { events,loading} = useSelector((state) => state.getuserEvents);
+  const {tasksCompletedPerMonth}=useSelector((state)=>state.TaskCompletedPerMonth)
+  const {tasksByMember,pendingtasks}=useSelector((state)=>state.TasksCompletedPerMember)
+    const {teams}=useSelector((state)=>state.CreateTeams)
   const upcomingEvents = events ? events.length : 0;
-
-  // Dummy data for visualization
-  const tasksCompleted = 20;
+  const pendingtask = pendingtasks ? pendingtasks.length : 0;
+  const totalteams = teams ? teams.reduce((acc, team) => acc + team.totalMembers, 0) : 0;
   
 
-  const tasksByMonth = [
-    { name: 'Jan', count: 5 },
-    { name: 'Feb', count: 3 },
-    { name: 'Mar', count: 4 },
-    { name: 'Apr', count: 7 },
-  ];
-
-  const tasksBySociety = [
-    { name: 'Tayyab', count: 8 },
-    { name: 'Salman', count: 6 },
-    { name: 'Ashhad', count: 10 },
-    { name: 'Barr', count: 4 },
-  ];
-
-  const eventsBySociety = [
-    { name: 'Tayyab', count: 1 },
-    { name: 'Salman', count: 2 },
-    { name: 'Ashhad', count: 3 },
-    { name: 'Barr', count: 4 },
-  ];
+  const SocietyId = getSelectedSociety();
+     
+  useEffect(() => {
+     if (SocietyId) {
+       dispatch(getTotalTeamMembers());
+       dispatch(getTasksPendingPerMember(SocietyId))
+       dispatch(getTasksCompletedPerMember(SocietyId))
+       dispatch(getCompletedTasksPerMonth(SocietyId))
+     }
+  }, [SocietyId, dispatch]);
 
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatBox title="Total Team Members" desc="5" />
-      <StatBox title="Pending Tasks" desc="6" />
-      <StatBox title="Completed Tasks" desc='4' />
+      <StatBox title="Total Team Members" desc={totalteams}/>
+      <StatBox title="Pending Tasks" desc={pendingtask} />
+      <StatBox title="Completed Tasks" desc={tasksByMember?.length} />
       <StatBox title="Upcoming Events" desc={upcomingEvents} />
     </div>
   );
@@ -54,14 +49,14 @@ const LeadDashboard = () => {
         Total Tasks Completed per Month
       </h2>
       <ChartComponent
-        id="lineChart"
-        type="line"
-        labels={tasksByMonth.map((month) => month.name)}
-        data={tasksByMonth.map((month) => month.count)}
-        label="Tasks Completed"
-        backgroundColors="rgba(59, 130, 246, 0.1)"
-        fill={true}
-      />
+          id="lineChart"
+          type="line"
+          labels={tasksCompletedPerMonth?.map((month) => `${month.month}/${month.year}`)}
+          data={tasksCompletedPerMonth?.map((month) => month.count)}
+          label="Tasks Completed"
+          backgroundColors="rgba(59, 130, 246, 0.1)"
+          fill={true}
+        />
     </div>
   );
 
@@ -74,8 +69,8 @@ const LeadDashboard = () => {
         <ChartComponent
           id="barChart"
           type="bar"
-          labels={tasksBySociety.map((society) => society.name)}
-          data={tasksBySociety.map((society) => society.count)}
+          labels={tasksByMember?.map((member) => member.name)}
+          data={tasksByMember?.map((member) => member.count)}
           label="Tasks Completed"
           backgroundColors="#60a5fa"
         />
@@ -88,11 +83,12 @@ const LeadDashboard = () => {
         <ChartComponent
           id="donutChart"
           type="doughnut"
-          labels={eventsBySociety.map((society) => society.name)}
-          data={eventsBySociety.map((society) => society.count)}
-          label="Events Attended"
-          backgroundColors={["#3b82f6", "#34d399", "#fbbf24"]}
+          labels={pendingtasks?.map((member) => member.userName)}
+          data={pendingtasks?.map((member) => member.pendingTasksCount)}
+          label="Pending Tasks"
+          backgroundColors={["#3b82f6", "#34d399", "#fbbf24", "#f87171", "#a78bfa"]}
         />
+
       </div>
     </div>
   )
