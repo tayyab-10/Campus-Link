@@ -34,10 +34,8 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
   }
  
   const ocrText = await extractTextFromImage(universityCard.url);
-console.log("🧾 OCR TEXT:", ocrText);
 
 const universityName = extractUniversityName(ocrText);
-console.log("📌 Final Extracted University Name:", universityName);
 
 if (!universityName) {
   return res.status(400).json({ message: "Unable to extract university name from ID card" });
@@ -137,7 +135,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     
 
-    if (user.failedAttempts >= 5) {
+    if (user.failedAttempts >= 10) {
       user.status = 'locked';
       await SecurityLog.create({
         eventType: 'account_lockout',
@@ -168,7 +166,6 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     const otp = generateOTP();
     user.MFASecret = otp;
     user.MFAExpires = Date.now() + 10 * 60 * 1000; // 10 mins
-    console.log("The otp of the given user is ",otp)
     
     await user.save({ validateBeforeSave: false });
 
@@ -244,10 +241,8 @@ exports.signInUsingGoogle = async (req, res, next) => {
   }
 
   const ocrText = await extractTextFromImage(universityCard.url);
-  console.log("🧾 OCR TEXT:", ocrText);
 
   const universityName = extractUniversityName(ocrText);
-  console.log("📌 Final Extracted University Name:", universityName);
 
   if (!universityName) {
     return res.status(400).json({ message: "Unable to extract university name from ID card" });

@@ -11,6 +11,7 @@ const {
   cancelRegistration,
   getAllFeedback,
   getUpcomingEvents,
+  getEventsOrganizedPerYear,
 } = require("../Controllers/EventController");
 const { isAuthenticatedUser } = require("../Middleware/auth");
 
@@ -44,5 +45,8 @@ router
 router
   .route("/getAllFeedbacks/:eventId")
   .get(isAuthenticatedUser("admin"), getAllFeedback);
+
+  router.get("/events-per-year/:societyId", getEventsOrganizedPerYear);
+
 
 module.exports = router;

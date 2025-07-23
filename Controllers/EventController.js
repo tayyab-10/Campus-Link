@@ -210,3 +210,45 @@ exports.getUpcomingEvents = catchAsyncErrors(async (req, res) => {
     events,
   });
 });
+
+exports.getEventsOrganizedPerYear = async (req, res, next) => {
+  try {
+    const { societyId } = req.params;
+
+    if (!societyId) {
+      return res.status(400).json({
+        success: false,
+        message: "Society ID is required",
+      });
+    }
+
+    const result = await Event.aggregate([
+      {
+        $match: {
+          societyId: new (require("mongoose").Types.ObjectId)(societyId),
+        },
+      },
+      {
+        $group: {
+          _id: { $year: "$date" },
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $sort: { _id: 1 },
+      },
+    ]);
+
+    const formattedResult = result.map(item => ({
+      year: item._id,
+      count: item.count,
+    }));
+
+    res.status(200).json({
+      success: true,
+      eventsbyyear: formattedResult,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

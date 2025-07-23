@@ -11,6 +11,7 @@ const {
   deleteTeamMember,
   createTeam,
   updateTeam,
+  getUserConnectedTeams,
 } = require("../Controllers/TeamController");
 
 router
@@ -46,5 +47,9 @@ router
 router
   .route("/removeMemberFromTeam/:teamId/:userId")
   .delete(isAuthenticatedUser("admin"), deleteTeamMember);
+router
+  .route("/get-User-Connected-teams/:userId")
+  .get(isAuthenticatedUser("user"), getUserConnectedTeams);
+
 
 module.exports = router;

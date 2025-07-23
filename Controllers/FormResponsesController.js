@@ -28,15 +28,15 @@ exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
 exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
   const userId = req.user._id;
 
-  const form = await FormResponses.findOne({ userId });
+  const forms = await FormResponses.find({ userId });
 
-  if (!form) {
+  if (!forms) {
     return next(new ErrorHandler("No form exists for this user", 404));
   }
 
   res.status(200).json({
     message: `All user responses have been fetched successfully`,
-    form,
+    forms,
   });
 });
 

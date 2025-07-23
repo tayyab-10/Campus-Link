@@ -40,6 +40,22 @@ const TeamTaskSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    attachments: [
+  {
+    public_id: String,
+    url: String,
+    uploadedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    uploadedAt: {
+      type: Date,
+      default: Date.now,
+    }
+  }
+]
+
   },
   { timestamps: true }
 );

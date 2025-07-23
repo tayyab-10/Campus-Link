@@ -72,3 +72,19 @@ exports.getChannel = catchAsyncError(async (req, res, next) => {
     message: "Channel fetched successfully!!!",
   });
 });
+
+exports.getUserChannels = catchAsyncError(async (req, res, next) => {
+  const userId = req.params.userId;
+
+  const memberships = await ChannelMember.find({ userId });
+
+  const channelIds = memberships.map((m) => m.channelId);
+
+  const channels = await Channel.find({ _id: { $in: channelIds } });
+
+  res.status(200).json({
+    success: true,
+    data: channels,
+    message: "All channels fetched for this user successfully!",
+  });
+});

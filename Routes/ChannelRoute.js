@@ -4,6 +4,7 @@ const {
   createChannel,
   getAllChannels,
   getChannel,
+  getUserChannels,
 } = require("../Controllers/ChannelController");
 const { isAuthenticatedUser } = require("../Middleware/auth");
 
@@ -16,4 +17,6 @@ router
   .route("/getChannel/:channelId")
   .get(isAuthenticatedUser("user"), getChannel);
 
-  module.exports = router;
+router.get("/get-user-Channel/:userId", isAuthenticatedUser("user"), getUserChannels);
+
+module.exports = router;

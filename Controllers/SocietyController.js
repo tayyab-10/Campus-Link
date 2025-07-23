@@ -1,7 +1,6 @@
 // Import necessary modules
 const Society = require("../Model/SocietyModel");
 const SocietyMember = require("../Model/SocietyMember");
-const FormResponses = require("../Model/FormResponses");
 const User = require("../Model/userModel")
 // CREATE a new Society
 exports.createSociety = async (req, res) => {
@@ -35,23 +34,31 @@ exports.createSociety = async (req, res) => {
 };
 
 // GET Society by ID (fetch society data)
+// GET Society by ID (fetch society data)
 exports.getSocietyById = async (req, res) => {
   try {
-    const societyId = req.params.id;
-    const society = await Society.findById(societyId)
-      .populate("PresidentName") 
-      .populate("socialLinks") 
-      .exec();
+    const { societyId } = req.params;
+
+    const society = await Society.findById(societyId).exec();
 
     if (!society) {
       return res.status(404).json({ message: "Society not found" });
     }
+    const societyWithSafeLinks = {
+      ...society.toObject(),
+      social_links: society.social_links || [],
+    };
 
-    res.status(200).json(society);
+    res.status(200).json(societyWithSafeLinks);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching society", error });
+    res.status(500).json({
+      message: "Error fetching society",
+      error: error.message,
+    });
   }
 };
+
+
 
 //get Society by form iD
 exports.getSocietyByformId = async (req, res) => {
@@ -188,7 +195,7 @@ exports.getAllSocietiesAdmin = async (req, res) => {
 exports.addMemberToSociety = async (req, res) => {
   try {
     const { societyId, userId,teamId} = req.params;
-    const { role } = req.body;
+    const { role,status} = req.body;
 
     const existingMember = await SocietyMember.findOne({
       societyId,
@@ -206,6 +213,7 @@ exports.addMemberToSociety = async (req, res) => {
       userId,
       teamId,
       role,
+      status,
       dateOfJoining: Date.now(),
     });
      const updatedUser = await User.findByIdAndUpdate(

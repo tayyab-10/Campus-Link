@@ -145,3 +145,27 @@ exports.deleteTeamMember = catchAsyncErrors(async (req, res, next) => {
     message: "Team Member deleted successfully",
   });
 });
+
+exports.getUserConnectedTeams = catchAsyncErrors(async (req, res, next) => {
+  const { userId } = req.params;
+
+  if (!userId) return next(new ErrorHandler("Please provide user ID", 400));
+
+  const teamMemberships = await TeamMember.find({ userId }).populate("teamId");
+
+  if (!teamMemberships || teamMemberships.length === 0) {
+    return res.status(200).json({
+      success: true,
+      data: [],
+      message: "No connected teams found for this user",
+    });
+  }
+
+  const connectedTeams = teamMemberships.map((membership) => membership.teamId);
+
+  res.status(200).json({
+    success: true,
+    data: connectedTeams,
+    message: "User connected teams fetched successfully",
+  });
+});

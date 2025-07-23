@@ -8,12 +8,12 @@ const Team = require("../Model/TeamModel")
 
 exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
         const { memberId } = req.params;
-        const { role } = req.body;
+        const { role,status } = req.body;
         
         // Update the member's role in the database
         const updatedMember = await Member.findByIdAndUpdate(
           memberId,
-          { role },
+          { role,status},
           { new: true }
         );
     
@@ -72,8 +72,7 @@ exports.inviteLead = async (req, res) => {
     const { societyId, userId } = req.params;
     const { teamId } = req.body;
     const presidentId = req.user._id;
-    
-    console.log("The team from the frontend is ", teamId)
+
     const user = await User.findById(userId);
     const society = await Society.findById(societyId);
     const president = await User.findById(presidentId);
@@ -161,42 +160,103 @@ exports.inviteLead = async (req, res) => {
 };
 
 exports.sendInterviewInvite = async (req, res) => {
-  const { societyId, userId } = req.params;
-  const leadId = req.user._id;
+  try {
+    const { societyId, userId } = req.params;
+    const leadId = req.user._id;
 
-  await sendEmail({
-  email: user.email,
-  subject: "CampusLink Interview Invitation",
-  html: `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6;">
-      <h2>You're Invited for an Interview 🎓</h2>
-      <p>Dear ${user.name},</p>
-      <p>We are pleased to inform you that you have been shortlisted by <strong>${leadName}</strong> for an interview to join <strong>${societyName}</strong> on CampusLink.</p>
-      <p>Please click the button below to accept your interview invitation:</p>
-      <a href="${acceptInterviewLink}" style="display: inline-block; padding: 10px 20px; background-color: #4caf50; color: white; text-decoration: none; border-radius: 4px;">Accept Interview</a>
-      <p>If the button doesn't work, you can also open the following link in your browser:</p>
-      <p><a href="${acceptInterviewLink}">${acceptInterviewLink}</a></p>
-      <hr/>
-      <p style="font-size: 0.9em; color: gray;">This invitation was sent via CampusLink.</p>
-    </div>
-  `
-});
+    const user = await User.findById(userId);
+    const lead = await User.findById(leadId);
+    const society = await Society.findById(societyId);
 
-
-  await SocietyMember.create({
-    societyId,
-    userId,
-    role: 'member',
-    status: 'interview',
-    interview: {
-      invitedBy: leadId,
-      emailSent: true,
-      scheduled: true,
+    if (!user || !lead || !society) {
+      return res.status(404).json({ success: false, message: "User, lead, or society not found." });
     }
-  });
 
-  res.status(200).json({ success: true, message: "Interview invite sent." });
+    const societyName = society.Societyname;
+    const leadName = lead.name;
+
+    const acceptInterviewLink = `${process.env.CLIENT_URL}/accept-interview/${societyId}/${userId}`;
+
+    await sendEmail({
+      email: user.email,
+      subject: `Interview Invitation for ${societyName} – CampusLink`,
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.7; color: #333;">
+          <h2 style="color: #4CAF50;">🎓 Interview Invitation for ${societyName}</h2>
+
+          <p>Dear <strong>${user.name}</strong>,</p>
+
+          <p>
+            We are delighted to inform you that you have been shortlisted for an interview to join 
+            <strong>${societyName}</strong> through <strong>CampusLink</strong>.
+          </p>
+
+          <p>
+            <strong>${leadName}</strong>, one of the team leads of the society, has personally reviewed your profile 
+            and believes you could be a valuable addition to the team.
+          </p>
+
+          <p>
+            <strong>What’s Next:</strong><br/>
+            • This is your opportunity to share your ideas and passion<br/>
+            • Showcase your potential to contribute to upcoming events and initiatives<br/>
+            • Ask questions and understand the goals of ${societyName}
+          </p>
+
+          <p style="margin: 20px 0;">
+            To confirm your interest and proceed with the interview process, please click the button below:
+          </p>
+
+          <a href="${acceptInterviewLink}" target="_blank"
+             style="display: inline-block; padding: 12px 24px; background-color: #4CAF50; color: white; 
+             text-decoration: none; border-radius: 5px; font-weight: bold;">
+             Accept Interview Invitation
+          </a>
+
+          <p style="margin-top: 16px;">
+            If the button doesn’t work, you can also copy and paste this link into your browser:<br/>
+            <a href="${acceptInterviewLink}" style="color: #4CAF50;">${acceptInterviewLink}</a>
+          </p>
+
+          <hr style="margin: 24px 0;" />
+
+          <p>
+            We look forward to meeting you and learning more about how you can contribute to our team!
+          </p>
+
+          <p>
+            Best regards,<br/>
+            <strong>${leadName}</strong><br/>
+            Team Lead, ${societyName}
+          </p>
+
+          <p style="font-size: 0.9em; color: gray; margin-top: 20px;">
+            This message was sent via CampusLink. For support, contact support@campuslink.com.
+          </p>
+        </div>
+      `
+    });
+
+    await Member.create({
+      societyId,
+      userId,
+      role: 'member',
+      status: 'interview',
+      interview: {
+        invitedBy: leadId,
+        emailSent: true,
+        scheduled: true,
+      },
+    });
+
+    return res.status(200).json({ success: true, message: "Interview invite sent successfully." });
+
+  } catch (err) {
+    console.error("Error sending interview invite:", err);
+    return res.status(500).json({ success: false, message: "Internal server error." });
+  }
 };
+
 
 
 
