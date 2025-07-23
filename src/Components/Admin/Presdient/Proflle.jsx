@@ -11,6 +11,7 @@ import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { getSocietyMembers } from "../../../Actions/societyactions";
 import Loader from "../../Loader/Loader";
+import { getSelectedSociety } from "../../../Utils/societyStorage";
 
 const AdminProfile = () => {
   const dispatch=useDispatch()
@@ -20,21 +21,19 @@ const AdminProfile = () => {
   const {filteredMembers: Leads } = useSelector(
     (state) => state.GetSocietyMembers
   );
+  const societyId=getSelectedSociety()
   
   useEffect(() => {
     if (error) {
       message["error"](error);
       dispatch(clearError());
     }
-    if (societies && societies.length > 0) {
-      const societyId = societies[0]?.societyId._id;
       if (societyId) {
         dispatch(getSocietyMembers(societyId, "lead"));
         dispatch(getAllSocietyEvents(societyId));
       } else {
         message.warning("Society ID is not available.");
       }
-    }
   }, [dispatch, societies]);
   
 

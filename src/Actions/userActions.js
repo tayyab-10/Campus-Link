@@ -29,6 +29,7 @@ import {
 } from "../Constants/UserConstants";
 import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
+import { clearSelectedSociety } from "../Utils/societyStorage";
 
 axios.defaults.withCredentials = true;
 
@@ -180,6 +181,9 @@ export const LogoutUser = () => async (dispatch) => {
     });
 
     dispatch({ type: LOGOUT_SUCCESS }); //becasue there is a token in the response
+      // Clear persisted state
+     window.localStorage.clear();
+     clearSelectedSociety()
   } catch (error) {
     dispatch({ type: LOGOUT_FAIL, payload: error.response.data.message });
   }

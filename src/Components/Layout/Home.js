@@ -7,6 +7,8 @@ import { UploadOutlined } from "@ant-design/icons";
 import SocietyCard from "../Societies/Societycard";
 import { RegisterSocietyRequest } from "../../Actions/RegisterSocietyAction";
 import { fetchFormBySocietyId } from "../../Actions/formActions";
+import { useLocale } from "antd/es/locale";
+import { useLocation } from "react-router-dom";
 
 const LandingPage = () => {
   const dispatch = useDispatch();
@@ -14,14 +16,32 @@ const LandingPage = () => {
   const [form] = Form.useForm();
   const [fileListBanner, setFileListBanner] = useState([]);
   const [fileListCard, setFileListCard] = useState([]);
+  const location = useLocation();
+
+  const [message, setMessage] = useState(location?.state?.message || null);
+  const [showMainContent, setShowMainContent] = useState(false);
 
   const { user } = useSelector((state) => state.User);
   const { loading, error, societies = [] } = useSelector((state) => state.GetSocieties);
   const { filteredMembers: allLeads } = useSelector((state) => state.GetSocietyMembers);
 
   useEffect(() => {
+  if (message) {
+    const timer = setTimeout(() => {
+      setMessage(null);
+      setShowMainContent(true);
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  } else {
+    setShowMainContent(true); // If no message, render immediately
+  }
+}, [message]);
+
+
+  useEffect(() => {
     if (error) {
-      message.error(error);
+      // message.error(error);
       dispatch(clearError());
     }
     dispatch(getSocieties(user?.university));
@@ -81,7 +101,33 @@ const LandingPage = () => {
 
   return (
     <>
-      {loading ? (
+  <>
+    {message && (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-4">
+    <div className="bg-white border border-blue-200 text-gray-800 px-8 py-6 rounded-xl shadow-lg max-w-xl text-center animate-fade-in-up">
+      <div className="flex flex-col items-center">
+        <svg
+          className="w-14 h-14 text-blue-500 mb-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9 12l2 2l4 -4m6 2a9 9 0 11-18 0a9 9 0 0118 0z"
+          />
+        </svg>
+        <h2 className="text-2xl font-bold mb-2">Welcome to CampusLink!</h2>
+        <p className="text-sm text-gray-600">{message}</p>
+      </div>
+    </div>
+  </div>
+    )}
+
+    {!message && showMainContent && (
+      loading ? (
         <Loader />
       ) : (
         <div className="min-h-screen bg-gray-50 p-6 md:p-12 lg:p-20">
@@ -109,7 +155,10 @@ const LandingPage = () => {
             )}
           </div>
         </div>
-      )}
+      )
+    )}
+  </>
+);
 
       <Modal
         title="Register a New Society"

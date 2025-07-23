@@ -8,10 +8,12 @@ import { useNavigate } from 'react-router-dom';
 import { Announcement, Create, CreateNewFolder, EventAvailable } from '@material-ui/icons';
 import { ProfileFilled, TeamOutlined } from '@ant-design/icons';
 import { useDispatch, useSelector } from 'react-redux';
-import { message } from 'antd';
-import { getSocieties, getSocietyMembers, getUserSocieties } from '../../../Actions/societyactions';
-import { clearError } from '../../../Actions/formActions';
+
+import {getSocietyMembers } from '../../../Actions/societyactions';
 import { getSelectedSociety } from '../../../Utils/societyStorage';
+import { GetAllSocietyTeams } from '../../../Actions/TeamActions';
+import { LogoutUser } from '../../../Actions/userActions';
+import { message } from 'antd';
 
 export default function UserOptions() {
   const dispatch=useDispatch();
@@ -20,14 +22,16 @@ export default function UserOptions() {
 
   const {user}=useSelector((state)=>state.User)
   const {members}=useSelector((state)=>state.GetSocietyMembers)
+  const {teams}=useSelector((state)=> state.CreateTeams)
 
-  const hasLead = members.some(member => member.role === 'lead');
+  const leads = members.filter(member => member.role === 'lead');
    const SocietyId = getSelectedSociety();
 
 React.useEffect(() => {
 
   if (SocietyId) {
     dispatch(getSocietyMembers(SocietyId));
+    dispatch(GetAllSocietyTeams(SocietyId))
   }
 }, [dispatch, SocietyId]);
 
@@ -36,7 +40,7 @@ React.useEffect(() => {
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},
     { icon: <TeamOutlined/>, name: 'Create Teams',func: CreateTeams},
-    ...(SocietyId && !hasLead
+    ...(SocietyId && leads.length <= teams.length
       ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
       : []
     ),
@@ -47,6 +51,9 @@ React.useEffect(() => {
   ];
   
   function logout(){
+    
+     dispatch(LogoutUser())
+     message.success("Logout Successfully")
      navigate("/")
   }
   function CreateLeads(){
@@ -56,7 +63,7 @@ React.useEffect(() => {
     navigate("InductionReponses")
   }
   function Profile(){
-    navigate(`/${user.name}/admin/AdminProfile`)
+  navigate(`/${user.name}/${user.role}/ProfileDetails`)
   }
   function CreateEvent(){
     navigate("createEvent")

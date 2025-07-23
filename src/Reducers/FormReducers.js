@@ -1,4 +1,5 @@
 import { CREATE_FORM_FAIL, CREATE_FORM_REQUEST, CREATE_FORM_SUCCESS,CLEAR_ERRORS, GET_FORM_REQUEST, GET_FORM_SUCCESS, GET_FORM_FAIL, UPDATE_FORM_REQUEST, UPDATE_FORM_SUCCESS, UPDATE_FORM_FAIL, DELETE_FORM_REQUEST, DELETE_FORM_SUCCESS, DELETE_FORM_FAIL} from "../Constants/Formconstants";
+import { GET_ALL_SOCIETY_RESPONSES_FAIL, GET_ALL_SOCIETY_RESPONSES_REQUEST, GET_ALL_SOCIETY_RESPONSES_SUCCESS } from "../Constants/ResponseConstants";
 
 const initialState = {
     error: null,
@@ -57,6 +58,31 @@ export const GetformReducer = (state = { form: null }, action) => {
         };
   
       case GET_FORM_FAIL:
+        return { 
+            loading: false, error: 
+            action.payload
+         };
+  
+      default:
+        return state;
+    }
+  };
+
+export const GetUserformResponsesbyFormID = (state = { forms: [] }, action) => {
+    switch (action.type) {
+      case GET_ALL_SOCIETY_RESPONSES_REQUEST:
+        return { 
+            loading: true,
+            forms: null
+         };
+  
+      case GET_ALL_SOCIETY_RESPONSES_SUCCESS:
+        return { 
+            loading: false,
+            forms: action.payload 
+        };
+  
+      case GET_ALL_SOCIETY_RESPONSES_FAIL:
         return { 
             loading: false, error: 
             action.payload

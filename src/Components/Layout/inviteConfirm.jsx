@@ -25,7 +25,7 @@ const InviteConfirm = () => {
         await dispatch(AddMemberTosociety(societyId, userId, teamId, "lead","approved"));
         await dispatch(AddMembertoTeam(teamId, userId, "lead"));
         await dispatch(fetchFormBySocietyId(societyId));
-        setStepDone(true); // Ready for next phase
+        setStepDone(true);
       } catch (error) {
         console.error("Step 1 failed:", error);
         setStatus("error");

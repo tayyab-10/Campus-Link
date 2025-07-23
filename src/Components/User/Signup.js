@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAlert } from "react-alert";
 import { GoogleOutlined, UserOutlined, MailOutlined, LockOutlined, BankOutlined } from "@ant-design/icons";
-import { Button } from "antd";
+import { Button, message } from "antd";
 import loginImage from "../../Assets/Images/login updated.png";
 import { clearError, googleSignIn, LoadUser, SignupUser } from "../../Actions/userActions";
 import Loader from "../Loader/Loader";
@@ -25,6 +25,8 @@ const Signup = () => {
   const [universityCardPreview, setUniversityCardPreview] = useState('');
   const [expandedImage, setExpandedImage] = useState(null);
   const [expandedImageType, setExpandedImageType] = useState(null); // 'avatar' or 'universityCard'
+  const [showWelcomeScreen, setShowWelcomeScreen] = useState(false);
+  const hasSignedUp = useRef(false);
 
   useEffect(() => {
     if (error) {
@@ -32,11 +34,17 @@ const Signup = () => {
       dispatch(clearError());
     }
 
-    if (isAuthenticated) {
-      dispatch(LoadUser());
-      alert.success("Signup Successful");
-      navigate(`/${user.name}/${user.role}/Profile`);
-    }
+ if (isAuthenticated && !hasSignedUp.current) {
+    hasSignedUp.current = true;
+
+    message.success("Signup Successful");
+    setShowWelcomeScreen(true);
+
+    setTimeout(() => {
+      navigate(`/${user.name}/${user.role}/Societies`);
+    }, 3000);
+  }
+
   }, [dispatch, error, alert, navigate, isAuthenticated, user]);
 
   const handleSignUp = (e) => {
@@ -107,6 +115,21 @@ const handleDeleteImage = (type) => {
     dispatch(googleSignIn(formData));
     setShowIdCardModal(false);
   };
+if (showWelcomeScreen) {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 text-center px-4">
+      <h1 className="text-4xl font-bold text-blue-700 mb-3 animate-fade-in">Welcome to Campus Link 🎉</h1>
+      <p className="text-gray-700 text-lg max-w-xl">
+        You’ve successfully signed up. Let’s get you started by joining your first society!
+      </p>
+      <div className="mt-6">
+        <span className="inline-block animate-pulse text-blue-600 font-medium">
+          Redirecting to Societies...
+        </span>
+      </div>
+    </div>
+  );
+}
 
   return (
     <>

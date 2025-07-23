@@ -1,66 +1,97 @@
 import { legacy_createStore as createStore, combineReducers, applyMiddleware, compose } from "redux";
-import {thunk} from "redux-thunk"; // Corrected import
-import { forgotPasswordReducer, UpdateProfileReducer, userReducer } from "../Reducers/userReducer";
-import { formreducer, GetformReducer } from "../Reducers/FormReducers";
-import { AddMemberToSociety, createSocietyReducer, singleSocietyReducer, societiesReducer, SocietyMembers, SocietyReducer, updateSocietyReducer } from "../Reducers/SocietyReducer";
-import { GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_user_response } from "../Reducers/ResponseReducer";
-import { EventReducer, GetUserEventReducer, GetUserRegisterEvents, UserEventFeedback } from "../Reducers/EventReducer";
+import { persistStore, persistReducer } from "redux-persist";
+import storage from "redux-persist/lib/storage";
+import { thunk } from "redux-thunk";
+import {
+  forgotPasswordReducer, UpdateProfileReducer, userReducer
+} from "../Reducers/userReducer";
+import {
+  formreducer, GetformReducer, GetUserformResponsesbyFormID
+} from "../Reducers/FormReducers";
+import {
+  AddMemberToSociety, createSocietyReducer, singleSocietyReducer,
+  societiesReducer, SocietyMembers, SocietyReducer, updateSocietyReducer
+} from "../Reducers/SocietyReducer";
+import {
+  GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_user_response
+} from "../Reducers/ResponseReducer";
+import {
+  EventReducer, GetUserEventReducer, GetUserRegisterEvents, UserEventFeedback
+} from "../Reducers/EventReducer";
 import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberReducer";
-import { AddMemberTeamReducer, GetmemberofteamReducer, teamReducer } from "../Reducers/TeamReducers";
-import { CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer, uploadTaskFileReducer } from "../Reducers/TaskReducer";
-import { ChannelReducer ,GetChannelReducer} from "../Reducers/ChannelReducers";
+import {
+  AddMemberTeamReducer, GetmemberofteamReducer, teamReducer
+} from "../Reducers/TeamReducers";
+import {
+  CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer, uploadTaskFileReducer
+} from "../Reducers/TaskReducer";
+import { ChannelReducer, GetChannelReducer } from "../Reducers/ChannelReducers";
 import { RegisterSocietyReducer, societyReducer } from "../Reducers/RegisterSocietReducer";
 
-// Combine all your reducers
-const reducer = combineReducers({
-    User: userReducer,
-    forgotpassword: forgotPasswordReducer,
-    Inductionform:formreducer,
-    GetForm:GetformReducer,
-    GetSocieties:societiesReducer,
-    UserResponse:ResponseReducer,
-    SingleSocietyReducer:singleSocietyReducer,
-    CreateSociety:createSocietyReducer,
-    SocietyEvents:EventReducer,
-    getuserEvents:GetUserEventReducer,
-    UpdateUserProfile:UpdateProfileReducer,
-    GetSocietyMembers:SocietyMembers,
-    GetSocietyLeads:GetSocietyleadsReducer,
-    GetUserReponses:GetResponseReducer,
-    GetSingleSocietyUserResponses:GetSingleSocietyResponses,
-    AddMembertoSociety:AddMemberToSociety,
-    UpdateUserResponseStatus:Update_user_response,
-    UpdateLeadReducer:updateLeadReducer,
-    CreateTeams:teamReducer,
-    TeamMember:AddMemberTeamReducer,
-    TaskReducer:CreateTaskReducer,
-    uploadTaskAttachement:uploadTaskFileReducer,
-    getTeamMembers:GetmemberofteamReducer,
-    GetUserTask:GetUserTaskReducer,
-    GetTeamTasks:GetTeamTaskReducer,
-    updateSocietyReducer:updateSocietyReducer,
-    getChannels:GetChannelReducer,
-    channel:ChannelReducer,
-    GetuserREgisterEvents:GetUserRegisterEvents,
-    userEventFeedback:UserEventFeedback,
-    RequestSocitey:societyReducer
-    
-
+// 1. Combine all reducers
+const rootReducer = combineReducers({
+  User: userReducer,
+  forgotpassword: forgotPasswordReducer,
+  Inductionform: formreducer,
+  GetForm: GetformReducer,
+  GetSocieties: societiesReducer,
+  UserResponse: ResponseReducer,
+  SingleSocietyReducer: singleSocietyReducer,
+  CreateSociety: createSocietyReducer,
+  SocietyEvents: EventReducer,
+  getuserEvents: GetUserEventReducer,
+  UpdateUserProfile: UpdateProfileReducer,
+  GetSocietyMembers: SocietyMembers,
+  GetSocietyLeads: GetSocietyleadsReducer,
+  GetUserReponses: GetResponseReducer,
+  GetSingleSocietyUserResponses: GetSingleSocietyResponses,
+  GetFormResponsesByFormId: GetUserformResponsesbyFormID,
+  AddMembertoSociety: AddMemberToSociety,
+  UpdateUserResponseStatus: Update_user_response,
+  UpdateLeadReducer: updateLeadReducer,
+  CreateTeams: teamReducer,
+  TeamMember: AddMemberTeamReducer,
+  TaskReducer: CreateTaskReducer,
+  uploadTaskAttachement: uploadTaskFileReducer,
+  getTeamMembers: GetmemberofteamReducer,
+  GetUserTask: GetUserTaskReducer,
+  GetTeamTasks: GetTeamTaskReducer,
+  updateSocietyReducer: updateSocietyReducer,
+  getChannels: GetChannelReducer,
+  channel: ChannelReducer,
+  GetuserREgisterEvents: GetUserRegisterEvents,
+  userEventFeedback: UserEventFeedback,
+  RequestSocitey: societyReducer
 });
 
-// Middleware array, with thunk middleware
+// 2. Persist Config
+const persistConfig = {
+  key: "root",
+  storage,
+  whitelist: ["User"],
+};
+
+// 3. Persisted reducer
+const persistedReducer = persistReducer(persistConfig, rootReducer);
+
+// 4. Middlewares
 const middleware = [thunk];
 
-// Define your initial state, if required
-let initialState = {};
-
-// Compose middleware with DevTools if available
+// 5. Compose enhancers
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
 
+// 6. Initial state
+const initialState = {};
+
+// 7. Create store
 const store = createStore(
-    reducer,
-    initialState,
-    composeEnhancers(applyMiddleware(...middleware))
+  persistedReducer,
+  initialState,
+  composeEnhancers(applyMiddleware(...middleware))
 );
 
-export default store;
+// 8. Create persistor
+const persistor = persistStore(store);
+
+// 9. Export both
+export { store, persistor };

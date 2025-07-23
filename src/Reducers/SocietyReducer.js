@@ -1,11 +1,12 @@
-import { ADD_SOCIETY_MEMBER_FAIL, ADD_SOCIETY_MEMBER_REQUEST, ADD_SOCIETY_MEMBER_SUCCESS, CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_FAIL_ADMIN, GET_SOCIETY_MEMBER_FAIL, GET_SOCIETY_MEMBER_REQUEST, GET_SOCIETY_MEMBER_SUCCESS, GET_SOCIETY_REQUEST, GET_SOCIETY_REQUEST_ADMIN, GET_SOCIETY_SUCCESS, GET_SOCIETY_SUCCESS_ADMIN, GET_USER_SOCIETY_FAIL, GET_USER_SOCIETY_REQUEST, GET_USER_SOCIETY_SUCCESS, UPDATE_SOCIETY_FAIL, UPDATE_SOCIETY_REQUEST, UPDATE_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
+import { ADD_SOCIETY_MEMBER_FAIL, ADD_SOCIETY_MEMBER_REQUEST, ADD_SOCIETY_MEMBER_SUCCESS, CLEAR_ERRORS, CREATE_SOCIETY_FAIL, CREATE_SOCIETY_REQUEST, CREATE_SOCIETY_SUCCESS, GET_SINGLE_SOCIETY_FAIL, GET_SINGLE_SOCIETY_REQUEST, GET_SINGLE_SOCIETY_SUCCESS, GET_SOCIETY_BY_ID_FAIL, GET_SOCIETY_BY_ID_REQUEST, GET_SOCIETY_BY_ID_SUCCESS, GET_SOCIETY_FAIL, GET_SOCIETY_FAIL_ADMIN, GET_SOCIETY_MEMBER_FAIL, GET_SOCIETY_MEMBER_REQUEST, GET_SOCIETY_MEMBER_SUCCESS, GET_SOCIETY_REQUEST, GET_SOCIETY_REQUEST_ADMIN, GET_SOCIETY_SUCCESS, GET_SOCIETY_SUCCESS_ADMIN, GET_USER_SOCIETY_FAIL, GET_USER_SOCIETY_REQUEST, GET_USER_SOCIETY_SUCCESS, UPDATE_SOCIETY_FAIL, UPDATE_SOCIETY_REQUEST, UPDATE_SOCIETY_SUCCESS } from "../Constants/SocietyConstants";
 
 // Initial states for each reducer
 const initialSocietyState = {
-    loading: false,
-    societies: [],
-    error: null,
-  };
+  societies: [],
+  loading: false,
+  error: null,
+};
+
   
   const initialSingleSocietyState = {
     loading: false,
@@ -48,6 +49,7 @@ const initialSocietyState = {
       case GET_SOCIETY_SUCCESS:
         case GET_USER_SOCIETY_SUCCESS:
           case GET_SOCIETY_SUCCESS_ADMIN:
+              console.log("Reducer: societies fetched", action.payload);
         return {
           ...state,
           loading: false,
@@ -75,17 +77,20 @@ const initialSocietyState = {
   export const singleSocietyReducer = (state = initialSingleSocietyState, action) => {
     switch (action.type) {
       case GET_SINGLE_SOCIETY_REQUEST:
+        case GET_SOCIETY_BY_ID_REQUEST:
         return {
           ...state,
           loading: true,
         };
       case GET_SINGLE_SOCIETY_SUCCESS:
+        case GET_SOCIETY_BY_ID_SUCCESS:
         return {
           ...state,
           loading: false,
           society: action.payload,
         };
       case GET_SINGLE_SOCIETY_FAIL:
+        case GET_SOCIETY_BY_ID_FAIL:
         return {
           ...state,
           loading: false,

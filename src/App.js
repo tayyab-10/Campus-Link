@@ -32,25 +32,19 @@ import { useDispatch, useSelector } from "react-redux";
 import { LoadUser } from "./Actions/userActions";
 import { useEffect } from "react";
 import ChatbotWidget from "./Components/Chatbot/chatbotWidget";
-import Profile from "./Components/Admin/Creator/Profile";
+// import Profile from "./Components/Admin/Creator/Profile";
 import CreatorProfile from "./Components/Admin/Creator/Profile";
 import SecurityLogs from "./Components/Admin/Creator/securityLogs";
 import SocietySelector from "./Components/Layout/SocietySelector";
 import InviteConfirm from "./Components/Layout/inviteConfirm";
 import InterviewCalendar from "./Components/Admin/Leads/interviewCalendar";
+import Profile from "./Components/Layout/Profile";
 function App() {
   const dispatch=useDispatch()
-  const { loading,user} = useSelector(
-    (state) => state.User
-  );
 
-  useEffect(() => {
-    if(loading){
-      <Loader/>
-    }
-    // if(user)
-    // dispatch(LoadUser())
-  }, [loading])
+//   useEffect(() => {
+//   dispatch(LoadUser());
+// }, [dispatch]);
   
   return (
 
@@ -114,6 +108,10 @@ function App() {
         <Route path='/:name/:role/AdminSettings' element={<AdminSettings/>}/>
         </Route>
 
+        {/* <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/Profile' element={<Profile/>}/>
+        </Route> */}
+
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile' element={<LeadProfile/>}/>
         </Route>
@@ -157,6 +155,11 @@ function App() {
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/MyProfile/assignTask/InductionReponses' element={<ApproveRequest/>}/>
         </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:name/:role/ProfileDetails' element={<Profile/>}/>
+        </Route>
+
       </Routes>
     </Router>
 

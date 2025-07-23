@@ -7,6 +7,9 @@ import {
   GET_CHANNEL_SUCCESS,
   GET_CHANNEL_FAIL,
   CLEAR_ERRORS,
+  GET_USER_CHANNELS_REQUEST,
+  GET_USER_CHANNELS_SUCCESS,
+  GET_USER_CHANNELS_FAIL,
 } from "../Constants/ChannelConstants";
 
 
@@ -77,6 +80,27 @@ export const getChannels = (societyId) => async (dispatch) => {
     });
   }
 };
+
+export const getUserChannels = (userId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_USER_CHANNELS_REQUEST });
+
+    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/channels/get-user-Channel/${userId}`, {
+      withCredentials: true,
+    });
+
+    dispatch({
+      type: GET_USER_CHANNELS_SUCCESS,
+      payload: data.data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_USER_CHANNELS_FAIL,
+      payload: error.response?.data?.message || error.message,
+    });
+  }
+};
+
 
 export const getuserRegisteredEvent = (userId) => async (dispatch) => {
   try {

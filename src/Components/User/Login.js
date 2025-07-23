@@ -11,6 +11,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { GoogleOutlined } from '@ant-design/icons';
 import loginImage from "../../Assets/Images/login updated.png";
 import { getUserSocieties } from '../../Actions/societyactions';
+import {store}  from '../../Store/store'; // adjust path as needed
+import { setSelectedSociety } from '../../Utils/societyStorage';
+
 
 const Login = () => {
   const navigate = useNavigate();
@@ -28,59 +31,31 @@ const Login = () => {
   // MFA state
   const [isOtpModalVisible, setIsOtpModalVisible] = useState(false);
   const [pendingUserId, setPendingUserId] = useState(null);
-
+  const [navigated, setNavigated] = useState(false);
 
   const { error,isAuthenticated, user } = useSelector(
     (state) => state.User
   );
-  const { societies } = useSelector((state) => state.GetSocieties);
+  const { societies,loading: societiesLoading} = useSelector((state) => state.GetSocieties);
 
-
-useEffect(() => {
-  if (isAuthenticated && user) {
+  
+ useEffect(() => {
+  if (isAuthenticated) {
     dispatch(LoadUser());
-    dispatch(getUserSocieties(user._id));
   }
-}, [isAuthenticated, user, dispatch]);
+}, [isAuthenticated, dispatch]);
 
 useEffect(() => {
-  if (!user || !isAuthenticated) return;
-
-  // Make sure societies are fetched
-  if (societies.length === 0) {
+   if (error) {
+        message.error("Some error has occurred");
+        dispatch(clearError());
+      }
+  if (user?._id) {
     dispatch(getUserSocieties(user._id));
-    return;
   }
+}, [user?._id, dispatch]);
 
-  const role = user.role;
-  const name = user.name;
-
-  if (societies.length === 0 && role === "user") {
-    navigate(`/${name}/${role}/Societies`, { replace: true });
-    return;
-  }
-
-  if (societies.length === 1) {
-    const societyId = societies[0].societyId?._id;
-
-    let path = "/";
-    if (role === "admin") path = `/${name}/admin/AdminProfile`;
-    else if (role === "lead") path = `/${name}/lead/MyProfile`;
-    else if (role === "creator") path = `/${name}/creator/CreatorProfile`;
-    else if (role === "user") path = `/${name}/user/Profile`;
-
-    navigate(path, { state: { societyId }, replace: true });
-  }
-
-  if (societies.length > 1) {
-    navigate(`/${name}/select-Society`, {
-      state: { user, societies },
-      replace: true,
-    });
-  }
-}, [user, isAuthenticated, societies, dispatch, navigate]);
-
-  // 1) Email/Password login
+// 1) Email/Password login
   const handleLogin = async e => {
     e.preventDefault();
     setLoading(true);
@@ -96,12 +71,13 @@ useEffect(() => {
         setIsOtpModalVisible(true);
         message.success(data.message || 'OTP sent to your email');
       } else {
-        dispatch(LoadUser());
-        // navigateToDashboard(data.user)
+       await dispatch(LoadUser());
+const updatedUser = store.getState().User.user;
+navigateUser(updatedUser);
       }
     } catch (err) {
       console.error('Login error:', err);
-      message.error(err.response?.data?.message || 'Login failed');
+      message.error(err.response?.data?.message || 'Login failed Try again with your valid credientials ');
     } finally {
       setLoading(false);
     }
@@ -118,8 +94,9 @@ useEffect(() => {
       );
       setIsOtpModalVisible(false);
       console.log("The role of the logged in user is: ",data.user.role)
-      dispatch(LoadUser());
-      // navigateToDashboard(data.user);
+     await dispatch(LoadUser());
+const updatedUser = store.getState().User.user;
+navigateUser(updatedUser);
       message.success('OTP verified, welcome!');
     } catch (err) {
       console.error('OTP verify error:', err);
@@ -129,17 +106,26 @@ useEffect(() => {
     }
   };
   
-  const handleGoogleSignIn = async () => {
-    try {
-      setGoogleLoading(true);
-      await dispatch(googleSignIn());
-      // Remove direct navigation from here
-    } catch (error) {
-      // Handle errors
-    } finally {
-      setGoogleLoading(false);
+ const handleGoogleSignIn = async () => {
+  try {
+    setGoogleLoading(true);
+    await dispatch(googleSignIn());
+
+    const updatedUser = store.getState().User.user;
+
+    if (updatedUser) {
+      navigateUser(updatedUser); 
+    } else {
+      message.error("User not loaded after Google sign-in");
     }
-  };
+  } catch (error) {
+    console.error("Google Sign-In error:", error);
+    message.error("Google Sign-In failed");
+  } finally {
+    setGoogleLoading(false);
+  }
+};
+
   // Cancel OTP
   const handleModalCancel = () => {
     setIsOtpModalVisible(false);
@@ -150,6 +136,49 @@ useEffect(() => {
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
+
+  const navigateUser = async (userData) => {
+  try {
+    // Ensure user is loaded
+    await dispatch(getUserSocieties(userData._id));
+
+    const { societies } = store.getState().GetSocieties;
+
+    if (!societies || societies.length === 0) {
+      if (userData.role === "user") {
+        navigate(`/${userData.name}/user/Societies`, {
+          state: {
+            message: "You are not part of any society yet. Join a society to get started.",
+          },
+          replace: true,
+        });
+      } else {
+        message.warning("No societies assigned to your account yet.");
+      }
+    } else if (societies.length === 1) {
+      const societyId = societies[0].societyId?._id;
+      setSelectedSociety(societyId)
+
+      let path = "/";
+      if (userData.role === "admin") path = `/${userData.name}/admin/AdminProfile`;
+      else if (userData.role === "lead") path = `/${userData.name}/lead/MyProfile`;
+      else if (userData.role === "creator") path = `/${userData.name}/creator/CreatorProfile`;
+      else if (userData.role === "user") path = `/${userData.name}/user/Profile`;
+
+      navigate(path, {
+        state: { societyId },
+        replace: true,
+      });
+    } else {
+      navigate(`/${userData.name}/select-Society`, {
+        state: { user: userData, societies },
+        replace: true,
+      });
+    }
+  } catch (err) {
+    console.error("Navigation error:", err);
+  }
+};
 
 
 

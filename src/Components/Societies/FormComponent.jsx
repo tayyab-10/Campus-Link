@@ -4,7 +4,7 @@ import { clearError, fetchFormById } from '../../Actions/formActions';
 import { useAlert } from 'react-alert';
 import Loader from '../Loader/Loader';
 import { useNavigate, useParams } from 'react-router-dom';
-import { saveFormResponse } from '../../Actions/FormResponse';
+import { GetSingleSocietyResponses, saveFormResponse } from '../../Actions/FormResponse';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import tempimg from '../../Assets/Images/download.png';
 import { message } from 'antd';
@@ -18,6 +18,8 @@ const FormComponent = () => {
 
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;
+  const {user}=useSelector((state)=>state.User)
+  const {forms}=useSelector((state)=>state.GetFormResponsesByFormId)
 
   useEffect(() => {
     if (error) {
@@ -26,8 +28,10 @@ const FormComponent = () => {
     }
     
     dispatch(fetchFormById(formId));
+    dispatch(GetSingleSocietyResponses(formId))
   }, [dispatch, formId, error, alert]);
 
+  console.log("The form responses are",forms)
   useEffect(() => {
     console.log("Form:", form); // Debug form structure
   }, [form]);
@@ -42,16 +46,30 @@ const FormComponent = () => {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await dispatch(saveFormResponse(formId, responses));
-      alert.success("Form submitted successfully");
-      navigate(`/forms/${formId}/success`);
-    } catch (error) {
-      alert.error("Failed to submit the form");
-    }
-  };
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  // ✅ Check if user has already submitted this form
+  const alreadySubmitted = forms?.some(
+    (response) =>
+      response.userId === user?._id && response.formId === formId
+  );
+  
+  if (alreadySubmitted) {
+    console.log("Matched successfully")
+    message.warning("You have already submitted this form.");
+    return;
+  }
+
+  try {
+    await dispatch(saveFormResponse(formId, responses));
+    alert.success("Form submitted successfully");
+    navigate(`/forms/${formId}/success`);
+  } catch (error) {
+    alert.error("Failed to submit the form");
+  }
+};
+
 
   if (loading) {
     return <Loader />;

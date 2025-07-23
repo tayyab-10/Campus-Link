@@ -1,5 +1,5 @@
 import { GET_ALL_FORM_FAIL, GET_ALL_FORM_REQUEST, GET_ALL_FORM_SUCCESS } from "../Constants/Formconstants";
-import { CLEAR_ERRORS, GET_ALL_SOCIETY_RESPONSES_FAIL, GET_ALL_SOCIETY_RESPONSES_REQUEST, GET_ALL_SOCIETY_RESPONSES_SUCCESS, SAVE_RESPONSE_FAIL, SAVE_RESPONSE_REQUEST, SAVE_RESPONSE_SUCCESS, UPDATE_USER_RESPONSE_STATUS_FAIL, UPDATE_USER_RESPONSE_STATUS_REQUEST, UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
+import { CLEAR_ERRORS, GET_ALL_SOCIETY_RESPONSES_FAIL, GET_ALL_SOCIETY_RESPONSES_REQUEST, GET_ALL_SOCIETY_RESPONSES_SUCCESS, GET_USER_FORM_RESPONSE_FAIL, GET_USER_FORM_RESPONSE_REQUEST, GET_USER_FORM_RESPONSE_SUCCESS, SAVE_RESPONSE_FAIL, SAVE_RESPONSE_REQUEST, SAVE_RESPONSE_SUCCESS, UPDATE_USER_RESPONSE_STATUS_FAIL, UPDATE_USER_RESPONSE_STATUS_REQUEST, UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
 const initialState = {
     error: null,
@@ -47,12 +47,14 @@ export const GetResponseReducer=(state=initialFormState,action)=>{
     switch (action.type) {
         case GET_ALL_FORM_REQUEST:
             case GET_ALL_SOCIETY_RESPONSES_REQUEST:
+                case GET_USER_FORM_RESPONSE_REQUEST:
             return {
                 ...state,
                 loading: true,
             };
         case GET_ALL_FORM_SUCCESS:
             case GET_ALL_SOCIETY_RESPONSES_SUCCESS:
+                case GET_USER_FORM_RESPONSE_SUCCESS:
             return{
                 ...state,
                 loading:false,
@@ -61,6 +63,7 @@ export const GetResponseReducer=(state=initialFormState,action)=>{
 
         case GET_ALL_FORM_FAIL:
             case GET_ALL_SOCIETY_RESPONSES_FAIL:
+                case GET_USER_FORM_RESPONSE_FAIL:
             return {
                 ...state,
                 loading: false,

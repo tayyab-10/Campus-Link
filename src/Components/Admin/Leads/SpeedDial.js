@@ -36,7 +36,7 @@ export default function UserOptions() {
     navigate("interviewCalender")
   }
   function Profile(){
-    navigate(`/${user.name}/lead/MyProfile`)
+    navigate(`/${user.name}/${user.role}/ProfileDetails`)
   }
   function AssinTasks(){
     navigate("assignTask")

@@ -1,4 +1,4 @@
-import { CLEAR_ERRORS, CREATE_CHANNEL_FAIL, CREATE_CHANNEL_REQUEST, CREATE_CHANNEL_SUCCESS, GET_CHANNEL_FAIL, GET_CHANNEL_REQUEST, GET_CHANNEL_SUCCESS } from "../Constants/ChannelConstants";
+import { CLEAR_ERRORS, CREATE_CHANNEL_FAIL, CREATE_CHANNEL_REQUEST, CREATE_CHANNEL_SUCCESS, GET_CHANNEL_FAIL, GET_CHANNEL_REQUEST, GET_CHANNEL_SUCCESS, GET_USER_CHANNELS_FAIL, GET_USER_CHANNELS_REQUEST, GET_USER_CHANNELS_SUCCESS } from "../Constants/ChannelConstants";
 
 const initialState = {
     error: null,
@@ -51,10 +51,12 @@ export const ChannelReducer=(state=initialState,action)=>{
     }
 }
 
+
 export const GetChannelReducer=(state=userinitialState,action)=>{
     switch (action.type) {
      
             case GET_CHANNEL_REQUEST:
+             case GET_USER_CHANNELS_REQUEST:
             return {
                 ...state,
                 loading: true,
@@ -62,6 +64,7 @@ export const GetChannelReducer=(state=userinitialState,action)=>{
    
         
         case GET_CHANNEL_SUCCESS:
+            case GET_USER_CHANNELS_SUCCESS:
             return{
               ...state,
               loading:false,
@@ -69,6 +72,7 @@ export const GetChannelReducer=(state=userinitialState,action)=>{
             }
 
             case GET_CHANNEL_FAIL:
+                case GET_USER_CHANNELS_FAIL:
             return {
                 ...state,
                 loading: false,

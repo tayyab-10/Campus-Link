@@ -1,5 +1,5 @@
 import axios from "axios";
-import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS } from "../Constants/TeamConstants";
+import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS, GET_USER_TEAMS_FAIL, GET_USER_TEAMS_REQUEST, GET_USER_TEAMS_SUCCESS } from "../Constants/TeamConstants";
 
 
 
@@ -130,5 +130,26 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
       });
     }
   };
+
+export const getUserConnectedTeams = (userId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_USER_TEAMS_REQUEST });
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/teams/get-User-Connected-teams/${userId}`,
+      { withCredentials: true }
+    );
+
+    dispatch({
+      type: GET_USER_TEAMS_SUCCESS,
+      payload: data.data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_USER_TEAMS_FAIL,
+      payload: error.response?.data?.message || error.message,
+    });
+  }
+};
   
   
