@@ -6,12 +6,13 @@ const {
   deleteTeam,
   getAllTeams,
   getTeamById,
-  getAllTeamMembers,
+  getMembersOfTeam,
   createTeamMember,
   deleteTeamMember,
   createTeam,
   updateTeam,
   getUserConnectedTeams,
+  getTotalTeamMembersForAllTeams,
 } = require("../Controllers/TeamController");
 
 router
@@ -39,8 +40,8 @@ router
   .route("/getTeamById/:teamId")
   .get(isAuthenticatedUser("admin"), getTeamById);
 router
-  .route("/getMembersOfTeam/:teamId")
-  .get(isAuthenticatedUser("admin"), getAllTeamMembers);
+  .route("/getMembersOfTeam")
+  .post(isAuthenticatedUser("admin"), getMembersOfTeam);
 router
   .route("/addMemberToTeam/:teamId/:userId")
   .post(isAuthenticatedUser("admin"), createTeamMember);
@@ -50,6 +51,10 @@ router
 router
   .route("/get-User-Connected-teams/:userId")
   .get(isAuthenticatedUser("user"), getUserConnectedTeams);
+
+router
+  .route("/get-team-members")
+  .get(isAuthenticatedUser("user"), getTotalTeamMembersForAllTeams);
 
 
 module.exports = router;

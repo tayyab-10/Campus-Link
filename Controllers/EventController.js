@@ -2,7 +2,7 @@ const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
 const Event = require("../Model/EventModel");
 const SocietyMember = require("../Model/SocietyMember"); // Import SocietyMember model to check user's memberships
 const ErrorHandler = require("../utiles/Errorhandler");
-
+const mongoose=require("mongoose")
 // CREATE a new event in a society
 exports.createEvent = async (req, res) => {
   try {
@@ -250,5 +250,58 @@ exports.getEventsOrganizedPerYear = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+exports.getEventsAttendedPerSociety = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const attendedEvents = await Event.aggregate([
+      {
+        $match: {
+          "attendees": {
+            $elemMatch: {
+              userId: new mongoose.Types.ObjectId(userId),
+              status: "attended"
+            }
+          }
+        }
+      },
+      {
+        $group: {
+          _id: "$societyId",
+          attendedCount: { $sum: 1 }
+        }
+      },
+      {
+        $lookup: {
+          from: "societies",
+          localField: "_id",
+          foreignField: "_id",
+          as: "society"
+        }
+      },
+      {
+        $unwind: "$society"
+      },
+      {
+        $project: {
+          societyId: "$_id",
+          societyName: "$society.name",
+          attendedCount: 1,
+          _id: 0
+        }
+      }
+    ]);
+
+    res.status(200).json({
+      success: true,
+      userId,
+      societies: attendedEvents
+    });
+  } catch (error) {
+    console.error("Error in getEventsAttendedPerSociety:", error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };

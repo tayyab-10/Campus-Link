@@ -7,7 +7,6 @@ exports.isAuthenticatedUser = (role) =>
   catchAsyncErrors(async (req, res, next) => {
     //it gets the id of the user
     const { token } = req.cookies; //we have dowloaded the cookie-parcer to get the token
-    console.log("The token from the cookie is",token)
 
     if (!token) {
       return next(

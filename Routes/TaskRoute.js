@@ -7,6 +7,10 @@ const {
   uploadUserTaskFile,
   getCompletedTasksByTeam,
   getCompletedTasksPerMonth,
+  getTasksCompletedPerMember,
+  getCompletedTasksPerMember,
+  getPendingTasksPerMember,
+  getUserTasksPerSociety,
 } = require("../Controllers/TaskController");
 const {
   updateTeamTask,
@@ -51,5 +55,11 @@ router
   router.get("/get-tasks/completed/:societyId", getCompletedTasksByTeam);
 
   router.get("/get-Month-tasks/completed/:societyId", getCompletedTasksPerMonth);
+
+  router.get("/get-tasks-per-Member/completed/:societyId", getCompletedTasksPerMember);
+
+  router.get("/get-tasks-per-Member/pending/:societyId", getPendingTasksPerMember);
+
+  router.get("/get-usertasks-per-Society",  isAuthenticatedUser("user"),getUserTasksPerSociety);
 
 module.exports = router;

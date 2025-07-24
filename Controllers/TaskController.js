@@ -2,6 +2,7 @@ const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
 const TeamTask = require("../Model/TeamTask");
 const ErrorHandler = require("../utiles/Errorhandler");
 const Team=require("../Model/TeamModel")
+const SocietyMember=require("../Model/SocietyMember")
 const mongoose=require("mongoose")
 
 // Create a task for a team
@@ -300,5 +301,165 @@ exports.getCompletedTasksPerMonth = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+// Get tasks completed per member in a society
+exports.getCompletedTasksPerMember = async (req, res) => {
+  try {
+    const { societyId } = req.params;
+    const objectIdSociety = new mongoose.Types.ObjectId(societyId);
+
+    const tasksCompletedPerMember = await TeamTask.aggregate([
+  {
+    $match: { status: "completed" },
+  },
+  {
+    $lookup: {
+      from: "teams",
+      localField: "teamId",
+      foreignField: "_id",
+      as: "team",    //The joined team object is stored as an array in the new team field.
+    },
+  },
+  { $unwind: "$team" },//Converts the team array (which contains only one item after join) into a plain object.
+  {
+    $match: {
+      "team.societyId": objectIdSociety,
+    },
+  },
+  { $unwind: "$assignedMembers" },
+  {
+    $group: {
+      _id: "$assignedMembers", // This is actually userId now
+      count: { $sum: 1 },
+    },
+  },
+  {
+    $lookup: {
+      from: "users", 
+      localField: "_id",
+      foreignField: "_id",
+      as: "user",
+    },
+  },
+  { $unwind: "$user" },
+  {
+    $project: {
+      _id: 0,
+      userId: "$user._id",
+      name: "$user.name",
+      count: 1,
+    },
+  },
+]);
+
+
+res.status(200).json({
+  success: true,
+  tasksCompletedPerMember,
+});
+
+  } catch (error) {
+    console.error("Error fetching tasks completed per member:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error"
+    });
+  }
+};
+
+exports.getPendingTasksPerMember = async (req, res) => {
+  try {
+    const result = await TeamTask.aggregate([
+      {
+        $match: {
+          status: "pending" // Only pending tasks
+        }
+      },
+      {
+        $unwind: "$assignedMembers"
+      },
+      {
+        $group: {
+          _id: "$assignedMembers",
+          pendingTasksCount: { $sum: 1 }
+        }
+      },
+      {
+        $lookup: {
+          from: "users", // MongoDB collection name (must be lowercase plural of model)
+          localField: "_id",
+          foreignField: "_id",
+          as: "user"
+        }
+      },
+      {
+        $unwind: "$user"
+      },
+      {
+        $project: {
+          _id: 0,
+          userId: "$user._id",
+          userName: "$user.name",
+          pendingTasksCount: 1
+        }
+      }
+    ]);
+
+    res.status(200).json({
+      success: true,
+      pendingTasksPerMember: result
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      success: false,
+      message: "Server Error"
+    });
+  }
+};
+
+exports.getUserTasksPerSociety = async (req, res, next) => {
+  try {
+    const userId = req.user._id; 
+
+    // Step 1: Get societies the user is a member of
+    const memberships = await SocietyMember.find({ userId }).populate("societyId");
+
+    // Step 2: For each society, count user's completed tasks
+    const results = [];
+
+    for (const membership of memberships) {
+      const society = membership.societyId;
+
+      // Step 2a: Find all teams in this society
+      const teamsInSociety = await Team.find({ societyId: society._id });
+
+      const teamIds = teamsInSociety.map(team => team._id);
+
+      // Step 2b: Count tasks assigned to the user that are completed and belong to teams in this society
+      const completedTasksCount = await TeamTask.countDocuments({
+        teamId: { $in: teamIds },
+        assignedMembers: userId,
+        status: "completed",
+      });
+
+      results.push({
+        societyId: society._id,
+        societyName: society.Societyname,
+        completedTasks: completedTasksCount,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      userId,
+      societies: results,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Server Error", error: error.message });
   }
 };
