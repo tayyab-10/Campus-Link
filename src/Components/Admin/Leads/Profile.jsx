@@ -9,31 +9,39 @@ import { getAllSocietyEvents, getuserRegisteredEvent, RegisterEvent } from "../.
 import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
+import { getUserSocieties } from "../../../Actions/societyactions";
+import { getSelectedSociety } from "../../../Utils/societyStorage";
 
 const AdminProfile = () => {
   const dispatch = useDispatch();
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
   const { events } = useSelector((state) => state.getuserEvents);
-  const { team } = useSelector((state) => state.getTeamMembers);
+  const { members } = useSelector((state) => state.getTeamMembers);
   const { events: UserRegisteredEvents } = useSelector(
     (state) => state.GetuserREgisterEvents
   );
 
+  const SocietyId=getSelectedSociety()
+
   useEffect(() => {
-    if (error) {
-      message["error"](error);
-      dispatch(clearError());
-    }
-    
-    if (societies && societies.length > 0) {
-      const teamId = societies[0]?.teamId?._id;
-      const societyId = societies[0]?.societyId?._id;
-      dispatch(GetMembersOfTeam(teamId));
-      dispatch(getuserRegisteredEvent(user._id));
-      dispatch(getAllSocietyEvents(societyId));
-    }
-  }, [dispatch, user, error]);
+  dispatch(getUserSocieties(user?._id)); 
+}, [dispatch]);
+
+
+  useEffect(() => {
+  if (error) {
+    message["error"](error);
+    dispatch(clearError());
+  }
+
+  if (user?._id) {
+    dispatch(GetMembersOfTeam(SocietyId));
+    dispatch(getuserRegisteredEvent(user._id));
+    dispatch(getAllSocietyEvents(SocietyId));
+  }
+}, [dispatch,user, error]);
+
 
   const handleRegisterEvent = async (event) => {
     try {
@@ -51,9 +59,9 @@ const AdminProfile = () => {
 
   const TopBar = () => (
     <ProfileHeader
-      name={user.name}
+      name={user?.name}
       department="Department of Computer Science"
-      imageSrc={user.avatar.url}
+      imageSrc={user?.avatar.url}
     />
   );
 
@@ -63,12 +71,12 @@ const AdminProfile = () => {
       <div className="w-full lg:ml-0 lg:w-full sm:w-3/4 md:w-2/3 mx-auto bg-gray-100 rounded-lg p-4 mb-6">
         <h2 className="text-lg font-medium mb-4 text-gray-400">Top Members</h2>
         <ul className="space-y-3 list-none">
-          {team && team.map((member, index) => (
+          {members && members.map((member, index) => (
             <li
               key={index}
               className="border bg-white rounded-lg pl-4 py-2 hover:translate-x-1 transition-transform duration-200 hover:bg-gray-300 hover:shadow-lg"
             >
-              {member.userId.name} - {member.role}
+              {member.user.name} - {member.role}
             </li>
           ))}
         </ul>

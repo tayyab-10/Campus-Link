@@ -34,7 +34,7 @@ const AdminProfile = () => {
       } else {
         message.warning("Society ID is not available.");
       }
-  }, [dispatch, societies]);
+  }, [dispatch]);
   
 
   const TopBar = () => (

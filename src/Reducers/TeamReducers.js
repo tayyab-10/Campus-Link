@@ -76,7 +76,7 @@ export const GetmemberofteamReducer=(state=initialmemberState,action)=>{
             return{
                 ...state,
                 loading:false,
-                team: action.payload
+                members: action.payload
             }
 
             case GET_SINGLE_TEAMS_FAIL:

@@ -4,11 +4,11 @@ import ChartComponent from "../ChartComponent/ChartComponent";
 import DashboardWrapper from "../ReusableDashboard/ReusableDashboard";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
-import { clearError, getSocieties } from "../../Actions/societyactions";
-import { getuserRegisteredEvent } from "../../Actions/EventAction";
+import { clearError, getSocieties, getUserSocieties } from "../../Actions/societyactions";
+import { getEventsAttendedPerSociety, getuserRegisteredEvent } from "../../Actions/EventAction";
 import Loader from "../Loader/Loader";
 import { message } from "antd";
-import { GetUserTasks } from "../../Actions/TaskActions";
+import { GetUserTasks, getUserTasksPerSociety } from "../../Actions/TaskActions";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
@@ -21,25 +21,31 @@ const Dashboard = () => {
 
   const { user } = useSelector((state) => state.User);
   const { userTasks } = useSelector((state) => state.GetUserTask);
-
+  const { tasks } = useSelector((state) => state.TasksCompletedPerMember);
+  const { societies:eventsperSociety } = useSelector((state) => state.GetuserREgisterEvents);
   // State variables for tracking tasks
   const [tasksCompleted, setTasksCompleted] = useState(0);
   const [pendingTasks, setPendingTasks] = useState(0);
 
   useEffect(() => {
-    if (error) {
-      message.error(error);
-      dispatch(clearError());
-    }
-    dispatch(getSocieties());
-  }, [error, dispatch]);
+  if (error) {
+    const errorMessage = typeof error === 'string' ? error : error.message || 'Something went wrong';
+    message.error(errorMessage);
+    dispatch(clearError());
+  }
+  dispatch(getUserSocieties(user?._id));
+}, [error, dispatch]);
+
 
   useEffect(() => {
     if (user) {
       dispatch(getuserRegisteredEvent(user._id));
       dispatch(GetUserTasks(user._id));
+      dispatch(getUserTasksPerSociety())
+      dispatch(getEventsAttendedPerSociety())
     }
   }, [dispatch, user]);
+  console.log("The user tasks per society are ",tasks)
   
 
   // Update task counts whenever `userTasks` changes
@@ -53,8 +59,6 @@ const Dashboard = () => {
       setTasksCompleted(completed);
       setPendingTasks(pending);
     } else {
-      // Handle the case where userTasks is not an array
-      console.log("Note etenede")
       setTasksCompleted(0);
       setPendingTasks(0);
     }
@@ -79,24 +83,7 @@ const Dashboard = () => {
     name: month,
     count: tasksByMonth[index],
   }));
-  
-  const tasksPerSociety = societies.map((society) => {
-    // Filter tasks related to this society
-    const societyTasks = userTasks.filter(
-      (task) => task?.teamId === society?.teamId?._id && task.status === "completed"
-    );
-    return {
-      name: society.societyId?.name, // Society name
-      count: societyTasks.length, // Count of completed tasks
-    };
-  });
-  
-
-  const eventsBySociety = [
-    { name: "MLSA", count: 4 },
-    { name: "ACM", count: 3 },
-    { name: "GDSC", count: 5 },
-  ];
+ 
 
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -127,19 +114,20 @@ const Dashboard = () => {
 
   const BottomComponent = () => (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-white rounded-lg shadow-md p-6 h-96">
-        <h2 className="text-lg font-semibold mb-4">
-          Tasks Completed per Society
-        </h2>
-        <ChartComponent
-  id="barChart"
-  type="bar"
-  labels={tasksPerSociety.map((society) => society.name)}
-  data={tasksPerSociety.map((society) => society.count)}
-  label="Tasks Completed"
-  backgroundColors="#60a5fa"
-/>
-      </div>
+     <div className="bg-white rounded-lg shadow-md p-6 h-96">
+  <h2 className="text-lg font-semibold mb-4">
+    Tasks Completed per Society
+  </h2>
+  <ChartComponent
+    id="barChart"
+    type="bar"
+    labels={tasks?.map((society) => society.societyName)}
+    data={tasks?.map((society) => society.completedTasks)}
+    label="Tasks Completed"
+    backgroundColors="#60a5fa"
+  />
+</div>
+
 
       <div className="bg-white rounded-lg shadow-md p-6 h-96">
         <h2 className="text-lg font-semibold mb-4">
@@ -148,8 +136,8 @@ const Dashboard = () => {
         <ChartComponent
           id="donutChart"
           type="doughnut"
-          labels={eventsBySociety.map((society) => society.name)}
-          data={eventsBySociety.map((society) => society.count)}
+          labels={eventsperSociety?.map((society) => society.name)}
+          data={eventsperSociety?.map((society) => society.count)}
           label="Events Attended"
           backgroundColors={["#3b82f6", "#34d399", "#fbbf24"]}
         />

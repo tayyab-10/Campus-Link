@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, EVENTS_PER_YEAR_FAIL, EVENTS_PER_YEAR_REQUEST, EVENTS_PER_YEAR_SUCCESS, FEEDBACK_EVENT_REQUEST, FEEDBACK_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
+import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, EVENTS_ATTENDED_FAIL, EVENTS_ATTENDED_REQUEST, EVENTS_ATTENDED_SUCCESS, EVENTS_PER_YEAR_FAIL, EVENTS_PER_YEAR_REQUEST, EVENTS_PER_YEAR_SUCCESS, FEEDBACK_EVENT_REQUEST, FEEDBACK_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 
 
@@ -208,6 +208,29 @@ export const getEventsPerYear = (societyId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: EVENTS_PER_YEAR_FAIL,
+      payload:
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message,
+    });
+  }
+};
+
+export const getEventsAttendedPerSociety = () => async (dispatch) => {
+  try {
+    dispatch({ type: EVENTS_ATTENDED_REQUEST });
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/eventsAttended-per-year`
+    );
+
+    dispatch({
+      type: EVENTS_ATTENDED_SUCCESS,
+      payload: data.societies,
+    });
+  } catch (error) {
+    dispatch({
+      type: EVENTS_ATTENDED_FAIL,
       payload:
         error.response && error.response.data.message
           ? error.response.data.message

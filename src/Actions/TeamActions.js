@@ -101,36 +101,38 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
     }
   };
 
-  export const GetMembersOfTeam = (teamId) => async (dispatch) => {
-    try {
-      dispatch({ type: GET_SINGLE_TEAMS_REQUEST });
-  
-      const config = {
-        headers: { "Content-Type": "application/json" },
-        withCredentials: true,
-        credentials: "include",
-      };
-  
-      const { data } = await axios.get(
-        `${process.env.REACT_APP_BACKEND_URL}/api/teams/getMembersOfTeam/${teamId}`,
-        config
-      );
-  
-      dispatch({
-        type: GET_SINGLE_TEAMS_SUCCESS,
-        payload: data.team,
-      });
-    } catch (error) {
-      dispatch({
-        type: GET_SINGLE_TEAMS_FAIL,
-        payload: 
-          error.response && error.response.data 
-            ? error.response.data.error // Handle specific error messages from backend
-            : error.message, // Fallback to a generic error message
-      });
-    }
-  };
+  export const GetMembersOfTeam = (societyId, role = null) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_SINGLE_TEAMS_REQUEST });
 
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const requestBody = role ? { societyId, role } : { societyId };
+
+    const { data } = await axios.post(
+      `${process.env.REACT_APP_BACKEND_URL}/api/teams/getMembersOfTeam`,
+      requestBody,
+      config
+    );
+
+    dispatch({
+      type: GET_SINGLE_TEAMS_SUCCESS,
+      payload: data.members,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_SINGLE_TEAMS_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.message || error.response.data.error
+          : error.message,
+    });
+  }
+};
 export const getUserConnectedTeams = (userId) => async (dispatch) => {
   try {
     dispatch({ type: GET_USER_TEAMS_REQUEST });

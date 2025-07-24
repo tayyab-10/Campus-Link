@@ -25,7 +25,7 @@ const AssignTasks = () => {
   });
 
   const dispatch = useDispatch();
-  const { team, loading, error } = useSelector((state) => state.getTeamMembers);
+  const { members, loading, error } = useSelector((state) => state.getTeamMembers);
   const { societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
   const { teamTasks } = useSelector((state) => state.GetTeamTasks);
@@ -166,25 +166,24 @@ const AssignTasks = () => {
         <>
           {/* Team Members Section */}
           <div className="bg-white rounded-lg shadow-md mb-8">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-    <div className="flex items-center space-x-3">
-   <svg
-  className="w-6 h-6 text-purple-600"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="2"
-  viewBox="0 0 24 24"
->
-  <path
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    d="M4 6h16M4 12h16M4 18h7"
-  />
-</svg>
-
-      <h2 className="text-xl font-bold text-gray-800">Team Members</h2>
-    </div>
-  </div>
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <div className="flex items-center space-x-3">
+                <svg
+                  className="w-6 h-6 text-purple-600"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 6h16M4 12h16M4 18h7"
+                  />
+                </svg>
+                <h2 className="text-xl font-bold text-gray-800">Team Members</h2>
+              </div>
+            </div>
             {/* Desktop Table View */}
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-sm">
@@ -200,8 +199,8 @@ const AssignTasks = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {team?.map((memberObj, index) => {
-                    const member = memberObj.userId;
+                  {members?.map((memberObj, index) => {
+                    const member = memberObj.user; // Updated to match backend response structure
                     return (
                       <tr
                         key={member._id}
@@ -209,12 +208,12 @@ const AssignTasks = () => {
                       >
                         <td className="px-4 py-3">
                           <img
-                            src={member.avatar?.url || "https://via.placeholder.com/150"}
-                            alt={member.name}
+                            src={member?.avatar?.url || "https://via.placeholder.com/150"}
+                            alt={member?.name}
                             className="w-10 h-10 rounded-full object-cover"
                           />
                         </td>
-                        <td className="px-4 py-3 text-gray-800">{member.name}</td>
+                        <td className="px-4 py-3 text-gray-800">{member?.name}</td>
                         <td className="px-4 py-3 text-gray-600">{memberObj.role || "Member"}</td>
                         <td className="px-4 py-3 text-center">
                           <ClockCircleOutlined className="text-yellow-500 mr-1" />
@@ -245,8 +244,8 @@ const AssignTasks = () => {
 
             {/* Mobile Card View */}
             <div className="sm:hidden space-y-4 p-4">
-              {team?.map((memberObj, index) => {
-                const member = memberObj.userId;
+              {members?.map((memberObj, index) => {
+                const member = memberObj.user; // Updated to match backend response structure
                 return (
                   <div
                     key={member._id}
@@ -254,8 +253,8 @@ const AssignTasks = () => {
                   >
                     <div className="flex items-center gap-3">
                       <img
-                        src={member.avatar?.url || "https://via.placeholder.com/150"}
-                        alt={member.name}
+                        src={member?.avatar?.url || "https://via.placeholder.com/150"}
+                        alt={member?.name}
                         className="w-12 h-12 rounded-full object-cover"
                       />
                       <div>
@@ -299,111 +298,110 @@ const AssignTasks = () => {
           </div>
 
           {/* Tasks Section */}
-         <div className="bg-white rounded-lg shadow-md">
-  {/* Header Section */}
-  <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-    <div className="flex items-center space-x-3">
-     <svg
-  className="w-6 h-6 text-blue-600"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="2"
-  viewBox="0 0 24 24"
->
-  <path
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    d="M9 2.25h6a.75.75 0 01.75.75v.75h1.5A1.5 1.5 0 0119.5 5.25v14.25a1.5 1.5 0 01-1.5 1.5H6a1.5 1.5 0 01-1.5-1.5V5.25A1.5 1.5 0 016 3.75h1.5V3a.75.75 0 01.75-.75zM9 3v.75h6V3H9z"
-/>
-</svg>
-      <h2 className="text-xl font-bold text-gray-800">Team Tasks</h2>
-    </div>
-  </div>
+          <div className="bg-white rounded-lg shadow-md">
+            {/* Header Section */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <div className="flex items-center space-x-3">
+                <svg
+                  className="w-6 h-6 text-blue-600"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 2.25h6a.75.75 0 01.75.75v.75h1.5A1.5 1.5 0 0119.5 5.25v14.25a1.5 1.5 0 01-1.5 1.5H6a1.5 1.5 0 01-1.5-1.5V5.25A1.5 1.5 0 016 3.75h1.5V3a.75.75 0 01.75-.75zM9 3v.75h6V3H9z"
+                  />
+                </svg>
+                <h2 className="text-xl font-bold text-gray-800">Team Tasks</h2>
+              </div>
+            </div>
 
-  {/* Desktop Table View for Tasks */}
-  <div className="hidden sm:block overflow-x-auto">
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="bg-gray-100 text-gray-700 uppercase text-xs">
-          <th className="px-4 py-3 text-left">Title</th>
-          <th className="px-4 py-3 text-left">Assigned To</th>
-          <th className="px-4 py-3 text-left">Status</th>
-          <th className="px-4 py-3 text-left">Priority</th>
-          <th className="px-4 py-3 text-left">Deadline</th>
-          <th className="px-4 py-3 text-center">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {teamTasks?.map((task, index) => (
-          <tr
-            key={task._id}
-            className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t cursor-pointer hover:bg-gray-100`}
-            onClick={() => handleOpenDetailsModal(task)}
-          >
-            <td className="px-4 py-3 text-gray-800">{task.title}</td>
-            <td className="px-4 py-3 text-gray-600">
-              {task.assignedMembers.map((m) => m.name).join(", ")}
-            </td>
-            <td className="px-4 py-3 text-gray-600">{task.status}</td>
-            <td className="px-4 py-3 text-gray-600">{task.priority}</td>
-            <td className="px-4 py-3 text-gray-600">
-              {task.deadline ? moment(task.deadline).format("DD-MM-YYYY") : "N/A"}
-            </td>
-            <td className="px-4 py-3 text-center">
-              <button
-                className="bg-blue-500 text-white text-sm px-3 py-1 rounded-md hover:bg-blue-600 transition"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenDetailsModal(task);
-                }}
-              >
-                View Details
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+            {/* Desktop Table View for Tasks */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-gray-100 text-gray-700 uppercase text-xs">
+                    <th className="px-4 py-3 text-left">Title</th>
+                    <th className="px-4 py-3 text-left">Assigned To</th>
+                    <th className="px-4 py-3 text-left">Status</th>
+                    <th className="px-4 py-3 text-left">Priority</th>
+                    <th className="px-4 py-3 text-left">Deadline</th>
+                    <th className="px-4 py-3 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {teamTasks?.map((task, index) => (
+                    <tr
+                      key={task._id}
+                      className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t cursor-pointer hover:bg-gray-100`}
+                      onClick={() => handleOpenDetailsModal(task)}
+                    >
+                      <td className="px-4 py-3 text-gray-800">{task.title}</td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {task.assignedMembers.map((m) => m.name).join(", ")}
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">{task.status}</td>
+                      <td className="px-4 py-3 text-gray-600">{task.priority}</td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {task.deadline ? moment(task.deadline).format("DD-MM-YYYY") : "N/A"}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <button
+                          className="bg-blue-500 text-white text-sm px-3 py-1 rounded-md hover:bg-blue-600 transition"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenDetailsModal(task);
+                          }}
+                        >
+                          View Details
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-  {/* Mobile Card View for Tasks */}
-  <div className="sm:hidden space-y-4 p-4">
-    {teamTasks?.map((task) => (
-      <div
-        key={task._id}
-        className="bg-white border rounded-lg p-4 shadow-sm cursor-pointer"
-        onClick={() => handleOpenDetailsModal(task)}
-      >
-        <h3 className="text-lg font-semibold text-gray-800">{task.title}</h3>
-        <p className="text-gray-600 text-sm">
-          <strong>Assigned To:</strong> {task.assignedMembers.map((m) => m.name).join(", ")}
-        </p>
-        <p className="text-gray-600 text-sm">
-          <strong>Status:</strong> {task.status}
-        </p>
-        <p className="text-gray-600 text-sm">
-          <strong>Priority:</strong> {task.priority}
-        </p>
-        <p className="text-gray-600 text-sm">
-          <strong>Deadline:</strong>{" "}
-          {task.deadline ? moment(task.deadline).format("DD-MM-YYYY") : "N/A"}
-        </p>
-        <button
-          className="mt-4 w-32 mx-auto bg-blue-500 text-white text-sm py-2 rounded-md hover:bg-blue-600 transition block"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleOpenDetailsModal(task);
-          }}
-        >
-          View Details
-        </button>
-      </div>
-    ))}
-  </div>
-</div>
-</>
+            {/* Mobile Card View for Tasks */}
+            <div className="sm:hidden space-y-4 p-4">
+              {teamTasks?.map((task) => (
+                <div
+                  key={task._id}
+                  className="bg-white border rounded-lg p-4 shadow-sm cursor-pointer"
+                  onClick={() => handleOpenDetailsModal(task)}
+                >
+                  <h3 className="text-lg font-semibold text-gray-800">{task.title}</h3>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Assigned To:</strong> {task.assignedMembers.map((m) => m.name).join(", ")}
+                  </p>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Status:</strong> {task.status}
+                  </p>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Priority:</strong> {task.priority}
+                  </p>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Deadline:</strong>{" "}
+                    {task.deadline ? moment(task.deadline).format("DD-MM-YYYY") : "N/A"}
+                  </p>
+                  <button
+                    className="mt-4 w-32 mx-auto bg-blue-500 text-white text-sm py-2 rounded-md hover:bg-blue-600 transition block"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenDetailsModal(task);
+                    }}
+                  >
+                    View Details
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
       )}
-
 
       {/* Assign Task Modal */}
       <Modal
@@ -460,108 +458,107 @@ const AssignTasks = () => {
       </Modal>
 
       {/* Task Details Modal */}
-<Modal
-  title="Task Details"
-  open={isDetailsModalOpen}
-  onCancel={handleCloseDetailsModal}
-  footer={null}
-  centered
-  width="100%"
-  className="sm:max-w-lg"
->
-  {selectedTask && (
-    <div className="flex flex-col gap-4 p-2">
-      <div>
-        <Text strong>Title:</Text>
-        <p>{selectedTask.title}</p>
-      </div>
-      <div>
-        <Text strong>Description:</Text>
-        <p>{selectedTask.description}</p>
-      </div>
-      <div>
-        <Text strong>Assigned To:</Text>
-        <p>{selectedTask.assignedMembers.map((m) => m.name).join(", ")}</p>
-      </div>
-      <div>
-        <Text strong>Status:</Text>
-        <p>{selectedTask.status}</p>
-      </div>
-      <div>
-        <Text strong>Priority:</Text>
-        <p>{selectedTask.priority}</p>
-      </div>
-      <div>
-        <Text strong>Deadline:</Text>
-        <p>
-          {selectedTask.deadline
-            ? moment(selectedTask.deadline).format("DD-MM-YYYY")
-            : "N/A"}
-        </p>
-      </div>
+      <Modal
+        title="Task Details"
+        open={isDetailsModalOpen}
+        onCancel={handleCloseDetailsModal}
+        footer={null}
+        centered
+        width="100%"
+        className="sm:max-w-lg"
+      >
+        {selectedTask && (
+          <div className="flex flex-col gap-4 p-2">
+            <div>
+              <Text strong>Title:</Text>
+              <p>{selectedTask.title}</p>
+            </div>
+            <div>
+              <Text strong>Description:</Text>
+              <p>{selectedTask.description}</p>
+            </div>
+            <div>
+              <Text strong>Assigned To:</Text>
+              <p>{selectedTask.assignedMembers.map((m) => m.name).join(", ")}</p>
+            </div>
+            <div>
+              <Text strong>Status:</Text>
+              <p>{selectedTask.status}</p>
+            </div>
+            <div>
+              <Text strong>Priority:</Text>
+              <p>{selectedTask.priority}</p>
+            </div>
+            <div>
+              <Text strong>Deadline:</Text>
+              <p>
+                {selectedTask.deadline
+                  ? moment(selectedTask.deadline).format("DD-MM-YYYY")
+                  : "N/A"}
+              </p>
+            </div>
 
-      {/* Updated Attachments Display */}
-      <div>
-        <Text strong>Attachments:</Text>
-        {selectedTask.attachments?.length > 0 ? (
-          <List
-            dataSource={selectedTask.attachments}
-            renderItem={(attachment) => {
-              const filename = attachment.url.split("/").pop();
-              const isImage = /\.(jpg|jpeg|png|gif)$/i.test(attachment.url);
-              const isPDF = /\.pdf$/i.test(attachment.url);
-              const uploader = selectedTask.assignedMembers.find(
-                (member) => member._id === attachment.uploadedBy
-              );
+            {/* Updated Attachments Display */}
+            <div>
+              <Text strong>Attachments:</Text>
+              {selectedTask.attachments?.length > 0 ? (
+                <List
+                  dataSource={selectedTask.attachments}
+                  renderItem={(attachment) => {
+                    const filename = attachment.url.split("/").pop();
+                    const isImage = /\.(jpg|jpeg|png|gif)$/i.test(attachment.url);
+                    const isPDF = /\.pdf$/i.test(attachment.url);
+                    const uploader = selectedTask.assignedMembers.find(
+                      (member) => member._id === attachment.uploadedBy
+                    );
 
-              return (
-                <List.Item className="flex flex-col space-y-2">
-                  <div className="flex items-center gap-2">
-                    <FileOutlined />
-                    <a
-                      href={attachment.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline truncate"
-                    >
-                      {filename}
-                    </a>
-                    <span className="text-sm text-gray-500 ml-auto">
-                      {uploader?.name ? `by ${uploader.name}` : "Uploader unknown"} •{" "}
-                      {moment(attachment.uploadedAt).format("DD-MM-YYYY HH:mm")}
-                    </span>
-                  </div>
+                    return (
+                      <List.Item className="flex flex-col space-y-2">
+                        <div className="flex items-center gap-2">
+                          <FileOutlined />
+                          <a
+                            href={attachment.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 hover:underline truncate"
+                          >
+                            {filename}
+                          </a>
+                          <span className="text-sm text-gray-500 ml-auto">
+                            {uploader?.name ? `by ${uploader.name}` : "Uploader unknown"} •{" "}
+                            {moment(attachment.uploadedAt).format("DD-MM-YYYY HH:mm")}
+                          </span>
+                        </div>
 
-                  {/* File preview */}
-                  {isImage ? (
-                    <img
-                      src={attachment.url}
-                      alt="Preview"
-                      className="w-full rounded-md object-contain border max-h-64"
-                    />
-                  ) : isPDF ? (
-                    <iframe
-                      src={attachment.url}
-                      className="w-full h-64 border rounded"
-                      title={filename}
-                    />
-                  ) : (
-                    <div className="text-sm text-gray-500 italic">
-                      No preview available for this file type.
-                    </div>
-                  )}
-                </List.Item>
-              );
-            }}
-          />
-        ) : (
-          <p>No attachments</p>
+                        {/* File preview */}
+                        {isImage ? (
+                          <img
+                            src={attachment.url}
+                            alt="Preview"
+                            className="w-full rounded-md object-contain border max-h-64"
+                          />
+                        ) : isPDF ? (
+                          <iframe
+                            src={attachment.url}
+                            className="w-full h-64 border rounded"
+                            title={filename}
+                          />
+                        ) : (
+                          <div className="text-sm text-gray-500 italic">
+                            No preview available for this file type.
+                          </div>
+                        )}
+                      </List.Item>
+                    );
+                  }}
+                />
+              ) : (
+                <p>No attachments</p>
+              )}
+            </div>
+          </div>
         )}
-      </div>
-    </div>
-  )}
-</Modal>
-
+      </Modal>
     </div>
   );
 };
