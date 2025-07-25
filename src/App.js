@@ -30,7 +30,7 @@ import Chatroom from "./Components/Chat/Chat";
 import Loader from "./Components/Loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadUser } from "./Actions/userActions";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import ChatbotWidget from "./Components/Chatbot/chatbotWidget";
 // import Profile from "./Components/Admin/Creator/Profile";
 import CreatorProfile from "./Components/Admin/Creator/Profile";
@@ -39,8 +39,10 @@ import SocietySelector from "./Components/Layout/SocietySelector";
 import InviteConfirm from "./Components/Layout/inviteConfirm";
 import InterviewCalendar from "./Components/Admin/Leads/interviewCalendar";
 import Profile from "./Components/Layout/Profile";
+import WelcomeScreen from "./Components/User/welcomeScreen";
 function App() {
   const dispatch=useDispatch()
+  const [showWelcome, setShowWelcome] = useState(true);
 
 //   useEffect(() => {
 //   dispatch(LoadUser());
@@ -50,7 +52,7 @@ function App() {
 
     <Router>
         <ChatbotWidget/>
-      <Routes>
+       <Routes>
         <Route path='/' element={<Tump/>} />
         <Route path='/login' element={<Login />} />
         <Route path='/signup' element={<Signup />} />

@@ -4,8 +4,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAlert } from "react-alert";
 import { GoogleOutlined, UserOutlined, MailOutlined, LockOutlined, BankOutlined } from "@ant-design/icons";
 import { Button, message } from "antd";
+import { motion } from "framer-motion";
 import loginImage from "../../Assets/Images/login updated.png";
 import { clearError, googleSignIn, LoadUser, LogoutUser, SignupUser } from "../../Actions/userActions";
+import WelcomeScreen from "./welcomeScreen";
 import Loader from "../Loader/Loader";
 
 const Signup = () => {
@@ -28,38 +30,23 @@ const Signup = () => {
   const [showWelcomeScreen, setShowWelcomeScreen] = useState(false);
   const hasSignedUp = useRef(false);
 
-
-   useEffect(() => {
-    if (isAuthenticated) {
-      dispatch(LogoutUser());
-      setTimeout(() => {
-        window.location.reload(); 
-      }, 1000);
-    }
-  }, [dispatch, isAuthenticated]);
+  // Remove the LogoutUser and reload logic to prevent the welcome screen from disappearing
 
   useEffect(() => {
-  if (error) {
-    alert.error(error);
-    dispatch(clearError());
-  }
+    if (error) {
+      alert.error(error);
+      dispatch(clearError());
+    }
 
-  const justSignedUp = localStorage.getItem("fromSignup") === "true";
+    const justSignedUp = localStorage.getItem("fromSignup") === "true";
 
-  if (isAuthenticated && justSignedUp && !hasSignedUp.current) {
-    hasSignedUp.current = true;
-
-    localStorage.removeItem("fromSignup"); 
-
-    message.success("Signup Successful");
-    setShowWelcomeScreen(true);
-
-    setTimeout(() => {
-      navigate(`/${user.name}/${user.role}/Societies`);
-    }, 3000);
-  }
-}, [dispatch, error, alert, navigate, isAuthenticated, user]);
-
+    if (isAuthenticated && justSignedUp && !hasSignedUp.current) {
+      hasSignedUp.current = true;
+      localStorage.removeItem("fromSignup");
+      message.success("Signup Successful");
+      setShowWelcomeScreen(true);
+    }
+  }, [dispatch, error, alert, isAuthenticated, user]);
 
   const handleSignUp = (e) => {
     e.preventDefault();
@@ -69,6 +56,7 @@ const Signup = () => {
     formData.append("password", password);
     formData.append("universityIdCard", universityCard);
     formData.append("avatar", avatar);
+    localStorage.setItem("fromSignup", "true");
     dispatch(SignupUser(formData));
   };
 
@@ -87,20 +75,21 @@ const Signup = () => {
       reader.readAsDataURL(file);
     }
   };
-  const handleExpandImage = (imageSrc, type) => {
-  setExpandedImage(imageSrc);
-  setExpandedImageType(type);
-};
 
-const handleDeleteImage = (type) => {
-  if (type === 'avatar') {
-    setAvatar(null);
-    setAvatarPreview('');
-  } else {
-    setUniversityCard(null);
-    setUniversityCardPreview('');
-  }
-};
+  const handleExpandImage = (imageSrc, type) => {
+    setExpandedImage(imageSrc);
+    setExpandedImageType(type);
+  };
+
+  const handleDeleteImage = (type) => {
+    if (type === 'avatar') {
+      setAvatar(null);
+      setAvatarPreview('');
+    } else {
+      setUniversityCard(null);
+      setUniversityCardPreview('');
+    }
+  };
 
   const handleUniversityCardChange = (e) => {
     const reader = new FileReader();
@@ -124,89 +113,111 @@ const handleDeleteImage = (type) => {
 
   const handleGoogleSignupWithIdCard = async () => {
     const formData = new FormData();
-    formData.append("universityIdCard", universityCard); 
-
+    formData.append("universityIdCard", universityCard);
+    localStorage.setItem("fromSignup", "true");
     dispatch(googleSignIn(formData));
     setShowIdCardModal(false);
+    message.success("Signup Successful");
+    setShowWelcomeScreen(true);
   };
-if (showWelcomeScreen) {
-  return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 text-center px-4">
-      <h1 className="text-4xl font-bold text-blue-700 mb-3 animate-fade-in">Welcome to Campus Link 🎉</h1>
-      <p className="text-gray-700 text-lg max-w-xl">
-        You’ve successfully signed up. Let’s get you started by joining your first society!
-      </p>
-      <div className="mt-6">
-        <span className="inline-block animate-pulse text-blue-600 font-medium">
-          Redirecting to Societies...
-        </span>
-      </div>
-    </div>
-  );
-}
+
 
   return (
     <>
-      {loading ? (
+      {showWelcomeScreen ? (
+        <WelcomeScreen  />
+      ) : loading ? (
         <Loader />
       ) : (
         <div className="min-h-screen flex items-center justify-center bg-gray-100">
           <div className="flex w-full h-full">
             {/* Left Section: Branding */}
-            <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-900 text-white p-10 flex-col justify-between relative">
+            <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-700 to-blue-900 text-white p-10 flex-col justify-between relative">
               <div className="absolute top-6 left-6">
-                <h1 className="text-2xl font-bold">CampusLink</h1>
+                <h1 className="text-3xl font-extrabold">CampusLink</h1>
               </div>
 
               <div className="mt-20">
                 <h2 className="text-4xl font-bold mb-4">Welcome Aboard</h2>
-                <p className="text-lg">Start your academic journey with us.</p>
+                <p className="text-lg">Join our vibrant academic community.</p>
               </div>
 
               <div className="flex-1 flex items-center justify-center">
-                <img
+                <motion.img
                   src={loginImage}
                   alt="Signup"
                   className="w-80 h-auto object-contain transform scale-90 mr-auto"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 0.9 }}
+                  transition={{ duration: 0.6 }}
                 />
               </div>
 
               <div className="mt-auto">
                 <p className="text-sm italic mb-2">
-                  "CampusLink has transformed how I connect with my peers and manage my academic life."
+                  "CampusLink has transformed how I connect with peers and manage my academic life."
                 </p>
                 <p className="text-sm font-semibold">Muhammad Tayyab</p>
-                <p className="text-xs text-gray-200">Student, University of Engineering and Technology, Lahore</p>
+                <p className="text-xs text-blue-200">Student, University of Engineering and Technology, Lahore</p>
               </div>
 
-              <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"></div>
-              <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"></div>
-              <div className="absolute bottom-1/4 right-16 w-32 h-32 bg-blue-500 rounded-full opacity-20"></div>
+              <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20" />
+              <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20" />
+              <div className="absolute bottom-1/4 right-16 w-32 h-32 bg-blue-500 rounded-full opacity-20" />
             </div>
 
             {/* Right Section: Signup Form */}
             <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-8 sm:p-12">
               <div className="max-w-md w-full mx-auto">
-                <h3 className="text-2xl font-semibold text-gray-800 mb-2">Create Account</h3>
-                <p className="text-sm text-gray-600 mb-6">Join our academic community</p>
-
-                <Button
-                  onClick={handleGoogleSignIn}
-                  className="w-full flex items-center justify-center bg-white text-gray-700 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-all mb-6"
-                  icon={<GoogleOutlined className="text-lg mr-2" />}
+                <motion.h3
+                  className="text-2xl font-semibold text-gray-800 mb-2"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
                 >
-                  Sign up with Google
-                </Button>
+                  Create Account
+                </motion.h3>
+                <motion.p
+                  className="text-sm text-gray-600 mb-6"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                >
+                  Join our academic community
+                </motion.p>
 
-                <div className="flex items-center my-6">
-                  <div className="flex-1 border-t border-gray-300"></div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                >
+                  <Button
+                    onClick={handleGoogleSignIn}
+                    className="w-full flex items-center justify-center bg-white text-gray-700 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-all mb-6"
+                    icon={<GoogleOutlined className="text-lg mr-2" />}
+                  >
+                    Sign up with Google
+                  </Button>
+                </motion.div>
+
+                <motion.div
+                  className="flex items-center my-6"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.3 }}
+                >
+                  <div className="flex-1 border-t border-gray-300" />
                   <span className="px-4 text-sm text-gray-500">Or continue with</span>
-                  <div className="flex-1 border-t border-gray-300"></div>
-                </div>
+                  <div className="flex-1 border-t border-gray-300" />
+                </motion.div>
 
                 <form onSubmit={handleSignUp} className="space-y-4">
                   {/* Name Input */}
-                  <div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.4 }}
+                  >
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Full Name
                     </label>
@@ -217,14 +228,18 @@ if (showWelcomeScreen) {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="John Doe"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                         required
                       />
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Email Input */}
-                  <div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.5 }}
+                  >
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Email Address
                     </label>
@@ -235,14 +250,18 @@ if (showWelcomeScreen) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="john@university.edu"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                         required
                       />
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Password Input */}
-                  <div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.6 }}
+                  >
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Password
                     </label>
@@ -253,14 +272,19 @@ if (showWelcomeScreen) {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                         required
                       />
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Profile Picture and University Card in the same row */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <motion.div
+                    className="grid grid-cols-2 gap-4"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.7 }}
+                  >
                     {/* Profile Picture */}
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -277,32 +301,32 @@ if (showWelcomeScreen) {
                           />
                           <label
                             htmlFor="avatar-upload"
-                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-all"
                           >
                             Choose
                           </label>
                         </div>
-                       {avatarPreview ? (
-                       <div className="relative group">
-                         <img
-                           src={avatarPreview}
-                           alt="Avatar Preview"
-                           className="w-10 h-10 rounded-full object-cover border-2 border-blue-200 cursor-pointer"
-                           onClick={() => handleExpandImage(avatarPreview, 'avatar')}
-                         />
-                         <button
-                           onClick={() => handleDeleteImage('avatar')}
-                           className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                           title="Remove"
-                         >
-                           ×
-                         </button>
-                       </div>
-                     ) : (
-                       <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                         <UserOutlined className="text-gray-400" />
-                       </div>
-                     )}
+                        {avatarPreview ? (
+                          <div className="relative group">
+                            <img
+                              src={avatarPreview}
+                              alt="Avatar Preview"
+                              className="w-10 h-10 rounded-full object-cover border-2 border-blue-200 cursor-pointer"
+                              onClick={() => handleExpandImage(avatarPreview, 'avatar')}
+                            />
+                            <button
+                              onClick={() => handleDeleteImage('avatar')}
+                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+                              title="Remove"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                            <UserOutlined className="text-gray-400" />
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -322,41 +346,45 @@ if (showWelcomeScreen) {
                           />
                           <label
                             htmlFor="university-card-upload"
-                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-all"
                           >
                             Choose
                           </label>
                         </div>
                         {universityCardPreview ? (
-  <div className="relative group">
-    <img
-      src={universityCardPreview}
-      alt="University Card Preview"
-      className="w-10 h-10 rounded object-cover border-2 border-blue-200 cursor-pointer"
-      onClick={() => handleExpandImage(universityCardPreview, 'universityCard')}
-    />
-    <button
-      onClick={() => handleDeleteImage('universityCard')}
-      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-      title="Remove"
-    >
-      ×
-    </button>
-  </div>
-) : (
-  <div className="w-10 h-10 rounded bg-gray-200 flex items-center justify-center">
-    <BankOutlined className="text-gray-400" />
-  </div>
-)}
+                          <div className="relative group">
+                            <img
+                              src={universityCardPreview}
+                              alt="University Card Preview"
+                              className="w-10 h-10 rounded object-cover border-2 border-blue-200 cursor-pointer"
+                              onClick={() => handleExpandImage(universityCardPreview, 'universityCard')}
+                            />
+                            <button
+                              onClick={() => handleDeleteImage('universityCard')}
+                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+                              title="Remove"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="w-10 h-10 rounded bg-gray-200 flex items-center justify-center">
+                            <BankOutlined className="text-gray-400" />
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
 
                   {showIdCardModal && (
-                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <motion.div
+                      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.3 }}
+                    >
                       <div className="bg-white rounded-lg shadow-lg p-6 w-96 relative">
                         <h2 className="text-lg font-semibold mb-4 text-center text-gray-800">Upload University ID Card</h2>
-                        
                         <div className="flex flex-col items-center mb-4">
                           <input
                             type="file"
@@ -372,71 +400,86 @@ if (showWelcomeScreen) {
                             />
                           )}
                         </div>
-
                         <div className="flex justify-end space-x-2">
                           <button
                             onClick={() => setShowIdCardModal(false)}
-                            className="px-4 py-1 border border-gray-400 text-gray-600 rounded hover:bg-gray-100"
+                            className="px-4 py-1 border border-gray-400 text-gray-600 rounded-lg hover:bg-gray-100 transition-all"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={handleGoogleSignupWithIdCard}
-                            className="px-4 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+                            className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all disabled:opacity-50"
                             disabled={!universityCard}
                           >
                             Continue
                           </button>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   )}
 
                   {expandedImage && (
-  <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-    <div className="relative bg-white rounded-lg max-w-4xl max-h-[90vh]">
-      <div className="absolute top-2 right-2 flex space-x-2 z-10">
-        <button
-          onClick={() => handleDeleteImage(expandedImageType)}
-          className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600"
-          title="Delete image"
-        >
-          ✕
-        </button>
-        <button
-          onClick={() => setExpandedImage(null)}
-          className="p-2 bg-gray-500 text-white rounded-full hover:bg-gray-600"
-          title="Close"
-        >
-          ×
-        </button>
-      </div>
-      <img
-        src={expandedImage}
-        alt="Expanded preview"
-        className="w-full h-full object-contain max-h-[85vh] p-4"
-      />
-    </div>
-  </div>
-)}
+                    <motion.div
+                      className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <div className="relative bg-white rounded-lg max-w-4xl max-h-[90vh]">
+                        <div className="absolute top-2 right-2 flex space-x-2 z-10">
+                          <button
+                            onClick={() => handleDeleteImage(expandedImageType)}
+                            className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600"
+                            title="Delete image"
+                          >
+                            ✕
+                          </button>
+                          <button
+                            onClick={() => setExpandedImage(null)}
+                            className="p-2 bg-gray-500 text-white rounded-full hover:bg-gray-600"
+                            title="Close"
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <img
+                          src={expandedImage}
+                          alt="Expanded preview"
+                          className="w-full h-full object-contain max-h-[85vh] p-4"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
 
-                  <Button
-                    htmlType="submit"
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition-colors"
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.8 }}
                   >
-                    Create Account
-                  </Button>
+                    <Button
+                      htmlType="submit"
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition-all"
+                    >
+                      Create Account
+                    </Button>
+                  </motion.div>
+
+                  <motion.p
+                    className="text-center text-sm text-gray-600 mt-6"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.9 }}
+                  >
+                    Already have an account?{' '}
+                    <Link
+                      to="/login"
+                      className="text-blue-600 hover:underline font-medium"
+                    >
+                      Log in here
+                    </Link>
+                  </motion.p>
                 </form>
-
-                <p className="text-center text-sm text-gray-600 mt-6">
-                  Already have an account?{' '}
-                  <Link
-                    to="/login"
-                    className="text-blue-600 hover:underline font-medium"
-                  >
-                    Log in here
-                  </Link>
-                </p>
               </div>
             </div>
           </div>
