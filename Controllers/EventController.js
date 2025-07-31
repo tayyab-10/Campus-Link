@@ -4,6 +4,7 @@ const SocietyMember = require("../Model/SocietyMember"); // Import SocietyMember
 const ErrorHandler = require("../utiles/Errorhandler");
 const mongoose=require("mongoose")
 // CREATE a new event in a society
+const { sendNotificationToUsers } = require('../utiles/notification');
 exports.createEvent = async (req, res) => {
   try {
     const societyId = req.params.societyId;
@@ -15,13 +16,26 @@ exports.createEvent = async (req, res) => {
       eventType,
       date,
       time,
-      date,
-      time,
       location,
       description,
     });
 
     await newEvent.save();
+
+    // Notify all users of the society
+    if (newEvent && newEvent.societyId) {
+      const members = await SocietyMember.find({ societyId: newEvent.societyId });
+      const userIds = members.map(m => m.userId);
+      await sendNotificationToUsers({
+        userIds,
+        societyId: newEvent.societyId,
+        type: 'event',
+        title: 'New Event Created',
+        message: `A new event "${newEvent.name}" has been created in your society!`,
+        data: { eventId: newEvent._id }
+      });
+    }
+
     res.status(201).json({ message: "Event created successfully", newEvent });
   } catch (error) {
     res.status(500).json({ message: "Error creating event", error });

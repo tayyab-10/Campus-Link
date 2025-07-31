@@ -7,7 +7,7 @@ const fileUpload = require("express-fileupload");
 const http = require("http");
 const { initSocket } = require("./socket");
 const cookieParser = require("cookie-parser");
-
+const notificationRoute = require("./Routes/NotificationRoute");
 connectToMongo();
 
 dotenv.config({ path: "backend/Config/config.env" });
@@ -127,6 +127,8 @@ app.use("/api", require("./Routes/ChatbotRoute"));
 app.use("/api/mfa", require("./Routes/MfaRoute"));
 
 app.use("/api/admin", require("./Routes/adminlogs"));
+
+app.use("/api/notifications", notificationRoute);
 
 app.use(errorMiddleware);
 // Initialize Socket.IO

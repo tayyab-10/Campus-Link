@@ -2,6 +2,8 @@ const Message = require("../Model/MessageModel");
 const catchAsyncError = require("../Middleware/catchAsyncErrors");
 const mongoose = require("mongoose");
 const { getSocket } = require("../socket");
+const { sendNotificationToUsers } = require("../utiles/notification");
+const ChannelMember = require("../Model/ChannelMemberModel");
 exports.sendMessage = catchAsyncError(async (req, res, next) => {
   const { text } = req.body;
   const { channelId } = req.params;
@@ -44,6 +46,26 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
     });
 
     await session.commitTransaction(); // Commit the transaction
+    // Notify all channel members except the sender
+    const channelMembers = await ChannelMember.find({ channelId });
+    const notifyUserIds = channelMembers
+      .map(m => m.userId.toString())
+      .filter(uid => uid !== req.user._id.toString());
+    // Get societyId from channel
+    let societyId = null;
+    if (notifyUserIds.length > 0) {
+      const Channel = require("../Model/ChannelModel");
+      const channel = await Channel.findById(channelId);
+      societyId = channel ? channel.societyId : null;
+      await sendNotificationToUsers({
+        userIds: notifyUserIds,
+        societyId,
+        type: 'message',
+        title: 'New Message',
+        message: `You have a new message in a channel you are part of!`,
+        data: { channelId, messageId: populatedMessage._id }
+      });
+    }
     res.status(200).json({
       success: true,
       data: populatedMessage,
