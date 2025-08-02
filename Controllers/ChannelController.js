@@ -57,16 +57,29 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
   }
 });
 
-
 exports.getAllChannels = catchAsyncError(async (req, res, next) => {
   const { societyId } = req.params;
   const channels = await Channel.find({ societyId }).populate({
     path: "members",
     select: "name email avatar university",
   });
+  const channelMembers = await ChannelMember.find({
+    channelId: { $in: channels.map((c) => c._id) },
+  });
+
+  // 3. Map channels and attach extra membership data if needed
+  const enrichedChannels = channels.map((channel) => ({
+    ...channel.toObject(), // Convert Mongoose doc to plain object
+    members: channelMembers
+      .filter(
+        (member) => member.channelId.toString() === channel._id.toString()
+      )
+      .map((member) => member.userId), // Attach only userId of members
+  }));
+  console.log("Enriched Channels:", enrichedChannels);
   res.status(200).json({
     success: true,
-    data: channels,
+    data: enrichedChannels,
     message: `All channels fetched for #${societyId} society successfully!!!`,
   });
 });

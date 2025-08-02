@@ -7,6 +7,7 @@ exports.joinChannel = catchAsyncError(async (req, res, next) => {
   const { channelId, userId } = req.body;
   const session = await mongoose.startSession();
   try {
+    session.startTransaction();
     const channel = await ChannelMember.create(
       [
         {
@@ -17,6 +18,13 @@ exports.joinChannel = catchAsyncError(async (req, res, next) => {
       ],
       { session }
     );
+    const findMember = await ChannelMember.findOne({
+      channelId,
+      userId,
+    });
+    if (findMember) {
+      throw new Error("User already a member of this channel");
+    }
     const io = getSocket();
     io.to(channelId.toString()).emit("joinChannel", { userId, channelId });
     await session.commitTransaction();
