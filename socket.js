@@ -3,26 +3,18 @@ const { Server } = require("socket.io");
 let io;
 
 function initSocket(server) {
-  // io = new Server(server, {
-  //   cors: {
-  //     origin: "http://localhost:3000", // Replace with your frontend URL
-  //     methods: ["GET", "POST"],        // Allow GET and POST requests
-  //     credentials: true,               // Allow cookies and credentials
-  //   },
-  //   transports: ["websocket", "polling"], // Ensure WebSocket and polling transports are supported
-  // });
   io = new Server(server, {
     cors: {
       origin: [
         "http://localhost:3000", // Local development
         "https://campuslink-sn.netlify.app", // Production URL
       ],
-      methods: ["GET", "POST","DELETE"], // Allow GET and POST requests
+      methods: ["GET", "POST", "DELETE"], // Allow GET and POST requests
       credentials: true, // Allow cookies and credentials
     },
     transports: ["websocket", "polling"], // Ensure WebSocket and polling transports are supported
   });
-
+  console.log("Socket.io initialized");
   io.on("connection", (socket) => {
     console.log("New client connected", socket.id);
 
@@ -38,6 +30,7 @@ function initSocket(server) {
       io.to(channelId).emit("newMessage", {
         message,
       });
+      console.log(`Message sent in channel ${channelId}:`, message);
     });
 
     // Listen for when a user leaves a channel (room)

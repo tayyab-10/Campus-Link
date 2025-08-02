@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "mocha --recursive",
-    "start": "nodemon --env-file=./Config/config.env index.js"
+    "start": "node init && nodemon --env-file=./Config/config.env index.js"
   },
   "keywords": [],
   "author": "",
