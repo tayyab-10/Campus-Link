@@ -4,103 +4,169 @@ const mongoose = require("mongoose");
 const { getSocket } = require("../socket");
 const { sendNotificationToUsers } = require("../utiles/notification");
 const ChannelMember = require("../Model/ChannelMemberModel");
+const Channel = require("../Model/ChannelModel");
+const ErrorResponse = require("../utiles/Errorhandler");
+// Helper function to determine file type
+const determineFileType = (file) => {
+  // First check if type is already provided
+  if (file.type) return file.type;
+  
+  // Fallback to checking filename extension
+  const filename = file.originalname || file.name || "";
+  const extension = filename.split('.').pop().toLowerCase();
+  
+  switch(extension) {
+    case 'mp3': return 'audio/mpeg';
+    case 'wav': return 'audio/wav';
+    case 'ogg': return 'audio/ogg';
+    case 'webm': return 'audio/webm';
+    case 'jpg':
+    case 'jpeg': return 'image/jpeg';
+    case 'png': return 'image/png';
+    case 'gif': return 'image/gif';
+    case 'pdf': return 'application/pdf';
+    default: return 'application/octet-stream';
+  }
+};
+
 exports.sendMessage = catchAsyncError(async (req, res, next) => {
   const { text } = req.body;
   const { channelId } = req.params;
-  const session = await mongoose.startSession(); // Start the session
-  console.log(req.body);
+  const userId = req.user._id;
+  const session = await mongoose.startSession();
+
+  const channel = await Channel.findById(channelId);
+  if (!channel.members.includes(userId)) {
+    return next(new ErrorResponse("You must join the channel to send messages", 403));
+  }
+
   try {
-    session.startTransaction(); // Explicitly start the transaction
+    session.startTransaction();
+
+    // Process attachments with proper type detection
+    let attachments = [];
+    
+    if (req.filesUploaded?.attachments) {
+      // From cloudinary middleware
+      attachments = req.filesUploaded.attachments.map(file => ({
+        public_id: file.public_id,
+        url: file.url,
+        name: file.originalname || file.name || "file",
+        type: determineFileType(file)
+      }));
+    } else if (req.files?.attachments) {
+      // Fallback for local testing
+      console.warn("Using raw files instead of cloudinary uploads");
+      attachments = req.files.attachments.map(file => ({
+        public_id: `temp-${Date.now()}`,
+        url: URL.createObjectURL(file),
+        name: file.originalname || file.name || "file",
+        type: file.mimetype || determineFileType(file)
+      }));
+    }
+
+    console.log("Processed attachments with types:", attachments);
+
     const newMessage = await Message.create(
-      [
-        {
-          channelId,
-          text,
-          userId: req.user._id,
-          dateOfCreation: Date.now(),
-          attachments:
-            req.filesUploaded &&
-            req.filesUploaded.length > 0 &&
-            req.filesUploaded.map((file) => ({
-              public_id: file.public_id,
-              url: file.url,
-              name: file?.name,
-            })),
-        },
-      ],
+      [{
+        channelId,
+        text: text || "",
+        userId: req.user._id,
+        dateOfCreation: Date.now(),
+        attachments,
+      }],
       { session }
     );
 
     const populatedMessage = await Message.findById(newMessage[0]._id)
       .populate("userId", "name email avatar university")
-      .session(session) // Use the same session to read the uncommitted changes
-      .exec();
+      .session(session);
 
-    console.log(populatedMessage, newMessage[0]._id);
-
-    // Emit message to the channel via Socket.IO
+    // Emit socket event with complete message data
     const io = getSocket();
     io.to(channelId.toString()).emit("newMessage", {
-      channelId: channelId,
+      channelId,
       message: populatedMessage,
     });
 
-    await session.commitTransaction(); // Commit the transaction
-    // Notify all channel members except the sender
+    await session.commitTransaction();
+
+    // Notification logic
     const channelMembers = await ChannelMember.find({ channelId });
     const notifyUserIds = channelMembers
       .map(m => m.userId.toString())
       .filter(uid => uid !== req.user._id.toString());
-    // Get societyId from channel
-    let societyId = null;
+    
     if (notifyUserIds.length > 0) {
       const Channel = require("../Model/ChannelModel");
       const channel = await Channel.findById(channelId);
-      societyId = channel ? channel.societyId : null;
+      const societyId = channel ? channel.societyId : null;
+      
       await sendNotificationToUsers({
         userIds: notifyUserIds,
         societyId,
         type: 'message',
         title: 'New Message',
         message: `You have a new message in a channel you are part of!`,
-        data: { channelId, messageId: populatedMessage._id }
+        data: { 
+          channelId, 
+          messageId: populatedMessage._id,
+          hasAudio: attachments.some(a => a.type.includes('audio'))
+        }
       });
     }
+
     res.status(200).json({
       success: true,
       data: populatedMessage,
-      message: "Message sent successfully!!!",
+      message: "Message sent successfully!",
     });
   } catch (error) {
-    // If any error occurs, abort the transaction
     await session.abortTransaction();
-    next(error); // Pass the error to the error handler
+    console.error("Error in sendMessage:", error);
+    next(error);
   } finally {
-    session.endSession(); // End the session
+    session.endSession();
   }
 });
 
 exports.getMessages = catchAsyncError(async (req, res, next) => {
   const { channelId } = req.params;
-  const messages = await Message.find({ channelId }).populate({
-    path: "userId",
-    select: "name email avatar university",
-  });
+  const messages = await Message.find({ channelId })
+    .populate({
+      path: "userId",
+      select: "name email avatar university",
+    })
+    .sort({ createdAt: 1 }); // Ensure chronological order
+
+  // Ensure all attachments have type information
+  const enhancedMessages = messages.map(message => ({
+    ...message.toObject(),
+    attachments: message.attachments.map(attachment => ({
+      ...attachment.toObject(),
+      type: attachment.type || determineFileType(attachment)
+    }))
+  }));
+
   res.status(200).json({
     success: true,
-    data: messages,
-    message: "All messages fetched successfully!!!",
+    data: enhancedMessages,
+    message: "All messages fetched successfully!",
   });
 });
 
 exports.deleteMessage = catchAsyncError(async (req, res, next) => {
   const { messageId } = req.params;
   const message = await Message.findById(messageId);
+  
   if (!message) {
-    return res.status(404).json({ message: "Message not found" });
+    return res.status(404).json({ 
+      success: false,
+      message: "Message not found" 
+    });
   }
+
   const io = getSocket();
-  console.log(message.channelId);
   io.to(message.channelId.toString()).emit("messageDeleted", { messageId });
 
   await Message.deleteOne({ _id: messageId });
@@ -114,26 +180,39 @@ exports.deleteMessage = catchAsyncError(async (req, res, next) => {
 exports.updateMessage = catchAsyncError(async (req, res, next) => {
   const { messageId } = req.params;
   const message = await Message.findById(messageId);
+  
   if (!message) {
-    return res.status(404).json({ message: "Message not found" });
+    return res.status(404).json({ 
+      success: false,
+      message: "Message not found" 
+    });
   }
 
-  message.text = req.body.text;
-  message.attachments =
-    req.filesUploaded && req.filesUploaded.length > 0
-      ? req.filesUploaded.map((file) => ({
-          public_id: file.public_id,
-          url: file.url,
-          name: file?.name,
-        }))
-      : message.attachments;
+  message.text = req.body.text || message.text;
+  
+  // Handle attachments update with type information
+  if (req.filesUploaded?.attachments) {
+    message.attachments = req.filesUploaded.attachments.map(file => ({
+      public_id: file.public_id,
+      url: file.url,
+      name: file.originalname || file.name || "file",
+      type: determineFileType(file)
+    }));
+  }
 
   await message.save();
 
-  // Emit the updated message via Socket.io
+  // Emit updated message with complete data
   const io = getSocket();
-
-  io.to(message.channelId.toString()).emit("messageUpdated", { message });
+  io.to(message.channelId.toString()).emit("messageUpdated", { 
+    message: {
+      ...message.toObject(),
+      attachments: message.attachments.map(attachment => ({
+        ...attachment.toObject(),
+        type: attachment.type || determineFileType(attachment)
+      }))
+    }
+  });
 
   res.status(200).json({
     success: true,

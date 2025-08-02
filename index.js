@@ -8,6 +8,7 @@ const http = require("http");
 const { initSocket } = require("./socket");
 const cookieParser = require("cookie-parser");
 const notificationRoute = require("./Routes/NotificationRoute");
+const reactionRoutes = require('./Routes/ReactionRoutes');
 connectToMongo();
 
 dotenv.config({ path: "backend/Config/config.env" });
@@ -20,52 +21,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-const createChannels = async () => {
-  const Channel = require("./Model/ChannelModel");
-  try {
-    const channels = await Channel.find();
-    if (channels.length === 0) {
-      const channel1 = new Channel({
-        societyId: "672a068be3d4740cab8ba073",
-        channelName: "event-annoucements",
-        description: "Channel for all event announcements",
-        members: [],
-        channelType: "annoucements",
-      });
-      const channel2 = new Channel({
-        societyId: "672a068be3d4740cab8ba073",
-        channelName: "task-annoucements",
-        description: "Channel for all task announcements",
-        members: [],
-        channelType: "annoucements",
-      });
-      const channel3 = new Channel({
-        societyId: "672a068be3d4740cab8ba073",
-        channelName: "show-and-tell",
-        description: "General channel for all members",
-        members: [],
-        channelType: "general",
-      });
-      const channel4 = new Channel({
-        societyId: "672a068be3d4740cab8ba073",
-        channelName: "design-and-feedback",
-        description: "General channel for all members",
-        members: [],
-        channelType: "general",
-      });
-     
-      await channel1.save();
-      await channel2.save();
-      await channel3.save();
-      await channel4.save();
-      
-    }
-    console.log("Channels created successfully");
-
-  } catch (error) {
-    console.log("Error creating channels", error);
-  }
-};
 
 app.get("/", async (req, res) => {
   res.send("Hello World");
@@ -129,6 +84,12 @@ app.use("/api/mfa", require("./Routes/MfaRoute"));
 app.use("/api/admin", require("./Routes/adminlogs"));
 
 app.use("/api/notifications", notificationRoute);
+
+app.use("/api/channelMember", require("./Routes/ChannelMemberRoutes.js"));
+
+app.use("/api/channelJoinReq", require("./Routes/ChannelJoinRequest.js"));
+
+app.use('/api', reactionRoutes);
 
 app.use(errorMiddleware);
 // Initialize Socket.IO

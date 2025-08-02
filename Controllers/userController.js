@@ -135,7 +135,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     
 
-    if (user.failedAttempts >= 10) {
+    if (user.failedAttempts >= 20) {
       user.status = 'locked';
       await SecurityLog.create({
         eventType: 'account_lockout',
@@ -217,6 +217,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
   });
 
   return sendToken(user, 200, res);
+
 });
 
 // SignIn Using Google

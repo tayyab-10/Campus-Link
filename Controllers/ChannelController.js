@@ -7,9 +7,11 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
   const { channelName, description, channelType, isPrivate } = req.body;
   const { societyId } = req.params;
   const session = await mongoose.startSession();
+
   try {
     session.startTransaction();
-    const channel = await Channel.create(
+
+    const [channel] = await Channel.create(
       [
         {
           channelName,
@@ -22,30 +24,39 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
       ],
       { session }
     );
-    const channelMember = await ChannelMember.create(
+
+    const [channelMember] = await ChannelMember.create(
       [
         {
-          channelId: channel[0]._id,
+          channelId: channel._id,
           userId: req.user._id,
           memberType: "admin",
         },
       ],
       { session }
     );
+
     await session.commitTransaction();
+
     res.status(200).json({
       success: true,
-      data: { ...channel, ...channelMember[0] },
+      data: {
+        ...channel.toObject(),
+        member: channelMember.toObject(),
+      },
       message: "Channel created successfully!!!",
     });
   } catch (error) {
-    // If any error occurs, abort the transaction
-    await session.abortTransaction();
-    next(error); // Let `catchAsyncError` handle the error
+    // Abort only if the transaction is not yet committed
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    next(error);
   } finally {
-    session.endSession(); // End the session whether successful or failed
+    session.endSession();
   }
 });
+
 
 exports.getAllChannels = catchAsyncError(async (req, res, next) => {
   const { societyId } = req.params;

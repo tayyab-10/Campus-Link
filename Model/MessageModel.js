@@ -35,6 +35,10 @@ const messageSchema = new mongoose.Schema(
       type: [attachmentSchema],
       default: [],
     },
+      reactions: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Reaction'
+    }]
   },
   { timestamps: true }
 );
