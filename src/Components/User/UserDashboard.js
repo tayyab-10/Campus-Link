@@ -4,63 +4,79 @@ import ChartComponent from "../ChartComponent/ChartComponent";
 import DashboardWrapper from "../ReusableDashboard/ReusableDashboard";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
-import { clearError, getSocieties, getUserSocieties } from "../../Actions/societyactions";
+import {
+  clearError,
+  getSocieties,
+  getUserSocieties,
+} from "../../Actions/societyactions";
 import { useNavigate } from "react-router-dom";
-import { getEventsAttendedPerSociety, getuserRegisteredEvent } from "../../Actions/EventAction";
+import {
+  getEventsAttendedPerSociety,
+  getuserRegisteredEvent,
+} from "../../Actions/EventAction";
 import Loader from "../Loader/Loader";
 import { message } from "antd";
-import { GetUserTasks, getUserTasksPerSociety } from "../../Actions/TaskActions";
+import {
+  GetUserTasks,
+  getUserTasksPerSociety,
+} from "../../Actions/TaskActions";
 import { getUserConnectedTeams } from "../../Actions/TeamActions";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { societies, error, loading } = useSelector((state) => state.GetSocieties);
+  const { societies, error, loading } = useSelector(
+    (state) => state.GetSocieties
+  );
   const societiesJoined = societies ? societies.length : 0;
 
   const { events } = useSelector((state) => state.getuserEvents);
   const upcomingEvents = events ? events.length : 0;
 
   const { user } = useSelector((state) => state.User);
-  const { teams:userTeams } = useSelector((state) => state.CreateTeams);
+  const { teams: userTeams } = useSelector((state) => state.CreateTeams);
   const { userTasks } = useSelector((state) => state.GetUserTask);
   const { tasks } = useSelector((state) => state.TasksCompletedPerMember);
-  const { societies:eventsperSociety } = useSelector((state) => state.GetuserREgisterEvents);
+  const { societies: eventsperSociety } = useSelector(
+    (state) => state.GetuserREgisterEvents
+  );
   // State variables for tracking tasks
   const [tasksCompleted, setTasksCompleted] = useState(0);
   const [pendingTasks, setPendingTasks] = useState(0);
 
   useEffect(() => {
-  if (error) {
-    const errorMessage = typeof error === 'string' ? error : error.message || 'Something went wrong';
-    message.error(errorMessage);
-    dispatch(clearError());
-  }
-  dispatch(getUserSocieties(user?._id));
-}, [error, dispatch]);
-
+    if (error) {
+      const errorMessage =
+        typeof error === "string"
+          ? error
+          : error.message || "Something went wrong";
+      message.error(errorMessage);
+      dispatch(clearError());
+    }
+    dispatch(getUserSocieties(user?._id));
+  }, [error, dispatch]);
 
   useEffect(() => {
     if (user) {
       dispatch(getuserRegisteredEvent(user._id));
       dispatch(GetUserTasks(user._id));
       dispatch(getUserConnectedTeams(user._id));
-      dispatch(getUserTasksPerSociety())
-      dispatch(getEventsAttendedPerSociety())
+      dispatch(getUserTasksPerSociety());
+      dispatch(getEventsAttendedPerSociety());
     }
   }, [dispatch, user]);
-  console.log("The user tasks per society are ",tasks)
-  
 
   // Update task counts whenever `userTasks` changes
   useEffect(() => {
     if (userTasks) {
-      const completed = userTasks.filter((task) => task.status === "completed").length;
+      const completed = userTasks.filter(
+        (task) => task.status === "completed"
+      ).length;
       const pending = userTasks.filter(
         (task) => task.status === "pending" || task.status === "in progress"
       ).length;
-    
+
       setTasksCompleted(completed);
       setPendingTasks(pending);
     } else {
@@ -70,12 +86,22 @@ const Dashboard = () => {
   }, [userTasks]);
 
   const months = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
   ];
-  
+
   const tasksByMonth = Array(12).fill(0); // Initialize array for 12 months
-  
+
   userTasks
     .filter((task) => task.status === "completed") // Filter completed tasks
     .forEach((task) => {
@@ -83,12 +109,11 @@ const Dashboard = () => {
       const monthIndex = completionDate.getMonth(); // 0-11 for months
       tasksByMonth[monthIndex]++; // Increment task count for the month
     });
-  
+
   const chartData = months.map((month, index) => ({
     name: month,
     count: tasksByMonth[index],
   }));
- 
 
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -103,28 +128,36 @@ const Dashboard = () => {
   const SocietiesList = () => (
     <div className="bg-white rounded-xl shadow p-4 mb-4">
       <h3 className="text-lg font-bold mb-3 text-blue-700 flex items-center gap-2">
-        <span className="material-icons text-blue-500">groups</span> Societies Joined
+        <span className="material-icons text-blue-500">groups</span> Societies
+        Joined
       </h3>
       <div className="flex flex-col gap-3">
         {societies && societies.length > 0 ? (
-          societies.map((societyItem, idx) => (
-            societyItem.societyId && (
-              <div
-                key={societyItem.societyId._id || idx}
-                className="flex items-center gap-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border border-blue-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
-                onClick={() => navigate(`/${user.name}/${user.role}/Profile`)}
-              >
-                <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-2xl font-bold text-blue-700">
-                  <span className="material-icons">apartment</span>
+          societies.map(
+            (societyItem, idx) =>
+              societyItem.societyId && (
+                <div
+                  key={societyItem.societyId._id || idx}
+                  className="flex items-center gap-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border border-blue-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
+                  onClick={() => navigate(`/${user.name}/${user.role}/Profile`)}
+                >
+                  <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-2xl font-bold text-blue-700">
+                    <span className="material-icons">apartment</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-blue-800 text-base truncate">
+                      {societyItem.societyId.Societyname}
+                    </div>
+                    <div className="text-xs text-gray-500 truncate">
+                      {societyItem.societyId.description}
+                    </div>
+                  </div>
+                  <span className="text-xs text-blue-600 font-medium opacity-0 group-hover:opacity-100 transition">
+                    View &rarr;
+                  </span>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-blue-800 text-base truncate">{societyItem.societyId.Societyname}</div>
-                  <div className="text-xs text-gray-500 truncate">{societyItem.societyId.description}</div>
-                </div>
-                <span className="text-xs text-blue-600 font-medium opacity-0 group-hover:opacity-100 transition">View &rarr;</span>
-              </div>
-            )
-          ))
+              )
+          )
         ) : (
           <div className="text-gray-400 italic">No societies joined yet.</div>
         )}
@@ -136,7 +169,8 @@ const Dashboard = () => {
   const TeamsList = () => (
     <div className="bg-white rounded-xl shadow p-4 mb-4">
       <h3 className="text-lg font-bold mb-3 text-green-700 flex items-center gap-2">
-        <span className="material-icons text-green-500">groups_2</span> Teams Joined
+        <span className="material-icons text-green-500">groups_2</span> Teams
+        Joined
       </h3>
       <div className="flex flex-col gap-3">
         {userTeams && userTeams.length > 0 ? (
@@ -151,15 +185,19 @@ const Dashboard = () => {
               </div>
               <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-4">
                 <div className="font-semibold text-green-800 text-base truncate">
-                  {team.name || team.teamName || 'Team'}
+                  {team.name || team.teamName || "Team"}
                 </div>
                 {team.societyId && (
                   <span className="ml-0 sm:ml-4 px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-medium truncate">
-                    {team.societyId.Societyname || team.societyId.name || 'Society'}
+                    {team.societyId.Societyname ||
+                      team.societyId.name ||
+                      "Society"}
                   </span>
                 )}
               </div>
-              <span className="text-xs text-green-600 font-medium opacity-0 group-hover:opacity-100 transition">View &rarr;</span>
+              <span className="text-xs text-green-600 font-medium opacity-0 group-hover:opacity-100 transition">
+                View &rarr;
+              </span>
             </div>
           ))
         ) : (
@@ -189,20 +227,19 @@ const Dashboard = () => {
 
   const BottomComponent = () => (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-     <div className="bg-white rounded-lg shadow-md p-6 h-96">
-  <h2 className="text-lg font-semibold mb-4">
-    Tasks Completed per Society
-  </h2>
-  <ChartComponent
-    id="barChart"
-    type="bar"
-    labels={tasks?.map((society) => society.societyName)}
-    data={tasks?.map((society) => society.completedTasks)}
-    label="Tasks Completed"
-    backgroundColors="#60a5fa"
-  />
-</div>
-
+      <div className="bg-white rounded-lg shadow-md p-6 h-96">
+        <h2 className="text-lg font-semibold mb-4">
+          Tasks Completed per Society
+        </h2>
+        <ChartComponent
+          id="barChart"
+          type="bar"
+          labels={tasks?.map((society) => society.societyName)}
+          data={tasks?.map((society) => society.completedTasks)}
+          label="Tasks Completed"
+          backgroundColors="#60a5fa"
+        />
+      </div>
 
       <div className="bg-white rounded-lg shadow-md p-6 h-96">
         <h2 className="text-lg font-semibold mb-4">

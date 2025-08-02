@@ -24,7 +24,7 @@ const ChannelSidebar = ({
       setFilteredChannels(channels);
     } else {
       setFilteredChannels(
-        channels.filter(channel =>
+        channels.filter((channel) =>
           channel.channelName.toLowerCase().includes(searchQuery.toLowerCase())
         )
       );
@@ -55,18 +55,16 @@ const ChannelSidebar = ({
         )}
       </div>
 
-      {(user?.role === "admin" || user?.role === "lead") && (
-        <div className="p-3 border-t">
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            block
-            onClick={() => setOpenModal(true)}
-          >
-            New Channel
-          </Button>
-        </div>
-      )}
+      <div className="p-3 border-t text-black">
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          block
+          onClick={() => setOpenModal(true)}
+        >
+          New Channel
+        </Button>
+      </div>
 
       <ReusableModal
         inputs={channelInputs}

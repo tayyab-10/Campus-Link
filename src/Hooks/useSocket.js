@@ -2,9 +2,9 @@
 import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 
-const SOCKET_URL = process.env.REACT_APP_BACKEND_URL
+const SOCKET_URL = process.env.REACT_APP_BACKEND_URL;
 
-export const useSocket = (userId, onNotificationReceived) => {
+export const useSocket = ({ userId, onNotificationReceived }) => {
   const socketRef = useRef(null);
 
   useEffect(() => {

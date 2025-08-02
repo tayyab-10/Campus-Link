@@ -1,18 +1,33 @@
-import React, { useEffect, useState } from 'react';
-import { Layout, Typography, message, Button, Drawer, Modal, Badge, Avatar } from 'antd';
-import { MenuOutlined, CloseOutlined, LockOutlined } from '@ant-design/icons';
-import { useDispatch, useSelector } from 'react-redux';
-import { clearError, getUserSocieties } from '../../Actions/societyactions';
-import { getChannels } from '../../Actions/ChannelActions';
-import { useChatSocket } from '../../Hooks/useChatSocket';
-import ChannelSidebar from './ChannelSidebar';
-import SocietySidebar from './SocietySidebar';
-import { useNavigate } from 'react-router-dom';
-import { MessageOutlined } from '@material-ui/icons';
-import UltimateChat from './MessageInput';
-import { joinChannel, sendChannelJoinRequest } from '../../Actions/ChannelMemberActions';
-import { getSelectedSociety, setSelectedSociety } from '../../Utils/societyStorage';
-import { get } from 'react-hook-form';
+import React, { useEffect, useState } from "react";
+import {
+  Layout,
+  Typography,
+  message,
+  Button,
+  Drawer,
+  Modal,
+  Badge,
+  Avatar,
+} from "antd";
+import { MenuOutlined, CloseOutlined, LockOutlined } from "@ant-design/icons";
+import { useDispatch, useSelector } from "react-redux";
+import { clearError, getUserSocieties } from "../../Actions/societyactions";
+import { getChannels } from "../../Actions/ChannelActions";
+import { useChatSocket } from "../../Hooks/useChatSocket";
+import ChannelSidebar from "./ChannelSidebar";
+import SocietySidebar from "./SocietySidebar";
+import { useNavigate } from "react-router-dom";
+import { MessageOutlined } from "@material-ui/icons";
+import UltimateChat from "./MessageInput";
+import {
+  joinChannel,
+  sendChannelJoinRequest,
+} from "../../Actions/ChannelMemberActions";
+import {
+  getSelectedSociety,
+  setSelectedSociety,
+} from "../../Utils/societyStorage";
+import { get } from "react-hook-form";
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
@@ -22,21 +37,28 @@ const Chatroom = () => {
   const [isChannelDrawerOpen, setChannelDrawerOpen] = useState(false);
   const [isSocietyDrawerOpen, setSocietyDrawerOpen] = useState(false);
 
-  const { error, loading, societies } = useSelector((state) => state.GetSocieties);
-  const { channels, loading: loadingChannels } = useSelector((state) => state.getChannels);
+  const { error, loading, societies } = useSelector(
+    (state) => state.GetSocieties
+  );
+  const { channels, loading: loadingChannels } = useSelector(
+    (state) => state.getChannels
+  );
   const [selectedChannel, setSelectedChannel] = useState(null);
-  const [selectedSociety, setSelectedSociety] = useState(null);
+  const [selectedSociety, setSelectedSociety] = useState(
+    societies?.[0]?.societyId || null
+  );
   const [fetchedChannels, setFetchedChannels] = useState({});
   const { user } = useSelector((state) => state.User);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { sendMessage, getMessages, deleteMessage, editMessage } = useChatSocket({
-    selectedChannel,
-    updateMessages: setMessages,
-    messages,
-    userId: user?._id,
-  });
+  const { sendMessage, getMessages, deleteMessage, editMessage } =
+    useChatSocket({
+      selectedChannel,
+      updateMessages: setMessages,
+      messages,
+      userId: user?._id,
+    });
 
   // Fetch societies
   useEffect(() => {
@@ -47,53 +69,53 @@ const Chatroom = () => {
     if (user) {
       dispatch(getUserSocieties(user._id));
     }
-  }, [dispatch, user, error]);
+  }, [user]);
 
-  const SocietyId=getSelectedSociety();
-  setSelectedSociety(SocietyId);
+  useEffect(() => {
+    const societyId = getSelectedSociety();
+    setSelectedSociety(societyId);
+  }, []); // Empty dependency array means this runs once on mount
 
   // Fetch channels for selected society
   useEffect(() => {
-    if (selectedSociety) {
-      if (!fetchedChannels[selectedSociety]) {
-        dispatch(getChannels([selectedSociety])).then((newChannels) => {
-          setFetchedChannels((prev) => ({
-            ...prev,
-            [selectedSociety]: newChannels,
-          }));
-          setSelectedChannel(newChannels?.[0]);
-        });
-      } else {
-        setSelectedChannel(fetchedChannels[selectedSociety]?.[0]);
-      }
+    if (selectedSociety && selectedSociety._id) {
+      // if (!fetchedChannels[selectedSociety._id]) {
+      dispatch(getChannels([selectedSociety._id])).then((newChannels) => {
+        setFetchedChannels((prev) => ({
+          ...prev,
+          [selectedSociety._id]: newChannels,
+        }));
+        setSelectedChannel(newChannels?.[0]);
+      });
+      // } else {
+      //   setSelectedChannel(fetchedChannels[selectedSociety._id]?.[0]);
+      // }
     }
-  }, [selectedSociety, dispatch, fetchedChannels]);
+  }, [selectedSociety?._id]);
 
   // Fetch messages when channel changes
   useEffect(() => {
     if (selectedChannel) {
       getMessages();
     }
-  }, [selectedChannel, getMessages]);
+  }, [selectedChannel]);
 
   const handleSelectedSociety = (society) => {
-    console.log('Hit the handleSelectedSociety function');
-    localStorage.removeItem('selectedSocietyId');
-    setSelectedSociety(society?.societyId);
+    localStorage.removeItem("selectedSocietyId");
+    setSelectedSociety(society.societyId);
     setSelectedChannel(null);
-    localStorage.setItem("selectedSocietyId", society?.societyId);
   };
 
   const handleSendMessage = async (formData) => {
     try {
       if (!selectedChannel?.members?.includes(user._id)) {
-        message.error('You must join the channel to send messages');
+        message.error("You must join the channel to send messages");
         return;
       }
       await sendMessage(formData);
     } catch (error) {
-      console.error('Failed to send message:', error);
-      message.error(error.response?.data?.message || 'Failed to send message');
+      console.error("Failed to send message:", error);
+      message.error(error.response?.data?.message || "Failed to send message");
     }
   };
 
@@ -103,7 +125,7 @@ const Chatroom = () => {
 
   const handleEditMessage = async (messageId, updates) => {
     if (!updates.text?.trim() && updates.attachments?.length === 0) {
-      message.error('Cannot send an empty message!');
+      message.error("Cannot send an empty message!");
       return;
     }
     await editMessage(messageId, updates);
@@ -111,10 +133,10 @@ const Chatroom = () => {
 
   const handleReact = async (messageId, emoji) => {
     try {
-      await sendMessage({ messageId, emoji, type: 'reaction' });
+      await sendMessage({ messageId, emoji, type: "reaction" });
     } catch (error) {
-      console.error('Reaction error:', error);
-      message.error('Failed to add reaction');
+      console.error("Reaction error:", error);
+      message.error("Failed to add reaction");
     }
   };
 
@@ -126,16 +148,18 @@ const Chatroom = () => {
     }
 
     Modal.confirm({
-      title: channel.isPrivate ? 'Request to Join Private Channel' : 'Join Channel',
+      title: channel.isPrivate
+        ? "Request to Join Private Channel"
+        : "Join Channel",
       content: channel.isPrivate
         ? `You need admin approval to join ${channel.channelName}`
         : `Are you sure you want to join ${channel.channelName}?`,
-      okText: channel.isPrivate ? 'Send Request' : 'Join',
+      okText: channel.isPrivate ? "Send Request" : "Join",
       onOk: async () => {
         try {
           if (channel.isPrivate) {
             await dispatch(sendChannelJoinRequest(channel._id, user._id));
-            message.success('Join request sent to channel admins');
+            message.success("Join request sent to channel admins");
           } else {
             await dispatch(joinChannel(channel._id, user._id));
             setSelectedChannel(channel);
@@ -143,7 +167,9 @@ const Chatroom = () => {
             message.success(`Joined ${channel.channelName}`);
           }
         } catch (error) {
-          message.error(error.response?.data?.message || 'Failed to process request');
+          message.error(
+            error.response?.data?.message || "Failed to process request"
+          );
         }
       },
     });
@@ -154,32 +180,37 @@ const Chatroom = () => {
       return (
         <div className="h-full flex items-center justify-center">
           <div className="text-center">
-            <Avatar size={64} icon={<MessageOutlined />} className="mb-4 bg-gray-100" />
-            <h3 className="text-lg font-medium">Select a channel to start chatting</h3>
+            <Avatar
+              size={64}
+              icon={<MessageOutlined />}
+              className="mb-4 bg-gray-100"
+            />
+            <h3 className="text-lg font-medium">
+              Select a channel to start chatting
+            </h3>
           </div>
         </div>
       );
     }
 
     const isMember = selectedChannel.members?.includes(user._id);
-    console.log('Is Member:', isMember);
 
     if (!isMember) {
       return (
         <div className="h-full flex items-center justify-center">
           <div className="text-center">
-            <LockOutlined style={{ fontSize: '48px', color: '#ff4d4f' }} />
+            <LockOutlined style={{ fontSize: "48px", color: "#ff4d4f" }} />
             <h3 className="text-lg font-medium mt-4">
               {selectedChannel.isPrivate
-                ? 'You must be approved to participate in this private channel'
-                : 'You must join this channel to participate'}
+                ? "You must be approved to participate in this private channel"
+                : "You must join this channel to participate"}
             </h3>
             <Button
               type="primary"
               onClick={() => handleChannelSelect(selectedChannel, false)}
               className="mt-4"
             >
-              {selectedChannel.isPrivate ? 'Request to Join' : 'Join Channel'}
+              {selectedChannel.isPrivate ? "Request to Join" : "Join Channel"}
             </Button>
           </div>
         </div>
@@ -212,7 +243,7 @@ const Chatroom = () => {
           type="text"
         />
         <h2 className="text-lg font-semibold">
-          {selectedChannel?.channelName || 'Select a channel'}
+          {selectedChannel?.channelName || "Select a channel"}
         </h2>
         <Button
           icon={<MenuOutlined />}
@@ -224,7 +255,11 @@ const Chatroom = () => {
       {/* Desktop Layout */}
       <Layout className="flex-row h-full">
         {/* Left Sidebar (Channels) - Desktop */}
-        <Sider width={280} className="hidden lg:block bg-white border-r" theme="light">
+        <Sider
+          width={280}
+          className="hidden lg:block bg-white border-r"
+          theme="light"
+        >
           <div className="p-4 border-b">
             <h3 className="font-semibold text-lg">Channels</h3>
           </div>
@@ -248,12 +283,15 @@ const Chatroom = () => {
                   <h3 className="font-medium mt-10">
                     #{selectedChannel?.channelName}
                     {selectedChannel?.isPrivate && (
-                      <LockOutlined style={{ marginLeft: 8, color: '#ff4d4f' }} />
+                      <LockOutlined
+                        style={{ marginLeft: 8, color: "#ff4d4f" }}
+                      />
                     )}
                   </h3>
                   <Text type="secondary" className="text-xs">
-                    {selectedChannel?.isPrivate ? 'Private' : 'Public'} channel
-                    {selectedChannel?.members?.includes(user._id) && ' • Joined'}
+                    {selectedChannel?.isPrivate ? "Private" : "Public"} channel
+                    {selectedChannel?.members?.includes(user._id) &&
+                      " • Joined"}
                   </Text>
                 </div>
               </div>
@@ -261,13 +299,17 @@ const Chatroom = () => {
           </Header>
 
           {/* Messages Content */}
-          <Content className="flex flex-col" style={{ overflow: 'hidden' }}>
+          <Content className="flex flex-col" style={{ overflow: "hidden" }}>
             {renderChatContent()}
           </Content>
         </Layout>
 
         {/* Right Sidebar (Societies) - Desktop */}
-        <Sider width={220} className="hidden lg:block bg-white border-l" theme="light">
+        <Sider
+          width={220}
+          className="hidden lg:block bg-white border-l"
+          theme="light"
+        >
           <SocietySidebar
             societies={societies}
             loading={loading}
