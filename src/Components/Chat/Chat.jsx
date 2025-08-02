@@ -1,298 +1,44 @@
-// import React, { useEffect, useState } from "react";
-// import { Layout, Typography, message } from "antd";
-// import { useDispatch, useSelector } from "react-redux";
-// import { clearError, getUserSocieties } from "../../Actions/societyactions";
-// import { getChannels } from "../../Actions/ChannelActions";
-// import { useChatSocket } from "../../Hooks/useChatSocket";
-// import ChannelSidebar from "./ChannelSidebar";
-// import MessageList from "./MessageList";
-// import AttachmentPreview from "./AttachmentPreview";
-// import MessageInput from "./MessageInput";
-// import SocietySidebar from "./SocietySidebar";
-// import { useNavigate } from "react-router-dom";
-
-// const { Header, Sider, Content } = Layout;
-// const { Text } = Typography;
-
-// const Chatroom = () => {
-//   const [messageText, setMessageText] = useState("");
-//   const [messages, setMessages] = useState([]);
-//   const [attachments, setAttachments] = useState([]);
-//   const { error, loading, societies } = useSelector(
-//     (state) => state.GetSocieties
-//   );
-//   const { channels, loading: loadingChannels } = useSelector(
-//     (state) => state.getChannels
-//   );
-//   const [selectedChannel, setSelectedChannel] = useState({});
-//   const [selectedSociety, setSelectedSociety] = useState({});
-//   const [fetchedChannels, setFetchedChannels] = useState({});
-//   const { user } = useSelector((state) => state.User);
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-
-//   const { sendMessage, getMessages, deleteMessage, editMessage } =
-//     useChatSocket({
-//       selectedChannel,
-//       updateMessages: setMessages,
-//       messages,
-//       userId: user?._id,
-//     });
-
-//   useEffect(() => {
-//     if (selectedChannel) {
-//       getMessages(); // Fetch messages when channel is selected
-//     }
-//   }, [selectedChannel]);
-//   useEffect(() => {
-//     if (error) {
-//       message.error(error);
-//       dispatch(clearError());
-//     }
-//     if (user) dispatch(getUserSocieties(user._id));
-//     if (user && societies) {
-//       setSelectedSociety(societies[0]?.societyId);
-//     }
-//   }, [dispatch, user, error]);
-//   // Write a useEffect like below to fetch channels for the selected society
-
-//   useEffect(() => {
-//     if (selectedSociety) {
-//       console.log("Selected Society:", selectedSociety);
-//       console.log("Fetched Channels:", fetchedChannels);
-//       // Check if channels for the selected society are already cached
-//       if (!fetchedChannels[selectedSociety?._id]) {
-//         // Fetch channels if not cached
-//         dispatch(getChannels([selectedSociety?._id])).then((newChannels) => {
-//           // Cache the fetched channels
-//           setFetchedChannels((prev) => ({
-//             ...prev,
-//             [selectedSociety?._id]: newChannels,
-//           }));
-
-//           // Auto-select the first channel in the fetched list
-//           setSelectedChannel(newChannels?.[0]);
-//         });
-//       } else {
-//         // If cached, use the cached channels
-//         setSelectedChannel(fetchedChannels[selectedSociety._id]?.[0]);
-//       }
-//     }
-//   }, [selectedSociety, dispatch]);
-
-//   const handleSelectedSociety = (society) => {
-//     setSelectedSociety(society?.societyId);
-//   };
-
-//   const handleSendMessage = async () => {
-//     if (!messageText.trim() && attachments.length === 0) {
-//       message.error("Cannot send an empty message!");
-//       return;
-//     }
-//     await sendMessage({ text: messageText, attachments });
-//     setMessageText("");
-//     setAttachments([]);
-//   };
-
-//   const handleEditMessage = async (messageId, message) => {
-//     console.log("Editing Message:", message);
-
-//     if (!message?.text?.trim() && message?.attachments?.length === 0) {
-//       message.error("Cannot send an empty message!");
-//       return;
-//     }
-//     await editMessage(messageId, {
-//       text: message.text,
-//       attachments: message.attachments,
-//     });
-//     setMessageText("");
-//     setAttachments([]);
-//   };
-
-//   const handleDeleteMessage = async (messageId) => {
-//     await deleteMessage(messageId);
-//   };
-
-//   const handleAttachment = (file) => {
-//     setAttachments([...attachments, file]);
-//     return false;
-//   };
-
-//   const removeAttachment = (file) => {
-//     setAttachments(attachments.filter((item) => item.uid !== file.uid));
-//   };
-//   const handleSelectedChannel = async (channel) => {
-//     const findChannel = channels.find((chan) => chan._id === channel.key);
-//     setSelectedChannel(findChannel);
-//     navigate(`?channelId=${findChannel._id}`, { replace: true });
-//   };
-
-//   return (
-//     <Layout style={{ height: "100vh", background: "#f5f5f5" }}>
-//       {/* Left Sidebar */}
-//       <Sider
-//         width={300}
-//         theme="light"
-//         style={{ borderRight: "1px solid #ddd" }}
-//       >
-//         <ChannelSidebar
-//           channels={channels}
-//           handleSelectedChannel={handleSelectedChannel}
-//           loadingChannels={loadingChannels}
-//           user={user}
-//           societyId={societies?.[0]?.societyId?._id}
-//         />
-//       </Sider>
-
-//       {/* Main Content */}
-//       <Layout>
-//         <Header
-//           style={{
-//             background: "#fff",
-//             borderBottom: "1px solid #ddd",
-//             padding: "16px 24px",
-//             height: "20%",
-//             flexDirection: "column",
-//             display: "flex",
-//             justifyContent: "flex-end",
-//           }}
-//         >
-//           <h2 className="text-3xl">{`#${
-//             selectedChannel?.channelName || "Channel"
-//           }`}</h2>
-//           <Text type="secondary">{selectedChannel?.description}</Text>
-//         </Header>
-//         <Content
-//           style={{
-//             padding: "16px",
-//             display: "flex",
-//             flexDirection: "column",
-//             background: "#fff",
-//           }}
-//         >
-//           {selectedChannel?.isPrivate && user?.role !== "admin" ? (
-//             <div
-//               style={{
-//                 padding: "16px",
-//                 display: "flex",
-//                 flexDirection: "column",
-//                 background: "#fff",
-//                 height: "100%",
-
-//               }}
-//             >
-//               <Text type="secondary">
-//                 You are in a private channel. Only admins can send messages
-//                 here.
-//               </Text>
-//               <MessageList
-//                 messages={messages}
-//                 currentUserId={user._id}
-//                 onDeleteMessage={handleDeleteMessage}
-//                 onEditMessage={handleEditMessage}
-//               />
-//             </div>
-//           ) : (
-//             <div
-//               style={{
-//                 padding: "16px",
-//                 display: "flex",
-//                 flexDirection: "column",
-//                 background: "#fff",
-//                 height: "100%",
-//               }}
-//             >
-//               <MessageList
-//                 messages={messages}
-//                 currentUserId={user._id}
-//                 onDeleteMessage={handleDeleteMessage}
-//                 onEditMessage={handleEditMessage}
-//               />
-//               <AttachmentPreview
-//                 attachments={attachments}
-//                 removeAttachment={removeAttachment}
-//               />
-//               <MessageInput
-//                 messageText={messageText}
-//                 setMessageText={setMessageText}
-//                 handleSendMessage={handleSendMessage}
-//                 handleAttachment={handleAttachment}
-//               />
-//             </div>
-//           )}
-//         </Content>
-//       </Layout>
-
-//       {/* Right Sidebar */}
-//       <Sider
-//         width={180}
-//         theme="light"
-//         style={{ borderLeft: "1px solid #ddd", background: "#fff" }}
-//       >
-//         <SocietySidebar
-//           societies={societies}
-//           loading={loading}
-//           selectedSociety={selectedSociety}
-//           onSelectSociety={handleSelectedSociety}
-//         />
-//       </Sider>
-//     </Layout>
-//   );
-// };
-
-// export default Chatroom;
-
-import React, { useEffect, useState } from "react";
-import { Layout, Typography, message, Button, Drawer } from "antd";
-import { MenuOutlined } from "@ant-design/icons";
-import { useDispatch, useSelector } from "react-redux";
-import { clearError, getUserSocieties } from "../../Actions/societyactions";
-import { getChannels } from "../../Actions/ChannelActions";
-import { useChatSocket } from "../../Hooks/useChatSocket";
-import ChannelSidebar from "./ChannelSidebar";
-import MessageList from "./MessageList";
-import AttachmentPreview from "./AttachmentPreview";
-import MessageInput from "./MessageInput";
-import SocietySidebar from "./SocietySidebar";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from 'react';
+import { Layout, Typography, message, Button, Drawer, Modal, Badge, Avatar } from 'antd';
+import { MenuOutlined, CloseOutlined, LockOutlined } from '@ant-design/icons';
+import { useDispatch, useSelector } from 'react-redux';
+import { clearError, getUserSocieties } from '../../Actions/societyactions';
+import { getChannels } from '../../Actions/ChannelActions';
+import { useChatSocket } from '../../Hooks/useChatSocket';
+import ChannelSidebar from './ChannelSidebar';
+import SocietySidebar from './SocietySidebar';
+import { useNavigate } from 'react-router-dom';
+import { MessageOutlined } from '@material-ui/icons';
+import UltimateChat from './MessageInput';
+import { joinChannel, sendChannelJoinRequest } from '../../Actions/ChannelMemberActions';
+import { getSelectedSociety, setSelectedSociety } from '../../Utils/societyStorage';
+import { get } from 'react-hook-form';
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 
 const Chatroom = () => {
-  const [messageText, setMessageText] = useState("");
   const [messages, setMessages] = useState([]);
-  const [attachments, setAttachments] = useState([]);
   const [isChannelDrawerOpen, setChannelDrawerOpen] = useState(false);
   const [isSocietyDrawerOpen, setSocietyDrawerOpen] = useState(false);
 
-  const { error, loading, societies } = useSelector(
-    (state) => state.GetSocieties
-  );
-  const { channels, loading: loadingChannels } = useSelector(
-    (state) => state.getChannels
-  );
-  const [selectedChannel, setSelectedChannel] = useState({});
-  const [selectedSociety, setSelectedSociety] = useState({});
+  const { error, loading, societies } = useSelector((state) => state.GetSocieties);
+  const { channels, loading: loadingChannels } = useSelector((state) => state.getChannels);
+  const [selectedChannel, setSelectedChannel] = useState(null);
+  const [selectedSociety, setSelectedSociety] = useState(null);
   const [fetchedChannels, setFetchedChannels] = useState({});
   const { user } = useSelector((state) => state.User);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { sendMessage, getMessages, deleteMessage, editMessage } =
-    useChatSocket({
-      selectedChannel,
-      updateMessages: setMessages,
-      messages,
-      userId: user?._id,
-    });
+  const { sendMessage, getMessages, deleteMessage, editMessage } = useChatSocket({
+    selectedChannel,
+    updateMessages: setMessages,
+    messages,
+    userId: user?._id,
+  });
 
-  useEffect(() => {
-    if (selectedChannel) {
-      getMessages();
-    }
-  }, [selectedChannel]);
-
+  // Fetch societies
   useEffect(() => {
     if (error) {
       message.error(error);
@@ -301,203 +47,263 @@ const Chatroom = () => {
     if (user) {
       dispatch(getUserSocieties(user._id));
     }
-    if (user && societies) {
-      setSelectedSociety(societies[0]?.societyId);
-    }
   }, [dispatch, user, error]);
 
+  const SocietyId=getSelectedSociety();
+  setSelectedSociety(SocietyId);
+
+  // Fetch channels for selected society
   useEffect(() => {
     if (selectedSociety) {
-      if (!fetchedChannels[selectedSociety?._id]) {
-        dispatch(getChannels([selectedSociety?._id])).then((newChannels) => {
+      if (!fetchedChannels[selectedSociety]) {
+        dispatch(getChannels([selectedSociety])).then((newChannels) => {
           setFetchedChannels((prev) => ({
             ...prev,
-            [selectedSociety?._id]: newChannels,
+            [selectedSociety]: newChannels,
           }));
           setSelectedChannel(newChannels?.[0]);
         });
       } else {
-        setSelectedChannel(fetchedChannels[selectedSociety._id]?.[0]);
+        setSelectedChannel(fetchedChannels[selectedSociety]?.[0]);
       }
     }
-  }, [selectedSociety, dispatch]);
+  }, [selectedSociety, dispatch, fetchedChannels]);
+
+  // Fetch messages when channel changes
+  useEffect(() => {
+    if (selectedChannel) {
+      getMessages();
+    }
+  }, [selectedChannel, getMessages]);
 
   const handleSelectedSociety = (society) => {
+    console.log('Hit the handleSelectedSociety function');
+    localStorage.removeItem('selectedSocietyId');
     setSelectedSociety(society?.societyId);
     setSelectedChannel(null);
+    localStorage.setItem("selectedSocietyId", society?.societyId);
   };
 
-  const handleSendMessage = async () => {
-    if (!messageText.trim() && attachments.length === 0) {
-      message.error("Cannot send an empty message!");
-      return;
+  const handleSendMessage = async (formData) => {
+    try {
+      if (!selectedChannel?.members?.includes(user._id)) {
+        message.error('You must join the channel to send messages');
+        return;
+      }
+      await sendMessage(formData);
+    } catch (error) {
+      console.error('Failed to send message:', error);
+      message.error(error.response?.data?.message || 'Failed to send message');
     }
-    await sendMessage({ text: messageText, attachments });
-    setMessageText("");
-    setAttachments([]);
   };
 
   const handleDeleteMessage = async (messageId) => {
     await deleteMessage(messageId);
   };
 
-  const handleEditMessage = async (messageId, message) => {
-    console.log("Editing Message:", message);
-
-    if (!message?.text?.trim() && message?.attachments?.length === 0) {
-      message.error("Cannot send an empty message!");
+  const handleEditMessage = async (messageId, updates) => {
+    if (!updates.text?.trim() && updates.attachments?.length === 0) {
+      message.error('Cannot send an empty message!');
       return;
     }
-    await editMessage(messageId, {
-      text: message.text,
-      attachments: message.attachments,
+    await editMessage(messageId, updates);
+  };
+
+  const handleReact = async (messageId, emoji) => {
+    try {
+      await sendMessage({ messageId, emoji, type: 'reaction' });
+    } catch (error) {
+      console.error('Reaction error:', error);
+      message.error('Failed to add reaction');
+    }
+  };
+
+  const handleChannelSelect = async (channel, isMember) => {
+    if (isMember) {
+      setSelectedChannel(channel);
+      navigate(`?channelId=${channel._id}`, { replace: true });
+      return;
+    }
+
+    Modal.confirm({
+      title: channel.isPrivate ? 'Request to Join Private Channel' : 'Join Channel',
+      content: channel.isPrivate
+        ? `You need admin approval to join ${channel.channelName}`
+        : `Are you sure you want to join ${channel.channelName}?`,
+      okText: channel.isPrivate ? 'Send Request' : 'Join',
+      onOk: async () => {
+        try {
+          if (channel.isPrivate) {
+            await dispatch(sendChannelJoinRequest(channel._id, user._id));
+            message.success('Join request sent to channel admins');
+          } else {
+            await dispatch(joinChannel(channel._id, user._id));
+            setSelectedChannel(channel);
+            navigate(`?channelId=${channel._id}`, { replace: true });
+            message.success(`Joined ${channel.channelName}`);
+          }
+        } catch (error) {
+          message.error(error.response?.data?.message || 'Failed to process request');
+        }
+      },
     });
-    setMessageText("");
-    setAttachments([]);
   };
 
-  const handleAttachment = (file) => {
-    setAttachments([...attachments, file]);
-    return false;
-  };
+  const renderChatContent = () => {
+    if (!selectedChannel) {
+      return (
+        <div className="h-full flex items-center justify-center">
+          <div className="text-center">
+            <Avatar size={64} icon={<MessageOutlined />} className="mb-4 bg-gray-100" />
+            <h3 className="text-lg font-medium">Select a channel to start chatting</h3>
+          </div>
+        </div>
+      );
+    }
 
-  const removeAttachment = (file) => {
-    setAttachments(attachments.filter((item) => item.uid !== file.uid));
-  };
+    const isMember = selectedChannel.members?.includes(user._id);
+    console.log('Is Member:', isMember);
 
-  const handleSelectedChannel = async (channel) => {
-    console.log("Selected Channel:", channel);
-    const findChannel = fetchedChannels?.[selectedSociety?._id].find(
-      (chan) => chan._id === channel.key
+    if (!isMember) {
+      return (
+        <div className="h-full flex items-center justify-center">
+          <div className="text-center">
+            <LockOutlined style={{ fontSize: '48px', color: '#ff4d4f' }} />
+            <h3 className="text-lg font-medium mt-4">
+              {selectedChannel.isPrivate
+                ? 'You must be approved to participate in this private channel'
+                : 'You must join this channel to participate'}
+            </h3>
+            <Button
+              type="primary"
+              onClick={() => handleChannelSelect(selectedChannel, false)}
+              className="mt-4"
+            >
+              {selectedChannel.isPrivate ? 'Request to Join' : 'Join Channel'}
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <UltimateChat
+        messages={messages}
+        currentUser={user}
+        onSend={handleSendMessage}
+        onEdit={handleEditMessage}
+        onDelete={handleDeleteMessage}
+        onReact={handleReact}
+        loading={false}
+        hasMore={false}
+        loadMore={() => {}}
+        channelId={selectedChannel?._id}
+      />
     );
-    setSelectedChannel(findChannel);
-    navigate(`?channelId=${findChannel?._id}`, { replace: true });
   };
 
   return (
-    <Layout style={{ height: "100vh", background: "#f5f5f5" }}>
-      {/* Left Sidebar */}
-      <Sider
-        width={280}
-        breakpoint="lg"
-        collapsedWidth="0"
-        theme="light"
-        style={{ borderLeft: "1px solid #ddd", background: "#fff" }}
-        className="hidden lg:block lg:pt-12 py-4
-"
-      >
-        <ChannelSidebar
-          channels={fetchedChannels?.[selectedSociety?._id] || []}
-          handleSelectedChannel={handleSelectedChannel}
-          loadingChannels={loadingChannels}
-          user={user}
-          societyId={selectedSociety?._id}
+    <Layout className="h-screen bg-gray-50">
+      {/* Mobile Header (Top Bar) */}
+      <Header className="lg:hidden flex items-center justify-between bg-white px-4 border-b">
+        <Button
+          icon={<MenuOutlined />}
+          onClick={() => setChannelDrawerOpen(true)}
+          type="text"
         />
-      </Sider>
+        <h2 className="text-lg font-semibold">
+          {selectedChannel?.channelName || 'Select a channel'}
+        </h2>
+        <Button
+          icon={<MenuOutlined />}
+          onClick={() => setSocietyDrawerOpen(true)}
+          type="text"
+        />
+      </Header>
+
+      {/* Desktop Layout */}
+      <Layout className="flex-row h-full">
+        {/* Left Sidebar (Channels) - Desktop */}
+        <Sider width={280} className="hidden lg:block bg-white border-r" theme="light">
+          <div className="p-4 border-b">
+            <h3 className="font-semibold text-lg">Channels</h3>
+          </div>
+          <ChannelSidebar
+            channels={fetchedChannels?.[selectedSociety?._id] || []}
+            onChannelSelect={handleChannelSelect}
+            loadingChannels={loadingChannels}
+            user={user}
+            societyId={selectedSociety?._id}
+          />
+        </Sider>
+
+        {/* Main Chat Area */}
+        <Layout className="flex-1 bg-white">
+          {/* Channel Header */}
+          <Header className="bg-white border-b p-0">
+            <div className="flex items-center h-full px-4">
+              <div className="flex items-center gap-3">
+                <Avatar size="small" src={selectedSociety?.picture?.url} />
+                <div>
+                  <h3 className="font-medium mt-10">
+                    #{selectedChannel?.channelName}
+                    {selectedChannel?.isPrivate && (
+                      <LockOutlined style={{ marginLeft: 8, color: '#ff4d4f' }} />
+                    )}
+                  </h3>
+                  <Text type="secondary" className="text-xs">
+                    {selectedChannel?.isPrivate ? 'Private' : 'Public'} channel
+                    {selectedChannel?.members?.includes(user._id) && ' • Joined'}
+                  </Text>
+                </div>
+              </div>
+            </div>
+          </Header>
+
+          {/* Messages Content */}
+          <Content className="flex flex-col" style={{ overflow: 'hidden' }}>
+            {renderChatContent()}
+          </Content>
+        </Layout>
+
+        {/* Right Sidebar (Societies) - Desktop */}
+        <Sider width={220} className="hidden lg:block bg-white border-l" theme="light">
+          <SocietySidebar
+            societies={societies}
+            loading={loading}
+            selectedSociety={selectedSociety}
+            onSelectSociety={handleSelectedSociety}
+          />
+        </Sider>
+      </Layout>
+
+      {/* Mobile Drawers */}
       <Drawer
         title="Channels"
         placement="left"
         onClose={() => setChannelDrawerOpen(false)}
         open={isChannelDrawerOpen}
-        className="block lg:hidden"
+        className="lg:hidden"
         width={280}
+        closeIcon={<CloseOutlined />}
       >
         <ChannelSidebar
           channels={fetchedChannels?.[selectedSociety?._id] || []}
-          handleSelectedChannel={handleSelectedChannel}
+          onChannelSelect={handleChannelSelect}
           loadingChannels={loadingChannels}
           user={user}
           societyId={selectedSociety?._id}
         />
       </Drawer>
 
-      {/* Main Content */}
-      <Layout>
-        <Header
-          style={{
-            background: "#fff",
-            borderBottom: "1px solid #ddd",
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-          }}
-          className="lg:pt-40 py-4"
-        >
-          <Button
-            icon={<MenuOutlined />}
-            onClick={() => setChannelDrawerOpen(true)}
-            className="block lg:hidden"
-          />
-          <h2 className="sm:text-3xl text-xl text-center">{`#${
-            selectedChannel?.channelName || "Channel"
-          }`}</h2>
-          <Button
-            icon={<MenuOutlined />}
-            onClick={() => setSocietyDrawerOpen(true)}
-            className="block lg:hidden"
-          />
-        </Header>
-        {selectedChannel && (
-          <Content
-            style={{
-              padding: "16px",
-              display: "flex",
-              flexDirection: "column",
-              background: "#fff",
-            }}
-          >
-            <MessageList
-              messages={messages}
-              currentUserId={user._id}
-              onDeleteMessage={handleDeleteMessage}
-              onEditMessage={handleEditMessage}
-            />
-            {selectedChannel?.isPrivate && user?.role !== "admin" ? (
-              <Text type="secondary">
-                You are in a private channel. Only admins can send messages
-                here.
-              </Text>
-            ) : (
-              <div>
-                <AttachmentPreview
-                  attachments={attachments}
-                  removeAttachment={removeAttachment}
-                />
-                <MessageInput
-                  messageText={messageText}
-                  setMessageText={setMessageText}
-                  handleSendMessage={handleSendMessage}
-                  handleAttachment={handleAttachment}
-                />
-              </div>
-            )}
-          </Content>
-        )}
-      </Layout>
-
-      {/* Right Sidebar */}
-      <Sider
-        width={180}
-        breakpoint="lg"
-        collapsedWidth="0"
-        theme="light"
-        style={{ borderLeft: "1px solid #ddd", background: "#fff" }}
-        className="hidden lg:block lg:pt-12 py-4"
-      >
-        <SocietySidebar
-          societies={societies}
-          loading={loading}
-          selectedSociety={selectedSociety}
-          onSelectSociety={handleSelectedSociety}
-        />
-      </Sider>
       <Drawer
         title="Societies"
         placement="right"
         onClose={() => setSocietyDrawerOpen(false)}
         open={isSocietyDrawerOpen}
-        className="block lg:hidden"
-        width={180}
+        className="lg:hidden"
+        width={220}
+        closeIcon={<CloseOutlined />}
       >
         <SocietySidebar
           societies={societies}

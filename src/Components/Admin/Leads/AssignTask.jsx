@@ -7,7 +7,7 @@ import { GetMembersOfTeam } from "../../../Actions/TeamActions";
 import { createTask, GetTeamTasks } from "../../../Actions/TaskActions";
 import { clearError } from "../../../Actions/formActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
-import UserOptions from "./SpeedDial";
+import { getAvailableTeamId } from "../../../Utils/societyStorage";
 
 const { Text } = Typography;
 
@@ -25,8 +25,8 @@ const AssignTasks = () => {
   });
 
   const dispatch = useDispatch();
-  const { members, loading, error } = useSelector((state) => state.getTeamMembers);
-  const { societies } = useSelector((state) => state.GetSocieties);
+  const { members, loading } = useSelector((state) => state.getTeamMembers);
+  const { societies,error } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
   const { teamTasks } = useSelector((state) => state.GetTeamTasks);
 
@@ -36,27 +36,13 @@ const AssignTasks = () => {
     inprogress: 0,
   });
 
+  const teamId = getAvailableTeamId()
+  
   useEffect(() => {
-    if (error) {
-      message.error("Some error has occurred");
-      dispatch(clearError());
+     if(user?._id) {
+       dispatch(GetTeamTasks(teamId))
     }
-    if (user?._id) {
-      dispatch(getUserSocieties(user._id));
-    }
-  }, [error, dispatch, user]);
-
-  useEffect(() => {
-    if (societies?.length > 0) {
-      const teamId = societies[0]?.teamId?._id;
-      if (teamId) {
-        dispatch(GetMembersOfTeam(teamId));
-        dispatch(GetTeamTasks(teamId));
-      } else {
-        message.error("No team found for the selected society");
-      }
-    }
-  }, [societies, dispatch]);
+  }, [societies]);
 
   useEffect(() => {
     if (teamTasks && user) {
@@ -123,7 +109,6 @@ const AssignTasks = () => {
       return;
     }
 
-    const teamId = societies[0]?.teamId?._id;
     const userId = user?._id;
 
     if (!teamId || !userId) {
@@ -155,7 +140,6 @@ const AssignTasks = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-r from-gray-50 to-gray-100 px-4 sm:px-6 py-6">
-      <UserOptions />
       <h1 className="text-xl sm:text-3xl font-bold text-center text-gray-800 mb-6">
         Assign Tasks to Team Members
       </h1>
@@ -199,45 +183,50 @@ const AssignTasks = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {members?.map((memberObj, index) => {
-                    const member = memberObj.user; // Updated to match backend response structure
-                    return (
-                      <tr
-                        key={member._id}
-                        className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t`}
-                      >
-                        <td className="px-4 py-3">
-                          <img
-                            src={member?.avatar?.url || "https://via.placeholder.com/150"}
-                            alt={member?.name}
-                            className="w-10 h-10 rounded-full object-cover"
-                          />
-                        </td>
-                        <td className="px-4 py-3 text-gray-800">{member?.name}</td>
-                        <td className="px-4 py-3 text-gray-600">{memberObj.role || "Member"}</td>
-                        <td className="px-4 py-3 text-center">
-                          <ClockCircleOutlined className="text-yellow-500 mr-1" />
-                          {getMemberTaskCount(member._id, "pending")}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <CheckCircleOutlined className="text-blue-500 mr-1" />
-                          {getMemberTaskCount(member._id, "in progress")}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <CheckCircleOutlined className="text-green-500 mr-1" />
-                          {getMemberTaskCount(member._id, "completed")}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <button
-                            className="bg-blue-500 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-600 transition"
-                            onClick={() => handleOpenAssignModal(member)}
-                          >
-                            Assign Task
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {members
+  ?.filter((memberObj) => memberObj.role !== "lead") // Exclude leads
+  .map((memberObj, index) => {
+    const member = memberObj.user;
+    return (
+      <tr
+        key={member._id}
+        className={`${
+          index % 2 === 0 ? "bg-gray-50" : "bg-white"
+        } border-t`}
+      >
+        <td className="px-4 py-3">
+          <img
+            src={member?.avatar?.url || "https://via.placeholder.com/150"}
+            alt={member?.name}
+            className="w-10 h-10 rounded-full object-cover"
+          />
+        </td>
+        <td className="px-4 py-3 text-gray-800">{member?.name}</td>
+        <td className="px-4 py-3 text-gray-600">{memberObj.role || "Member"}</td>
+        <td className="px-4 py-3 text-center">
+          <ClockCircleOutlined className="text-yellow-500 mr-1" />
+          {getMemberTaskCount(member._id, "pending")}
+        </td>
+        <td className="px-4 py-3 text-center">
+          <CheckCircleOutlined className="text-blue-500 mr-1" />
+          {getMemberTaskCount(member._id, "in progress")}
+        </td>
+        <td className="px-4 py-3 text-center">
+          <CheckCircleOutlined className="text-green-500 mr-1" />
+          {getMemberTaskCount(member._id, "completed")}
+        </td>
+        <td className="px-4 py-3 text-center">
+          <button
+            className="bg-blue-500 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-600 transition"
+            onClick={() => handleOpenAssignModal(member)}
+          >
+            Assign Task
+          </button>
+        </td>
+      </tr>
+    );
+  })}
+
                 </tbody>
               </table>
             </div>

@@ -1,17 +1,23 @@
 import React from "react";
-import { useDispatch } from "react-redux";
-import { updateTaskStatus } from "../../Actions/TaskActions";
+import { useDispatch, useSelector } from "react-redux";
+import { GetUserTasks, updateTaskStatus } from "../../Actions/TaskActions";
 import { FiCheckCircle, FiClock, FiTrash2 } from "react-icons/fi";
 
-const TaskList = ({ title, tasks,onTaskClick}) => {
-  const dispatch = useDispatch();
-  
-  const handleStatusChange = (taskId, newStatus) => {
-    dispatch(updateTaskStatus(taskId, newStatus));
-  };
 
-  const handleRemoveTask = (taskId) => {
-    // dispatch(removeTaskFromList(taskId));
+import { useState } from "react";
+
+const TaskList = ({ title, tasks: initialTasks, onTaskClick }) => {
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.User);
+  const [tasks, setTasks] = useState(initialTasks);
+
+  const handleStatusChange = (taskId, newStatus) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task._id === taskId ? { ...task, status: newStatus } : task
+      )
+    );
+    dispatch(updateTaskStatus(taskId, newStatus));
   };
 
   const handleTaskClick = (e, task) => {
@@ -36,8 +42,8 @@ const TaskList = ({ title, tasks,onTaskClick}) => {
     <div className="w-full bg-gray-100 rounded-lg p-3 sm:p-4 shadow-lg">
       <h4 className="text-lg sm:text-base font-medium mb-2 sm:mb-4 text-gray-400">{title}</h4>
       <ul className="space-y-4 sm:space-y-4">
-        {tasks && tasks.length > 0 ? (
-          tasks.map((task) => (
+        {tasks.filter(task => task.status !== "completed").length > 0 ? (
+          tasks.filter(task => task.status !== "completed").map((task) => (
             <li
               key={task._id}
               className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-2 sm:p-3 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out cursor-pointer"
@@ -75,7 +81,6 @@ const TaskList = ({ title, tasks,onTaskClick}) => {
                 </select>
                 {task.status === "completed" && (
                   <button
-                    onClick={() => handleRemoveTask(task._id)}
                     className="text-red-500 hover:text-red-700 transition-colors duration-300"
                   >
                     <FiTrash2 className="text-sm sm:text-lg" />

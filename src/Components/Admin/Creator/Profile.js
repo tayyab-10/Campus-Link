@@ -19,6 +19,7 @@ import {
 import { getSocietiesAdmin } from '../../../Actions/societyactions';
 import ReusableModal from '../../ReuseableModal2/reuseableModal';
 import SocietyDetailsModal from './SocietyDetailsModal';
+import { message } from 'antd';
 // import {ReusableModal} from "../../ReuseableModal2/reuseableModal"
 const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
 
@@ -82,19 +83,58 @@ const CreatorProfile = () => {
     });
   };
 
-  const handleApprove = (id) => {
-    dispatch(approveSocietyRequest(id)).then(() => {
-      dispatch(getAllSocietyRequests());
-      closeModal();
-    });
-  };
 
-  const handleReject = (id) => {
-    dispatch(rejectSocietyRequest(id)).then(() => {
-      dispatch(getAllSocietyRequests());
-      closeModal();
-    });
-  };
+const handleApprove = async (id) => {
+  try {
+    const res = await dispatch(approveSocietyRequest(id));
+    const success = res?.success;
+    const messageText = res?.message;
+
+     if (success) {
+      message.success(messageText || "Society request approved successfully!");
+    } else if (messageText) {
+      message.error(messageText);
+    } else {
+      message.error(
+        "There is some mismatch in the data of the requested society. An email has been sent to the society president for correction."
+      );
+      // await dispatch(rejectSocietyRequest(id));
+    }
+    await dispatch(getAllSocietyRequests());
+    closeModal();
+  } catch (err) {
+    const errorMsg =
+      err?.response?.data?.message || "Failed to approve society request.";
+    message.error(errorMsg);
+  }
+};
+
+
+const handleReject = async (id) => {
+  try {
+    const res = await dispatch(rejectSocietyRequest(id));
+
+    const success = res?.success;
+    const messageText = res?.message;
+    const errorText = res?.error
+
+    if (success || typeof success === 'undefined') {
+      message.success("Society request rejected.");
+    } else if (
+      errorText === "Email not found in database" ||
+      messageText === "Email not found in database"
+    ) {
+      message.error("The provided email is not registered in our database. Please use a valid university email.");
+    } else {
+      message.error(messageText || "Something went wrong during rejection.");
+    }
+
+    await dispatch(getAllSocietyRequests());
+    closeModal();
+  } catch {
+    message.error("Failed to reject society request.");
+  }
+};
 
   const handleExpandImage = (src, alt) => {
     setExpandedImage({

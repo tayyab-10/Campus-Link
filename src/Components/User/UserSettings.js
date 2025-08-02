@@ -35,6 +35,8 @@ const UserSettings = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  // For mobile sidebar drawer
+  const [mobileDrawerVisible, setMobileDrawerVisible] = useState(false);
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();
@@ -81,7 +83,7 @@ const UserSettings = () => {
     try {
       // Send API request to update isMFAEnabled (using correct field name)
       const response = await axios.patch(
-        'https://campus-link-hbro.onrender.com/api/auth/updateUser', 
+        `${process.env.REACT_APP_BACKEND_URL}/api/auth/updateUser`, 
         { isMFAEnabled: newTwoFactorState }, // Changed field name
         {
           headers: {
@@ -175,18 +177,23 @@ const UserSettings = () => {
 
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
-      <Sidebar />
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg ml-10 mt-5">
+      {/* Sidebar: hidden on mobile, visible on md+ */}
+       <div className="lg:w-1/4">
+                  <Sidebar />
+        </div>
+
+      {/* Main content */}
+      <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg mx-auto mt-5 px-2 mr-12 sm:px-4 md:ml-10 md:mt-5">
         {/* Header */}
-        <div className="border-b px-6 py-4">
-          <h2 className="text-xl font-bold text-gray-700">Settings</h2>
-          <p className="text-sm text-gray-500">
+        <div className="border-b px-2 sm:px-6 py-4">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-700">Settings</h2>
+          <p className="text-xs sm:text-sm text-gray-500">
             Manage your account and preferences
           </p>
         </div>
 
         {/* Tabs Navigation */}
-        <div className="flex w-full border-b text-gray-600 text-sm sm:text-sm">
+        <div className="flex flex-wrap w-full border-b text-gray-600 text-xs sm:text-sm">
           {[
             { id: "profile", name: "Profile Management" },
             { id: "notifications", name: "Notification Preferences" },
@@ -197,11 +204,11 @@ const UserSettings = () => {
             <button
               key={tab.id}
               onClick={() => setSelectedTab(tab.id)}
-              className={`flex-1 text-center py-3 px-2 border-b-2 ${
+              className={`flex-1 text-center py-2 px-1 sm:py-3 sm:px-2 border-b-2 ${
                 selectedTab === tab.id
                   ? "border-blue-600 text-blue-600 font-medium"
                   : "border-transparent hover:text-blue-600 hover:border-gray-300"
-              } transition-all duration-300`}
+              } transition-all duration-300 whitespace-nowrap`}
             >
               {tab.name}
             </button>
@@ -209,7 +216,7 @@ const UserSettings = () => {
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-2 sm:p-6">
           {selectedTab === "profile" && (
             <form className="space-y-4" onSubmit={updateProfileSubmit}>
               <div>
@@ -379,24 +386,24 @@ const UserSettings = () => {
                 {societies?.map((society, index) => (
                   <li
                     key={index}
-                    className="flex justify-between items-center bg-white rounded-lg p-4 shadow-md"
+                    className="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white rounded-lg p-4 shadow-md"
                   >
                     {society.societyId ? (
                       <>
-                        <div className="flex flex-col">
-                          <span className="text-gray-700 font-medium">
-                            {society.societyId.name}
+                        <div className="flex flex-col mb-2 sm:mb-0">
+                          <span className="text-gray-700 font-medium text-base sm:text-lg">
+                            {society.societyId.Societyname}
                           </span>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-xs sm:text-sm text-gray-600">
                             {society.societyId.description}
                           </p>
                         </div>
-                        <button className="text-red-600 hover:underline">
+                        <button className="text-red-600 hover:underline text-sm sm:text-base mt-2 sm:mt-0">
                           Leave
                         </button>
                       </>
                     ) : (
-                      <p className="text-sm text-gray-600">
+                      <p className="text-xs sm:text-sm text-gray-600">
                         Society information is unavailable
                       </p>
                     )}
@@ -417,16 +424,16 @@ const UserSettings = () => {
                     {eventsWithoutFeedback.map((event, index) => (
                       <li
                         key={index}
-                        className="flex flex-col bg-white rounded-lg p-4 shadow-md"
+                        className="flex flex-col bg-white rounded-lg p-3 sm:p-4 shadow-md"
                       >
-                        <span className="text-gray-700 font-medium mb-2">{event.name}</span>
+                        <span className="text-gray-700 font-medium mb-2 text-base sm:text-lg">{event.name}</span>
                         <textarea
                           placeholder="Write your feedback..."
-                          className="w-full border border-gray-300 rounded-lg p-2 text-gray-600"
+                          className="w-full border border-gray-300 rounded-lg p-2 text-xs sm:text-sm text-gray-600"
                           disabled={submittedFeedback[event._id]}
                         />
                         <button
-                          className={`self-end px-4 py-2 rounded-lg mt-2 ${
+                          className={`self-end px-3 sm:px-4 py-2 rounded-lg mt-2 text-xs sm:text-base ${
                             submittedFeedback[event._id]
                               ? "bg-gray-400 text-gray-700 cursor-not-allowed"
                               : "bg-blue-600 text-white hover:bg-blue-700"
@@ -442,7 +449,7 @@ const UserSettings = () => {
                     ))}
                   </>
                 ) : (
-                  <div className="text-gray-500 text-center">
+                  <div className="text-gray-500 text-center text-xs sm:text-base">
                     No events available for feedback.
                   </div>
                 )}

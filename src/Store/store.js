@@ -28,6 +28,9 @@ import {
 } from "../Reducers/TaskReducer";
 import { ChannelReducer, GetChannelReducer } from "../Reducers/ChannelReducers";
 import { RegisterSocietyReducer, societyReducer } from "../Reducers/RegisterSocietReducer";
+import { notificationReducer } from "../Reducers/notificationReducer";
+import { reactionReducer } from "../Reducers/ReactionReducer";
+import { channelJoinReducer, channelJoinRequestReducer, channelLeaveReducer, channelMembersReducer } from "../Reducers/ChannelMemberReducer";
 
 // 1. Combine all reducers
 const rootReducer = combineReducers({
@@ -64,7 +67,13 @@ const rootReducer = combineReducers({
   userEventFeedback: UserEventFeedback,
   RequestSocitey: societyReducer,
   TaskCompletedPerMonth:completedTasksPerMonthReducer,
-  TasksCompletedPerMember:tasksCompletedPerMemberReducer
+  TasksCompletedPerMember:tasksCompletedPerMemberReducer,
+  Notification: notificationReducer,
+  reaction:reactionReducer,
+  channelJoin:channelJoinReducer,
+  getChannelMember:channelMembersReducer,
+  channelLeave:channelLeaveReducer,
+  channelJoinRequest:channelJoinRequestReducer
 });
 
 // 2. Persist Config

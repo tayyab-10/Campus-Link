@@ -10,18 +10,20 @@ import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
-import { getSelectedSociety } from "../../../Utils/societyStorage";
+import { getSelectedSociety, setAvailableTeamId } from "../../../Utils/societyStorage";
 
 const AdminProfile = () => {
   const dispatch = useDispatch();
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
   const { events } = useSelector((state) => state.getuserEvents);
-  const { members } = useSelector((state) => state.getTeamMembers);
+  const { members,leadTeamId,loading:membersLoading} = useSelector((state) => state.getTeamMembers);
   const { events: UserRegisteredEvents } = useSelector(
     (state) => state.GetuserREgisterEvents
   );
 
+  setAvailableTeamId(leadTeamId|| null);
+  console.log("Lead Team ID:", leadTeamId);
   const SocietyId=getSelectedSociety()
 
   useEffect(() => {
@@ -66,22 +68,45 @@ const AdminProfile = () => {
   );
 
   const MiddleComp = () => (
-    <div>
-      {/* Top Members Section */}
-      <div className="w-full lg:ml-0 lg:w-full sm:w-3/4 md:w-2/3 mx-auto bg-gray-100 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-medium mb-4 text-gray-400">Top Members</h2>
-        <ul className="space-y-3 list-none">
-          {members && members.map((member, index) => (
-            <li
-              key={index}
-              className="border bg-white rounded-lg pl-4 py-2 hover:translate-x-1 transition-transform duration-200 hover:bg-gray-300 hover:shadow-lg"
-            >
-              {member.user.name} - {member.role}
-            </li>
-          ))}
-        </ul>
+    <div className="w-full mb-6 sm:bg-gray-100">
+        <div className="w-full p-2 sm:p-4 bg-gray-00 rounded-lg shadow-md">
+          <h3 className="text-lg sm:text-base font-medium mb-2 sm:mb-4 text-gray-400">
+            Team Members
+          </h3>
+          <ul className="grid grid-cols-1 gap-4">
+            {membersLoading ? (
+              <p className="text-center text-gray-500 col-span-full">Loading members...</p>
+            ) : members?.length > 0 ? (
+              members.map((member, idx) => (
+                <li
+                  key={member._id || idx}
+                  className="border bg-white rounded-lg p-4 flex items-center gap-4 hover:scale-105 transition-transform duration-300 hover:bg-gray-300 hover:shadow-lg"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-gray-800 text-base truncate">{member.user.name}</div>
+                    <div className="text-xs text-gray-500 truncate">{member.user.email}</div>
+                  </div>
+                  <span className="text-xs text-blue-600 font-medium capitalize bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+                    {member.role || 'Member'}
+                  </span>
+                </li>
+              ))
+            ) : (
+              <div className="bg-gray-50 rounded-xl p-8 text-center border-2 border-dashed border-gray-200 col-span-full">
+                <div className="mx-auto w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+                  <span className="material-icons text-blue-500 text-2xl">group_work</span>
+                </div>
+                <h4 className="text-lg font-medium text-gray-800 mb-2">
+                  No Members Found
+                </h4>
+                <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                  No members found for your team. Invite others to join and collaborate!
+                </p>
+              </div>
+            )}
+          </ul>
+        </div>
       </div>
-    </div>
   );
 
   const now = new Date();
@@ -183,7 +208,7 @@ const AdminProfile = () => {
   );
 
   return (
-    <div className="flex flex-col sm:flex-row bg-gray-100 min-h-screen">
+    <div className="flex flex-col sm:flex-row bg-white min-h-screen">
       <UserOptions />
       <div className="w-full sm:w-64 sm:h-screen">
         <Sidebar />

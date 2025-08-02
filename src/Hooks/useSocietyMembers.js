@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const useSocietyMembers = () => {
-  const API_URL = "https://campus-link-hbro.onrender.com"; // Replace with your server URL
+  const API_URL = process.env.REACT_APP_BACKEND_URL
   const getSocietyMembers = async (societyId) => {
     try {
       const response = await axios.get(

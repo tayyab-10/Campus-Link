@@ -1,59 +1,81 @@
 // ChannelSidebar.js
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Button, Input } from "antd";
+import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import ChannelMenu from "../ChannelMenu/ChannelMenu";
-import { Button } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
 import { useChannel } from "../../Hooks/useChannel";
 import ReusableModal from "../ReusableModal/ReusableModal";
 import { channelInputs } from "../../Constants/ChannelConstants";
 
 const ChannelSidebar = ({
-  channels,
-  handleSelectedChannel,
+  channels = [],
+  onChannelSelect,
   loadingChannels,
   user,
   societyId,
 }) => {
   const { addChannel } = useChannel({ societyId });
   const [openModal, setOpenModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredChannels, setFilteredChannels] = useState(channels);
+
+  useEffect(() => {
+    if (searchQuery.trim() === "") {
+      setFilteredChannels(channels);
+    } else {
+      setFilteredChannels(
+        channels.filter(channel =>
+          channel.channelName.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      );
+    }
+  }, [searchQuery, channels]);
 
   return (
-    <div style={{ position: "relative", height: "100%" }}>
-      {loadingChannels ? (
-        <p>Loading Channels...</p>
-      ) : (
-        <ChannelMenu
-          channels={channels}
-          handleSelectedChannel={handleSelectedChannel}
-          user={user}
-          societyId={societyId}
+    <div className="h-full flex flex-col">
+      <div className="p-3 border-b">
+        <Input
+          placeholder="Search channels..."
+          prefix={<SearchOutlined />}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          allowClear
         />
+      </div>
+
+      <div className="flex-1 overflow-auto">
+        {loadingChannels ? (
+          <div className="p-4 text-center">Loading...</div>
+        ) : (
+          <ChannelMenu
+            channels={filteredChannels}
+            onChannelSelect={onChannelSelect}
+            user={user}
+          />
+        )}
+      </div>
+
+      {(user?.role === "admin" || user?.role === "lead") && (
+        <div className="p-3 border-t">
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            block
+            onClick={() => setOpenModal(true)}
+          >
+            New Channel
+          </Button>
+        </div>
       )}
-      {!loadingChannels && channels.length <= 0 && (
-        <Button
-          type="primary"
-          shape="circle"
-          icon={<PlusOutlined />}
-          size="large"
-          onClick={() => setOpenModal(true)} // Fixed here
-          style={{
-            position: "absolute",
-            bottom: "16px",
-            right: "16px",
-            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)",
-          }}
-        />
-      )}
-      {openModal && (
-        <ReusableModal
-          inputs={channelInputs}
-          open={openModal}
-          setOpen={setOpenModal}
-          formTitle="Create Channel"
-          buttonText="Create"
-          onSubmit={addChannel}
-        />
-      )}
+
+      <ReusableModal
+        inputs={channelInputs}
+        open={openModal}
+        setOpen={setOpenModal}
+        formTitle="Create Channel"
+        buttonText="Create"
+        onSubmit={addChannel}
+      />
     </div>
   );
 };

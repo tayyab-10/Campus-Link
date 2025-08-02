@@ -40,14 +40,9 @@ import InviteConfirm from "./Components/Layout/inviteConfirm";
 import InterviewCalendar from "./Components/Admin/Leads/interviewCalendar";
 import Profile from "./Components/Layout/Profile";
 import WelcomeScreen from "./Components/User/welcomeScreen";
+import SocietyDetailPage from "./Components/Layout/SocietyDetailpage";
 function App() {
-  const dispatch=useDispatch()
-  const [showWelcome, setShowWelcome] = useState(true);
 
-//   useEffect(() => {
-//   dispatch(LoadUser());
-// }, [dispatch]);
-  
   return (
 
     <Router>
@@ -64,7 +59,7 @@ function App() {
         <Route path='/:name/:role/chats' element={<Chatroom/>} />
         <Route path='/:name/:role/chats/:channelId' element={<Chatroom/>} />
         </Route>
-        
+
         <Route path='/:name/:role/Settings' element={<UserSettings/>}/>
         <Route path='/:name/:role/Societies' element={<LandingPage/>}/>
         <Route path='/' element={<SocietyForm/>} />
@@ -73,6 +68,10 @@ function App() {
 
         <Route path="/forms/:formId/:societyId" element={<FormComponent />} />
         <Route path="/forms/:formId/success" element={<ResponseSuccess />} />
+
+         <Route element={<ProtectedRoute />}>
+        <Route path='/society/:societyid' element={<SocietyDetailPage/>}/>
+        </Route>
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/AdminProfile' element={<AdminProfile/>}/>

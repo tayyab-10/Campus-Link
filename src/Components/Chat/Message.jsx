@@ -1,6 +1,6 @@
 import React from "react";
-import { Avatar, Card, Button, Dropdown, Menu, Typography } from "antd";
-import { EditOutlined, MoreOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Avatar, Button, Dropdown, Menu, Typography } from "antd";
+import { EditOutlined, MoreOutlined, DeleteOutlined, CheckOutlined } from "@ant-design/icons";
 
 const { Text } = Typography;
 
@@ -14,7 +14,6 @@ const Message = ({ message, isSender, onEdit, onDelete, currentUserId }) => {
       >
         Edit
       </Menu.Item>
-
       <Menu.Item
         key="delete"
         onClick={() => onDelete(message._id)}
@@ -27,119 +26,89 @@ const Message = ({ message, isSender, onEdit, onDelete, currentUserId }) => {
   );
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: isSender ? "row-reverse" : "row",
-        padding: "12px 8px",
-        alignItems: "flex-start",
-        gap: "8px",
-        width: "100%",
-      }}
-    >
-      {/* Avatar for Receiver */}
-      <Avatar
-        size={40}
-        src={message.userId?.avatar?.url}
-        style={{
-          display: isSender ? "none" : "inline-block",
-          border: "2px solid #ddd",
-        }}
-      />
+    <div className={`flex mb-1 px-2 ${isSender ? "justify-end" : "justify-start"}`}>
+      {/* Avatar (only for received messages) */}
+      {!isSender && (
+        <Avatar
+          size={32}
+          src={message.userId?.avatar?.url}
+          className="mt-1 mr-2"
+        />
+      )}
 
-      {/* Message Content */}
-      <Card
-        bordered={false}
-        style={{
-          background: isSender ? "#e6f7ff" : "#ffffff",
-          color: "#333",
-          boxShadow: "0 2px 6px rgba(0, 0, 0, 0.15)",
-          borderRadius: "12px",
-        }}
-      >
-        <div>
-          {/* Sender Name */}
+      {/* Message Bubble */}
+      <div className={`relative max-w-xs md:max-w-md ${isSender ? "flex-row-reverse" : ""}`}>
+        <div
+          className={`relative inline-block px-3 py-2 rounded-lg ${isSender ? 
+            "bg-[#d9fdd3] rounded-tr-none" : 
+            "bg-white rounded-tl-none"} shadow-sm`}
+        >
+          {/* Sender name (only for received messages) */}
           {!isSender && (
-            <Text
-              strong
-              style={{
-                fontSize: "14px",
-                marginBottom: "4px",
-                display: "block",
-              }}
-            >
-              {message.userId?.name || "Unknown User"}
+            <Text strong className="block text-xs text-[#128C7E] mb-1">
+              {message.userId?.name}
             </Text>
           )}
 
-          {/* Message Text */}
-          <Text
-            style={{
-              fontSize: "14px",
-              display: "block",
-              marginBottom: "4px",
-              textAlign: `${isSender ? "right" : "left"}`,
-              marginRight: `${isSender ? "8px" : "0"}`,
-
-            }}
-          >
-            {message.text}
-          </Text>
+          {/* Message text */}
+          <Text className="block text-sm">{message.text}</Text>
 
           {/* Attachments */}
           {message.attachments?.length > 0 && (
-            <div style={{ marginTop: "8px" }}>
+            <div className="mt-1">
               {message.attachments.map((file, idx) => (
                 <a
-                  href={file.url}
-                  download={file.name}
                   key={idx}
-                  style={{
-                    display: "block",
-                    color: "#1890ff",
-                    textDecoration: "underline",
-                    marginBottom: "4px",
-                  }}
+                  href={file.url}
+                  className="flex items-center text-[#128C7E] text-xs"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  📎 {file.name}
+                  <span className="mr-1">📎</span>
+                  {file.name}
                 </a>
               ))}
             </div>
           )}
 
-          {/* Timestamp */}
-          <Text
-            type="secondary"
-            style={{
-              fontSize: "12px",
-              display: "block",
-              textAlign: "right",
-              marginTop: "8px",
-            }}
-          >
-            {new Date(message.createdAt).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </Text>
+          {/* Timestamp and status */}
+          <div className="flex items-center justify-end mt-0.5 gap-1">
+            <Text type="secondary" className="text-[10px] text-gray-500">
+              {new Date(message.createdAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </Text>
+            {isSender && (
+              <CheckOutlined className="text-[10px] text-gray-500" />
+            )}
+          </div>
+
+          {/* Message menu (only for sent messages) */}
+          {isSender && (
+            <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
+              <Button
+                type="text"
+                icon={<MoreOutlined className="text-xs" />}
+                className="absolute top-0 right-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                size="small"
+              />
+            </Dropdown>
+          )}
         </div>
 
-        {/* Vertical Three Dots Menu */}
-        {isSender && (
-          <Dropdown overlay={menu} trigger={["click"]}>
-            <Button
-              type="text"
-              icon={<MoreOutlined />}
-              style={{
-                position: "absolute",
-                top: "8px",
-                right: "8px",
-                cursor: "pointer",
-              }}
-            />
-          </Dropdown>
-        )}
-      </Card>
+        {/* Tail for message bubble */}
+        <div
+          className={`absolute w-3 h-3 ${isSender ? 
+            "right-0 -mr-3 bg-[#d9fdd3] rounded-br-full" : 
+            "left-0 -ml-3 bg-white rounded-bl-full"}`}
+          style={{
+            clipPath: isSender ? 
+              "polygon(0 0, 100% 0, 100% 100%)" : 
+              "polygon(0 0, 100% 0, 0 100%)"
+          }}
+        />
+      </div>
     </div>
   );
 };

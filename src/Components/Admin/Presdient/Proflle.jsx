@@ -47,26 +47,65 @@ const AdminProfile = () => {
   );
 
   const MiddleComp = () => (
-    <div>
-      {/* Top Members Section */}
-          
-      <div className="w-full lg:ml-0 lg:w-full sm:w-3/4 md:w-2/3 mx-auto bg-gray-100 rounded-lg p-4 mb-6">
-             <h2 className="text-lg font-medium mb-4 text-gray-400">Team Leads</h2>
-             <ul className="space-y-3 list-none">
-                {Leads && Leads.map((member, index) => (
-                  <li key={index} className="border bg-white rounded-lg pl-4 mt-2 py-2 hover:translate-x-1 transition-transform duration-200 hover:bg-gray-300 hover:shadow-lg">
-                   <span className="font-medium">{member.userId?.name}</span> - {member.role} of{" "}
-                    <span className="text-blue-500 font-semibold">
-                        {member.teamId?.name}
+  <div className="w-full mb-6 sm:bg-gray-100">
+    <div className="w-full p-2 sm:p-4 bg-gray-00 rounded-lg shadow-md">
+      <h3 className="text-lg sm:text-base font-medium mb-2 sm:mb-4 text-gray-400">Team Leads</h3>
+      <ul className="grid grid-cols-1 gap-4">
+        {Leads && Leads.length > 0 ? (
+          Leads.map((member, idx) => (
+            <li
+              key={member._id || idx}
+              className="border bg-white rounded-lg p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:scale-105 transition-transform duration-300 hover:bg-gray-300 hover:shadow-lg relative"
+            >
+              {/* Main content container */}
+              <div className="flex-1 min-w-0 w-full">
+                {/* Top row - name and status badges */}
+                <div className="flex justify-between items-start w-full">
+                  <div className="font-semibold text-gray-800 text-base truncate">
+                    {member.userId?.name}
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2 ml-2">
+                    <span className="text-xs text-blue-600 font-medium capitalize bg-blue-50 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full border border-blue-200">
+                      {member.role || 'Member'}
+                    </span>
+                    {/* Team name badge on desktop only */}
+                    {member.teamId?.name && (
+                      <span className="hidden sm:inline text-xs text-gray-500 font-medium bg-gray-100 px-2 py-0.5 rounded">
+                        {member.teamId.name}
                       </span>
-                  </li>
-                  
-                ))}
-              </ul>
+                    )}
+                  </div>
+                </div>
+                {/* Email (below on both mobile and desktop) */}
+                <div className="text-xs text-gray-500 truncate mt-1">
+                  {member.userId?.email}
+                </div>
+                {/* Team name below email on mobile only */}
+                {member.teamId?.name && (
+                  <div className="sm:hidden text-xs text-gray-500 font-medium bg-gray-100 px-2 w-28 py-0.5 rounded mt-1">
+                    {member.teamId.name}
+                  </div>
+                )}
+              </div>
+            </li>
+          ))
+        ) : (
+          <div className="bg-gray-50 rounded-xl p-8 text-center border-2 border-dashed border-gray-200 col-span-full">
+            <div className="mx-auto w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+              <span className="material-icons text-blue-500 text-2xl">group_work</span>
             </div>
-       
+            <h4 className="text-lg font-medium text-gray-800 mb-2">
+              No Members Found
+            </h4>
+            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+              No members found for your team. Invite others to join and collaborate!
+            </p>
+          </div>
+        )}
+      </ul>
     </div>
-  );
+  </div>
+);
   const now = new Date();
 
   const upcomingEvents = events?.filter(event => {
@@ -167,19 +206,25 @@ const AdminProfile = () => {
   );
   return (
     <>
-    {loading ? (<Loader/>):(
-  <div className="flex flex-row bg-gray-100 min-h-screen">
-  <UserOptions/>
-  <div className="h-96">
-    <Sidebar />
-  </div>
-  <ReusableProfile
-    TopBar={TopBar}
-    MiddleComp={MiddleComp}
-    BottomComp={BottomComp}
-  />
-</div>
-    )} 
+      {loading ? (
+        <Loader />
+      ) : (
+        <div className="flex flex-col sm:flex-row bg-white min-h-screen">
+          <UserOptions />
+          <div className="w-full sm:w-64 sm:h-screen">
+            <Sidebar />
+          </div>
+          <div className="flex-1 p-4 sm:p-6">
+            <div className="w-full bg-transparent sm:bg-white sm:rounded-2xl sm:shadow-lg sm:p-8 mb-6">
+              <ReusableProfile
+                TopBar={TopBar}
+                MiddleComp={MiddleComp}
+                BottomComp={BottomComp}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

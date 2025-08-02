@@ -121,7 +121,10 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
 
     dispatch({
       type: GET_SINGLE_TEAMS_SUCCESS,
-      payload: data.members,
+      payload: {
+        members: data.members,
+        leadTeamId: data.leadTeam, 
+      },
     });
   } catch (error) {
     dispatch({

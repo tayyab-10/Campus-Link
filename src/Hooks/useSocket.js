@@ -2,30 +2,45 @@
 import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 
-const SOCKET_URL = "https://campus-link-hbro.onrender.com"; // Replace with your backend URL
+const SOCKET_URL = process.env.REACT_APP_BACKEND_URL
 
-export const useSocket = () => {
+export const useSocket = (userId, onNotificationReceived) => {
   const socketRef = useRef(null);
 
   useEffect(() => {
-    // Initialize the Socket.io client connection
-    socketRef.current = io(SOCKET_URL);
+    if (!userId) return;
 
-    // Check if connected successfully
-    socketRef.current.on("connect", () => {
-      console.log("Socket connected:", socketRef.current.id);
+    // Initialize socket connection
+    socketRef.current = io(SOCKET_URL, {
+      withCredentials: true,
+    });
+
+    const socket = socketRef.current;
+
+    // Join personal user room
+    socket.on("connect", () => {
+      console.log("Socket connected:", socket.id);
+      socket.emit("join", userId);
+    });
+
+    // Handle incoming notifications
+    socket.on("newNotification", ({ notification }) => {
+      console.log("🔔 New Notification:", notification);
+      if (onNotificationReceived) {
+        onNotificationReceived(notification); // Optional callback
+      }
     });
 
     // Handle disconnection
-    socketRef.current.on("disconnect", () => {
+    socket.on("disconnect", () => {
       console.log("Socket disconnected");
     });
 
     // Clean up on unmount
     return () => {
-      socketRef.current.disconnect();
+      socket.disconnect();
     };
-  }, []);
+  }, [userId, onNotificationReceived]);
 
   return socketRef;
 };

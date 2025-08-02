@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { createChannel } from "../Actions/ChannelActions";
 
 export const useChannel = ({ societyId }) => {
-  const backendUrl = "https://campus-link-hbro.onrender.com"; // Replace with your server URL
+  const backendUrl = process.env.REACT_APP_BACKEND_URL
   const dispatch = useDispatch();
   const addChannel =  (values) => {
     dispatch(createChannel(societyId, values));

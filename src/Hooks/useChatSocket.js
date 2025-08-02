@@ -55,40 +55,37 @@ export const useChatSocket = ({
     }
   }, [selectedChannel, socket, updateMessages]);
 
-  const sendMessage = async (message) => {
-    try {
-      console.log("Sending Message:", message);
+ const sendMessage = async (formData) => {  // Accept FormData directly
+  if (!selectedChannel?._id) {
+    console.error("No channel selected");
+    return;
+  }
 
-      const data = new FormData();
-      data.append("text", message?.text);
-
-      if (message.attachments && Array.isArray(message.attachments)) {
-        console.log("Appending Attachments:");
-        message.attachments.forEach((file) => {
-          data.append("attachments", file);
-        });
-      }
-
-      const config = {
-        headers: { "Content-Type": "multipart/form-data" },
-        withCredentials: true,
-      };
-
-      const res = await axios.post(
-        `${backendUrl}/api/messages/sendMessage/${selectedChannel?._id}`,
-        data,
-        config
-      );
-
-      if (res.status === 200) {
-        console.log("Message Sent Successfully:", res.data);
-        // Real-time updates will be handled by socket.io
-      }
-    } catch (error) {
-      console.error("Error Sending Message:", error);
+  try {
+    // Debug: Log FormData contents before sending
+    console.log("Final FormData before API call:");
+    for (let [key, value] of formData.entries()) {
+      console.log(key, value instanceof File ? `${value.name} (File)` : value);
     }
-  };
 
+    const res = await axios.post(
+      `${backendUrl}/api/messages/sendMessage/${selectedChannel._id}`,
+      formData,  // Pass FormData directly
+      {
+        headers: { 
+          "Content-Type": "multipart/form-data" 
+        },
+        withCredentials: true
+      }
+    );
+
+    console.log("Message Sent Successfully:", res.data);
+    return res.data;
+  } catch (error) {
+    console.error("Error Sending Message:", error.response?.data || error.message);
+    throw error;  // Re-throw to handle in calling component
+  }
+};
   const getMessages = async () => {
     try {
       const res = await axios.get(

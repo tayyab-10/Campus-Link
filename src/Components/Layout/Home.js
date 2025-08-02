@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getSocieties, getSocietyMembers } from "../../Actions/societyactions";
 import Loader from "../Loader/Loader";
-import { Modal, Form, Input, Upload, Button, message } from "antd";
+import { Modal, Form, Input, Upload, Button, Select } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import SocietyCard from "../Societies/Societycard";
 import { RegisterSocietyRequest } from "../../Actions/RegisterSocietyAction";
@@ -161,7 +161,7 @@ const LandingPage = () => {
 );
 
       <Modal
-        title="Register a New Society"
+        title="Request a Society"
         open={open}
         onCancel={() => setOpen(false)}
         footer={null}
@@ -175,19 +175,34 @@ const LandingPage = () => {
           initialValues={{ societybanner: [], presidentialProof: [] }}
         >
           {/* Text Input Fields */}
-          <Form.Item name="societyName" label="Society Name" rules={[{ required: true }]}>
+          <Form.Item name="societyName" label="Society Name" rules={[{ required: true }]}> 
             <Input placeholder="Enter society name" />
           </Form.Item>
 
-          <Form.Item name="category" label="Category" rules={[{ required: true }]}>
-            <Input placeholder="Enter society category" />
+          <Form.Item name="category" label="Category" rules={[{ required: true }]}> 
+            <Select
+              placeholder="Select category"
+              options={[
+                { value: "Tech", label: "Tech" },
+                { value: "Sports", label: "Sports" },
+                { value: "Cultural", label: "Cultural" },
+                { value: "Social Welfare", label: "Social Welfare" },
+                { value: "Media", label: "Media" },
+                { value: "Art", label: "Art" },
+                { value: "Debates", label: "Debates" },
+                { value: "Entrepreneurship", label: "Entrepreneurship" },
+                { value: "Gaming", label: "Gaming" },
+                { value: "Music", label: "Music" },
+                { value: "Literature", label: "Literature" },
+              ]}
+            />
           </Form.Item>
 
-          <Form.Item name="description" label="Description" rules={[{ required: true }]}>
+          <Form.Item name="description" label="Description" rules={[{ required: true }]}> 
             <Input.TextArea placeholder="Enter description" rows={3} />
           </Form.Item>
 
-          <Form.Item name="contactEmail" label="Contact Email" rules={[{ required: true, type: 'email' }]}>
+          <Form.Item name="contactEmail" label="Contact Email" rules={[{ required: true, type: 'email' }]}> 
             <Input placeholder="Enter contact email" />
           </Form.Item>
 
@@ -236,24 +251,10 @@ const LandingPage = () => {
         </Form>
       </Modal>
 
-      <style jsx>{`
-        .custom-modal .ant-modal-content {
-          border-radius: 10px;
-          background: rgba(255, 255, 255, 0.9);
-          backdrop-filter: blur(10px);
-          box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.2);
-        }
-        .custom-modal .ant-modal-header {
-          background: transparent;
-          border-bottom: none;
-        }
+      <style>{`
         .custom-modal .ant-modal-title {
-          font-size: 1.5rem;
-          font-weight: bold;
           text-align: center;
-        }
-        .custom-modal .ant-modal-footer {
-          display: none;
+          width: 100%;
         }
       `}</style>
     </>

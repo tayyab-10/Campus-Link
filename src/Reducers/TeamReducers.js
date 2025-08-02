@@ -9,8 +9,8 @@ const initialState = {
 const initialmemberState={
     error: null,
     loading: false,
-    team:[]
-   
+    members:[],
+    leadTeamId: null,
 }
 
 export const teamReducer=(state=initialState,action)=>{
@@ -76,7 +76,8 @@ export const GetmemberofteamReducer=(state=initialmemberState,action)=>{
             return{
                 ...state,
                 loading:false,
-                members: action.payload
+                  members: action.payload.members || [], // <- safeguard here too
+                leadTeamId: action.payload.leadTeamId,
             }
 
             case GET_SINGLE_TEAMS_FAIL:

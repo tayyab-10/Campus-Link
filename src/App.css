@@ -56,3 +56,44 @@
     }
   }
 }
+
+.voice-message-player {
+  width: 250px;
+  padding: 8px 12px;
+  background: #f5f5f5;
+  border-radius: 18px;
+}
+
+.voice-message-player .ant-slider {
+  margin: 0 10px;
+}
+
+.voice-message-player .ant-slider-track {
+  background-color: #1890ff;
+}
+
+.voice-message-player .ant-slider-handle {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+}
+.recording-indicator {
+  display: flex;
+  align-items: center;
+  color: #ff4d4f;
+}
+
+.recording-indicator .pulse {
+  width: 10px;
+  height: 10px;
+  background: #ff4d4f;
+  border-radius: 50%;
+  margin-right: 8px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.95); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+  100% { transform: scale(0.95); opacity: 1; }
+}

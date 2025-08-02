@@ -7,13 +7,16 @@ import image from "../../../Assets/Images/ProfilePic.jpg";
 import { useNavigate } from 'react-router-dom';
 import { Announcement, CalendarViewDay, CalendarViewDayRounded, Create, EventAvailable } from '@material-ui/icons';
 import { CalendarFilled, ProfileFilled } from '@ant-design/icons';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { LogoutUser } from '../../../Actions/userActions';
+import { message } from 'antd';
 
 
 
 export default function UserOptions() {
   const [open, setOpen] = React.useState(false);
   const navigate=useNavigate();
+  const dispatch = useDispatch();
 
   const {user}=useSelector((state)=>state.User)
   
@@ -27,8 +30,10 @@ export default function UserOptions() {
   ];
   
   function logout(){
-     navigate("/login")
-  }
+       dispatch(LogoutUser())
+       message.success("Logout Successfully")
+       navigate("/")
+    }
   function approveReq(){
     navigate("InductionReponses")
   }

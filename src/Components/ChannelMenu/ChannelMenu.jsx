@@ -1,29 +1,24 @@
+// ChannelMenu.js
 import React, { useEffect, useState } from "react";
-import { Button, Menu } from "antd";
+import { Menu, Badge, Modal } from "antd";
 import {
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
   NotificationOutlined,
-  PlusOutlined,
+  LockOutlined,
+  UnlockOutlined,
 } from "@ant-design/icons";
-import ReusableModal from "../ReusableModal/ReusableModal";
-import { channelInputs } from "../../Constants/ChannelConstants";
-import { useChannel } from "../../Hooks/useChannel";
+import { useSelector } from "react-redux";
 
 const ChannelMenu = ({
   channels,
-  handleSelectedChannel,
+  onChannelSelect,
   user,
-  societyId,
-  setChannels,
 }) => {
-  const [openModal, setOpenModal] = useState(false);
-  const { addChannel } = useChannel({ societyId });
   const [groupedChannels, setGroupedChannels] = useState({});
+  const [selectedChannel, setSelectedChannel] = useState(null);
+  const [joinModalVisible, setJoinModalVisible] = useState(false);
+  const { loading: joining } = useSelector((state) => state.channelJoin);
 
-  // Group channels by type
   useEffect(() => {
-    console.log(channels);
     const newGroupedChannels = channels?.reduce((groups, channel) => {
       const { channelType } = channel;
       if (!groups[channelType]) {
@@ -35,79 +30,77 @@ const ChannelMenu = ({
     setGroupedChannels(newGroupedChannels);
   }, [channels]);
 
-  const [collapsed, setCollapsed] = useState(true);
+  const handleChannelClick = (channel) => {
+    setSelectedChannel(channel);
+    const isMember = channel.members?.includes(user._id);
+    
+    if (isMember) {
+      onChannelSelect(channel, true);
+    } else {
+      setJoinModalVisible(true);
+    }
+  };
+
+  const handleJoinConfirm = () => {
+    setJoinModalVisible(false);
+    onChannelSelect(selectedChannel, false);
+  };
+
   return (
     <div>
-      <h1
-        className="text-3xl font-semibold text-center lg:block hidden"
-        style={{
-          padding: "16px 0",
-          flexDirection: "column",
-          gap: "16px",
-        }}
-      >
-        Channels
-      </h1>
       <Menu
-        defaultSelectedKeys={["1"]}
-        defaultOpenKeys={["sub1"]}
-        mode="vertical" // Vertical mode
-        style={{padding: "16px", }}
+        mode="vertical"
+        style={{ padding: "16px" }}
         items={
           groupedChannels &&
-          Object.keys(groupedChannels).map((groupType) => {
-            return {
-              key: groupType,
+          Object.keys(groupedChannels).map((groupType) => ({
+            key: groupType,
+            label: (
+              <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <NotificationOutlined style={{ marginRight: 8 }} />
+                <span>{groupType?.[0].toUpperCase() + groupType.slice(1)}</span>
+              </span>
+            ),
+            children: groupedChannels[groupType].map((channel) => ({
+              key: channel._id,
               label: (
                 <>
-                  <span
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                    }}
-                  >
-                    <NotificationOutlined style={{ marginRight: 8 }} />
-                    <span>
-                      {groupType?.[0].toUpperCase() + groupType.slice(1)}
-                    </span>
-                    {user.role === "admin" && (
-                      <PlusOutlined
-                        onClick={(e) => {
-                          e.stopPropagation(); // Prevent triggering the menu click event
-                          setOpenModal(true);
-                        }}
-                        style={{ marginLeft: 8 }}
-                      />
-                    )}
-                  </span>
+                  {channel.isPrivate ? (
+                    <LockOutlined style={{ marginRight: 8 }} />
+                  ) : (
+                    <UnlockOutlined style={{ marginRight: 8 }} />
+                  )}
+                  <span>{channel.channelName}</span>
+                  {channel.unreadCount > 0 && (
+                    <Badge
+                      count={channel.unreadCount}
+                      style={{ backgroundColor: '#1890ff', marginLeft: 8 }}
+                    />
+                  )}
                 </>
               ),
-              children: groupedChannels[groupType].map((channel) => ({
-                key: channel._id,
-                label: (
-                  <>
-                    <NotificationOutlined style={{ marginRight: 8 }} />
-                    <span>{channel.channelName}</span>
-                  </>
-                ),
-              })),
-            };
-          })
+            })),
+          }))
         }
-        onClick={(item) => handleSelectedChannel(item)}
+        onClick={({ key }) => {
+          const channel = channels.find(c => c._id === key);
+          if (channel) handleChannelClick(channel);
+        }}
       />
 
-      {openModal && (
-        <ReusableModal
-          inputs={channelInputs}
-          open={openModal}
-          setOpen={setOpenModal}
-          formTitle="Create Channel"
-          buttonText="Create"
-          onSubmit={addChannel}
-        />
-      )}
+      <Modal
+        title={selectedChannel?.isPrivate ? "Request to Join" : "Join Channel"}
+        visible={joinModalVisible}
+        onOk={handleJoinConfirm}
+        onCancel={() => setJoinModalVisible(false)}
+        confirmLoading={joining}
+      >
+        {selectedChannel?.isPrivate ? (
+          <p>Request to join private channel: {selectedChannel.channelName}</p>
+        ) : (
+          <p>Are you sure you want to join {selectedChannel?.channelName}?</p>
+        )}
+      </Modal>
     </div>
   );
 };

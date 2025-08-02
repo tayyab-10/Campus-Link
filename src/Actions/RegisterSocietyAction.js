@@ -74,13 +74,20 @@ export const approveSocietyRequest = (id) => async (dispatch) => {
     );
 
     dispatch({ type: APPROVE_SOCIETY_REQUEST_SUCCESS, payload: data });
+
+    return data; 
   } catch (error) {
+    const message = error.response?.data?.message || error.message;
+
     dispatch({
       type: APPROVE_SOCIETY_REQUEST_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: message,
     });
+
+    return { success: false, message }; 
   }
 };
+
 
 // 4️⃣ Reject Request
 export const rejectSocietyRequest = (id) => async (dispatch) => {
@@ -94,11 +101,13 @@ export const rejectSocietyRequest = (id) => async (dispatch) => {
     );
 
     dispatch({ type: REJECT_SOCIETY_REQUEST_SUCCESS, payload: data });
+    return data;
   } catch (error) {
     dispatch({
       type: REJECT_SOCIETY_REQUEST_FAIL,
       payload: error.response?.data?.message || error.message,
     });
+    return { success: false, message: error.message };
   }
 };
 

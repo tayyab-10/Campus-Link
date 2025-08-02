@@ -162,7 +162,7 @@ export const LoadUser = () => async (dispatch) => {
   try {
     dispatch({ type: LOAD_USER_REQUEST });
 
-    const config = { withCredentials: true,credentials: "include",}; // if you are not getting token in the response
+    const config = { withCredentials: true,credentials: "include",};
     const { data } = await axios.get(
       `${process.env.REACT_APP_BACKEND_URL}/api/auth/userdetail`,
       config
@@ -177,14 +177,23 @@ export const LoadUser = () => async (dispatch) => {
 //Logout User
 export const LogoutUser = () => async (dispatch) => {
   try {
+    // Call the backend logout API
     await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/logout`, {
       withCredentials: true,
     });
 
-    localStorage.removeItem("token");
-    localStorage.removeItem("selectedSocietyId");
-    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
- 
+    // Clear all relevant local storage keys
+    localStorage.clear(); // or remove individual keys if you prefer
+
+    // Clear session storage if used
+    sessionStorage.clear();
+
+    // Clear auth-related cookies
+    document.cookie = "token=; Max-Age=0; path=/;";
+    document.cookie = "connect.sid=; Max-Age=0; path=/;";
+    // Add more cookies here if your app sets additional ones
+
+    // Dispatch logout success
     dispatch({ type: LOGOUT_SUCCESS });
   } catch (error) {
     dispatch({

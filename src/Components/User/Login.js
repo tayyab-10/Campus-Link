@@ -39,11 +39,7 @@ const Login = () => {
   const { societies,loading: societiesLoading} = useSelector((state) => state.GetSocieties);
 
   
- useEffect(() => {
-  if (isAuthenticated) {
-    dispatch(LoadUser());
-  }
-}, [isAuthenticated, dispatch]);
+
 
 useEffect(() => {
    if (error) {
@@ -71,9 +67,9 @@ useEffect(() => {
         setIsOtpModalVisible(true);
         message.success(data.message || 'OTP sent to your email');
       } else {
-       await dispatch(LoadUser());
-const updatedUser = store.getState().User.user;
-navigateUser(updatedUser);
+        await dispatch(LoadUser());
+        const updatedUser = store.getState().User.user;
+        navigateUser(updatedUser);
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -94,9 +90,10 @@ navigateUser(updatedUser);
       );
       setIsOtpModalVisible(false);
       console.log("The role of the logged in user is: ",data.user.role)
-     await dispatch(LoadUser());
-const updatedUser = store.getState().User.user;
 navigateUser(updatedUser);
+      await dispatch(LoadUser());
+      const updatedUser = store.getState().User.user;
+      navigateUser(updatedUser);
       message.success('OTP verified, welcome!');
     } catch (err) {
       console.error('OTP verify error:', err);
@@ -137,14 +134,16 @@ navigateUser(updatedUser);
     setShowPassword(!showPassword);
   };
 
-  const navigateUser = async (userData) => {
+
+// Always use the latest societies from the action result, not possibly stale store
+const navigateUser = async (userData) => {
   try {
-    // Ensure user is loaded
-    await dispatch(getUserSocieties(userData._id));
-
-    const { societies } = store.getState().GetSocieties;
-
-    if (!societies || societies.length === 0) {
+    const result = await dispatch(getUserSocieties(userData._id));
+    
+    let societiesList = (result && result.payload && Array.isArray(result.payload)) ? result.payload : store.getState().GetSocieties.societies;
+    
+    // Fix logic: handle creator role, and always define path before use
+    if ((!societiesList || societiesList.length === 0) && userData.role !== "creator") {
       if (userData.role === "user") {
         navigate(`/${userData.name}/user/Societies`, {
           state: {
@@ -155,23 +154,23 @@ navigateUser(updatedUser);
       } else {
         message.warning("No societies assigned to your account yet.");
       }
-    } else if (societies.length === 1) {
-      const societyId = societies[0].societyId?._id;
-      setSelectedSociety(societyId)
-
+    } else if (userData.role === "creator") {
+      const path = `/${userData.name}/creator/CreatorProfile`;
+      navigate(path, { replace: true });
+    } else if (societiesList.length === 1) {
+      const societyId = societiesList[0].societyId?._id;
+      setSelectedSociety(societyId);
       let path = "/";
       if (userData.role === "admin") path = `/${userData.name}/admin/AdminProfile`;
       else if (userData.role === "lead") path = `/${userData.name}/lead/MyProfile`;
-      else if (userData.role === "creator") path = `/${userData.name}/creator/CreatorProfile`;
       else if (userData.role === "user") path = `/${userData.name}/user/Profile`;
-
       navigate(path, {
         state: { societyId },
         replace: true,
       });
     } else {
       navigate(`/${userData.name}/select-Society`, {
-        state: { user: userData, societies },
+        state: { user: userData, societies: societiesList },
         replace: true,
       });
     }

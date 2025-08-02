@@ -1,7 +1,8 @@
-// SocietySidebar.js
 import React, { useEffect, useState } from "react";
-import { Avatar, Badge, List, Tooltip } from "antd";
+import { Avatar, List, Badge, Tooltip, Typography } from "antd";
 import { useSocietyMembers } from "../../Hooks/useSocietyMembers";
+
+const { Text } = Typography;
 
 const SocietySidebar = ({
   societies,
@@ -11,88 +12,56 @@ const SocietySidebar = ({
 }) => {
   const { getSocietyMembers } = useSocietyMembers();
   const [members, setMembers] = useState([]);
+
+  console.log("Selected Society:", selectedSociety);
+  console.log("OnselectSociety Function:", onSelectSociety(selectedSociety));
+
   useEffect(() => {
     if (selectedSociety) {
       const fetchMembers = async () => {
         const resp = await getSocietyMembers(selectedSociety?._id);
-        if (resp) {
-          setMembers(resp?.members);
-        }
+        if (resp) setMembers(resp?.members);
       };
       fetchMembers();
     }
   }, [selectedSociety]);
+
   return (
-    <div
-      style={{
-        padding: "16px 0",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "16px",
-      }}
-    >
+    <div className="p-4 h-full overflow-auto">
+      <h3 className="font-semibold mb-4">Your Societies</h3>
+      
       {loading ? (
-        <p>Loading societies...</p>
+        <div className="text-center">Loading...</div>
       ) : (
-        <div
-          style={{
-            padding: "16px 0",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "16px",
-          }}
-        >
-          <h1 className="text-3xl font-semibold lg:block hidden">Societies</h1>
-          {societies?.map((society, index) => (
-            <Badge
-              count={society.notifications}
-              key={index}
-              className="flex flex-col items-center justify-center"
+        <List
+          dataSource={societies}
+          renderItem={(society) => (
+            <List.Item
+              className={`p-2 rounded-lg cursor-pointer ${
+                selectedSociety?._id === society.societyId._id ? "bg-blue-50" : ""
+              }`}
+              onClick={() => onSelectSociety(society)}
             >
-              <Tooltip
-                title={
-                  members[0]?.societyId === selectedSociety?._id ? (
-                    <List
-                      itemLayout="horizontal"
-                      dataSource={members || []}
-                      renderItem={(member) => (
-                        <List.Item>
-                          <Tooltip title={member?.userId?.name}>
-                            <Avatar
-                              src={member?.userId?.avatar?.url}
-                              size="small"
-                            />
-                          </Tooltip>
-                          <span style={{ marginLeft: "8px" }}>
-                            {member.name}
-                          </span>
-                        </List.Item>
-                      )}
-                    />
-                  ) : (
-                    <h4>{society?.societyId?.email}</h4>
-                  )
-                }
-                overlayStyle={{ maxWidth: 200 }}
-              >
-                <div className="flex items-center flex-col justify-center">
+              <Badge count={society.notifications} offset={[-10, 10]}>
+                <div className="flex items-center gap-3">
                   <Avatar
-                    size={64}
-                    src={society.societyId?.picture}
-                    style={{ marginBottom: "16px", cursor: "pointer" }}
-                    className="border-2 border-black"
-                    onClick={() => onSelectSociety(society)}
+                    size={48}
+                    src={society.societyId?.picture?.url}
+                    className="border-2 border-blue-200"
                   />
-                  <h4 className="text-center">{society.societyId?.name}</h4>
+                  <div>
+                    <Text strong className="block">
+                      {society.societyId?.Societyname}
+                    </Text>
+                    <Text type="secondary" className="text-xs">
+                      {members.length} members
+                    </Text>
+                  </div>
                 </div>
-              </Tooltip>
-            </Badge>
-          ))}
-        </div>
+              </Badge>
+            </List.Item>
+          )}
+        />
       )}
     </div>
   );

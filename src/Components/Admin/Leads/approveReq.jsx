@@ -119,7 +119,6 @@ const handleTeamAssignment = () => {
 
 return (
     <div className="max-w-7xl mx-auto px-6 py-10 bg-gray-50 min-h-screen">
-  <UserOptions />
   
   {societies?.length > 0 && (
     <div className="text-center mb-10">
