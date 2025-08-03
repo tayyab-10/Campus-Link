@@ -1,7 +1,23 @@
 import axios from "axios";
-import { GET_ALL_SOCIETY_RESPONSES_FAIL, GET_ALL_SOCIETY_RESPONSES_REQUEST, GET_ALL_SOCIETY_RESPONSES_SUCCESS, GET_USER_FORM_RESPONSE_FAIL, GET_USER_FORM_RESPONSE_REQUEST, GET_USER_FORM_RESPONSE_SUCCESS, SAVE_RESPONSE_FAIL, SAVE_RESPONSE_REQUEST, SAVE_RESPONSE_SUCCESS, UPDATE_USER_RESPONSE_STATUS_FAIL, UPDATE_USER_RESPONSE_STATUS_REQUEST, UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
-import { GET_ALL_FORM_FAIL, GET_ALL_FORM_REQUEST, GET_ALL_FORM_SUCCESS } from "../Constants/Formconstants";
-
+import {
+  GET_ALL_SOCIETY_RESPONSES_FAIL,
+  GET_ALL_SOCIETY_RESPONSES_REQUEST,
+  GET_ALL_SOCIETY_RESPONSES_SUCCESS,
+  GET_USER_FORM_RESPONSE_FAIL,
+  GET_USER_FORM_RESPONSE_REQUEST,
+  GET_USER_FORM_RESPONSE_SUCCESS,
+  SAVE_RESPONSE_FAIL,
+  SAVE_RESPONSE_REQUEST,
+  SAVE_RESPONSE_SUCCESS,
+  UPDATE_USER_RESPONSE_STATUS_FAIL,
+  UPDATE_USER_RESPONSE_STATUS_REQUEST,
+  UPDATE_USER_RESPONSE_STATUS_SUCCESS,
+} from "../Constants/ResponseConstants";
+import {
+  GET_ALL_FORM_FAIL,
+  GET_ALL_FORM_REQUEST,
+  GET_ALL_FORM_SUCCESS,
+} from "../Constants/Formconstants";
 
 axios.defaults.withCredentials = true;
 export const saveFormResponse = (formId, responses) => async (dispatch) => {
@@ -38,10 +54,12 @@ export const saveFormResponse = (formId, responses) => async (dispatch) => {
 
 export const GetAllForms = () => async (dispatch) => {
   try {
-    dispatch({ type:  GET_ALL_FORM_REQUEST});
-    
-    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllUserResponses`);
-    
+    dispatch({ type: GET_ALL_FORM_REQUEST });
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllUserResponses`
+    );
+
     dispatch({
       type: GET_ALL_FORM_SUCCESS,
       payload: data.forms,
@@ -49,19 +67,22 @@ export const GetAllForms = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_ALL_FORM_FAIL,
-      payload: error.response && error.response.data.message 
-        ? error.response.data.message 
-        : error.message,
+      payload:
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message,
     });
   }
 };
 
 export const GetSingleSocietyResponses = (formId) => async (dispatch) => {
   try {
-    dispatch({ type:  GET_ALL_SOCIETY_RESPONSES_REQUEST});
-    
-    const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllResponses/${formId}`);
-    
+    dispatch({ type: GET_ALL_SOCIETY_RESPONSES_REQUEST });
+
+    const { data } = await axios.post(
+      `${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllResponses/${formId}`
+    );
+
     dispatch({
       type: GET_ALL_SOCIETY_RESPONSES_SUCCESS,
       payload: data.forms,
@@ -69,19 +90,22 @@ export const GetSingleSocietyResponses = (formId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_ALL_SOCIETY_RESPONSES_FAIL,
-      payload: error.response && error.response.data.message 
-        ? error.response.data.message 
-        : error.message,
+      payload:
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message,
     });
   }
 };
 
 export const getUserFormResponse = (userId) => async (dispatch) => {
   try {
-    dispatch({ type:  GET_USER_FORM_RESPONSE_REQUEST});
-    
-    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/responses/getUserResponses/${userId}`);
-    
+    dispatch({ type: GET_USER_FORM_RESPONSE_REQUEST });
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/responses/getUserResponses/${userId}`
+    );
+
     dispatch({
       type: GET_USER_FORM_RESPONSE_SUCCESS,
       payload: data.forms,
@@ -89,31 +113,34 @@ export const getUserFormResponse = (userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_USER_FORM_RESPONSE_FAIL,
-      payload: error.response && error.response.data.message 
-        ? error.response.data.message 
-        : error.message,
+      payload:
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message,
     });
   }
 };
 
-export const UpdateUserResponseStatus = (userId,formId,status) => async (dispatch) => {
-  try {
-    dispatch({ type:  UPDATE_USER_RESPONSE_STATUS_REQUEST});
-     console.log("Requesting for the formId")
-    const { data } = await axios.put(`${process.env.REACT_APP_BACKEND_URL}/api/responses/processUserResponse/${userId}/${formId}`,{status});
-    
-    dispatch({
-      type: UPDATE_USER_RESPONSE_STATUS_SUCCESS,
-      payload: data,
-    });
-  } catch (error) {
-    dispatch({
-      type: UPDATE_USER_RESPONSE_STATUS_FAIL,
-      payload: error.response && error.response.data.message 
-        ? error.response.data.message 
-        : error.message,
-    });
-  }
-};
+export const UpdateUserResponseStatus =
+  (userId, formId, status) => async (dispatch) => {
+    try {
+      dispatch({ type: UPDATE_USER_RESPONSE_STATUS_REQUEST });
+      const { data } = await axios.put(
+        `${process.env.REACT_APP_BACKEND_URL}/api/responses/processUserResponse/${userId}/${formId}`,
+        { status }
+      );
 
-
+      dispatch({
+        type: UPDATE_USER_RESPONSE_STATUS_SUCCESS,
+        payload: data,
+      });
+    } catch (error) {
+      dispatch({
+        type: UPDATE_USER_RESPONSE_STATUS_FAIL,
+        payload:
+          error.response && error.response.data.message
+            ? error.response.data.message
+            : error.message,
+      });
+    }
+  };

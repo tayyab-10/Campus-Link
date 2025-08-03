@@ -22,10 +22,11 @@ const SocietySelector = () => {
 
   const handleSocietySelect = (societyId) => {
     setSelectedSociety(societyId);
-    const selectedSocietyObj = societies.find(s => s.societyId?._id === societyId);
+    const selectedSocietyObj = societies.find(
+      (s) => s.societyId?._id === societyId
+    );
     const role = selectedSocietyObj?.role;
-    localStorage.setItem("UserRole",role)
-    console.log("Selected Society ID role is:", role);
+    localStorage.setItem("UserRole", role);
     let path = "/";
     if (role === "admin") path = `/${user.name}/admin/AdminProfile`;
     else if (role === "lead") path = `/${user.name}/lead/MyProfile`;
@@ -75,7 +76,10 @@ const SocietySelector = () => {
                 {/* Society Info */}
                 <div className="md:col-span-5 flex items-center space-x-3">
                   <img
-                    src={society.societyId?.picture?.url || "https://via.placeholder.com/40"}
+                    src={
+                      society.societyId?.picture?.url ||
+                      "https://via.placeholder.com/40"
+                    }
                     alt="logo"
                     className="w-10 h-10 rounded-full object-cover border border-gray-200"
                   />
@@ -110,7 +114,8 @@ const SocietySelector = () => {
                 {/* Mobile Description */}
                 <div className="md:hidden text-gray-500 text-sm mt-2">
                   <p className="line-clamp-2">
-                    {society.societyId?.description || "No description available"}
+                    {society.societyId?.description ||
+                      "No description available"}
                   </p>
                 </div>
               </div>

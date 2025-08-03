@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { clearError, fetchFormById } from '../../Actions/formActions';
-import { useAlert } from 'react-alert';
-import Loader from '../Loader/Loader';
-import { useNavigate, useParams } from 'react-router-dom';
-import { GetSingleSocietyResponses, saveFormResponse } from '../../Actions/FormResponse';
-import '@fortawesome/fontawesome-free/css/all.min.css';
-import tempimg from '../../Assets/Images/download.png';
-import { message } from 'antd';
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { clearError, fetchFormById } from "../../Actions/formActions";
+import { useAlert } from "react-alert";
+import Loader from "../Loader/Loader";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  GetSingleSocietyResponses,
+  saveFormResponse,
+} from "../../Actions/FormResponse";
+import "@fortawesome/fontawesome-free/css/all.min.css";
+import tempimg from "../../Assets/Images/download.png";
+import { message } from "antd";
 
 const FormComponent = () => {
   const dispatch = useDispatch();
@@ -18,58 +21,54 @@ const FormComponent = () => {
 
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;
-  const {user}=useSelector((state)=>state.User)
-  const {forms}=useSelector((state)=>state.GetFormResponsesByFormId)
+  const { user } = useSelector((state) => state.User);
+  const { forms } = useSelector((state) => state.GetFormResponsesByFormId);
 
   useEffect(() => {
     if (error) {
       alert.error(error);
       dispatch(clearError());
     }
-    
+
     dispatch(fetchFormById(formId));
-    dispatch(GetSingleSocietyResponses(formId))
+    dispatch(GetSingleSocietyResponses(formId));
   }, [dispatch, formId, error, alert]);
 
-  console.log("The form responses are",forms)
-  useEffect(() => {
-    console.log("Form:", form); // Debug form structure
-  }, [form]);
+  useEffect(() => {}, [form]);
 
   const handleInputChange = (e, fieldName) => {
     const value = e.target.value;
 
     setResponses((prevResponses) => {
-      const updatedResponses = prevResponses.filter((response) => response.fieldName !== fieldName);
+      const updatedResponses = prevResponses.filter(
+        (response) => response.fieldName !== fieldName
+      );
       updatedResponses.push({ fieldName, value });
       return updatedResponses;
     });
   };
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  // ✅ Check if user has already submitted this form
-  const alreadySubmitted = forms?.some(
-    (response) =>
-      response.userId === user?._id && response.formId === formId
-  );
-  
-  if (alreadySubmitted) {
-    console.log("Matched successfully")
-    message.warning("You have already submitted this form.");
-    return;
-  }
+    // ✅ Check if user has already submitted this form
+    const alreadySubmitted = forms?.some(
+      (response) => response.userId === user?._id && response.formId === formId
+    );
 
-  try {
-    await dispatch(saveFormResponse(formId, responses));
-    alert.success("Form submitted successfully");
-    navigate(`/forms/${formId}/success`);
-  } catch (error) {
-    alert.error("Failed to submit the form");
-  }
-};
+    if (alreadySubmitted) {
+      message.warning("You have already submitted this form.");
+      return;
+    }
 
+    try {
+      await dispatch(saveFormResponse(formId, responses));
+      alert.success("Form submitted successfully");
+      navigate(`/forms/${formId}/success`);
+    } catch (error) {
+      alert.error("Failed to submit the form");
+    }
+  };
 
   if (loading) {
     return <Loader />;
@@ -79,8 +78,14 @@ const FormComponent = () => {
     form && (
       <div className="max-w-3xl mx-auto p-6 bg-white shadow-lg rounded-lg">
         <div className="flex flex-col items-center text-center mb-8">
-          <img src={tempimg} alt="Form" className="w-24 h-24 rounded-full mb-4" />
-          <h1 className="text-3xl font-bold mb-2">{form.societyName} Induction Form</h1>
+          <img
+            src={tempimg}
+            alt="Form"
+            className="w-24 h-24 rounded-full mb-4"
+          />
+          <h1 className="text-3xl font-bold mb-2">
+            {form.societyName} Induction Form
+          </h1>
           <h2 className="text-xl text-gray-600 mb-4">{form.universityName}</h2>
           <p className="text-gray-700 max-w-lg">{form.description}</p>
 
@@ -113,20 +118,22 @@ const FormComponent = () => {
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           {form?.fields?.map((field, index) => {
-            console.log("Field:", field); // Debug each field
             return (
               <div key={index} className="flex flex-col mb-4">
                 <label className="text-gray-600 mb-2">{field.fieldLabel}</label>
                 {field.fieldType === "radio" ? (
                   <div className="space-y-2">
-                    {Array.isArray(field.options) && field.options.length > 0 ? (
+                    {Array.isArray(field.options) &&
+                    field.options.length > 0 ? (
                       field.options.map((option, optIndex) => (
                         <div key={optIndex} className="flex items-center">
                           <input
                             type="radio"
                             name={field.fieldName}
                             value={option}
-                            onChange={(e) => handleInputChange(e, field.fieldName)}
+                            onChange={(e) =>
+                              handleInputChange(e, field.fieldName)
+                            }
                             className="form-radio h-4 w-4 text-indigo-600"
                             required={field.required}
                           />

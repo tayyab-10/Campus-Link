@@ -13,9 +13,6 @@ const SocietySidebar = ({
   const { getSocietyMembers } = useSocietyMembers();
   const [members, setMembers] = useState([]);
 
-  console.log("Selected Society:", selectedSociety);
-  console.log("OnselectSociety Function:", onSelectSociety(selectedSociety));
-
   useEffect(() => {
     if (selectedSociety) {
       const fetchMembers = async () => {
@@ -24,12 +21,12 @@ const SocietySidebar = ({
       };
       fetchMembers();
     }
-  }, [selectedSociety]);
+  }, [selectedSociety?._id]);
 
   return (
     <div className="p-4 h-full overflow-auto">
       <h3 className="font-semibold mb-4">Your Societies</h3>
-      
+
       {loading ? (
         <div className="text-center">Loading...</div>
       ) : (
@@ -38,9 +35,13 @@ const SocietySidebar = ({
           renderItem={(society) => (
             <List.Item
               className={`p-2 rounded-lg cursor-pointer ${
-                selectedSociety?._id === society.societyId._id ? "bg-blue-50" : ""
+                selectedSociety?._id === society.societyId._id
+                  ? "bg-blue-50"
+                  : ""
               }`}
-              onClick={() => onSelectSociety(society)}
+              onClick={() => {
+                onSelectSociety(society);
+              }}
             >
               <Badge count={society.notifications} offset={[-10, 10]}>
                 <div className="flex items-center gap-3">

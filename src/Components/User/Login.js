@@ -1,58 +1,50 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Button, message, Modal } from 'antd';
-import axios from 'axios';
-import {
-  clearError,
-  googleSignIn,
-  LoadUser,
-} from "../../Actions/userActions";
-import { useDispatch, useSelector } from 'react-redux';
-import { GoogleOutlined } from '@ant-design/icons';
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Button, message, Modal } from "antd";
+import axios from "axios";
+import { clearError, googleSignIn, LoadUser } from "../../Actions/userActions";
+import { useDispatch, useSelector } from "react-redux";
+import { GoogleOutlined } from "@ant-design/icons";
 import loginImage from "../../Assets/Images/login updated.png";
-import { getUserSocieties } from '../../Actions/societyactions';
-import {store}  from '../../Store/store'; // adjust path as needed
-import { setSelectedSociety } from '../../Utils/societyStorage';
-
+import { getUserSocieties } from "../../Actions/societyactions";
+import { store } from "../../Store/store"; // adjust path as needed
+import { setSelectedSociety } from "../../Utils/societyStorage";
 
 const Login = () => {
   const navigate = useNavigate();
-  const dispatch=useDispatch()
-  
+  const dispatch = useDispatch();
+
   // Form state
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [otp, setOtp] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   // MFA state
   const [isOtpModalVisible, setIsOtpModalVisible] = useState(false);
   const [pendingUserId, setPendingUserId] = useState(null);
   const [navigated, setNavigated] = useState(false);
 
-  const { error,isAuthenticated, user } = useSelector(
-    (state) => state.User
+  const { error, isAuthenticated, user } = useSelector((state) => state.User);
+  const { societies, loading: societiesLoading } = useSelector(
+    (state) => state.GetSocieties
   );
-  const { societies,loading: societiesLoading} = useSelector((state) => state.GetSocieties);
 
-  
+  useEffect(() => {
+    if (error) {
+      message.error("Some error has occurred");
+      dispatch(clearError());
+    }
+    if (user?._id) {
+      dispatch(getUserSocieties(user._id));
+    }
+  }, [user?._id, dispatch]);
 
-
-useEffect(() => {
-   if (error) {
-        message.error("Some error has occurred");
-        dispatch(clearError());
-      }
-  if (user?._id) {
-    dispatch(getUserSocieties(user._id));
-  }
-}, [user?._id, dispatch]);
-
-// 1) Email/Password login
-  const handleLogin = async e => {
+  // 1) Email/Password login
+  const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
@@ -61,19 +53,22 @@ useEffect(() => {
         { email, password },
         { withCredentials: true }
       );
-   
+
       if (data.isMFAEnabled) {
         setPendingUserId(data.userId);
         setIsOtpModalVisible(true);
-        message.success(data.message || 'OTP sent to your email');
+        message.success(data.message || "OTP sent to your email");
       } else {
         await dispatch(LoadUser());
         const updatedUser = store.getState().User.user;
         navigateUser(updatedUser);
       }
     } catch (err) {
-      console.error('Login error:', err);
-      message.error(err.response?.data?.message || 'Login failed Try again with your valid credientials ');
+      console.error("Login error:", err);
+      message.error(
+        err.response?.data?.message ||
+          "Login failed Try again with your valid credientials "
+      );
     } finally {
       setLoading(false);
     }
@@ -89,44 +84,43 @@ useEffect(() => {
         { withCredentials: true }
       );
       setIsOtpModalVisible(false);
-      console.log("The role of the logged in user is: ",data.user.role)
-navigateUser(updatedUser);
+      navigateUser(updatedUser);
       await dispatch(LoadUser());
       const updatedUser = store.getState().User.user;
       navigateUser(updatedUser);
-      message.success('OTP verified, welcome!');
+      message.success("OTP verified, welcome!");
     } catch (err) {
-      console.error('OTP verify error:', err);
-      message.error(err.response?.data?.message || 'OTP verification failed');
+      console.error("OTP verify error:", err);
+      message.error(err.response?.data?.message || "OTP verification failed");
     } finally {
       setOtpLoading(false);
     }
   };
-  
- const handleGoogleSignIn = async () => {
-  try {
-    setGoogleLoading(true);
-    await dispatch(googleSignIn());
 
-    const updatedUser = store.getState().User.user;
+  const handleGoogleSignIn = async () => {
+    try {
+      setGoogleLoading(true);
+      await dispatch(googleSignIn());
 
-    if (updatedUser) {
-      navigateUser(updatedUser); 
-    } else {
-      message.error("User not loaded after Google sign-in");
+      const updatedUser = store.getState().User.user;
+
+      if (updatedUser) {
+        navigateUser(updatedUser);
+      } else {
+        message.error("User not loaded after Google sign-in");
+      }
+    } catch (error) {
+      console.error("Google Sign-In error:", error);
+      message.error("Google Sign-In failed");
+    } finally {
+      setGoogleLoading(false);
     }
-  } catch (error) {
-    console.error("Google Sign-In error:", error);
-    message.error("Google Sign-In failed");
-  } finally {
-    setGoogleLoading(false);
-  }
-};
+  };
 
   // Cancel OTP
   const handleModalCancel = () => {
     setIsOtpModalVisible(false);
-    message.warning('OTP flow cancelled');
+    message.warning("OTP flow cancelled");
   };
 
   // Toggle password visibility
@@ -134,59 +128,68 @@ navigateUser(updatedUser);
     setShowPassword(!showPassword);
   };
 
+  // Always use the latest societies from the action result, not possibly stale store
+  const navigateUser = async (userData) => {
+    try {
+      const result = await dispatch(getUserSocieties(userData._id));
 
-// Always use the latest societies from the action result, not possibly stale store
-const navigateUser = async (userData) => {
-  try {
-    const result = await dispatch(getUserSocieties(userData._id));
-    
-    let societiesList = (result && result.payload && Array.isArray(result.payload)) ? result.payload : store.getState().GetSocieties.societies;
-    
-    // Fix logic: handle creator role, and always define path before use
-    if ((!societiesList || societiesList.length === 0) && userData.role !== "creator") {
-      if (userData.role === "user") {
-        navigate(`/${userData.name}/user/Societies`, {
-          state: {
-            message: "You are not part of any society yet. Join a society to get started.",
-          },
+      let societiesList =
+        result && result.payload && Array.isArray(result.payload)
+          ? result.payload
+          : store.getState().GetSocieties.societies;
+
+      // Fix logic: handle creator role, and always define path before use
+      if (
+        (!societiesList || societiesList.length === 0) &&
+        userData.role !== "creator"
+      ) {
+        if (userData.role === "user") {
+          navigate(`/${userData.name}/user/Societies`, {
+            state: {
+              message:
+                "You are not part of any society yet. Join a society to get started.",
+            },
+            replace: true,
+          });
+        } else {
+          message.warning("No societies assigned to your account yet.");
+        }
+      } else if (userData.role === "creator") {
+        const path = `/${userData.name}/creator/CreatorProfile`;
+        navigate(path, { replace: true });
+      } else if (societiesList.length === 1) {
+        const societyId = societiesList[0].societyId?._id;
+        setSelectedSociety(societyId);
+        let path = "/";
+        if (userData.role === "admin")
+          path = `/${userData.name}/admin/AdminProfile`;
+        else if (userData.role === "lead")
+          path = `/${userData.name}/lead/MyProfile`;
+        else if (userData.role === "user")
+          path = `/${userData.name}/user/Profile`;
+        navigate(path, {
+          state: { societyId },
           replace: true,
         });
       } else {
-        message.warning("No societies assigned to your account yet.");
+        navigate(`/${userData.name}/select-Society`, {
+          state: { user: userData, societies: societiesList },
+          replace: true,
+        });
       }
-    } else if (userData.role === "creator") {
-      const path = `/${userData.name}/creator/CreatorProfile`;
-      navigate(path, { replace: true });
-    } else if (societiesList.length === 1) {
-      const societyId = societiesList[0].societyId?._id;
-      setSelectedSociety(societyId);
-      let path = "/";
-      if (userData.role === "admin") path = `/${userData.name}/admin/AdminProfile`;
-      else if (userData.role === "lead") path = `/${userData.name}/lead/MyProfile`;
-      else if (userData.role === "user") path = `/${userData.name}/user/Profile`;
-      navigate(path, {
-        state: { societyId },
-        replace: true,
-      });
-    } else {
-      navigate(`/${userData.name}/select-Society`, {
-        state: { user: userData, societies: societiesList },
-        replace: true,
-      });
+    } catch (err) {
+      console.error("Navigation error:", err);
     }
-  } catch (err) {
-    console.error("Navigation error:", err);
-  }
-};
-
-
+  };
 
   // OTP Modal
   const renderOtpModal = () => (
     <Modal
       title={
         <div className="text-center">
-          <h3 className="text-2xl font-bold text-blue-600">Two-Factor Authentication</h3>
+          <h3 className="text-2xl font-bold text-blue-600">
+            Two-Factor Authentication
+          </h3>
           <p className="text-gray-600 mt-2">Enter the verification code</p>
         </div>
       }
@@ -216,7 +219,8 @@ const navigateUser = async (userData) => {
             </svg>
           </div>
           <p className="text-gray-700">
-            We've sent a 6-digit verification code to<br />
+            We've sent a 6-digit verification code to
+            <br />
             <span className="font-semibold">{email}</span>
           </p>
         </div>
@@ -240,8 +244,8 @@ const navigateUser = async (userData) => {
           disabled={otpLoading || otp.length < 6}
           className={`w-full py-3 px-4 rounded-lg font-medium text-white ${
             otpLoading || otp.length < 6
-              ? 'bg-blue-400 cursor-not-allowed'
-              : 'bg-blue-600 hover:bg-blue-700'
+              ? "bg-blue-400 cursor-not-allowed"
+              : "bg-blue-600 hover:bg-blue-700"
           } transition-colors`}
         >
           {otpLoading ? (
@@ -269,12 +273,12 @@ const navigateUser = async (userData) => {
               Verifying...
             </span>
           ) : (
-            'Verify & Continue'
+            "Verify & Continue"
           )}
         </button>
 
         <div className="mt-4 text-center text-sm text-gray-600">
-          Didn't receive code?{' '}
+          Didn't receive code?{" "}
           <button
             className="text-blue-600 hover:underline focus:outline-none"
             onClick={() => {
@@ -292,7 +296,7 @@ const navigateUser = async (userData) => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       {renderOtpModal()}
-      
+
       {/* Main Container - Full Width and Height */}
       <div className="flex w-full h-full">
         {/* Left Section: Branding and Testimonial */}
@@ -305,24 +309,29 @@ const navigateUser = async (userData) => {
           {/* Welcome Text */}
           <div className="mt-20">
             <h2 className="text-4xl font-bold mb-4">Welcome Back</h2>
-            <p className="text-lg">Your community awaits. Sign in to continue your journey.</p>
+            <p className="text-lg">
+              Your community awaits. Sign in to continue your journey.
+            </p>
           </div>
 
           <div className="flex-1 flex items-center justify-center">
-                <img
-                  src={loginImage}
-                  alt="Signup"
-                  className="w-80 h-auto object-contain transform scale-90 mr-auto"
-                />
-              </div>
+            <img
+              src={loginImage}
+              alt="Signup"
+              className="w-80 h-auto object-contain transform scale-90 mr-auto"
+            />
+          </div>
 
           {/* Testimonial */}
           <div className="mt-auto">
             <p className="text-sm italic mb-2">
-              "CampusLink has transformed how I connect with my peers and manage my academic life."
+              "CampusLink has transformed how I connect with my peers and manage
+              my academic life."
             </p>
             <p className="text-sm font-semibold">Muhammad Tayyab</p>
-            <p className="text-xs text-gray-200">Student, University of Engineering and Technology, Lahore</p>
+            <p className="text-xs text-gray-200">
+              Student, University of Engineering and Technology, Lahore
+            </p>
           </div>
 
           {/* Decorative Circles */}
@@ -333,29 +342,32 @@ const navigateUser = async (userData) => {
 
         {/* Right Section: Login Form */}
         <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-10 rounded-xl shadow-md">
+          {/* Sign In Header */}
+          <h3 className="text-2xl font-semibold mb-2">Sign in</h3>
+          <p className="text-sm text-gray-500 mb-6">
+            Enter your credentials to continue
+          </p>
 
-{/* Sign In Header */}
-<h3 className="text-2xl font-semibold mb-2">Sign in</h3>
-<p className="text-sm text-gray-500 mb-6">Enter your credentials to continue</p>
+          {/* Google Sign In Button */}
+          <Button
+            onClick={handleGoogleSignIn}
+            className="w-full flex items-center justify-center bg-white text-gray-700 py-2.5 rounded-md border border-gray-300 hover:bg-gray-100 transition-all duration-200 mb-6"
+            icon={<GoogleOutlined className="text-xl mr-2" />}
+          >
+            Sign in with Google
+          </Button>
 
-{/* Google Sign In Button */}
-<Button
-  onClick={handleGoogleSignIn}
-  className="w-full flex items-center justify-center bg-white text-gray-700 py-2.5 rounded-md border border-gray-300 hover:bg-gray-100 transition-all duration-200 mb-6"
-  icon={<GoogleOutlined className="text-xl mr-2" />}
->
-  Sign in with Google
-</Button>
-
-{/* Divider */}
-<div className="flex items-center my-6">
-  <div className="flex-1 h-px bg-gray-300" />
-  <span className="px-4 text-sm text-gray-400">Or continue with</span>
-  <div className="flex-1 h-px bg-gray-300" />
-</div>
+          {/* Divider */}
+          <div className="flex items-center my-6">
+            <div className="flex-1 h-px bg-gray-300" />
+            <span className="px-4 text-sm text-gray-400">Or continue with</span>
+            <div className="flex-1 h-px bg-gray-300" />
+          </div>
           {/* Email Input */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Email Address
+            </label>
             <div className="relative">
               <input
                 type="email"
@@ -365,15 +377,28 @@ const navigateUser = async (userData) => {
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               />
-              <svg className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+              <svg
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
+                ></path>
               </svg>
             </div>
           </div>
 
           {/* Password Input */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Password
+            </label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -389,13 +414,40 @@ const navigateUser = async (userData) => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2"
               >
                 {showPassword ? (
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                  <svg
+                    className="w-5 h-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                    ></path>
                   </svg>
                 ) : (
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  <svg
+                    className="w-5 h-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    ></path>
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    ></path>
                   </svg>
                 )}
               </button>
@@ -410,11 +462,17 @@ const navigateUser = async (userData) => {
                 id="remember-me"
                 className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
-              <label htmlFor="remember-me" className="ml-2 text-sm text-gray-600">
+              <label
+                htmlFor="remember-me"
+                className="ml-2 text-sm text-gray-600"
+              >
                 Remember me
               </label>
             </div>
-            <Link to="/forgotpassword" className="text-sm text-blue-600 hover:underline">
+            <Link
+              to="/forgotpassword"
+              className="text-sm text-blue-600 hover:underline"
+            >
               Forgot password?
             </Link>
           </div>
@@ -427,9 +485,25 @@ const navigateUser = async (userData) => {
           >
             {loading ? (
               <div className="flex items-center justify-center">
-                <svg className="animate-spin h-5 w-5 text-white mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                <svg
+                  className="animate-spin h-5 w-5 text-white mr-2"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v8H4z"
+                  ></path>
                 </svg>
                 Loading...
               </div>
@@ -440,7 +514,7 @@ const navigateUser = async (userData) => {
 
           {/* Register Link */}
           <p className="text-center text-sm text-gray-600 mt-4">
-            Don't have an account?{' '}
+            Don't have an account?{" "}
             <Link to="/signup" className="text-blue-600 hover:underline">
               Register
             </Link>

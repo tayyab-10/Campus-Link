@@ -1,8 +1,29 @@
 import axios from "axios";
-import { CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, EVENTS_ATTENDED_FAIL, EVENTS_ATTENDED_REQUEST, EVENTS_ATTENDED_SUCCESS, EVENTS_PER_YEAR_FAIL, EVENTS_PER_YEAR_REQUEST, EVENTS_PER_YEAR_SUCCESS, FEEDBACK_EVENT_REQUEST, FEEDBACK_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
-
-
-
+import {
+  CREATE_EVENT_FAIL,
+  CREATE_EVENT_REQUEST,
+  CREATE_EVENT_SUCCESS,
+  EVENTS_ATTENDED_FAIL,
+  EVENTS_ATTENDED_REQUEST,
+  EVENTS_ATTENDED_SUCCESS,
+  EVENTS_PER_YEAR_FAIL,
+  EVENTS_PER_YEAR_REQUEST,
+  EVENTS_PER_YEAR_SUCCESS,
+  FEEDBACK_EVENT_REQUEST,
+  FEEDBACK_EVENT_SUCCESS,
+  GET_ALL_SOCIETY_EVENT_FAIL,
+  GET_ALL_SOCIETY_EVENT_REQUEST,
+  GET_ALL_SOCIETY_EVENT_SUCCESS,
+  GET_EVENT_FAIL,
+  GET_EVENT_REQUEST,
+  GET_EVENT_SUCCESS,
+  REGISTER_EVENT_FAIL,
+  REGISTER_EVENT_REQUEST,
+  REGISTER_EVENT_SUCCESS,
+  UPDATE_EVENT_FAIL,
+  UPDATE_EVENT_REQUEST,
+  UPDATE_EVENT_SUCCESS,
+} from "../Constants/EventConstants";
 
 // Create Society action
 
@@ -20,7 +41,7 @@ export const createEvent = (societyId, formData) => async (dispatch) => {
 
     const { data } = await axios.post(
       `${process.env.REACT_APP_BACKEND_URL}/api/events/createEvent/${societyId}`,
-      formData, 
+      formData,
       config
     );
 
@@ -31,8 +52,8 @@ export const createEvent = (societyId, formData) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: CREATE_EVENT_FAIL,
-      payload: 
-        error.response && error.response.data 
+      payload:
+        error.response && error.response.data
           ? error.response.data.error // Handle specific error messages from backend
           : error.message, // Fallback to a generic error message
     });
@@ -50,7 +71,7 @@ export const updateEvent = (eventId, formData) => async (dispatch) => {
 
     const { data } = await axios.patch(
       `${process.env.REACT_APP_BACKEND_URL}/api/events/updateEvent/${eventId}`,
-      formData, 
+      formData,
       config
     );
 
@@ -61,46 +82,44 @@ export const updateEvent = (eventId, formData) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: UPDATE_EVENT_FAIL,
-      payload: 
-        error.response && error.response.data 
+      payload:
+        error.response && error.response.data
           ? error.response.data.error // Handle specific error messages from backend
           : error.message, // Fallback to a generic error message
     });
   }
 };
 
-
 export const getuserRegisteredEvent = (userId) => async (dispatch) => {
-    try {
-      dispatch({ type: GET_EVENT_REQUEST });
-  
-      const config = {
-        headers: { "Content-Type": "application/json" },
-        withCredentials: true,
-        credentials: "include",
-      };
-  
-      const { data } = await axios.get(
-        `${process.env.REACT_APP_BACKEND_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
-         config
-      );
-  
-      dispatch({
-        type: GET_EVENT_SUCCESS,
-        payload: data,
-      });
-    } catch (error) {
-      dispatch({
-        type: GET_EVENT_FAIL,
-        payload:
-          error.response && error.response.data
-            ? error.response.data.error
-            : error.message,
-      });
-    }
-  };
+  try {
+    dispatch({ type: GET_EVENT_REQUEST });
 
-  
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
+      config
+    );
+
+    dispatch({
+      type: GET_EVENT_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_EVENT_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message,
+    });
+  }
+};
+
 export const getAllSocietyEvents = (societyId) => async (dispatch) => {
   try {
     dispatch({ type: GET_ALL_SOCIETY_EVENT_REQUEST });
@@ -113,7 +132,7 @@ export const getAllSocietyEvents = (societyId) => async (dispatch) => {
 
     const { data } = await axios.post(
       `${process.env.REACT_APP_BACKEND_URL}/api/events/getEventsForSociety/${societyId}`,
-       config
+      config
     );
 
     dispatch({
@@ -131,7 +150,7 @@ export const getAllSocietyEvents = (societyId) => async (dispatch) => {
   }
 };
 
-export const RegisterEvent = (eventId,formData) => async (dispatch) => {
+export const RegisterEvent = (eventId, formData) => async (dispatch) => {
   try {
     dispatch({ type: REGISTER_EVENT_REQUEST });
 
@@ -144,7 +163,7 @@ export const RegisterEvent = (eventId,formData) => async (dispatch) => {
     const { data } = await axios.post(
       `${process.env.REACT_APP_BACKEND_URL}/api/events/registerEvent/${eventId}`,
       formData,
-       config
+      config
     );
 
     dispatch({
@@ -162,27 +181,25 @@ export const RegisterEvent = (eventId,formData) => async (dispatch) => {
   }
 };
 
-export const EventFeedback=(eventId,userId)=> async(dispatch)=>{
+export const EventFeedback = (eventId, userId) => async (dispatch) => {
   try {
-    dispatch({type:FEEDBACK_EVENT_REQUEST});
+    dispatch({ type: FEEDBACK_EVENT_REQUEST });
 
-    const config={
+    const config = {
       headers: { "Content-Type": "application/json" },
       withCredentials: true,
       credentials: "include",
-    }
-     console.log("The id of the user in Feedback controller is",userId)
-    const {data}=await axios.post(
+    };
+    const { data } = await axios.post(
       `${process.env.REACT_APP_BACKEND_URL}/api/events/giveFeedback/${eventId}`,
-      {userId},
+      { userId },
       config
-    )
-    
+    );
+
     dispatch({
-      type:FEEDBACK_EVENT_SUCCESS,
-      payload:data.event
-    })
-    
+      type: FEEDBACK_EVENT_SUCCESS,
+      payload: data.event,
+    });
   } catch (error) {
     dispatch({
       type: REGISTER_EVENT_FAIL,
@@ -192,14 +209,15 @@ export const EventFeedback=(eventId,userId)=> async(dispatch)=>{
           : error.message,
     });
   }
-
-}
+};
 
 export const getEventsPerYear = (societyId) => async (dispatch) => {
   try {
     dispatch({ type: EVENTS_PER_YEAR_REQUEST });
 
-    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/events/events-per-year/${societyId}`);
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/events-per-year/${societyId}`
+    );
 
     dispatch({
       type: EVENTS_PER_YEAR_SUCCESS,

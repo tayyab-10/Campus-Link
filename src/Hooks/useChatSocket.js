@@ -6,15 +6,18 @@ export const useChatSocket = ({
   selectedChannel,
   updateMessages,
   messages,
-  userId
+  userId,
 }) => {
-  const socket = useSocket(); // Use the socket instance from the hook
-  const backendUrl = process.env.REACT_APP_BACKEND_URL // Replace with your server URL
+  const socket = useSocket({ userId }); // Use the socket instance from the hook
+  const backendUrl = process.env.REACT_APP_BACKEND_URL; // Replace with your server URL
 
   useEffect(() => {
     if (selectedChannel?._id && socket?.current) {
       // Join the selected channel room
-      socket.current.emit("joinChannel", { userId, channelId: selectedChannel._id });
+      socket.current.emit("joinChannel", {
+        userId,
+        channelId: selectedChannel._id,
+      });
 
       // Ensure all previous listeners are removed to prevent duplication
       socket.current.off("newMessage");
@@ -45,7 +48,10 @@ export const useChatSocket = ({
 
       // Cleanup on channel change or unmount
       return () => {
-        socket.current.emit("leaveChannel", { userId, channelId: selectedChannel._id });
+        socket.current.emit("leaveChannel", {
+          userId,
+          channelId: selectedChannel._id,
+        });
         socket.current.off("newMessage");
         socket.current.off("messageUpdated");
         socket.current.off("messageDeleted");
@@ -55,37 +61,44 @@ export const useChatSocket = ({
     }
   }, [selectedChannel, socket, updateMessages]);
 
- const sendMessage = async (formData) => {  // Accept FormData directly
-  if (!selectedChannel?._id) {
-    console.error("No channel selected");
-    return;
-  }
-
-  try {
-    // Debug: Log FormData contents before sending
-    console.log("Final FormData before API call:");
-    for (let [key, value] of formData.entries()) {
-      console.log(key, value instanceof File ? `${value.name} (File)` : value);
+  const sendMessage = async (formData) => {
+    // Accept FormData directly
+    if (!selectedChannel?._id) {
+      console.error("No channel selected");
+      return;
     }
 
-    const res = await axios.post(
-      `${backendUrl}/api/messages/sendMessage/${selectedChannel._id}`,
-      formData,  // Pass FormData directly
-      {
-        headers: { 
-          "Content-Type": "multipart/form-data" 
-        },
-        withCredentials: true
+    try {
+      // Debug: Log FormData contents before sending
+      console.log("Final FormData before API call:");
+      for (let [key, value] of formData.entries()) {
+        console.log(
+          key,
+          value instanceof File ? `${value.name} (File)` : value
+        );
       }
-    );
 
-    console.log("Message Sent Successfully:", res.data);
-    return res.data;
-  } catch (error) {
-    console.error("Error Sending Message:", error.response?.data || error.message);
-    throw error;  // Re-throw to handle in calling component
-  }
-};
+      const res = await axios.post(
+        `${backendUrl}/api/messages/sendMessage/${selectedChannel._id}`,
+        formData, // Pass FormData directly
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          withCredentials: true,
+        }
+      );
+
+      console.log("Message Sent Successfully:", res.data);
+      return res.data;
+    } catch (error) {
+      console.error(
+        "Error Sending Message:",
+        error.response?.data || error.message
+      );
+      throw error; // Re-throw to handle in calling component
+    }
+  };
   const getMessages = async () => {
     try {
       const res = await axios.get(
@@ -147,4 +160,3 @@ export const useChatSocket = ({
 
   return { sendMessage, getMessages, deleteMessage, editMessage };
 };
-
