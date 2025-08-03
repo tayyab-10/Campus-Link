@@ -4,6 +4,7 @@ import {
   FORGOT_PASSWORD_FAIL,
   FORGOT_PASSWORD_REQUEST,
   FORGOT_PASSWORD_SUCCESS,
+  GET_NOTIFICATION_PREF_SUCCESS,
   LOAD_USER_FAIL,
   LOAD_USER_REQUEST,
   LOAD_USER_SUCCESS,
@@ -18,6 +19,7 @@ import {
   RESET_PASSWORD_FAIL,
   RESET_PASSWORD_REQUEST,
   RESET_PASSWORD_SUCCESS,
+  UPDATE_NOTIFICATION_PREF_SUCCESS,
   UPDATE_PASSWORD_FAIL,
   UPDATE_PASSWORD_SUCCESS,
   UPDATE_PROFILE_FAIL,
@@ -305,3 +307,19 @@ export const clearError = () => async (dispatch) => {
     type: CLEAR_ERRORS,
   });
 };
+
+// Get current notification preference
+export const getNotificationPreference = () => async (dispatch) => {
+  const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/notifications`);
+  dispatch({ type: GET_NOTIFICATION_PREF_SUCCESS, payload: data.isNotificationsEnabled });
+};
+
+// Toggle notification preference
+export const updateNotificationPreference = (isEnabled) => async (dispatch) => {
+  const { data } = await axios.patch(`${process.env.REACT_APP_BACKEND_URL}/api/auth/notifications`, { isNotificationsEnabled: isEnabled });
+  if (data.success) {
+    dispatch({ type: UPDATE_NOTIFICATION_PREF_SUCCESS, payload: data.isNotificationsEnabled });
+  }
+};
+
+

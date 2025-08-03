@@ -4,7 +4,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { message, Modal } from "antd";
 import {
   clearError,
+  getNotificationPreference,
   LoadUser,
+  updateNotificationPreference,
   UpdateProfile,
 } from "../../Actions/userActions";
 import { UPDATE_PASSWORD_RESET } from "../../Constants/UserConstants";
@@ -17,7 +19,7 @@ import axios from 'axios'; // Add axios for API calls
 const UserSettings = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.User);
+  const { user,isNotificationsEnabled} = useSelector((state) => state.User);
   const { societies } = useSelector((state) => state.GetSocieties);
   const { error, loading, isUpdated } = useSelector(
     (state) => state.UpdateUserProfile
@@ -37,6 +39,10 @@ const UserSettings = () => {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   // For mobile sidebar drawer
   const [mobileDrawerVisible, setMobileDrawerVisible] = useState(false);
+
+  useEffect(() => {
+  dispatch(getNotificationPreference());
+}, [dispatch]);
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();
@@ -175,6 +181,15 @@ const UserSettings = () => {
     }
   };
 
+const handleNotificationToggle = (e) => {
+  const isChecked = e.target.checked;
+  dispatch(updateNotificationPreference(isChecked));
+  message.success(
+    isChecked
+      ? "You will receive event notifications."
+      : "You have opted out of event notifications."
+  );
+};
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
       {/* Sidebar: hidden on mobile, visible on md+ */}
@@ -297,30 +312,32 @@ const UserSettings = () => {
                 Notification Preferences
               </h3>
               <div className="space-y-4">
-                <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    id="event-notifications"
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                  />
-                  <label
-                    htmlFor="event-notifications"
-                    className="ml-2 text-gray-600"
-                  >
-                    Receive event notifications
-                  </label>
-                </div>
-                <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    id="email-alerts"
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                  />
-                  <label htmlFor="email-alerts" className="ml-2 text-gray-600">
-                    Receive email alerts
-                  </label>
-                </div>
-              </div>
+    <div className="flex items-center">
+   {typeof isNotificationsEnabled === 'boolean' && (
+  <input
+    type="checkbox"
+    id="event-notifications"
+    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+    checked={isNotificationsEnabled}
+    onChange={handleNotificationToggle}
+  />
+)}
+      <label htmlFor="event-notifications" className="ml-2 text-gray-600">
+        Receive event notifications
+      </label>
+    </div>
+
+    <div className="flex items-center">
+      <input
+        type="checkbox"
+        id="email-alerts"
+        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+      />
+      <label htmlFor="email-alerts" className="ml-2 text-gray-600">
+        Receive email alerts
+      </label>
+    </div>
+  </div>
             </div>
           )}
 

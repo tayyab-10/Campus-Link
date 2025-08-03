@@ -49,8 +49,12 @@ const Chatroom = () => {
     }
   }, [dispatch, user, error]);
 
-  const SocietyId=getSelectedSociety();
-  setSelectedSociety(SocietyId);
+ useEffect(() => {
+  const SocietyId = getSelectedSociety();
+  if (SocietyId) {
+    setSelectedSociety(SocietyId);
+  }
+}, []);
 
   // Fetch channels for selected society
   useEffect(() => {

@@ -109,7 +109,7 @@ const Profile = () => {
                   <List.Item className="py-3 px-2 hover:bg-gray-50 transition-colors duration-200">
                     <div className="flex justify-between w-full">
                       <Text strong className="text-gray-800">{team.name}</Text>
-                      <Text className="text-gray-600 text-sm">Society: {team.societyName}</Text>
+                      <Text className="text-gray-600 text-sm">Society: {team.societyId.Societyname}</Text>
                     </div>
                   </List.Item>
                 )}
@@ -120,26 +120,28 @@ const Profile = () => {
           </div>
 
           {/* Tasks Section */}
-          <div className="p-6 border-b border-gray-200">
-            <Title level={4} className="text-gray-900 font-semibold mb-4 flex items-center">
-              <CheckCircleOutlined className="mr-2 text-blue-600" /> Tasks Assigned
-            </Title>
-            {tasks?.length ? (
-              <List
-                dataSource={tasks}
-                renderItem={(task) => (
-                  <List.Item className="py-3 px-2 hover:bg-gray-50 transition-colors duration-200">
-                    <Text className="text-gray-800">
-                      {task.title}
-                      <span className="ml-2 text-sm text-gray-500">({task.status})</span>
-                    </Text>
-                  </List.Item>
-                )}
-              />
-            ) : (
-              <Text className="text-gray-500">No tasks assigned.</Text>
-            )}
-          </div>
+<div className="p-6 border-b border-gray-200">
+  <Title level={4} className="text-gray-900 font-semibold mb-4 flex items-center">
+    <CheckCircleOutlined className="mr-2 text-blue-600" /> Tasks Assigned
+  </Title>
+
+  {tasks?.filter((task) => task.status !== 'completed').length > 0 ? (
+    <List
+      dataSource={tasks.filter((task) => task.status !== 'completed')}
+      renderItem={(task) => (
+        <List.Item className="py-3 px-2 hover:bg-gray-50 transition-colors duration-200">
+          <Text className="text-gray-800">
+            {task.title}
+            <span className="ml-2 text-sm text-gray-500">({task.status})</span>
+          </Text>
+        </List.Item>
+      )}
+    />
+  ) : (
+    <Text className="text-gray-500">No pending tasks.</Text>
+  )}
+</div>
+
 
           {/* Forms Section */}
           <div className="p-6 border-b border-gray-200">

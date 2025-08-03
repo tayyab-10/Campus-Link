@@ -52,7 +52,7 @@ export default function UserOptions() {
 
   // Fetch notifications on mount
   React.useEffect(() => {
-    if (user?._id && selectedSocietyId) {
+    if (user?.isNotificationsEnabled && selectedSocietyId) {
       dispatch(fetchNotifications());
     }
   }, [dispatch, user, selectedSocietyId]);
