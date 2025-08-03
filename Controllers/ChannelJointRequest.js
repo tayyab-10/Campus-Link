@@ -47,3 +47,62 @@ exports.sendChannelJoinRequest = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+exports.getChannelJoinRequests = async (req, res) => {
+  try {
+    const channelId = req.params.channelId;
+    const requests = await JoinRequest.find({ channel: channelId, status: "pending" })
+      .populate("user", "name email avatar university");
+
+    if (!requests.length) {
+      return res.status(404).json({ message: "No join requests found" });
+    }
+
+    res.status(200).json({ success: true, data: requests });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+exports.approveJoinRequest = async (req, res) => {
+  try {
+    const { requestId } = req.params;
+
+    const request = await JoinRequest.findById(requestId).populate("channel");
+
+    if (!request) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    if (request.status !== "pending") {
+      return res.status(400).json({ message: "Request already processed" });
+    }
+
+    const channel = request.channel;
+
+    if (!channel) {
+      return res.status(404).json({ message: "Associated channel not found" });
+    }
+
+    if (channel.members.includes(request.user.toString())) {
+      return res.status(400).json({ message: "User already a member of the channel" });
+    }
+
+    // Approve the request
+    request.status = "approved";
+    await request.save();
+
+    // Add user to channel members
+    channel.members.push(request.user);
+    await channel.save();
+
+    return res.status(200).json({
+      message: "Join request approved",
+      data: request,
+    });
+  } catch (error) {
+    console.error("Error approving join request:", error);
+    return res.status(500).json({ message: "Server error" });
+  }
+};

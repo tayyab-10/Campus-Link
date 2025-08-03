@@ -2,13 +2,22 @@ const catchAsyncError = require("../Middleware/catchAsyncErrors");
 const mongoose = require("mongoose");
 const ChannelMember = require("../Model/ChannelMemberModel");
 const { getSocket } = require("../socket");
+const Channel = require("../Model/ChannelModel");
 
 exports.joinChannel = catchAsyncError(async (req, res, next) => {
   const { channelId, userId } = req.body;
   const session = await mongoose.startSession();
+
   try {
     session.startTransaction();
-    const channel = await ChannelMember.create(
+
+    const findMember = await ChannelMember.findOne({ channelId, userId });
+
+    if (findMember) {
+      throw new Error("User is already a member of this channel");
+    }
+
+    const channelMember = await ChannelMember.create(
       [
         {
           channelId,
@@ -18,29 +27,30 @@ exports.joinChannel = catchAsyncError(async (req, res, next) => {
       ],
       { session }
     );
-    const findMember = await ChannelMember.findOne({
+
+    await Channel.findByIdAndUpdate(
       channelId,
-      userId,
-    });
-    if (findMember) {
-      throw new Error("User already a member of this channel");
-    }
+      { $addToSet: { members: userId } }, 
+      { session }
+    );
     const io = getSocket();
     io.to(channelId.toString()).emit("joinChannel", { userId, channelId });
+
     await session.commitTransaction();
+
     res.status(200).json({
       success: true,
-      data: channel,
-      message: "Channel created successfully!!!",
+      data: channelMember,
+      message: "User joined the channel successfully!",
     });
   } catch (error) {
-    // If any error occurs, abort the transaction
     await session.abortTransaction();
-    next(error); // Let `catchAsyncError` handle the error
+    next(error);
   } finally {
-    session.endSession(); // End the session whether successful or failed
+    session.endSession();
   }
 });
+
 
 exports.getChannelMembers = catchAsyncError(async (req, res, next) => {
   const { channelId } = req.params;
