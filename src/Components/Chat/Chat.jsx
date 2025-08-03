@@ -79,6 +79,8 @@ const Chatroom = () => {
   // Fetch channels for selected society
   useEffect(() => {
     if (selectedSociety && selectedSociety._id) {
+      console.log("Fetching channels for society:", selectedSociety);
+      // console.log("Fetching channels for society:", selectedSociety.societyId.Societyname);
       // if (!fetchedChannels[selectedSociety._id]) {
       dispatch(getChannels([selectedSociety._id])).then((newChannels) => {
         setFetchedChannels((prev) => ({
@@ -101,7 +103,6 @@ const Chatroom = () => {
   }, [selectedChannel]);
 
   const handleSelectedSociety = (society) => {
-    localStorage.removeItem("selectedSocietyId");
     setSelectedSociety(society.societyId);
     setSelectedChannel(null);
   };
@@ -269,6 +270,7 @@ const Chatroom = () => {
             loadingChannels={loadingChannels}
             user={user}
             societyId={selectedSociety?._id}
+            userSocieties={societies}
           />
         </Sider>
 

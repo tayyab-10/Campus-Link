@@ -13,11 +13,13 @@ const ChannelSidebar = ({
   loadingChannels,
   user,
   societyId,
+  userSocieties
 }) => {
   const { addChannel } = useChannel({ societyId });
   const [openModal, setOpenModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredChannels, setFilteredChannels] = useState(channels);
+
 
   useEffect(() => {
     if (searchQuery.trim() === "") {
@@ -30,6 +32,19 @@ const ChannelSidebar = ({
       );
     }
   }, [searchQuery, channels]);
+
+  const canCreateChannel = () => {
+  if (!societyId) return false;
+
+  const currentUserSociety = userSocieties?.find(
+    (soc) => soc.societyId._id === societyId
+  );
+
+  console.log("Checked societyId:", societyId);
+  console.log("Matched userSociety:", currentUserSociety);
+
+  return currentUserSociety?.role !== "member";
+};
 
   return (
     <div className="h-full flex flex-col">
@@ -54,17 +69,18 @@ const ChannelSidebar = ({
           />
         )}
       </div>
-
-      <div className="p-3 border-t text-black">
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          block
-          onClick={() => setOpenModal(true)}
-        >
-          New Channel
-        </Button>
-      </div>
+     {canCreateChannel() && (
+  <div className="p-3 border-t text-black">
+    <Button
+      type="primary"
+      icon={<PlusOutlined />}
+      block
+      onClick={() => setOpenModal(true)}
+    >
+      New Channel
+    </Button>
+  </div>
+)}
 
       <ReusableModal
         inputs={channelInputs}
