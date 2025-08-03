@@ -415,3 +415,29 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
     user,
   });
 });
+
+// Get notification preference
+exports.getNotificationPreference = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('isNotificationsEnabled');
+    res.status(200).json({ success: true, isNotificationsEnabled: user.isNotificationsEnabled });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to get notification preference' });
+  }
+};
+
+// Update notification preference
+exports.updateNotificationPreference = async (req, res) => {
+  try {
+    const { isNotificationsEnabled } = req.body;
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { isNotificationsEnabled },
+      { new: true }
+    );
+    res.status(200).json({ success: true, message: 'Notification preference updated', isNotificationsEnabled: user.isNotificationsEnabled });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to update notification preference' });
+  }
+};
+

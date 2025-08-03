@@ -40,6 +40,7 @@ const userSchema = new mongoose.Schema({
       type: String,
       default: "user",
     },
+    isNotificationsEnabled: { type: Boolean, default: false },
     // MFA fields
   isMFAEnabled: {
     type: Boolean,

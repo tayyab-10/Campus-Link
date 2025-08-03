@@ -1,11 +1,15 @@
 const Notification = require('../Model/NotificationModel');
+const User = require('../Model/userModel');
 
 // Get all notifications for a user
 exports.getUserNotifications = async (req, res) => {
   try {
-    console.log("Fetching user notifications...");
     const userId = req.user._id;
-    console.log(`Fetching notifications for user: ${userId}`);
+
+    const user = await User.findById(req.user._id);
+    if (!user.isNotificationsEnabled) {
+      return res.status(200).json({ success: true, notifications: [] });
+    }
     const notifications = await Notification.find({ userId }).sort({ createdAt: -1 });
     res.status(200).json({ success: true, notifications });
   } catch (error) {
