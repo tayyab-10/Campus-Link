@@ -12,6 +12,12 @@ import {
   CHANNEL_JOIN_REQUEST_REQUEST,
   CHANNEL_JOIN_REQUEST_SUCCESS,
   CHANNEL_JOIN_REQUEST_FAIL,
+  GET_CHANNEL_JOIN_REQUESTS_REQUEST,
+  GET_CHANNEL_JOIN_REQUESTS_SUCCESS,
+  GET_CHANNEL_JOIN_REQUESTS_FAIL,
+  APPROVE_JOIN_REQUEST_REQUEST,
+  APPROVE_JOIN_REQUEST_SUCCESS,
+  APPROVE_JOIN_REQUEST_FAIL,
 } from "../Constants/ChannelMemberConstants";
 
 export const joinChannel = (channelId, userId) => async (dispatch) => {
@@ -36,33 +42,73 @@ export const joinChannel = (channelId, userId) => async (dispatch) => {
   }
 };
 
-export const sendChannelJoinRequest = (channelId) => async (dispatch, getState) => {
+export const sendChannelJoinRequest = (channelId, userId) => async (dispatch) => {
   try {
     dispatch({ type: CHANNEL_JOIN_REQUEST_REQUEST });
 
-    const {
-      userLogin: { userInfo },
-    } = getState();
-
-    const config = {
-      headers: {
-        Authorization: `Bearer ${userInfo.token}`,
-      },
-    };
 
     const { data } = await axios.post(
       `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${channelId}`,
-      {},
-      config
+      { userId }, // Pass userId in body
+      { withCredentials: true }
     );
+
 
     dispatch({
       type: CHANNEL_JOIN_REQUEST_SUCCESS,
       payload: data.message,
     });
   } catch (error) {
+    console.error("Join request error:", error.response?.data || error.message);
+
     dispatch({
       type: CHANNEL_JOIN_REQUEST_FAIL,
+      payload: error.response?.data?.message || "Failed to send join request",
+    });
+  }
+};
+
+export const getChannelJoinRequests = (channelId) => async (dispatch) => {
+  try { 
+    dispatch({ type: GET_CHANNEL_JOIN_REQUESTS_REQUEST });
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${channelId}`,
+      { withCredentials: true }
+    );
+    dispatch({
+      type: GET_CHANNEL_JOIN_REQUESTS_SUCCESS,
+      payload: data.data, // Assuming data contains the join requests
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_CHANNEL_JOIN_REQUESTS_FAIL,
+      payload: error.response?.data?.message || "Failed to fetch join requests",
+    });
+  }
+};
+
+export const approveJoinRequest = (requestId) => async (dispatch) => {
+  try {
+    dispatch({ type: APPROVE_JOIN_REQUEST_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+    };
+
+    const { data } = await axios.put(
+      `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${requestId}`,
+      {}, // assuming no body required
+      config
+    );
+
+    dispatch({
+      type: APPROVE_JOIN_REQUEST_SUCCESS,
+      payload: data.data, // return updated request
+    });
+  } catch (error) {
+    dispatch({
+      type: APPROVE_JOIN_REQUEST_FAIL,
       payload:
         error.response && error.response.data.message
           ? error.response.data.message

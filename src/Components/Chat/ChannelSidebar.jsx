@@ -1,6 +1,6 @@
 // ChannelSidebar.js
 import React, { useState, useEffect } from "react";
-import { Button, Input } from "antd";
+import { Button, Input, message } from "antd";
 import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import ChannelMenu from "../ChannelMenu/ChannelMenu";
 import { useChannel } from "../../Hooks/useChannel";
@@ -33,15 +33,22 @@ const ChannelSidebar = ({
     }
   }, [searchQuery, channels]);
 
+  const handleCreateChannel = async (values) => {
+  const result = await addChannel(values);
+  if (result.success) {
+    setOpenModal(false); // ✅ Close the modal on success
+    message.success("Channel created successfully");
+  } else {
+    message.error("Failed to create channel");
+  }
+};
+
   const canCreateChannel = () => {
   if (!societyId) return false;
 
   const currentUserSociety = userSocieties?.find(
     (soc) => soc.societyId._id === societyId
   );
-
-  console.log("Checked societyId:", societyId);
-  console.log("Matched userSociety:", currentUserSociety);
 
   return currentUserSociety?.role !== "member";
 };
@@ -88,7 +95,7 @@ const ChannelSidebar = ({
         setOpen={setOpenModal}
         formTitle="Create Channel"
         buttonText="Create"
-        onSubmit={addChannel}
+        onSubmit={handleCreateChannel}
       />
     </div>
   );

@@ -8,8 +8,22 @@ import {
   Modal,
   Badge,
   Avatar,
+  List,
+  Card,
+  Tag,
+  Divider,
+  Popconfirm,
+  Space,
 } from "antd";
-import { MenuOutlined, CloseOutlined, LockOutlined } from "@ant-design/icons";
+import {
+  MenuOutlined,
+  CloseOutlined,
+  LockOutlined,
+  UserOutlined,
+  CheckOutlined,
+  CloseCircleOutlined,
+  BellOutlined,
+} from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getUserSocieties } from "../../Actions/societyactions";
 import { getChannels } from "../../Actions/ChannelActions";
@@ -22,12 +36,18 @@ import UltimateChat from "./MessageInput";
 import {
   joinChannel,
   sendChannelJoinRequest,
+  getChannelJoinRequests,
+  approveJoinRequest,
+  // rejectJoinRequest,
 } from "../../Actions/ChannelMemberActions";
 import {
   getSelectedSociety,
   setSelectedSociety,
 } from "../../Utils/societyStorage";
-import { get } from "react-hook-form";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+
+dayjs.extend(relativeTime);
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
@@ -36,6 +56,7 @@ const Chatroom = () => {
   const [messages, setMessages] = useState([]);
   const [isChannelDrawerOpen, setChannelDrawerOpen] = useState(false);
   const [isSocietyDrawerOpen, setSocietyDrawerOpen] = useState(false);
+  const [showRequestsDrawer, setShowRequestsDrawer] = useState(false);
 
   const { error, loading, societies } = useSelector(
     (state) => state.GetSocieties
@@ -43,6 +64,10 @@ const Chatroom = () => {
   const { channels, loading: loadingChannels } = useSelector(
     (state) => state.getChannels
   );
+  const { joinRequests, loading: requestsLoading } = useSelector(
+    (state) => state.channelJoinRequest
+  );
+
   const [selectedChannel, setSelectedChannel] = useState(null);
   const [selectedSociety, setSelectedSociety] = useState(
     societies?.[0]?.societyId || null
@@ -52,13 +77,16 @@ const Chatroom = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { sendMessage, getMessages, deleteMessage, editMessage } =
-    useChatSocket({
-      selectedChannel,
-      updateMessages: setMessages,
-      messages,
-      userId: user?._id,
-    });
+  const { sendMessage, getMessages, deleteMessage, editMessage } = useChatSocket({
+    selectedChannel,
+    updateMessages: setMessages,
+    messages,
+    userId: user?._id,
+  });
+
+  // Check if current user is admin of the selected channel
+  const isChannelAdmin = user?.role === "admin" || user?.role === "lead";
+
 
   // Fetch societies
   useEffect(() => {
@@ -74,14 +102,11 @@ const Chatroom = () => {
   useEffect(() => {
     const societyId = getSelectedSociety();
     setSelectedSociety(societyId);
-  }, []); // Empty dependency array means this runs once on mount
+  }, []);
 
   // Fetch channels for selected society
   useEffect(() => {
     if (selectedSociety && selectedSociety._id) {
-      console.log("Fetching channels for society:", selectedSociety);
-      // console.log("Fetching channels for society:", selectedSociety.societyId.Societyname);
-      // if (!fetchedChannels[selectedSociety._id]) {
       dispatch(getChannels([selectedSociety._id])).then((newChannels) => {
         setFetchedChannels((prev) => ({
           ...prev,
@@ -89,16 +114,14 @@ const Chatroom = () => {
         }));
         setSelectedChannel(newChannels?.[0]);
       });
-      // } else {
-      //   setSelectedChannel(fetchedChannels[selectedSociety._id]?.[0]);
-      // }
     }
   }, [selectedSociety?._id]);
 
-  // Fetch messages when channel changes
+  // Fetch messages and join requests when channel changes
   useEffect(() => {
     if (selectedChannel) {
       getMessages();
+      dispatch(getChannelJoinRequests(selectedChannel._id));
     }
   }, [selectedChannel]);
 
@@ -159,10 +182,10 @@ const Chatroom = () => {
       onOk: async () => {
         try {
           if (channel.isPrivate) {
-            await dispatch(sendChannelJoinRequest(channel._id, user._id));
+            await dispatch(sendChannelJoinRequest({ channelId: channel._id, userId: user._id }));
             message.success("Join request sent to channel admins");
           } else {
-            await dispatch(joinChannel(channel._id, user._id));
+            await dispatch(joinChannel({ channelId: channel._id, userId: user._id }));
             setSelectedChannel(channel);
             navigate(`?channelId=${channel._id}`, { replace: true });
             message.success(`Joined ${channel.channelName}`);
@@ -175,6 +198,140 @@ const Chatroom = () => {
       },
     });
   };
+
+  const handleApproveRequest = async (requestId) => {
+    try {
+      console.log("Approving request:", requestId);
+      await dispatch(approveJoinRequest(requestId));
+      message.success("Join request approved");
+      dispatch(getChannelJoinRequests(selectedChannel._id));
+    } catch (error) {
+      message.error(error.response?.data?.message || "Failed to approve request");
+    }
+  };
+
+  const handleRejectRequest = async (requestId) => {
+    try {
+      // await dispatch(rejectJoinRequest(requestId));
+      message.success("Join request rejected");
+      dispatch(getChannelJoinRequests(selectedChannel._id));
+    } catch (error) {
+      message.error(error.response?.data?.message || "Failed to reject request");
+    }
+  };
+
+  const renderJoinRequestsBadge = () => {
+  if (!isChannelAdmin) {
+    console.log("Not rendering badge - user is not admin");
+    return null;
+  }
+  
+  const pendingCount = joinRequests?.length || 0;
+  console.log("Pending requests count:", pendingCount);
+  
+  if (pendingCount === 0) {
+    console.log("Not rendering badge - no pending requests");
+    return null;
+  }
+
+  return (
+    <Badge count={pendingCount} overflowCount={9}>
+      <Button
+        type="text"
+        icon={<BellOutlined />}
+        onClick={() => setShowRequestsDrawer(true)}
+        style={{ marginLeft: 'auto' }}
+      />
+    </Badge>
+  );
+};
+
+  const renderJoinRequestsDrawer = () => {
+  // Debugging logs
+  console.log("Rendering drawer - showRequestsDrawer:", showRequestsDrawer);
+  console.log("Join requests data:", joinRequests);
+
+  if (!isChannelAdmin) {
+    console.log("Not rendering - user is not admin");
+    return null;
+  }
+
+  return (
+    <Drawer
+      title={`Join Requests (${joinRequests?.length || 0})`}
+      placement="right"
+      width={400}
+      onClose={() => setShowRequestsDrawer(false)}
+      open={showRequestsDrawer}
+      closable={true}
+    >
+      {requestsLoading ? (
+        <div className="flex justify-center items-center h-64">
+          <Text type="secondary">Loading requests...</Text>
+        </div>
+      ) : joinRequests && joinRequests.length > 0 ? (
+        <List
+          itemLayout="horizontal"
+          dataSource={joinRequests}
+          renderItem={(request) => {
+            return (
+              <Card size="small" style={{ marginBottom: 16 }} hoverable>
+                <div className="flex justify-between items-start">
+                  <div className="flex items-center gap-3">
+                    <Avatar
+                      src={request.user?.avatar?.url}
+                      icon={<UserOutlined />}
+                    />
+                    <div>
+                      <Text strong>{request.user?.name || 'Unknown User'}</Text>
+                      <br />
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        Requested {dayjs(request.RequestedAt).fromNow()}
+                      </Text>
+                    </div>
+                  </div>
+                  <Space>
+                    <Popconfirm
+                      title="Approve this request?"
+                      onConfirm={() => handleApproveRequest(request._id)}
+                      okText="Yes"
+                      cancelText="No"
+                    >
+                      <Button
+                        type="primary"
+                        shape="circle"
+                        icon={<CheckOutlined />}
+                        size="small"
+                      />
+                    </Popconfirm>
+                    <Popconfirm
+                      title="Reject this request?"
+                      onConfirm={() => handleRejectRequest(request._id)}
+                      okText="Yes"
+                      cancelText="No"
+                    >
+                      <Button
+                        danger
+                        shape="circle"
+                        icon={<CloseCircleOutlined />}
+                        size="small"
+                      />
+                    </Popconfirm>
+                  </Space>
+                </div>
+              </Card>
+            );
+          }}
+        />
+      ) : (
+        <div className="flex flex-col items-center justify-center h-64">
+          <BellOutlined style={{ fontSize: 48, color: '#1890ff', marginBottom: 16 }} />
+          <Text type="secondary">No pending join requests</Text>
+        </div>
+      )}
+    </Drawer>
+  );
+};
 
   const renderChatContent = () => {
     if (!selectedChannel) {
@@ -219,18 +376,21 @@ const Chatroom = () => {
     }
 
     return (
-      <UltimateChat
-        messages={messages}
-        currentUser={user}
-        onSend={handleSendMessage}
-        onEdit={handleEditMessage}
-        onDelete={handleDeleteMessage}
-        onReact={handleReact}
-        loading={false}
-        hasMore={false}
-        loadMore={() => {}}
-        channelId={selectedChannel?._id}
-      />
+      <>
+        <UltimateChat
+          messages={messages}
+          currentUser={user}
+          onSend={handleSendMessage}
+          onEdit={handleEditMessage}
+          onDelete={handleDeleteMessage}
+          onReact={handleReact}
+          loading={false}
+          hasMore={false}
+          loadMore={() => {}}
+          channelId={selectedChannel?._id}
+        />
+        {renderJoinRequestsDrawer()}
+      </>
     );
   };
 
@@ -297,6 +457,7 @@ const Chatroom = () => {
                   </Text>
                 </div>
               </div>
+              {renderJoinRequestsBadge()}
             </div>
           </Header>
 
