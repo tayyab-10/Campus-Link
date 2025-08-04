@@ -5,55 +5,45 @@ import ProfileHeader from "../../Reuseable Components/UserProfileHeader";
 import { message } from "antd";
 import EventList from "../../Reuseable Components/EventsList";
 import { clearError } from "../../../Actions/userActions";
-import {
-  getAllSocietyEvents,
-  getuserRegisteredEvent,
-  RegisterEvent,
-} from "../../../Actions/EventAction";
+import { getAllSocietyEvents, getuserRegisteredEvent, RegisterEvent } from "../../../Actions/EventAction";
 import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
-import {
-  getSelectedSociety,
-  setAvailableTeamId,
-} from "../../../Utils/societyStorage";
+import { getSelectedSociety, setAvailableTeamId } from "../../../Utils/societyStorage";
 
 const AdminProfile = () => {
   const dispatch = useDispatch();
-  const { error, loading, societies } = useSelector(
-    (state) => state.GetSocieties
-  );
+  const { error, loading, societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
   const { events } = useSelector((state) => state.getuserEvents);
-  const {
-    members,
-    leadTeamId,
-    loading: membersLoading,
-  } = useSelector((state) => state.getTeamMembers);
+  const { members,leadTeamId,loading:membersLoading} = useSelector((state) => state.getTeamMembers);
   const { events: UserRegisteredEvents } = useSelector(
     (state) => state.GetuserREgisterEvents
   );
 
-  setAvailableTeamId(leadTeamId || null);
-  const SocietyId = getSelectedSociety();
+  setAvailableTeamId(leadTeamId|| null);
+  console.log("Lead Team ID:", leadTeamId);
+  const SocietyId=getSelectedSociety()
 
   useEffect(() => {
-    dispatch(getUserSocieties(user?._id));
-  }, [dispatch]);
+  dispatch(getUserSocieties(user?._id)); 
+}, [dispatch]);
+
 
   useEffect(() => {
-    if (error) {
-      message["error"](error);
-      dispatch(clearError());
-    }
+  if (error) {
+    message["error"](error);
+    dispatch(clearError());
+  }
 
-    if (user?._id) {
-      dispatch(GetMembersOfTeam(SocietyId));
-      dispatch(getuserRegisteredEvent(user._id));
-      dispatch(getAllSocietyEvents(SocietyId));
-    }
-  }, [dispatch, user, error]);
+  if (user?._id) {
+    dispatch(GetMembersOfTeam(SocietyId));
+    dispatch(getuserRegisteredEvent(user._id));
+    dispatch(getAllSocietyEvents(SocietyId));
+  }
+}, [dispatch,user, error]);
+
 
   const handleRegisterEvent = async (event) => {
     try {
@@ -79,63 +69,54 @@ const AdminProfile = () => {
 
   const MiddleComp = () => (
     <div className="w-full mb-6 sm:bg-gray-100">
-      <div className="w-full p-2 sm:p-4 bg-gray-00 rounded-lg shadow-md">
-        <h3 className="text-lg sm:text-base font-medium mb-2 sm:mb-4 text-gray-400">
-          Team Members
-        </h3>
-        <ul className="grid grid-cols-1 gap-4">
-          {membersLoading ? (
-            <p className="text-center text-gray-500 col-span-full">
-              Loading members...
-            </p>
-          ) : members?.length > 0 ? (
-            members.map((member, idx) => (
-              <li
-                key={member._id || idx}
-                className="border bg-white rounded-lg p-4 flex items-center gap-4 hover:scale-105 transition-transform duration-300 hover:bg-gray-300 hover:shadow-lg"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-gray-800 text-base truncate">
-                    {member.user.name}
+        <div className="w-full p-2 sm:p-4 bg-gray-00 rounded-lg shadow-md">
+          <h3 className="text-lg sm:text-base font-medium mb-2 sm:mb-4 text-gray-400">
+            Team Members
+          </h3>
+          <ul className="grid grid-cols-1 gap-4">
+            {membersLoading ? (
+              <p className="text-center text-gray-500 col-span-full">Loading members...</p>
+            ) : members?.length > 0 ? (
+              members.map((member, idx) => (
+                <li
+                  key={member._id || idx}
+                  className="border bg-white rounded-lg p-4 flex items-center gap-4 hover:scale-105 transition-transform duration-300 hover:bg-gray-300 hover:shadow-lg"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-gray-800 text-base truncate">{member.user.name}</div>
+                    <div className="text-xs text-gray-500 truncate">{member.user.email}</div>
                   </div>
-                  <div className="text-xs text-gray-500 truncate">
-                    {member.user.email}
-                  </div>
+                  <span className="text-xs text-blue-600 font-medium capitalize bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+                    {member.role || 'Member'}
+                  </span>
+                </li>
+              ))
+            ) : (
+              <div className="bg-gray-50 rounded-xl p-8 text-center border-2 border-dashed border-gray-200 col-span-full">
+                <div className="mx-auto w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+                  <span className="material-icons text-blue-500 text-2xl">group_work</span>
                 </div>
-                <span className="text-xs text-blue-600 font-medium capitalize bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-                  {member.role || "Member"}
-                </span>
-              </li>
-            ))
-          ) : (
-            <div className="bg-gray-50 rounded-xl p-8 text-center border-2 border-dashed border-gray-200 col-span-full">
-              <div className="mx-auto w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
-                <span className="material-icons text-blue-500 text-2xl">
-                  group_work
-                </span>
+                <h4 className="text-lg font-medium text-gray-800 mb-2">
+                  No Members Found
+                </h4>
+                <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                  No members found for your team. Invite others to join and collaborate!
+                </p>
               </div>
-              <h4 className="text-lg font-medium text-gray-800 mb-2">
-                No Members Found
-              </h4>
-              <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                No members found for your team. Invite others to join and
-                collaborate!
-              </p>
-            </div>
-          )}
-        </ul>
+            )}
+          </ul>
+        </div>
       </div>
-    </div>
   );
 
   const now = new Date();
 
-  const upcomingEvents = events?.filter((event) => {
+  const upcomingEvents = events?.filter(event => {
     const eventDate = new Date(event.dateOfEvent || event.date);
     return eventDate >= now;
   });
 
-  const pastEvents = events?.filter((event) => {
+  const pastEvents = events?.filter(event => {
     const eventDate = new Date(event.dateOfEvent || event.date);
     return eventDate < now;
   });
@@ -144,9 +125,7 @@ const AdminProfile = () => {
     <div>
       {/* Upcoming Events Section */}
       <div className="w-full bg-gray-100 rounded-lg p-4 mb-6">
-        <h4 className="text-lg font-medium mb-4 text-gray-400">
-          Upcoming Events
-        </h4>
+        <h4 className="text-lg font-medium mb-4 text-gray-400">Upcoming Events</h4>
         {upcomingEvents && upcomingEvents.length > 0 ? (
           <div>
             {upcomingEvents.map((event, index) => (
@@ -199,15 +178,16 @@ const AdminProfile = () => {
               >
                 {/* Event Card */}
                 <div className="flex-grow">
-                  <EventList events={[event]} societies={societies} />
+                  <EventList
+                    events={[event]}
+                    societies={societies}
+                  />
                 </div>
 
                 {/* Attendees Badge */}
                 <div className="mt-4 sm:mt-0 sm:ml-auto flex justify-start sm:justify-center">
                   <span className="text-green-700 px-3 py-1 text-sm font-semibold flex items-center space-x-2">
-                    <span className="material-icons text-green-500">
-                      people
-                    </span>
+                    <span className="material-icons text-green-500">people</span>
                     <span>
                       {event.attendees.length}{" "}
                       {event.attendees.length === 1 ? "attendee" : "attendees"}

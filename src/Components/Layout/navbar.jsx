@@ -17,7 +17,9 @@ const Navbar = () => {
   const navItems = [
     { name: "Features", path: "#features" },
     { name: "About", path: "#about" },
+    { name: "Pricing", path: "#pricing" },
     { name: "Contact", path: "#contact" }
+
   ];
 
   return (

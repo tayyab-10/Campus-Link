@@ -18,6 +18,9 @@ import {
   APPROVE_JOIN_REQUEST_REQUEST,
   APPROVE_JOIN_REQUEST_SUCCESS,
   APPROVE_JOIN_REQUEST_FAIL,
+  REJECT_JOIN_REQUEST_REQUEST,
+  REJECT_JOIN_REQUEST_SUCCESS,
+  REJECT_JOIN_REQUEST_FAIL,
 } from "../Constants/ChannelMemberConstants";
 
 export const joinChannel = (channelId, userId) => async (dispatch) => {
@@ -116,6 +119,38 @@ export const approveJoinRequest = (requestId) => async (dispatch) => {
     });
   }
 };
+
+export const rejectJoinRequest = (requestId) => async (dispatch) => {
+  try {
+    dispatch({ type: REJECT_JOIN_REQUEST_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+    };
+
+    const { data } = await axios.delete(
+      `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${requestId}`,
+      {}, // assuming no body required
+      config
+    );
+
+    dispatch({
+      type: REJECT_JOIN_REQUEST_SUCCESS,
+      payload: data.data
+    });
+  } catch (error) {
+    dispatch({
+      type: REJECT_JOIN_REQUEST_FAIL,
+      payload:
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message,
+    });
+  }
+};
+
+
 
 export const getChannelMembers = (channelId) => async (dispatch) => {
   try {

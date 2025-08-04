@@ -1,62 +1,26 @@
 import React, { useEffect, useState } from "react";
-import {
-  Layout,
-  Typography,
-  message,
-  Button,
-  Drawer,
-  Modal,
-  Badge,
-  Avatar,
-  List,
-  Card,
-  Tag,
-  Divider,
-  Popconfirm,
-  Space,
-} from "antd";
-import {
-  MenuOutlined,
-  CloseOutlined,
-  LockOutlined,
-  UserOutlined,
-  CheckOutlined,
-  CloseCircleOutlined,
-  BellOutlined,
-} from "@ant-design/icons";
+import { Layout, Typography, message, Button, Drawer, Badge, Avatar } from "antd";
+import { MenuOutlined, CloseOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getUserSocieties } from "../../Actions/societyactions";
 import { getChannels } from "../../Actions/ChannelActions";
 import { useChatSocket } from "../../Hooks/useChatSocket";
 import ChannelSidebar from "./ChannelSidebar";
+import MessageList from "./MessageList";
+import AttachmentPreview from "./AttachmentPreview";
+import MessageInput from "./MessageInput";
 import SocietySidebar from "./SocietySidebar";
 import { useNavigate } from "react-router-dom";
 import { MessageOutlined } from "@material-ui/icons";
-import UltimateChat from "./MessageInput";
-import {
-  joinChannel,
-  sendChannelJoinRequest,
-  getChannelJoinRequests,
-  approveJoinRequest,
-  // rejectJoinRequest,
-} from "../../Actions/ChannelMemberActions";
-import {
-  getSelectedSociety,
-  setSelectedSociety,
-} from "../../Utils/societyStorage";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
-
-dayjs.extend(relativeTime);
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
-
 const Chatroom = () => {
+  const [messageText, setMessageText] = useState("");
   const [messages, setMessages] = useState([]);
+  const [attachments, setAttachments] = useState([]);
   const [isChannelDrawerOpen, setChannelDrawerOpen] = useState(false);
   const [isSocietyDrawerOpen, setSocietyDrawerOpen] = useState(false);
-  const [showRequestsDrawer, setShowRequestsDrawer] = useState(false);
 
   const { error, loading, societies } = useSelector(
     (state) => state.GetSocieties
@@ -64,31 +28,27 @@ const Chatroom = () => {
   const { channels, loading: loadingChannels } = useSelector(
     (state) => state.getChannels
   );
-  const { joinRequests, loading: requestsLoading } = useSelector(
-    (state) => state.channelJoinRequest
-  );
-
-  const [selectedChannel, setSelectedChannel] = useState(null);
-  const [selectedSociety, setSelectedSociety] = useState(
-    societies?.[0]?.societyId || null
-  );
+  const [selectedChannel, setSelectedChannel] = useState({});
+  const [selectedSociety, setSelectedSociety] = useState({});
   const [fetchedChannels, setFetchedChannels] = useState({});
   const { user } = useSelector((state) => state.User);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { sendMessage, getMessages, deleteMessage, editMessage } = useChatSocket({
-    selectedChannel,
-    updateMessages: setMessages,
-    messages,
-    userId: user?._id,
-  });
+  const { sendMessage, getMessages, deleteMessage, editMessage } =
+    useChatSocket({
+      selectedChannel,
+      updateMessages: setMessages,
+      messages,
+      userId: user?._id,
+    });
 
-  // Check if current user is admin of the selected channel
-  const isChannelAdmin = user?.role === "admin" || user?.role === "lead";
+  useEffect(() => {
+    if (selectedChannel) {
+      getMessages();
+    }
+  }, [selectedChannel]);
 
-
-  // Fetch societies
   useEffect(() => {
     if (error) {
       message.error(error);
@@ -97,304 +57,80 @@ const Chatroom = () => {
     if (user) {
       dispatch(getUserSocieties(user._id));
     }
-  }, [user]);
-
-  useEffect(() => {
-    const societyId = getSelectedSociety();
-    setSelectedSociety(societyId);
-  }, []);
-
-  // Fetch channels for selected society
-  useEffect(() => {
-    if (selectedSociety && selectedSociety._id) {
-      dispatch(getChannels([selectedSociety._id])).then((newChannels) => {
-        setFetchedChannels((prev) => ({
-          ...prev,
-          [selectedSociety._id]: newChannels,
-        }));
-        setSelectedChannel(newChannels?.[0]);
-      });
+    if (user && societies) {
+      setSelectedSociety(societies[0]?.societyId);
     }
-  }, [selectedSociety?._id]);
+  }, [dispatch, user, error]);
 
-  // Fetch messages and join requests when channel changes
   useEffect(() => {
-    if (selectedChannel) {
-      getMessages();
-      dispatch(getChannelJoinRequests(selectedChannel._id));
+    if (selectedSociety) {
+      if (!fetchedChannels[selectedSociety?._id]) {
+        dispatch(getChannels([selectedSociety?._id])).then((newChannels) => {
+          setFetchedChannels((prev) => ({
+            ...prev,
+            [selectedSociety?._id]: newChannels,
+          }));
+          setSelectedChannel(newChannels?.[0]);
+        });
+      } else {
+        setSelectedChannel(fetchedChannels[selectedSociety._id]?.[0]);
+      }
     }
-  }, [selectedChannel]);
+  }, [selectedSociety, dispatch]);
 
   const handleSelectedSociety = (society) => {
-    setSelectedSociety(society.societyId);
+    setSelectedSociety(society?.societyId);
     setSelectedChannel(null);
   };
 
-  const handleSendMessage = async (formData) => {
-    try {
-      if (!selectedChannel?.members?.includes(user._id)) {
-        message.error("You must join the channel to send messages");
-        return;
-      }
-      await sendMessage(formData);
-    } catch (error) {
-      console.error("Failed to send message:", error);
-      message.error(error.response?.data?.message || "Failed to send message");
+  const handleSendMessage = async () => {
+    if (!messageText.trim() && attachments.length === 0) {
+      message.error("Cannot send an empty message!");
+      return;
     }
+    await sendMessage({ text: messageText, attachments });
+    setMessageText("");
+    setAttachments([]);
   };
 
   const handleDeleteMessage = async (messageId) => {
     await deleteMessage(messageId);
   };
 
-  const handleEditMessage = async (messageId, updates) => {
-    if (!updates.text?.trim() && updates.attachments?.length === 0) {
+  const handleEditMessage = async (messageId, message) => {
+    console.log("Editing Message:", message);
+
+    if (!message?.text?.trim() && message?.attachments?.length === 0) {
       message.error("Cannot send an empty message!");
       return;
     }
-    await editMessage(messageId, updates);
-  };
-
-  const handleReact = async (messageId, emoji) => {
-    try {
-      await sendMessage({ messageId, emoji, type: "reaction" });
-    } catch (error) {
-      console.error("Reaction error:", error);
-      message.error("Failed to add reaction");
-    }
-  };
-
-  const handleChannelSelect = async (channel, isMember) => {
-    if (isMember) {
-      setSelectedChannel(channel);
-      navigate(`?channelId=${channel._id}`, { replace: true });
-      return;
-    }
-
-    Modal.confirm({
-      title: channel.isPrivate
-        ? "Request to Join Private Channel"
-        : "Join Channel",
-      content: channel.isPrivate
-        ? `You need admin approval to join ${channel.channelName}`
-        : `Are you sure you want to join ${channel.channelName}?`,
-      okText: channel.isPrivate ? "Send Request" : "Join",
-      onOk: async () => {
-        try {
-          if (channel.isPrivate) {
-            await dispatch(sendChannelJoinRequest({ channelId: channel._id, userId: user._id }));
-            message.success("Join request sent to channel admins");
-          } else {
-            await dispatch(joinChannel({ channelId: channel._id, userId: user._id }));
-            setSelectedChannel(channel);
-            navigate(`?channelId=${channel._id}`, { replace: true });
-            message.success(`Joined ${channel.channelName}`);
-          }
-        } catch (error) {
-          message.error(
-            error.response?.data?.message || "Failed to process request"
-          );
-        }
-      },
+    await editMessage(messageId, {
+      text: message.text,
+      attachments: message.attachments,
     });
+    setMessageText("");
+    setAttachments([]);
   };
 
-  const handleApproveRequest = async (requestId) => {
-    try {
-      console.log("Approving request:", requestId);
-      await dispatch(approveJoinRequest(requestId));
-      message.success("Join request approved");
-      dispatch(getChannelJoinRequests(selectedChannel._id));
-    } catch (error) {
-      message.error(error.response?.data?.message || "Failed to approve request");
-    }
+  const handleAttachment = (file) => {
+    setAttachments([...attachments, file]);
+    return false;
   };
 
-  const handleRejectRequest = async (requestId) => {
-    try {
-      // await dispatch(rejectJoinRequest(requestId));
-      message.success("Join request rejected");
-      dispatch(getChannelJoinRequests(selectedChannel._id));
-    } catch (error) {
-      message.error(error.response?.data?.message || "Failed to reject request");
-    }
+  const removeAttachment = (file) => {
+    setAttachments(attachments.filter((item) => item.uid !== file.uid));
   };
 
-  const renderJoinRequestsBadge = () => {
-  if (!isChannelAdmin) {
-    console.log("Not rendering badge - user is not admin");
-    return null;
-  }
-  
-  const pendingCount = joinRequests?.length || 0;
-  console.log("Pending requests count:", pendingCount);
-  
-  if (pendingCount === 0) {
-    console.log("Not rendering badge - no pending requests");
-    return null;
-  }
-
-  return (
-    <Badge count={pendingCount} overflowCount={9}>
-      <Button
-        type="text"
-        icon={<BellOutlined />}
-        onClick={() => setShowRequestsDrawer(true)}
-        style={{ marginLeft: 'auto' }}
-      />
-    </Badge>
-  );
-};
-
-  const renderJoinRequestsDrawer = () => {
-  // Debugging logs
-  console.log("Rendering drawer - showRequestsDrawer:", showRequestsDrawer);
-  console.log("Join requests data:", joinRequests);
-
-  if (!isChannelAdmin) {
-    console.log("Not rendering - user is not admin");
-    return null;
-  }
-
-  return (
-    <Drawer
-      title={`Join Requests (${joinRequests?.length || 0})`}
-      placement="right"
-      width={400}
-      onClose={() => setShowRequestsDrawer(false)}
-      open={showRequestsDrawer}
-      closable={true}
-    >
-      {requestsLoading ? (
-        <div className="flex justify-center items-center h-64">
-          <Text type="secondary">Loading requests...</Text>
-        </div>
-      ) : joinRequests && joinRequests.length > 0 ? (
-        <List
-          itemLayout="horizontal"
-          dataSource={joinRequests}
-          renderItem={(request) => {
-            return (
-              <Card size="small" style={{ marginBottom: 16 }} hoverable>
-                <div className="flex justify-between items-start">
-                  <div className="flex items-center gap-3">
-                    <Avatar
-                      src={request.user?.avatar?.url}
-                      icon={<UserOutlined />}
-                    />
-                    <div>
-                      <Text strong>{request.user?.name || 'Unknown User'}</Text>
-                      <br />
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        Requested {dayjs(request.RequestedAt).fromNow()}
-                      </Text>
-                    </div>
-                  </div>
-                  <Space>
-                    <Popconfirm
-                      title="Approve this request?"
-                      onConfirm={() => handleApproveRequest(request._id)}
-                      okText="Yes"
-                      cancelText="No"
-                    >
-                      <Button
-                        type="primary"
-                        shape="circle"
-                        icon={<CheckOutlined />}
-                        size="small"
-                      />
-                    </Popconfirm>
-                    <Popconfirm
-                      title="Reject this request?"
-                      onConfirm={() => handleRejectRequest(request._id)}
-                      okText="Yes"
-                      cancelText="No"
-                    >
-                      <Button
-                        danger
-                        shape="circle"
-                        icon={<CloseCircleOutlined />}
-                        size="small"
-                      />
-                    </Popconfirm>
-                  </Space>
-                </div>
-              </Card>
-            );
-          }}
-        />
-      ) : (
-        <div className="flex flex-col items-center justify-center h-64">
-          <BellOutlined style={{ fontSize: 48, color: '#1890ff', marginBottom: 16 }} />
-          <Text type="secondary">No pending join requests</Text>
-        </div>
-      )}
-    </Drawer>
-  );
-};
-
-  const renderChatContent = () => {
-    if (!selectedChannel) {
-      return (
-        <div className="h-full flex items-center justify-center">
-          <div className="text-center">
-            <Avatar
-              size={64}
-              icon={<MessageOutlined />}
-              className="mb-4 bg-gray-100"
-            />
-            <h3 className="text-lg font-medium">
-              Select a channel to start chatting
-            </h3>
-          </div>
-        </div>
-      );
-    }
-
-    const isMember = selectedChannel.members?.includes(user._id);
-
-    if (!isMember) {
-      return (
-        <div className="h-full flex items-center justify-center">
-          <div className="text-center">
-            <LockOutlined style={{ fontSize: "48px", color: "#ff4d4f" }} />
-            <h3 className="text-lg font-medium mt-4">
-              {selectedChannel.isPrivate
-                ? "You must be approved to participate in this private channel"
-                : "You must join this channel to participate"}
-            </h3>
-            <Button
-              type="primary"
-              onClick={() => handleChannelSelect(selectedChannel, false)}
-              className="mt-4"
-            >
-              {selectedChannel.isPrivate ? "Request to Join" : "Join Channel"}
-            </Button>
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <>
-        <UltimateChat
-          messages={messages}
-          currentUser={user}
-          onSend={handleSendMessage}
-          onEdit={handleEditMessage}
-          onDelete={handleDeleteMessage}
-          onReact={handleReact}
-          loading={false}
-          hasMore={false}
-          loadMore={() => {}}
-          channelId={selectedChannel?._id}
-        />
-        {renderJoinRequestsDrawer()}
-      </>
+  const handleSelectedChannel = async (channel) => {
+    console.log("Selected Channel:", channel);
+    const findChannel = fetchedChannels?.[selectedSociety?._id].find(
+      (chan) => chan._id === channel.key
     );
+    setSelectedChannel(findChannel);
+    navigate(`?channelId=${findChannel?._id}`, { replace: true });
   };
 
-  return (
+   return (
     <Layout className="h-screen bg-gray-50">
       {/* Mobile Header (Top Bar) */}
       <Header className="lg:hidden flex items-center justify-between bg-white px-4 border-b">
@@ -426,11 +162,10 @@ const Chatroom = () => {
           </div>
           <ChannelSidebar
             channels={fetchedChannels?.[selectedSociety?._id] || []}
-            onChannelSelect={handleChannelSelect}
+            handleSelectedChannel={handleSelectedChannel}
             loadingChannels={loadingChannels}
             user={user}
             societyId={selectedSociety?._id}
-            userSocieties={societies}
           />
         </Sider>
 
@@ -440,30 +175,71 @@ const Chatroom = () => {
           <Header className="bg-white border-b p-0">
             <div className="flex items-center h-full px-4">
               <div className="flex items-center gap-3">
-                <Avatar size="small" src={selectedSociety?.picture?.url} />
+                <Avatar
+                  size="small"
+                  src={selectedSociety?.societyId?.picture}
+                />
                 <div>
-                  <h3 className="font-medium mt-10">
+                  <h3 className="font-medium m-0">
                     #{selectedChannel?.channelName}
-                    {selectedChannel?.isPrivate && (
-                      <LockOutlined
-                        style={{ marginLeft: 8, color: "#ff4d4f" }}
-                      />
-                    )}
                   </h3>
                   <Text type="secondary" className="text-xs">
                     {selectedChannel?.isPrivate ? "Private" : "Public"} channel
-                    {selectedChannel?.members?.includes(user._id) &&
-                      " • Joined"}
                   </Text>
                 </div>
               </div>
-              {renderJoinRequestsBadge()}
             </div>
           </Header>
 
           {/* Messages Content */}
           <Content className="flex flex-col" style={{ overflow: "hidden" }}>
-            {renderChatContent()}
+            <div className="flex-1 overflow-auto p-4">
+              {selectedChannel ? (
+                <MessageList
+                  messages={messages}
+                  currentUserId={user._id}
+                  onDeleteMessage={handleDeleteMessage}
+                  onEditMessage={handleEditMessage}
+                />
+              ) : (
+                <div className="h-full flex items-center justify-center">
+                  <div className="text-center">
+                    <Avatar
+                      size={64}
+                      icon={<MessageOutlined />}
+                      className="mb-4 bg-gray-100"
+                    />
+                    <h3 className="text-lg font-medium">
+                      Select a channel to start chatting
+                    </h3>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Message Input */}
+            {selectedChannel && (
+              <div className="border-t p-4 bg-white">
+                {selectedChannel?.isPrivate && user?.role !== "admin" ? (
+                  <Text type="secondary" className="block text-center">
+                    Private channel - Only admins can send messages
+                  </Text>
+                ) : (
+                  <>
+                    <AttachmentPreview
+                      attachments={attachments}
+                      removeAttachment={removeAttachment}
+                    />
+                    <MessageInput
+                      messageText={messageText}
+                      setMessageText={setMessageText}
+                      handleSendMessage={handleSendMessage}
+                      handleAttachment={handleAttachment}
+                    />
+                  </>
+                )}
+              </div>
+            )}
           </Content>
         </Layout>
 
@@ -494,7 +270,7 @@ const Chatroom = () => {
       >
         <ChannelSidebar
           channels={fetchedChannels?.[selectedSociety?._id] || []}
-          onChannelSelect={handleChannelSelect}
+          handleSelectedChannel={handleSelectedChannel}
           loadingChannels={loadingChannels}
           user={user}
           societyId={selectedSociety?._id}
@@ -522,3 +298,4 @@ const Chatroom = () => {
 };
 
 export default Chatroom;
+

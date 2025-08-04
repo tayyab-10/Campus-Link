@@ -4,6 +4,11 @@ import { motion, useAnimation } from "framer-motion";
 import Navbar from "./navbar";
 
 const Home = () => {
+  const [activePlan, setActivePlan] = useState('monthly');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [activePaymentTab, setActivePaymentTab] = useState('bank');
+
+
   const containerVariants = {
     hidden: { opacity: 0, y: 30 },
     visible: {
@@ -436,6 +441,288 @@ const Home = () => {
         </div>
       </motion.section>
 
+     {/* Pricing Section */}
+<motion.section
+  id="pricing"
+  className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-50 via-white to-blue-100"
+  initial="hidden"
+  whileInView="visible"
+  viewport={{ once: true, margin: "-100px" }}
+  variants={containerVariants}
+>
+  <div className="max-w-5xl mx-auto text-center">
+    <motion.h2
+      className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-blue-700 mb-6"
+      variants={itemVariants}
+    >
+      Flexible Pricing for Every Campus
+    </motion.h2>
+    <motion.p className="text-lg text-blue-600 mb-12 max-w-2xl mx-auto" variants={itemVariants}>
+      Choose a plan that fits your needs. No hidden fees. Cancel anytime.
+    </motion.p>
+
+    {/* Billing toggle */}
+    <motion.div className="flex justify-center mb-12" variants={itemVariants}>
+      <div className="bg-white p-1 rounded-full shadow-inner border border-gray-200">
+        <div className="flex">
+          <button 
+            className={`px-6 py-2 rounded-full font-medium transition-all ${activePlan === 'monthly' ? 'bg-blue-600 text-white shadow' : 'text-gray-600'}`}
+            onClick={() => setActivePlan('monthly')}
+          >
+            Monthly
+          </button>
+          <button 
+            className={`px-6 py-2 rounded-full font-medium transition-all ${activePlan === 'yearly' ? 'bg-green-600 text-white shadow' : 'text-gray-600'}`}
+            onClick={() => setActivePlan('yearly')}
+          >
+            Yearly <span className="text-xs ml-1">(2 months free)</span>
+          </button>
+        </div>
+      </div>
+    </motion.div>
+
+    <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-10 justify-center" variants={itemVariants}>
+      {/* Monthly Plan */}
+      <motion.div
+        className={`relative p-10 rounded-2xl shadow-xl border flex flex-col items-center transition-all duration-300 ${activePlan === 'monthly' ? 'bg-white border-blue-200 scale-105' : 'bg-gray-50 border-gray-200'}`}
+        whileHover={{ y: -8 }}
+        whileTap={{ scale: 0.98 }}
+      >
+        {activePlan === 'monthly' && (
+          <span className="absolute -top-5 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-5 py-1 rounded-full text-sm font-semibold shadow">
+            Most Popular
+          </span>
+        )}
+        <h3 className="text-2xl font-bold text-blue-600 mb-2">Monthly Plan</h3>
+        <div className="mb-4">
+          <p className="text-5xl font-extrabold text-gray-900">3000 <span className="text-lg font-normal">PKR/month</span></p>
+        </div>
+        <ul className="text-gray-600 mb-8 space-y-3 text-left w-full max-w-xs mx-auto">
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-blue-500 mt-1"></i>
+            <span>All premium features unlocked</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-blue-500 mt-1"></i>
+            <span>Up to 500 active users</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-blue-500 mt-1"></i>
+            <span>24/7 email support</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-blue-500 mt-1"></i>
+            <span>Cancel anytime</span>
+          </li>
+        </ul>
+        <button
+          className={`px-8 py-3 rounded-lg font-semibold text-lg shadow-lg transition-all duration-300 w-full max-w-xs ${activePlan === 'monthly' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-gray-200 text-gray-700'}`}
+          onClick={() => setShowPaymentModal(true)}
+        >
+          {activePlan === 'monthly' ? 'Get Started' : 'Choose Monthly'}
+        </button>
+      </motion.div>
+
+      {/* Yearly Plan */}
+      <motion.div
+        className={`relative p-10 rounded-2xl shadow-xl border flex flex-col items-center transition-all duration-300 ${activePlan === 'yearly' ? 'bg-gradient-to-br from-green-50 via-white to-green-100 border-green-200 scale-105' : 'bg-gray-50 border-gray-200'}`}
+        whileHover={{ y: -8 }}
+        whileTap={{ scale: 0.98 }}
+      >
+        {activePlan === 'yearly' && (
+          <span className="absolute -top-5 left-1/2 -translate-x-1/2 bg-green-600 text-white px-5 py-1 rounded-full text-sm font-semibold shadow">
+            Best Value
+          </span>
+        )}
+        <h3 className="text-2xl font-bold text-green-600 mb-2">Yearly Plan</h3>
+        <div className="mb-4">
+          <p className="text-5xl font-extrabold text-gray-900">30000 <span className="text-lg font-normal">PKR/year</span></p>
+          <p className="text-sm text-gray-500 mt-1">2 months free (Save 6000 PKR - Pay for 10 months, get 12 months access)</p>
+          <p className="text-sm text-gray-500 mt-1">Equivalent to 2500 PKR/month</p>
+        </div>
+        <ul className="text-gray-600 mb-8 space-y-3 text-left w-full max-w-xs mx-auto">
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-green-500 mt-1"></i>
+            <span>Everything in Monthly, plus:</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-green-500 mt-1"></i>
+            <span>2 months free compared to monthly</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-green-500 mt-1"></i>
+            <span>Priority customer support</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <i className="fas fa-check text-green-500 mt-1"></i>
+            <span>Exclusive early access to new features</span>
+          </li>
+        </ul>
+        <button
+          className={`px-8 py-3 rounded-lg font-semibold text-lg shadow-lg transition-all duration-300 w-full max-w-xs ${activePlan === 'yearly' ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-700'}`}
+          onClick={() => setShowPaymentModal(true)}
+        >
+          {activePlan === 'yearly' ? 'Get Started' : 'Choose Yearly'}
+        </button>
+      </motion.div>
+    </motion.div>
+ {/* Payment Modal */}
+{showPaymentModal && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 p-4">
+    <motion.div
+      className="w-full max-w-md mx-4 bg-white border border-gray-300 flex flex-col" // professional look
+      style={{ minHeight: '520px', maxHeight: '90vh', borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.12)' }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.98 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
+    >
+      {/* Modal Header */}
+      <div className="px-6 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between" style={{ borderTopLeftRadius: '12px', borderTopRightRadius: '12px' }}>
+        <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+          <i className="fas fa-credit-card text-blue-600"></i>
+          Complete Your Payment
+        </h2>
+        <button
+          className="text-gray-500 hover:text-blue-600 text-xl transition-colors"
+          onClick={() => setShowPaymentModal(false)}
+          aria-label="Close"
+        >
+          <i className="fas fa-times"></i>
+        </button>
+      </div>
+      <div className="px-6 py-2 text-xs text-gray-500 border-b border-gray-200 bg-gray-50">
+        <i className="fas fa-lock mr-1"></i>
+        Secure payment processing
+      </div>
+
+      {/* Payment Tabs */}
+      <div className="border-b border-gray-200 bg-white">
+        <div className="flex">
+          {['bank', 'jazzcash'].map(opt => (
+            <button
+              key={opt}
+              className={`flex-1 py-2 font-medium text-sm focus:outline-none transition-all border-b-2 ${activePaymentTab === opt ? 
+                (opt === 'bank' ? 'border-blue-600 text-blue-700 bg-blue-50' : 
+                 'border-yellow-500 text-yellow-700 bg-yellow-50') : 
+                'border-transparent text-gray-500 bg-white hover:bg-gray-50'}`}
+              onClick={() => setActivePaymentTab(opt)}
+            >
+              {opt === 'bank' ? 'Bank Transfer' : 'JazzCash'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Payment Content */}
+      <div className="p-6 flex-1 overflow-y-auto bg-white">
+        {activePaymentTab === 'bank' && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 mb-2">
+              <i className="fas fa-university text-blue-600 text-lg"></i>
+              <span className="text-base font-semibold text-gray-800">Bank Transfer Details</span>
+            </div>
+            <div className="bg-blue-50 border border-blue-100 rounded-md p-4 space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 font-medium">Bank Name:</span>
+                <span className="text-gray-800 font-semibold">Habib Bank Limited</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 font-medium">Account Title:</span>
+                <span className="text-gray-800 font-semibold">Muhammad Tayyab</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 font-medium">Account Number:</span>
+                <span className="text-gray-800 font-semibold">3549301001011753</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 font-medium">IBAN:</span>
+                <span className="text-gray-800 font-semibold">PK06FAYS3549331000011753</span>
+              </div>
+            </div>
+          </div>
+        )}
+        {activePaymentTab === 'jazzcash' && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 mb-2">
+              <i className="fas fa-mobile-alt text-yellow-600 text-lg"></i>
+              <span className="text-base font-semibold text-gray-800">JazzCash Details</span>
+            </div>
+            <div className="bg-yellow-50 border border-yellow-100 rounded-md p-4 space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 font-medium">Account Title:</span>
+                <span className="text-gray-800 font-semibold">Muhammad Tayyab</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 font-medium">Account Number:</span>
+                <span className="text-gray-800 font-semibold">03074369732</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 font-medium">CNIC:</span>
+                <span className="text-gray-800 font-semibold">35404-32637655</span>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* Payment Instructions */}
+        <div className="mt-6 pt-4 border-t border-gray-200">
+          <h4 className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+            <i className="fas fa-info-circle text-blue-500"></i>
+            After Making Payment
+          </h4>
+          <div className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm space-y-2">
+            <p className="text-gray-700 mb-1">
+              <span className="font-medium">Email your payment proof to:</span>
+              <a href="mailto:payments@digilawyer.org" className="text-blue-600 hover:underline ml-1">payments@campuslink.org</a>
+            </p>
+            <p className="font-medium text-gray-700 mb-2">Include these details:</p>
+            <ul className="list-disc list-inside text-gray-700 space-y-1 pl-6 text-left">
+              <li>Full name and contact number</li>
+              <li>Selected plan (Monthly/Yearly)</li>
+              <li>Transaction ID and amount</li>
+              <li>University and society name</li>
+              <li>Screenshot of payment confirmation</li>
+            </ul>
+          </div>
+        </div>
+        {/* Action Buttons */}
+        <div className="mt-6 flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={() => setShowPaymentModal(false)}
+            className="flex-1 py-2 px-4 border border-gray-300 rounded-md text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+            onClick={() => {
+              // Handle payment confirmation
+              setShowPaymentModal(false);
+            }}
+          >
+            <i className="fas fa-check"></i>
+            I've Made Payment
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  </div>
+)}
+    {/* Enterprise option */}
+    <motion.div className="mt-16 pt-8 border-t border-gray-200" variants={itemVariants}>
+      <h4 className="text-xl font-semibold text-gray-700 mb-4">Need more for your campus?</h4>
+      <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+        We offer custom enterprise solutions for larger institutions with advanced needs.
+      </p>
+      <a
+  href="#contact"
+  className="inline-block px-6 py-3 bg-gray-800 text-white rounded-lg font-medium hover:bg-gray-900 transition-colors duration-300"
+>
+  Contact Sales
+</a>
+    </motion.div>
+  </div>
+</motion.section>
       {/* Contact Section */}
       <motion.section
         id="contact"

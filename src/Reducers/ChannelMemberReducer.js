@@ -17,6 +17,9 @@ import {
   APPROVE_JOIN_REQUEST_SUCCESS,
   APPROVE_JOIN_REQUEST_FAIL,
   GET_CHANNEL_JOIN_REQUESTS_FAIL,
+  REJECT_JOIN_REQUEST_REQUEST,
+  REJECT_JOIN_REQUEST_SUCCESS,
+  REJECT_JOIN_REQUEST_FAIL,
 } from "../Constants/ChannelMemberConstants";
 
 export const channelJoinReducer = (state = {}, action) => {
@@ -63,6 +66,7 @@ export const channelJoinRequestReducer = (state = {}, action) => {
     case CHANNEL_JOIN_REQUEST_REQUEST:
       case GET_CHANNEL_JOIN_REQUESTS_REQUEST:
         case APPROVE_JOIN_REQUEST_REQUEST:
+          case REJECT_JOIN_REQUEST_REQUEST:
       return { loading: true };
     case CHANNEL_JOIN_REQUEST_SUCCESS:
       return { loading: false, success: true, message: action.payload };
@@ -70,11 +74,15 @@ export const channelJoinRequestReducer = (state = {}, action) => {
     case APPROVE_JOIN_REQUEST_SUCCESS:
       return { loading: false, success: true,approvedRequest: action.payload,};
     
+    case REJECT_JOIN_REQUEST_SUCCESS:
+      return { loading: false, success: true, rejectedRequest: action.payload };
+    
     case GET_CHANNEL_JOIN_REQUESTS_SUCCESS:
       return { loading: false, joinRequests: action.payload };
     case CHANNEL_JOIN_REQUEST_FAIL:
       case GET_CHANNEL_JOIN_REQUESTS_FAIL:
         case APPROVE_JOIN_REQUEST_FAIL:
+          case REJECT_JOIN_REQUEST_FAIL:
       return { loading: false, error: action.payload };
     default:
       return state;
