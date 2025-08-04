@@ -63,6 +63,7 @@ exports.getAllChannels = catchAsyncError(async (req, res, next) => {
     path: "members",
     select: "name email avatar university",
   });
+  
   const channelMembers = await ChannelMember.find({
     channelId: { $in: channels.map((c) => c._id) },
   });

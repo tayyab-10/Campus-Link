@@ -1,5 +1,6 @@
 // controllers/channelController.js
 const JoinRequest = require("../Model/ChannelJoinRequest");
+const ChannelMember = require("../Model/ChannelMemberModel");
 const Channel = require("../Model/ChannelModel");
 
 exports.sendChannelJoinRequest = async (req, res) => {
@@ -86,16 +87,27 @@ exports.approveJoinRequest = async (req, res) => {
     }
 
     if (channel.members.includes(request.user.toString())) {
-      return res.status(400).json({ message: "User already a member of the channel" });
+      return res
+        .status(400)
+        .json({ message: "User already a member of the channel" });
     }
 
     // Approve the request
     request.status = "approved";
     await request.save();
 
-    // Add user to channel members
+    // Add user to channel members array in the Channel model
     channel.members.push(request.user);
     await channel.save();
+
+    // Also save the user in the ChannelMember model
+    const newChannelMember = new ChannelMember({
+      userId: request.user,
+      channelId: channel._id,
+      role: "member", // optional field, adjust as needed
+    });
+
+    await newChannelMember.save();
 
     return res.status(200).json({
       message: "Join request approved",
@@ -106,3 +118,35 @@ exports.approveJoinRequest = async (req, res) => {
     return res.status(500).json({ message: "Server error" });
   }
 };
+
+
+exports.rejectJoinRequest = async (req, res, next) => {
+  try {
+    const { requestId } = req.params;
+
+    // Find the request
+    const joinRequest = await JoinRequest.findById(requestId);
+    if (!joinRequest) {
+      return res.status(404).json({ success: false, message: "Join request not found" });
+    }
+
+    // Reject the request
+    joinRequest.status = "rejected";
+    await joinRequest.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Join request rejected",
+      data: joinRequest,
+    });
+
+  } catch (error) {
+    console.error("Error rejecting join request:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while rejecting join request",
+    });
+  }
+};
+
+
