@@ -3,6 +3,9 @@ import {
   CREATE_EVENT_FAIL,
   CREATE_EVENT_REQUEST,
   CREATE_EVENT_SUCCESS,
+  DELETE_EVENT_FAIL,
+  DELETE_EVENT_REQUEST,
+  DELETE_EVENT_SUCCESS,
   EVENTS_ATTENDED_FAIL,
   EVENTS_ATTENDED_REQUEST,
   EVENTS_ATTENDED_SUCCESS,
@@ -14,6 +17,9 @@ import {
   GET_ALL_SOCIETY_EVENT_FAIL,
   GET_ALL_SOCIETY_EVENT_REQUEST,
   GET_ALL_SOCIETY_EVENT_SUCCESS,
+  GET_EVENT_BY_ID_FAIL,
+  GET_EVENT_BY_ID_REQUEST,
+  GET_EVENT_BY_ID_SUCCESS,
   GET_EVENT_FAIL,
   GET_EVENT_REQUEST,
   GET_EVENT_SUCCESS,
@@ -59,14 +65,43 @@ export const createEvent = (societyId, formData) => async (dispatch) => {
     });
   }
 };
-export const updateEvent = (eventId, formData) => async (dispatch) => {
+
+export const getEventbyId = (eventId) => async (dispatch) => {
   try {
-    dispatch({ type: UPDATE_EVENT_REQUEST });
+    dispatch({ type: GET_EVENT_BY_ID_REQUEST });
 
     const config = {
       headers: { "Content-Type": "application/json" },
       withCredentials: true,
       credentials: "include",
+    };
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/${eventId}`,
+      config
+    );
+
+    dispatch({
+      type: GET_EVENT_BY_ID_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_EVENT_BY_ID_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message,
+    });
+  }
+}
+export const updateEvent = (eventId, formData) => async (dispatch) => {
+  try {
+    dispatch({ type: UPDATE_EVENT_REQUEST });
+
+    const config = {
+      withCredentials: true,
+      credentials: "include"
     };
 
     const { data } = await axios.patch(
@@ -83,12 +118,43 @@ export const updateEvent = (eventId, formData) => async (dispatch) => {
     dispatch({
       type: UPDATE_EVENT_FAIL,
       payload:
-        error.response && error.response.data
-          ? error.response.data.error // Handle specific error messages from backend
-          : error.message, // Fallback to a generic error message
+        error.response?.data?.error || 
+        error.response?.data?.message || 
+        error.message,
     });
   }
 };
+
+export const deleteEvent = (eventId) => async (dispatch) => {
+  try {
+    dispatch({ type: DELETE_EVENT_REQUEST });
+
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    await axios.delete(
+      `${process.env.REACT_APP_BACKEND_URL}/api/events/${eventId}`,
+      config
+    );
+
+    dispatch({
+      type: DELETE_EVENT_SUCCESS,
+      payload: eventId,
+    });
+  } catch (error) {
+    dispatch({
+      type: DELETE_EVENT_FAIL,
+      payload:
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message,
+    });
+  }
+};
+
 
 export const getuserRegisteredEvent = (userId) => async (dispatch) => {
   try {

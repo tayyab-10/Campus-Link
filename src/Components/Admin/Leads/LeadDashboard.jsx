@@ -9,7 +9,10 @@ import DashboardWrapper from '../../ReusableDashboard/ReusableDashboard';
 import StatBox from '../../StatBox/StatBox';
 import { getSelectedSociety } from '../../../Utils/societyStorage';
 import { getCompletedTasksPerMonth, getTasksCompletedPerMember, getTasksPendingPerMember } from '../../../Actions/TaskActions';
-import { getTotalTeamMembers } from '../../../Actions/TeamActions';
+import { getTotalTeamMembers, getUserConnectedTeams } from '../../../Actions/TeamActions';
+import { use } from 'react';
+import { getUserSocieties } from '../../../Actions/societyactions';
+import { useNavigate } from 'react-router-dom';
 
 const LeadDashboard = () => {
   const dispatch=useDispatch()
@@ -17,22 +20,46 @@ const LeadDashboard = () => {
   const { events,loading} = useSelector((state) => state.getuserEvents);
   const {tasksCompletedPerMonth}=useSelector((state)=>state.TaskCompletedPerMonth)
   const {tasksByMember,pendingtasks}=useSelector((state)=>state.TasksCompletedPerMember)
-    const {teams}=useSelector((state)=>state.CreateTeams)
+  const { teams: userTeams } = useSelector((state) => state.CreateTeams);
+  const {user} = useSelector((state) => state.User);
+  const { societies } = useSelector((state) => state.GetSocieties);
   const upcomingEvents = events ? events.length : 0;
   const pendingtask = pendingtasks ? pendingtasks.length : 0;
-  const totalteams = teams ? teams.reduce((acc, team) => acc + team.totalMembers, 0) : 0;
-  
+  const totalteams = userTeams ? userTeams.reduce((acc, team) => acc + team.totalMembers, 0) : 0;
 
   const SocietyId = getSelectedSociety();
-     
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user?._id) {
+      dispatch(getUserSocieties(user?._id));
+    }
+  }, [user?._id, dispatch]);
+
   useEffect(() => {
      if (SocietyId) {
        dispatch(getTotalTeamMembers());
        dispatch(getTasksPendingPerMember(SocietyId))
        dispatch(getTasksCompletedPerMember(SocietyId))
        dispatch(getCompletedTasksPerMonth(SocietyId))
+       dispatch(getUserConnectedTeams(user._id));
      }
   }, [SocietyId, dispatch]);
+
+
+  const handleSocietyClick = (societyId,userRole) => {
+    if (societyId) {
+      localStorage.removeItem("selectedSocietyId");
+      if(userRole === 'member') {
+      navigate(`/${user.name}/${userRole}/Profile`);
+      }else if(userRole === 'lead') {
+        navigate(`/${user.name}/${userRole}/MyProfile`);
+      }else if(userRole === 'admin') {
+        navigate(`/${user.name}/${userRole}/AdminProfile`);
+      }
+      localStorage.setItem("selectedSocietyId", societyId);
+    }
+  };
 
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -40,6 +67,89 @@ const LeadDashboard = () => {
       <StatBox title="Pending Tasks" desc={pendingtask} />
       <StatBox title="Completed Tasks" desc={tasksByMember?.length} />
       <StatBox title="Upcoming Events" desc={upcomingEvents} />
+    </div>
+  );
+
+   // Redesigned horizontal card style for societies
+  const SocietiesList = () => (
+    <div className="bg-white rounded-xl shadow p-4 mb-4">
+      <h3 className="text-lg font-bold mb-3 text-blue-700 flex items-center gap-2">
+        <span className="material-icons text-blue-500">groups</span> Societies
+        Joined
+      </h3>
+      <div className="flex flex-col gap-3">
+        {societies && societies.length > 0 ? (
+          societies.map(
+            (societyItem, idx) =>
+              societyItem.societyId && (
+                <div
+                  key={societyItem.societyId._id || idx}
+                  className="flex items-center gap-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border border-blue-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
+                  onClick={() => handleSocietyClick(societyItem.societyId._id,societyItem.role)}
+                >
+                  <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-2xl font-bold text-blue-700">
+                    <span className="material-icons">apartment</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-blue-800 text-base truncate">
+                      {societyItem.societyId.Societyname}
+                    </div>
+                    <div className="text-xs text-gray-500 truncate">
+                      {societyItem.societyId.description}
+                    </div>
+                  </div>
+                  <span className="text-xs text-blue-600 font-medium opacity-0 group-hover:opacity-100 transition">
+                    View &rarr;
+                  </span>
+                </div>
+              )
+          )
+        ) : (
+          <div className="text-gray-400 italic">No societies joined yet.</div>
+        )}
+      </div>
+    </div>
+  );
+
+  // Redesigned horizontal card style for teams
+  const TeamsList = () => (
+    <div className="bg-white rounded-xl shadow p-4 mb-4">
+      <h3 className="text-lg font-bold mb-3 text-green-700 flex items-center gap-2">
+        <span className="material-icons text-green-500">groups_2</span> Teams
+        Joined
+      </h3>
+      <div className="flex flex-col gap-3">
+        {userTeams && userTeams.length > 0 ? (
+          userTeams.map((team, idx) => (
+            <div
+              key={team._id || idx}
+              className="flex items-center gap-4 bg-gradient-to-r from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 border border-green-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
+              onClick={() => navigate(`/team/${team._id}`)}
+            >
+              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-green-200 flex items-center justify-center text-2xl font-bold text-green-700">
+                <span className="material-icons">group_work</span>
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-4">
+                <div className="font-semibold text-green-800 text-base truncate">
+                  {team.name || team.teamName || "Team"}
+                </div>
+                {team.societyId && (
+                  <span className="ml-0 sm:ml-4 px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-medium truncate">
+                    {team.societyId.Societyname ||
+                      team.societyId.name ||
+                      "Society"}
+                  </span>
+                )}
+              </div>
+              <span className="text-xs text-green-600 font-medium opacity-0 group-hover:opacity-100 transition">
+                View &rarr;
+              </span>
+            </div>
+          ))
+        ) : (
+          <div className="text-gray-400 italic">No teams joined yet.</div>
+        )}
+      </div>
     </div>
   );
 
@@ -105,7 +215,15 @@ const LeadDashboard = () => {
 
           <div className="flex-1 p-4 lg:p-6 space-y-6 min-h-screen">
             <DashboardWrapper
-              TopComponent={TopComponent}
+              TopComponent={() => (
+                <>
+                  {TopComponent()}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    {SocietiesList()}
+                    {TeamsList()}
+                  </div>
+                </>
+              )}
               MiddleComponent={MiddleComponent}
               BottomComponent={BottomComponent}
             />
@@ -115,5 +233,4 @@ const LeadDashboard = () => {
     </>
   );
 };
-
 export default LeadDashboard;

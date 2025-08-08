@@ -85,7 +85,7 @@ const Profile = () => {
                   <List.Item className="py-3 px-2 hover:bg-gray-50 transition-colors duration-200">
                     <div className="flex justify-between w-full">
                       <Text strong className="text-gray-800">
-                        {soc.societyId?.Societyname || "Unnamed Society"}
+                        {soc.societyId?.Societyname || soc.societyName || "Unnamed Society"}
                       </Text>
                       <Text className="text-gray-600 text-sm">Role: {soc.role || "Member"}</Text>
                     </div>
@@ -108,8 +108,10 @@ const Profile = () => {
                 renderItem={(team) => (
                   <List.Item className="py-3 px-2 hover:bg-gray-50 transition-colors duration-200">
                     <div className="flex justify-between w-full">
-                      <Text strong className="text-gray-800">{team.name}</Text>
-                      <Text className="text-gray-600 text-sm">Society: {team.societyId.Societyname}</Text>
+                      <Text strong className="text-gray-800">{team.name || team.teamName || "Unnamed Team"}</Text>
+                      <Text className="text-gray-600 text-sm">
+                        Society: {team.societyId?.Societyname || team.societyName || "Unknown Society"}
+                      </Text>
                     </div>
                   </List.Item>
                 )}
@@ -152,11 +154,16 @@ const Profile = () => {
               <List
                 dataSource={forms}
                 renderItem={(form) => (
-                  <List.Item className="py-3 px-2 hover:bg-gray-50 transition-colors duration-200">
-                    <Text className="text-gray-800">
-                      {form.formId}
-                      <span className="ml-2 text-sm text-gray-600">({form.status})</span>
-                    </Text>
+                  <List.Item className="py-3 px-4 hover:bg-gray-50 transition-colors duration-200 flex flex-col sm:flex-row sm:justify-between sm:items-center">
+                    <div className="text-gray-800 font-medium">
+                      Society: {form.formId?.societyName || "Unknown Society"}
+                    </div>
+                    <div className="text-gray-600 text-sm mt-1 sm:mt-0">
+                      Form ID: {form.formId?._id || "N/A"}
+                    </div>
+                    <div className="text-blue-600 text-sm font-semibold mt-1 sm:mt-0">
+                      Status: {form.status || "Pending"}
+                    </div>
                   </List.Item>
                 )}
               />
@@ -176,7 +183,7 @@ const Profile = () => {
                 renderItem={(channel) => (
                   <List.Item className="py-3 px-2 hover:bg-gray-50 transition-colors duration-200">
                     <Text className="text-gray-800">
-                      {channel.name}
+                      {channel.name || channel.channelName || "Unnamed Channel"}
                       <span className="ml-2 text-sm text-gray-600">({channel.memberType})</span>
                     </Text>
                   </List.Item>

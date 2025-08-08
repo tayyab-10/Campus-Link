@@ -37,12 +37,13 @@ const AdminProfile = () => {
     dispatch(clearError());
   }
 
-  if (user?._id) {
+  if (SocietyId) {
     dispatch(GetMembersOfTeam(SocietyId));
-    dispatch(getuserRegisteredEvent(user._id));
     dispatch(getAllSocietyEvents(SocietyId));
   }
 }, [dispatch,user, error]);
+
+console.log("Events:", events); 
 
 
   const handleRegisterEvent = async (event) => {
@@ -62,7 +63,7 @@ const AdminProfile = () => {
   const TopBar = () => (
     <ProfileHeader
       name={user?.name}
-      department="Department of Computer Science"
+      university={user?.university}
       imageSrc={user?.avatar.url}
     />
   );

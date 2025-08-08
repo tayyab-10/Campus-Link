@@ -18,6 +18,8 @@ import ReusableProfile from "../ReusableProfile/ReusableProfile";
 import { GetUserTasks, uploadTaskFile } from "../../Actions/TaskActions";
 import { getSelectedSociety } from "../../Utils/societyStorage";
 import UserOptions from "./SpeedDial";
+import ReusableSidebar from "../ReusableSidebar";
+import { sidebarItems } from "../../Constants/UserConstants";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
@@ -102,7 +104,7 @@ const UserProfile = () => {
   const TopBar = () => (
     <ProfileHeader
       name={user?.name}
-      department="University of Engineering and Technology, Lahore"
+      university={user?.university}
       imageSrc={user?.avatar?.url}
     />
   );
@@ -256,7 +258,11 @@ const UserProfile = () => {
     <div className="flex flex-col sm:flex-row bg-gray-100 min-h-screen">
       <UserOptions />
       <div className="w-full sm:w-64 sm:h-screen">
-        <Sidebar />
+        <ReusableSidebar
+  items={sidebarItems}
+  profilePath="/:user/user/profile"
+  settingsPath="/:user/user/settings"
+/>
       </div>
       <div className="flex-1 p-4 sm:p-6">
         <div className="w-full bg-transparent sm:bg-white sm:rounded-2xl sm:shadow-lg sm:p-8 mb-6">

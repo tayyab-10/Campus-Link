@@ -1,3 +1,7 @@
+
+import { Dashboard, HomeRounded,MessageOutlined } from "@material-ui/icons";
+import { Settings } from "lucide-react";
+
 export const LOGIN_REQUEST = "LOGIN_REQUEST";
 export const LOGIN_SUCCESS = "LOGIN_SUCCESS";
 export const LOGIN_FAIL = "LOGIN_FAIL";
@@ -61,3 +65,11 @@ export const DELETE_USER_FAIL = "DELETE_USER_FAIL";
 export const DELETE_USER_RESET = "DELETE_USER_RESET";
 
 export const CLEAR_ERRORS = "CLEAR_ERRORS";
+
+export const sidebarItems = [
+  { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/:user/user/profile" },
+  { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/:user/user/dashboard" },
+  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/:user/user/Societies" },
+  { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/:user/user/chats" },
+  { label: "Settings", icon: <Settings className="mb-2" />, to: "/:user/user/Settings" }
+];

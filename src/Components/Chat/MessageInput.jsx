@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import * as ReactionActions from '../../Actions/ReactionActions';
 import { 
   Input, Button, Upload, Avatar, Card, 
   Space, Tooltip, Divider, Badge, Tag,
@@ -69,11 +71,18 @@ const UltimateChat = ({
   onSend,
   onEdit,
   onDelete,
-  onReact,
   loading = false,
   hasMore = false,
   loadMore = () => {}
 }) => {
+  const dispatch = useDispatch();
+  // Use the correct reducer key as per your store setup (likely 'reactionReducer')
+  const reactionState = useSelector(state => state.reactionReducer || state.reaction);
+
+  // Debug: log the actual function reference
+  console.log('addReaction function:', ReactionActions.addReaction);
+  console.log('fetchReactions function:', ReactionActions.fetchReactions);
+
   // State
   const [inputText, setInputText] = useState('');
   const [attachments, setAttachments] = useState([]);
@@ -94,6 +103,17 @@ const UltimateChat = ({
     }
   }, [messages]);
 
+  // Fetch reactions for all messages on mount or when messages change
+  useEffect(() => {
+    messages.forEach(msg => {
+      console.log(`Fetching reactions for message ${msg._id}`);
+      dispatch(ReactionActions.fetchReactions(msg._id));
+    });
+    // eslint-disable-next-line
+  }, [dispatch, messages.length]);
+
+  console.log('Messages:', messages);
+  console.log('Reactions:', reactionState);
   const scrollToBottom = (behavior = 'smooth') => {
     messagesEndRef.current?.scrollIntoView({ behavior });
   };
@@ -181,13 +201,31 @@ const UltimateChat = ({
 
   // Handle reaction
   const handleReact = (messageId, emoji) => {
-    onReact(messageId, emoji);
+    console.log(`Reacting to message ${messageId} with emoji ${emoji}`);
+    console.log('addReaction function in handler:', ReactionActions.addReaction);
+    if (typeof dispatch === 'function' && typeof ReactionActions.addReaction === 'function') {
+      dispatch(ReactionActions.addReaction(messageId, emoji));
+    } else {
+      console.error('Dispatch or addReaction is not a function!', { dispatch, addReaction: ReactionActions.addReaction });
+    }
+  };
+
+  // Remove reaction action
+  const handleRemoveReaction = (messageId, emoji) => {
+    // You can create a removeReaction action in ReactionActions.js if not present
+    // For now, call addReaction again to toggle (as per your backend logic)
+    dispatch(ReactionActions.addReaction(messageId, emoji));
   };
 
   // Render individual message
   const renderMessage = (msg) => {
     const isSender = msg.userId?._id === currentUser._id;
     const isEditing = editingMessage?._id === msg._id;
+
+    // Get reactions for this message from redux if available
+    const messageWithReactions = reactionState?.messages && Array.isArray(reactionState.messages)
+      ? reactionState.messages.find(m => m._id === msg._id) || msg
+      : msg;
 
     return (
       <div 
@@ -281,9 +319,9 @@ const UltimateChat = ({
                   )}
 
                   {/* Message Reactions */}
-                  {msg.reactions && msg.reactions.length > 0 && (
+                  {messageWithReactions.reactions && messageWithReactions.reactions.length > 0 && (
                     <MessageReactions 
-                      reactions={msg.reactions}
+                      reactions={messageWithReactions.reactions}
                       onReact={(emoji) => handleReact(msg._id, emoji)}
                     />
                   )}
@@ -319,13 +357,18 @@ const UltimateChat = ({
                 <Space>
                   {isSender && (
                     <>
-                      <Tooltip title="Edit">
-                        <Button
-                          size="small"
-                          icon={<EditOutlined />}
-                          onClick={() => setEditingMessage(msg)}
-                        />
-                      </Tooltip>
+                      {/* Show edit icon only if no voice attachment and within 30 minutes */}
+                      {!(msg.attachments && msg.attachments.some(file => file.type && file.type.includes('audio')))
+                        && (Date.now() - new Date(msg.createdAt).getTime() <= 30 * 60 * 1000)
+                        && (
+                          <Tooltip title="Edit">
+                            <Button
+                              size="small"
+                              icon={<EditOutlined />}
+                              onClick={() => setEditingMessage(msg)}
+                            />
+                          </Tooltip>
+                        )}
                       <Popconfirm
                         title="Delete this message?"
                         onConfirm={() => onDelete(msg._id)}

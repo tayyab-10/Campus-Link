@@ -1,4 +1,4 @@
-import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, EVENTS_ATTENDED_FAIL, EVENTS_ATTENDED_REQUEST, EVENTS_ATTENDED_SUCCESS, EVENTS_PER_YEAR_FAIL, EVENTS_PER_YEAR_REQUEST, EVENTS_PER_YEAR_SUCCESS, FEEDBACK_EVENT_FAIL, FEEDBACK_EVENT_REQUEST, FEEDBACK_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
+import { CLEAR_ERRORS, CREATE_EVENT_FAIL, CREATE_EVENT_REQUEST, CREATE_EVENT_SUCCESS, DELETE_EVENT_REQUEST, EVENTS_ATTENDED_FAIL, EVENTS_ATTENDED_REQUEST, EVENTS_ATTENDED_SUCCESS, EVENTS_PER_YEAR_FAIL, EVENTS_PER_YEAR_REQUEST, EVENTS_PER_YEAR_SUCCESS, FEEDBACK_EVENT_FAIL, FEEDBACK_EVENT_REQUEST, FEEDBACK_EVENT_SUCCESS, GET_ALL_SOCIETY_EVENT_FAIL, GET_ALL_SOCIETY_EVENT_REQUEST, GET_ALL_SOCIETY_EVENT_SUCCESS, GET_EVENT_BY_ID_FAIL, GET_EVENT_BY_ID_REQUEST, GET_EVENT_BY_ID_SUCCESS, GET_EVENT_FAIL, GET_EVENT_REQUEST, GET_EVENT_SUCCESS, REGISTER_EVENT_FAIL, REGISTER_EVENT_REQUEST, REGISTER_EVENT_SUCCESS, UPDATE_EVENT_FAIL, UPDATE_EVENT_REQUEST, UPDATE_EVENT_SUCCESS } from "../Constants/EventConstants";
 
 const initialState = {
     error: null,
@@ -18,6 +18,7 @@ export const EventReducer=(state=initialState,action)=>{
         case CREATE_EVENT_REQUEST:
             case GET_EVENT_REQUEST:
                 case EVENTS_PER_YEAR_REQUEST:
+                    case GET_EVENT_BY_ID_REQUEST:
             return {
                 ...state,
                 loading: true,
@@ -41,10 +42,16 @@ export const EventReducer=(state=initialState,action)=>{
               loading:false,
               eventsbyyear:action.payload
             }
-
+        case GET_EVENT_BY_ID_SUCCESS:
+            return{
+              ...state,
+              loading:false,
+              event:action.payload
+            }
         case CREATE_EVENT_FAIL:
             case GET_EVENT_FAIL:
                  case EVENTS_PER_YEAR_FAIL:
+                    case GET_EVENT_BY_ID_FAIL:
             return {
                 ...state,
                 loading: false,
@@ -64,7 +71,7 @@ export const EventReducer=(state=initialState,action)=>{
 export const UpdateEventReducer=(state=initialState,action)=>{
     switch (action.type) {
         case UPDATE_EVENT_REQUEST:
-          
+             
             return {
                 ...state,
                 loading: true,

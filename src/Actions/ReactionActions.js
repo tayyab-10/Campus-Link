@@ -18,17 +18,15 @@ export const addReaction = (messageId, emoji) => async (dispatch, getState) => {
   try {
     dispatch({ type: ADD_REACTION_REQUEST });
 
-    const { userLogin: { userInfo } } = getState();
-
     const config = {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${userInfo.token}`
-      }
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
     };
 
+
     const { data } = await axios.post(
-      `/api/react/${messageId}`,
+      `${process.env.REACT_APP_BACKEND_URL}/api/react/${messageId}`,
       { emoji },
       config
     );
@@ -60,15 +58,14 @@ export const fetchReactions = (messageId) => async (dispatch, getState) => {
   try {
     dispatch({ type: FETCH_REACTIONS_REQUEST, payload: messageId });
 
-    const { userLogin: { userInfo } } = getState();
 
-    const config = {
-      headers: {
-        Authorization: `Bearer ${userInfo.token}`
-      }
+   const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
     };
-
-    const { data } = await axios.get(`/api/reactions/${messageId}`, config);
+    
+    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/reactions/${messageId}`, config);
 
     dispatch({
       type: FETCH_REACTIONS_SUCCESS,

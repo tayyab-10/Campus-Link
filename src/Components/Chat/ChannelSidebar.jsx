@@ -43,6 +43,9 @@ const ChannelSidebar = ({
   }
 };
 
+console.log("User Societies:", userSocieties);
+console.log("Society ID:", societyId);
+
   const canCreateChannel = () => {
   if (!societyId) return false;
 

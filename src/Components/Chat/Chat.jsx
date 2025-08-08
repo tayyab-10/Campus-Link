@@ -6,9 +6,7 @@ import { clearError, getUserSocieties } from "../../Actions/societyactions";
 import { getChannels } from "../../Actions/ChannelActions";
 import { useChatSocket } from "../../Hooks/useChatSocket";
 import ChannelSidebar from "./ChannelSidebar";
-import MessageList from "./MessageList";
-import AttachmentPreview from "./AttachmentPreview";
-import MessageInput from "./MessageInput";
+import UltimateChat from "./MessageInput";
 import SocietySidebar from "./SocietySidebar";
 import { useNavigate } from "react-router-dom";
 import { MessageOutlined } from "@material-ui/icons";
@@ -16,9 +14,7 @@ import { MessageOutlined } from "@material-ui/icons";
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 const Chatroom = () => {
-  const [messageText, setMessageText] = useState("");
   const [messages, setMessages] = useState([]);
-  const [attachments, setAttachments] = useState([]);
   const [isChannelDrawerOpen, setChannelDrawerOpen] = useState(false);
   const [isSocietyDrawerOpen, setSocietyDrawerOpen] = useState(false);
 
@@ -83,51 +79,55 @@ const Chatroom = () => {
     setSelectedChannel(null);
   };
 
-  const handleSendMessage = async () => {
-    if (!messageText.trim() && attachments.length === 0) {
+
+  // UltimateChat expects onSend(formData), onEdit(messageId, {text}), onDelete(messageId)
+  const handleSendMessage = async (formData) => {
+    // Ensure formData is a real FormData instance
+    if (!(formData instanceof FormData)) {
+      // Try to convert if it's a plain object
+      const fd = new FormData();
+      if (formData.text) fd.append("text", formData.text);
+      if (formData.attachments && Array.isArray(formData.attachments)) {
+        formData.attachments.forEach((file) => fd.append("attachments", file));
+      }
+      formData = fd;
+    }
+    const text = formData.get("text") || "";
+    const attachments = formData.getAll("attachments");
+    if (!text.trim() && attachments.length === 0) {
       message.error("Cannot send an empty message!");
       return;
     }
-    await sendMessage({ text: messageText, attachments });
-    setMessageText("");
-    setAttachments([]);
+    await sendMessage(formData);
+  
   };
 
   const handleDeleteMessage = async (messageId) => {
     await deleteMessage(messageId);
   };
 
-  const handleEditMessage = async (messageId, message) => {
-    console.log("Editing Message:", message);
-
-    if (!message?.text?.trim() && message?.attachments?.length === 0) {
+  const handleEditMessage = async (messageId, { text }) => {
+    if (!text?.trim()) {
       message.error("Cannot send an empty message!");
       return;
     }
-    await editMessage(messageId, {
-      text: message.text,
-      attachments: message.attachments,
-    });
-    setMessageText("");
-    setAttachments([]);
+    await editMessage(messageId, { text });
   };
 
-  const handleAttachment = (file) => {
-    setAttachments([...attachments, file]);
-    return false;
-  };
-
-  const removeAttachment = (file) => {
-    setAttachments(attachments.filter((item) => item.uid !== file.uid));
-  };
-
-  const handleSelectedChannel = async (channel) => {
-    console.log("Selected Channel:", channel);
-    const findChannel = fetchedChannels?.[selectedSociety?._id].find(
-      (chan) => chan._id === channel.key
-    );
+  const handleSelectedChannel = async (channel, isMember) => {
+    // channel can be a channel object or a menu event with .key
+    let channelId = channel?._id || channel?.key;
+    let findChannel = null;
+    if (channelId) {
+      findChannel = fetchedChannels?.[selectedSociety?._id]?.find(
+        (chan) => chan._id === channelId
+      );
+    }
+    // fallback: if channel is already the object
+    if (!findChannel && channel?._id) findChannel = channel;
+    if (!findChannel) return;
     setSelectedChannel(findChannel);
-    navigate(`?channelId=${findChannel?._id}`, { replace: true });
+    navigate(`?channelId=${findChannel._id}`, { replace: true });
   };
 
    return (
@@ -162,32 +162,36 @@ const Chatroom = () => {
           </div>
           <ChannelSidebar
             channels={fetchedChannels?.[selectedSociety?._id] || []}
-            handleSelectedChannel={handleSelectedChannel}
+            onChannelSelect={handleSelectedChannel}
             loadingChannels={loadingChannels}
             user={user}
             societyId={selectedSociety?._id}
+            userSocieties={societies}
           />
         </Sider>
+        
 
         {/* Main Chat Area */}
         <Layout className="flex-1 bg-white">
-          {/* Channel Header */}
-          <Header className="bg-white border-b p-0">
-            <div className="flex items-center h-full px-4">
-              <div className="flex items-center gap-3">
-                <Avatar
-                  size="small"
-                  src={selectedSociety?.societyId?.picture}
-                />
-                <div>
-                  <h3 className="font-medium m-0">
-                    #{selectedChannel?.channelName}
-                  </h3>
-                  <Text type="secondary" className="text-xs">
-                    {selectedChannel?.isPrivate ? "Private" : "Public"} channel
-                  </Text>
-                </div>
+          {/* Channel Header - Simple & Professional */}
+          <Header className="bg-white border-b px-6 flex items-center h-16">
+            <Avatar
+              size={40}
+              src={selectedSociety?.picture?.url}
+              className="border border-gray-200 mr-4"
+            />
+            <div className="flex flex-col justify-center min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-lg font-semibold text-gray-900 truncate">#{selectedChannel?.channelName || 'Select a channel'}</span>
+                {selectedChannel?.isPrivate ? (
+                  <span className="ml-2 px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-xs font-medium border border-gray-200">Private</span>
+                ) : (
+                  <span className="ml-2 px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-xs font-medium border border-gray-200">Public</span>
+                )}
               </div>
+              <Text type="secondary" className="text-xs truncate mt-0.5">
+                {selectedChannel?.description || 'No channel description'}
+              </Text>
             </div>
           </Header>
 
@@ -195,11 +199,14 @@ const Chatroom = () => {
           <Content className="flex flex-col" style={{ overflow: "hidden" }}>
             <div className="flex-1 overflow-auto p-4">
               {selectedChannel ? (
-                <MessageList
+                <UltimateChat
                   messages={messages}
-                  currentUserId={user._id}
-                  onDeleteMessage={handleDeleteMessage}
-                  onEditMessage={handleEditMessage}
+                  currentUser={user}
+                  onSend={handleSendMessage}
+                  onEdit={handleEditMessage}
+                  onDelete={handleDeleteMessage}
+                  onReact={() => {}}
+                  loading={loadingChannels}
                 />
               ) : (
                 <div className="h-full flex items-center justify-center">
@@ -217,29 +224,7 @@ const Chatroom = () => {
               )}
             </div>
 
-            {/* Message Input */}
-            {selectedChannel && (
-              <div className="border-t p-4 bg-white">
-                {selectedChannel?.isPrivate && user?.role !== "admin" ? (
-                  <Text type="secondary" className="block text-center">
-                    Private channel - Only admins can send messages
-                  </Text>
-                ) : (
-                  <>
-                    <AttachmentPreview
-                      attachments={attachments}
-                      removeAttachment={removeAttachment}
-                    />
-                    <MessageInput
-                      messageText={messageText}
-                      setMessageText={setMessageText}
-                      handleSendMessage={handleSendMessage}
-                      handleAttachment={handleAttachment}
-                    />
-                  </>
-                )}
-              </div>
-            )}
+            {/* Message Input handled by UltimateChat */}
           </Content>
         </Layout>
 
@@ -270,10 +255,11 @@ const Chatroom = () => {
       >
         <ChannelSidebar
           channels={fetchedChannels?.[selectedSociety?._id] || []}
-          handleSelectedChannel={handleSelectedChannel}
+          onChannelSelect={handleSelectedChannel}
           loadingChannels={loadingChannels}
           user={user}
           societyId={selectedSociety?._id}
+          userSocieties={societies}
         />
       </Drawer>
 

@@ -1,0 +1,571 @@
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
+import { deleteEvent, getEventbyId, updateEvent } from "../../Actions/EventAction";
+import Loader from "../Loader/Loader";
+import { Edit, Delete } from "@material-ui/icons";
+import { format } from "date-fns";
+import { message } from "antd";
+
+const EventDetails = () => {
+  const { eventId } = useParams();
+  const dispatch = useDispatch();
+  const { event, loading, error } = useSelector((state) => state.SocietyEvents);
+  const { user } = useSelector((state) => state.User);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (eventId) {
+      dispatch(getEventbyId(eventId));
+    }
+  }, [dispatch, eventId]);
+
+  // Inline edit state
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState(null);
+
+  // Start editing: copy event data
+  const handleEdit = () => {
+    setEditData({
+      name: event.name || "",
+      eventType: event.eventType || "",
+      date: event.date || event.dateOfEvent || "",
+      time: event.time || "",
+      location: event.location || "",
+      description: event.description || "",
+      speakers: event.speakers
+        ? event.speakers.map(s =>
+            typeof s === "object"
+              ? {
+                  name: s.name || "",
+                  email: s.email || "",
+                  company: s.company || "",
+                  designation: s.designation || "",
+                  picture: s.picture || "",
+                  pictureFile: null
+                }
+              : { name: s || "", email: "", company: "", designation: "", picture: "", pictureFile: null }
+          )
+        : [],
+      guests: event.guests
+        ? event.guests.map(g =>
+            typeof g === "object"
+              ? {
+                  name: g.name || "",
+                  email: g.email || "",
+                  company: g.company || "",
+                  designation: g.designation || "",
+                  picture: g.picture || "",
+                  pictureFile: null
+                }
+              : { name: g || "", email: "", company: "", designation: "", picture: "", pictureFile: null }
+          )
+        : [],
+      societyId: event.societyId || {},
+    });
+    setIsEditing(true);
+  };
+
+  // Cancel editing
+  const handleCancel = () => {
+    setIsEditing(false);
+    setEditData(null);
+  };
+
+  // Save edits (with FormData for file upload)
+const handleSave = async() => {
+  const formData = new FormData();
+
+  // Basic event fields
+  formData.append("name", editData.name);
+  formData.append("eventType", editData.eventType);
+  formData.append("date", editData.date);
+  formData.append("time", editData.time);
+  formData.append("location", editData.location);
+  formData.append("description", editData.description);
+  formData.append("societyId", editData.societyId._id);
+
+  // Append speakers as JSON (excluding files)
+  const speakersWithoutFiles = editData.speakers.map(({ pictureFile, ...rest }) => rest);
+  formData.append("speakers", JSON.stringify(speakersWithoutFiles));
+
+  // Append speaker files separately
+  editData.speakers.forEach((speaker, idx) => {
+    if (speaker.pictureFile) {
+      formData.append(`speakerFiles[${idx}]`, speaker.pictureFile);
+    }
+  });
+
+  // Append guests as JSON (excluding files)
+  const guestsWithoutFiles = editData.guests.map(({ pictureFile, ...rest }) => rest);
+  formData.append("guests", JSON.stringify(guestsWithoutFiles));
+
+  // Append guest files separately
+  editData.guests.forEach((guest, idx) => {
+    if (guest.pictureFile) {
+      formData.append(`guestFiles[${idx}]`, guest.pictureFile);
+    }
+  });
+
+  // Dispatch update
+  dispatch(updateEvent(event._id, formData));
+  message.success("Event updated Successfully");
+  setIsEditing(false);
+  setEditData(null);
+  await dispatch(getEventbyId(eventId));
+};
+
+
+  // Handle input changes
+  const handleChange = (field, value) => {
+    setEditData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  // Speakers/guests array handlers
+  const handleSpeakerChange = (idx, key, value) => {
+    const updated = [...editData.speakers];
+    updated[idx][key] = value;
+    setEditData((prev) => ({ ...prev, speakers: updated }));
+  };
+  const handleAddSpeaker = () => {
+    setEditData((prev) => ({ ...prev, speakers: [...prev.speakers, { name: "", email: "", phone: "", designation: "", picture: "", pictureFile: null }] }));
+  };
+  const handleRemoveSpeaker = (idx) => {
+    const updated = [...editData.speakers];
+    updated.splice(idx, 1);
+    setEditData((prev) => ({ ...prev, speakers: updated }));
+
+    // Dispatch update request immediately after removing a speaker
+    const formData = new FormData();
+    formData.append("speakers", JSON.stringify(updated));
+    dispatch(updateEvent(event._id, formData));
+  };
+  const handleGuestChange = (idx, key, value) => {
+    const updated = [...editData.guests];
+    updated[idx][key] = value;
+    setEditData((prev) => ({ ...prev, guests: updated }));
+  };
+  const handleAddGuest = () => {
+    setEditData((prev) => ({ ...prev, guests: [...prev.guests, { name: "", email: "", phone: "", designation: "", picture: "", pictureFile: null }] }));
+  };
+  const handleRemoveGuest = (idx) => {
+    const updated = [...editData.guests];
+    updated.splice(idx, 1);
+    setEditData((prev) => ({ ...prev, guests: updated }));
+  };
+
+  // Delete handler
+  const handleDelete = (event) => {
+    if(window.confirm("Are you sure you want to delete this event?")) {
+     dispatch(deleteEvent(event._id));
+     message.success("Event deleted successfully!");
+     if(user.role === "admin") {
+       navigate(`/${user.name}/${user.role}/AdminProfile`);
+     } else {
+       navigate(`/${user.name}/${user.role}/MyProfile`);
+     }
+    }
+  };
+
+  if (loading) return <Loader />;
+  if (error) return (
+    <div className="max-w-4xl mx-auto p-6 text-center">
+      <h2 className="text-xl font-bold text-red-600 mb-2">Error</h2>
+      <p className="text-red-500">{error}</p>
+    </div>
+  );
+  if (!event || !event._id) return (
+    <div className="max-w-4xl mx-auto p-6 text-center">
+      <h2 className="text-xl font-bold text-gray-600 mb-2">Event Not Found</h2>
+      <p className="text-gray-500">The event you are looking for does not exist.</p>
+    </div>
+  );
+
+  // Format date and time
+  const eventDate = new Date(event.date || event.dateOfEvent);
+  const formattedDate = format(eventDate, "EEEE, MMMM do yyyy");
+  const formattedTime = event.time || format(eventDate, "h:mm a");
+
+  // Check if user has admin/lead privileges
+  const isAdminOrLead = user?.role === "admin" || user?.role === "lead";
+  console.log('The user is either an admin or a lead:', isAdminOrLead);
+
+  return (
+    <div className="min-h-screen bg-white py-6 px-2 sm:px-6">
+      <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl border border-blue-100 p-4 sm:p-8 flex flex-col gap-6 sm:gap-8">
+        {/* Header row: Event name, type, society, actions */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 mb-4">
+          <div className="flex items-center gap-6">
+            <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gray-100 overflow-hidden flex items-center justify-center">
+              {event.societyId?.picture?.url ? (
+                <img
+                  src={event.societyId.picture.url}
+                  alt={event.societyId.Societyname}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="text-3xl text-gray-400 font-bold">
+                  {event.societyId?.Societyname?.charAt(0)}
+                </span>
+              )}
+            </div>
+            <div>
+              {isEditing ? (
+                <input
+                  type="text"
+                  className="text-3xl font-bold text-blue-700 mb-1 border-b border-blue-200 focus:outline-none px-2 py-1 w-full"
+                  value={editData.name}
+                  onChange={e => handleChange("name", e.target.value)}
+                />
+              ) : (
+                <h1 className="text-3xl font-bold text-blue-700 mb-1">{event.name}</h1>
+              )}
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                {isEditing ? (
+                  <>
+                    <input
+                      type="text"
+                      className="text-blue-600 font-medium text-lg border-b border-blue-200 focus:outline-none px-2 py-1"
+                      value={editData.societyId?.Societyname || ""}
+                      onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, Societyname: e.target.value } }))}
+                    />
+                    <span className="text-gray-500">•</span>
+                    <input
+                      type="text"
+                      className="text-gray-600 capitalize text-lg border-b border-gray-200 focus:outline-none px-2 py-1"
+                      value={editData.eventType}
+                      onChange={e => handleChange("eventType", e.target.value)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <span className="text-blue-600 font-medium text-lg">{event.societyId?.Societyname}</span>
+                    <span className="text-gray-500">•</span>
+                    <span className="text-gray-600 capitalize text-lg">{event.eventType}</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+          {(isAdminOrLead && (!event.date || new Date(event.date) > new Date())) && (
+            <div className="flex gap-2">
+              {!isEditing ? (
+                <button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full" onClick={handleEdit}>
+                  <Edit />
+                </button>
+              ) : (
+                <>
+                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg mr-2" onClick={handleSave}>Save</button>
+                  <button className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg" onClick={handleCancel}>Cancel</button>
+                </>
+              )}
+              <button className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full" onClick={() => handleDelete(event)}>
+                <Delete />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Main info row: Date/Time, Location, Attendees, Description, Speakers, Guests */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
+          {/* Date & Time */}
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-medium text-gray-500 mb-1">DATE & TIME</h3>
+            {isEditing ? (
+              <>
+                <input
+                  type="date"
+                  className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
+                  value={editData.date?.slice(0,10) || ""}
+                  onChange={e => handleChange("date", e.target.value)}
+                />
+                <input
+                  type="time"
+                  className="text-gray-600 border-b border-gray-200 focus:outline-none px-2 py-1"
+                  value={editData.time}
+                  onChange={e => handleChange("time", e.target.value)}
+                />
+              </>
+            ) : (
+              <>
+                <p className="text-gray-900 font-semibold">{formattedDate}</p>
+                <p className="text-gray-600">{formattedTime}</p>
+              </>
+            )}
+          </div>
+          {/* Location */}
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-medium text-gray-500 mb-1">LOCATION</h3>
+            {isEditing ? (
+              <input
+                type="text"
+                className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
+                value={editData.location}
+                onChange={e => handleChange("location", e.target.value)}
+              />
+            ) : (
+              <p className="text-gray-900 font-semibold">{event.location || "To be announced"}</p>
+            )}
+          </div>
+          {/* Attendees */}
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
+            <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
+          </div>
+          {/* Description */}
+          <div className="flex flex-col gap-2 lg:col-span-1">
+            <h3 className="text-sm font-medium text-gray-500 mb-1">DESCRIPTION</h3>
+            {isEditing ? (
+              <textarea
+                className="text-gray-800 whitespace-pre-line border-b border-gray-200 focus:outline-none px-2 py-1 w-full"
+                value={editData.description}
+                onChange={e => handleChange("description", e.target.value)}
+              />
+            ) : (
+              <p className="text-gray-800 whitespace-pre-line">{event.description || "No description provided."}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Speakers & Guests row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12">
+          {/* Speakers */}
+          <div>
+            <h3 className="text-sm font-medium text-gray-500 mb-2">SPEAKERS</h3>
+            {isEditing ? (
+              <div className="flex flex-col gap-4">
+                {(editData.speakers.length === 0) && (
+                  <div className="text-gray-400">No speakers added yet.</div>
+                )}
+                {editData.speakers.map((speaker, idx) => (
+                  <div key={idx} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 items-center bg-gray-50 rounded-lg px-3 py-2">
+                    <input
+                      type="text"
+                      placeholder="Name"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={speaker.name}
+                      onChange={e => handleSpeakerChange(idx, "name", e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Email"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={speaker.email}
+                      onChange={e => handleSpeakerChange(idx, "email", e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Company"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={speaker.company}
+                      onChange={e => handleSpeakerChange(idx, "company", e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Designation"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={speaker.designation}
+                      onChange={e => handleSpeakerChange(idx, "designation", e.target.value)}
+                    />
+                    <div className="flex flex-col items-center lg:pl-4">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={e => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            // For preview
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              handleSpeakerChange(idx, "picture", reader.result);
+                              handleSpeakerChange(idx, "pictureFile", file);
+                            };
+                            reader.readAsDataURL(file);
+                          } else {
+                            handleSpeakerChange(idx, "picture", "");
+                            handleSpeakerChange(idx, "pictureFile", null);
+                          }
+                        }}
+                      />
+                      {speaker.picture && (
+                        <img src={speaker.picture} alt="Preview" className="w-10 h-10 rounded-full mt-1 object-cover border" />
+                      )}
+                    </div>
+                    <button className="text-red-500 col-span-full" onClick={() => handleRemoveSpeaker(idx)}>Remove</button>
+                  </div>
+                ))}
+                <button className="mt-2 px-3 py-1 bg-blue-100 text-blue-700 rounded" onClick={handleAddSpeaker}>Add Speaker</button>
+              </div>
+            ) : (
+              event.speakers?.length > 0 ? (
+                <ul className="divide-y divide-gray-200 bg-white rounded-lg shadow">
+                  {event.speakers.map((speaker, index) => (
+                    <li key={index} className="flex items-center gap-4 px-4 py-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-gray-900 text-base break-words">{speaker.name}</div>
+                        <div className="text-xs text-gray-600 break-words mt-0.5">{speaker.email}</div>
+                        <div className="text-xs text-gray-600 break-words mt-0.5">{speaker.company}</div>
+                        {speaker.designation && (
+                          <div className="text-xs text-gray-400 break-words mt-0.5">{speaker.designation}</div>
+                        )}
+                      </div>
+                      <img
+                        src={speaker.picture.url || '/default-avatar.png'}
+                        alt={speaker.name}
+                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="text-gray-400">No speakers added yet.</div>
+              )
+            )}
+          </div>
+          {/* Guests */}
+          <div>
+            <h3 className="text-sm font-medium text-gray-500 mb-2">SPECIAL GUESTS</h3>
+            {isEditing ? (
+              <div className="flex flex-col gap-4">
+                {(editData.guests.length === 0) && (
+                  <div className="text-gray-400">No guests added yet.</div>
+                )}
+                {editData.guests.map((guest, idx) => (
+                  <div key={idx} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 items-center bg-gray-50 rounded-lg px-3 py-2">
+                    <input
+                      type="text"
+                      placeholder="Name"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={guest.name}
+                      onChange={e => handleGuestChange(idx, "name", e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Email"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={guest.email}
+                      onChange={e => handleGuestChange(idx, "email", e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Company"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={guest.company}
+                      onChange={e => handleGuestChange(idx, "company", e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Designation"
+                      className="border-b border-gray-200 px-2 py-1"
+                      value={guest.designation}
+                      onChange={e => handleGuestChange(idx, "designation", e.target.value)}
+                    />
+                    <div className="flex flex-col items-center lg:pl-4">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={e => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            // For preview
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              handleGuestChange(idx, "picture", reader.result);
+                              handleGuestChange(idx, "pictureFile", file);
+                            };
+                            reader.readAsDataURL(file);
+                          } else {
+                            handleGuestChange(idx, "picture", "");
+                            handleGuestChange(idx, "pictureFile", null);
+                          }
+                        }}
+                      />
+                      {guest.picture && (
+                        <img src={guest.picture} alt="Preview" className="w-10 h-10 rounded-full mt-1 object-cover border" />
+                      )}
+                    </div>
+                    <button className="text-red-500 col-span-full" onClick={() => handleRemoveGuest(idx)}>Remove</button>
+                  </div>
+                ))}
+                <button className="mt-2 px-3 py-1 bg-blue-100 text-blue-700 rounded" onClick={handleAddGuest}>Add Guest</button>
+              </div>
+            ) : (
+              event.guests?.length > 0 ? (
+                <ul className="divide-y divide-gray-200 bg-white rounded-lg shadow">
+                  {event.guests.map((guest, index) => (
+                    <li key={index} className="flex items-center gap-4 px-4 py-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-gray-900 text-base break-words">{guest.name}</div>
+                        <div className="text-xs text-gray-600 break-words mt-0.5">{guest.email}</div>
+                        <div className="text-xs text-gray-600 break-words mt-0.5">{guest.company}</div>
+                        {guest.designation && (
+                          <div className="text-xs text-gray-400 break-words mt-0.5">{guest.designation}</div>
+                        )}
+                      </div>
+                      <img
+                        src={guest.picture?.url || '/default-avatar.png'}
+                        alt={guest.name}
+                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="text-gray-400">No guests added yet.</div>
+              )
+            )}
+          </div>
+        </div>
+
+        {/* Society info at bottom */}
+        <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+          <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-full bg-gray-200 overflow-hidden">
+            {event.societyId?.picture?.url ? (
+              <img
+                src={event.societyId.picture.url}
+                alt={event.societyId.Societyname}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center text-gray-500 text-2xl font-bold">
+                {event.societyId?.Societyname?.charAt(0)}
+              </div>
+            )}
+          </div>
+          <div>
+            {isEditing ? (
+              <>
+                <input
+                  type="text"
+                  className="font-medium text-gray-900 text-lg border-b border-gray-200 focus:outline-none px-2 py-1 mb-1"
+                  value={editData.societyId?.Societyname || ""}
+                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, Societyname: e.target.value } }))}
+                />
+                <input
+                  type="text"
+                  className="text-sm text-gray-500 border-b border-gray-200 focus:outline-none px-2 py-1 mb-1"
+                  value={editData.societyId?.university || ""}
+                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, university: e.target.value } }))}
+                />
+                <input
+                  type="text"
+                  className="text-sm text-gray-500 mt-1 border-b border-gray-200 focus:outline-none px-2 py-1"
+                  value={editData.societyId?.PresidentName || ""}
+                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, PresidentName: e.target.value } }))}
+                />
+              </>
+            ) : (
+              <>
+                <h4 className="font-medium text-gray-900 text-lg">{event.societyId?.Societyname}</h4>
+                <p className="text-sm text-gray-500">{event.societyId?.university}</p>
+                <p className="text-sm text-gray-500 mt-1">President: {event.societyId?.PresidentName}</p>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EventDetails;

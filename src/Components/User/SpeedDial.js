@@ -3,29 +3,31 @@ import SpeedDial from '@mui/material/SpeedDial';
 import SpeedDialAction from '@mui/material/SpeedDialAction';
 import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded } from '@mui/icons-material';
 import { Backdrop, Avatar } from '@mui/material';
-import { Badge } from 'antd';
+import { Badge, message } from 'antd';
 import image from '../../Assets/Images/ProfilePic.jpg'; // Ensure this path is correct
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { LogoutUser } from '../../Actions/userActions';
 
 export default function UserOptions() {
   const [open, setOpen] = React.useState(false);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
 
   const { unreadCount } = useSelector(state => state.Notification);
 
   // Define the options for the SpeedDial actions
   const options = [
-    { icon: <ListAltRounded />, name: 'Societies' },
     { icon: <Person2Rounded />, name: 'Profile' },
-    { icon: <ShoppingCart />, name: 'Events' },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
   ];
 
-  function logout() {
-    navigate('/login');
-  }
+  function logout(){
+       dispatch(LogoutUser())
+       message.success("Logout Successfully")
+       navigate("/")
+    }
 
   return (
     <>

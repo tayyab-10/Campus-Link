@@ -18,9 +18,15 @@ const Sidebar = () => {
 
   return (
     <>
-    <div   className={`bg-white flex flex-col py-16 w-60 sm:relative fixed top-0 left-0 h-auto z-40 transform transition-transform duration-300 ease-in-out sm:overflow-y-hidden 
-      ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"} sm:translate-x-0`}
-      >
+    <div className={`bg-white flex flex-col py-16 w-60 sm:relative fixed top-0 left-0 h-full z-40 transform transition-transform duration-300 ease-in-out ${
+    isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+  } sm:translate-x-0 shadow-lg`}  // Replaced border with shadow-lg
+  style={{ 
+    overflowY: 'auto',
+    scrollbarWidth: 'none',
+    msOverflowStyle: 'none',
+  }}
+>
       <Link
         to={`/${user.name}/lead/MyProfile`}
         className={`no-underline text-base font-light p-8 flex flex-col items-center ${

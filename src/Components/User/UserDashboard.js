@@ -115,6 +115,26 @@ const Dashboard = () => {
     count: tasksByMonth[index],
   }));
 
+  const handleSocietyClick = (societyId,userRole) => {
+    if (societyId) {
+      localStorage.removeItem("selectedSocietyId");
+      if(userRole === 'member') {
+      navigate(`/${user.name}/${userRole}/Profile`);
+      }else if(userRole === 'lead') {
+        navigate(`/${user.name}/${userRole}/MyProfile`);
+      }else if(userRole === 'admin') {
+        navigate(`/${user.name}/${userRole}/AdminProfile`);
+      }
+      localStorage.setItem("selectedSocietyId", societyId);
+    }
+  };
+
+  const handleTeamClick = (teamId) => {
+    if (teamId) {
+      navigate(`/team/${teamId}`)
+    }
+  }
+
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <StatBox title="Total Societies Joined" desc={societiesJoined} />
@@ -139,7 +159,7 @@ const Dashboard = () => {
                 <div
                   key={societyItem.societyId._id || idx}
                   className="flex items-center gap-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border border-blue-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
-                  onClick={() => navigate(`/${user.name}/${user.role}/Profile`)}
+                  onClick={() => handleSocietyClick(societyItem.societyId._id,societyItem.role)}
                 >
                   <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-2xl font-bold text-blue-700">
                     <span className="material-icons">apartment</span>
@@ -178,7 +198,7 @@ const Dashboard = () => {
             <div
               key={team._id || idx}
               className="flex items-center gap-4 bg-gradient-to-r from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 border border-green-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
-              onClick={() => navigate(`/team/${team._id}`)}
+              onClick={() => handleTeamClick(team._id)}
             >
               <div className="flex-shrink-0 w-12 h-12 rounded-full bg-green-200 flex items-center justify-center text-2xl font-bold text-green-700">
                 <span className="material-icons">group_work</span>

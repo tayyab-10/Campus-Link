@@ -1,4 +1,8 @@
-const EventList = ({ events, societies, onEventClick }) => {
+import React from "react";
+import { useNavigate } from "react-router-dom";
+
+const EventList = ({ events, societies }) => {
+  const navigate = useNavigate();
   return (
     <div className="bg-gray-100 w-full rounded-lg p-2 sm:p-6">
       <ul className="list-none mb-4 space-y-3 sm:space-y-6">
@@ -27,7 +31,7 @@ const EventList = ({ events, societies, onEventClick }) => {
           }
 
           const day = eventDate.getDate();
-          const month = eventDate.toLocaleString("en-US", { month: "short" }); // Changed to short for mobile
+          const month = eventDate.toLocaleString("en-US", { month: "short" });
           const year = eventDate.getFullYear();
           const weekDay = eventDate.toLocaleString("en-US", { weekday: "short" });
 
@@ -35,7 +39,7 @@ const EventList = ({ events, societies, onEventClick }) => {
             <div
               key={index}
               className="border bg-white rounded-lg p-3 flex flex-col sm:flex-row sm:items-center gap-3 shadow-sm hover:shadow-md transition-all cursor-pointer"
-              onClick={() => onEventClick(event)}
+              onClick={() => navigate(`/${event._id}`)}
             >
               {/* Date Box - Compact on mobile */}
               <div className="flex items-center justify-between sm:flex-col bg-gray-100 rounded-lg w-full sm:w-20 h-14 sm:h-28 p-2">
@@ -60,7 +64,7 @@ const EventList = ({ events, societies, onEventClick }) => {
               </div>
 
               {/* Event Details */}
-              <div className="flex-1 min-w-0"> {/* min-w-0 prevents overflow */}
+              <div className="flex-1 min-w-0">
                 <h5 className="text-sm sm:text-base font-semibold text-gray-800 line-clamp-1">{event.name}</h5>
                 <p className="text-xs text-gray-600 mt-1">
                   {eventDate.toLocaleDateString("en-US", { 

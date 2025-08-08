@@ -12,6 +12,8 @@ import UserOptions from "./SpeedDial";
 import { getSocietyMembers } from "../../../Actions/societyactions";
 import Loader from "../../Loader/Loader";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
+import ReusableSidebar from "../../ReusableSidebar";
+import { sidebarItems } from "../../../Constants/UserConstants";
 
 const AdminProfile = () => {
   const dispatch=useDispatch()
@@ -40,11 +42,11 @@ const AdminProfile = () => {
   const TopBar = () => (
     <ProfileHeader
       name={user.name}
-      // role={"President"}
-      department={`Department of ${user.department}`}
+      university={user?.university}
       imageSrc={user.avatar.url}
     />
   );
+  console.log("User University:", user?.university);
 
   const MiddleComp = () => (
   <div className="w-full mb-6 sm:bg-gray-100">
@@ -115,8 +117,11 @@ const AdminProfile = () => {
 
   const pastEvents = events?.filter(event => {
     const eventDate = new Date(event.dateOfEvent || event.date);
-    return eventDate < now; 
-  });
+    return eventDate < now;
+  })
+  // Sort by most recent first, then take only the last 10
+  ?.sort((a, b) => new Date(b.dateOfEvent || b.date) - new Date(a.dateOfEvent || a.date))
+  ?.slice(0, 5);
 
   
   const BottomComp = () => (
@@ -212,7 +217,7 @@ const AdminProfile = () => {
         <div className="flex flex-col sm:flex-row bg-white min-h-screen">
           <UserOptions />
           <div className="w-full sm:w-64 sm:h-screen">
-            <Sidebar />
+           <Sidebar />
           </div>
           <div className="flex-1 p-4 sm:p-6">
             <div className="w-full bg-transparent sm:bg-white sm:rounded-2xl sm:shadow-lg sm:p-8 mb-6">

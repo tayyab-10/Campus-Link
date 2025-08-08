@@ -5,7 +5,7 @@ const Blog = () => (
   <SimplePage
     title="Blog"
     description={
-      `Explore articles, tips, and stories from students, societies, and campus leaders. Stay updated with the latest trends, success stories, and best practices for making the most of Campus Link.`
+      `Explore the Campus Link Blog for the latest updates, expert tips, and inspiring stories from students and societies. Discover how to make the most of our platform, learn best practices for campus collaboration, and stay informed about new features and events. Our blog is your go-to resource for building a vibrant campus community.`
     }
   />
 );

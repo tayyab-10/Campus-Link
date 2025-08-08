@@ -38,10 +38,6 @@ import CreateTeam from "./Components/Admin/Presdient/createTeams";
 import TeamMemberTasks from "./Components/Admin/Leads/AssignTask";
 import AdminSettings from "./Components/Admin/Presdient/Settings";
 import Chatroom from "./Components/Chat/Chat";
-import Loader from "./Components/Loader/Loader";
-import { useDispatch, useSelector } from "react-redux";
-import { LoadUser } from "./Actions/userActions";
-import { useEffect, useState } from "react";
 import ChatbotWidget from "./Components/Chatbot/chatbotWidget";
 // import Profile from "./Components/Admin/Creator/Profile";
 import CreatorProfile from "./Components/Admin/Creator/Profile";
@@ -50,9 +46,10 @@ import SocietySelector from "./Components/Layout/SocietySelector";
 import InviteConfirm from "./Components/Layout/inviteConfirm";
 import InterviewCalendar from "./Components/Admin/Leads/interviewCalendar";
 import Profile from "./Components/Layout/Profile";
-import WelcomeScreen from "./Components/User/welcomeScreen";
 import SocietyDetailPage from "./Components/Layout/SocietyDetailpage";
 import CardDetails from "./Components/Layout/CardDetails";
+import EventDetails from "./Components/Events/EventDetails";
+import TeamPage from "./Components/Team/TeamPage";
 function App() {
 
   return (
@@ -182,6 +179,11 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:name/:role/ProfileDetails' element={<Profile/>}/>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:eventId' element={<EventDetails/>}/>
+        <Route path = "/team/:teamId" element={<TeamPage/>}/>
         </Route>
 
       </Routes>
