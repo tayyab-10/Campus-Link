@@ -30,6 +30,54 @@ const eventSchema = new mongoose.Schema(
     description: {
       type: String,
     },
+    guests: [
+      {
+        name: {
+          type: String,
+        },
+        email: {
+          type: String,
+        },
+        company: {
+          type: String,
+        },
+        designation:{
+          type: String,
+        },
+        picture: {
+          public_id: {
+              type: String,      
+            },
+            url: {
+              type: String,
+            },
+        },
+      },
+    ],
+    speakers: [
+      {
+        name: {
+          type: String,
+        },
+        email: {
+          type: String,
+        },
+        company: {
+          type: String,
+        },
+        designation: {
+          type: String,
+        },
+        picture: {
+          public_id: {
+              type: String,      
+            },
+            url: {
+              type: String,
+            },
+        },
+      },
+    ],
     attendees: [
       {
         userId: {
@@ -52,11 +100,9 @@ const eventSchema = new mongoose.Schema(
         userId: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "User",
-          required: true,
         },
         feedbackDescription: {
           type: String,
-          required: true,
         },
         rating: {
           type: Number,

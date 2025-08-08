@@ -46,9 +46,13 @@ const uploadFileToCloudinary = (
   useOriginalFilename = true
 ) => async (req, res, next) => {
   try {
+    console.log(`Processing field: ${fieldName}`);
+    console.log("req.files:", req.files);
+
     const files = req?.files?.[fieldName];
 
     if (!files) {
+      console.log(`No files found for field: ${fieldName}`);
       if (required) {
         return res.status(400).json({ 
           message: `No file uploaded in field: ${fieldName}` 
@@ -111,7 +115,7 @@ const uploadFileToCloudinary = (
     }
 
     if (!req.filesUploaded) req.filesUploaded = {};
-    req.filesUploaded[fieldName] = uploadedFiles;
+    req.filesUploaded[fieldName] = multiple ? uploadedFiles : uploadedFiles[0];
 
     console.log('Upload completed:', {
       field: fieldName,

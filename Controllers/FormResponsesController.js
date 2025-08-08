@@ -28,7 +28,7 @@ exports.saveUserResponse = catchAsyncErrors(async (req, res, next) => {
 exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
   const userId = req.user._id;
 
-  const forms = await FormResponses.find({ userId });
+  const forms = await FormResponses.find({ userId }).populate("formId");
 
   if (!forms) {
     return next(new ErrorHandler("No form exists for this user", 404));

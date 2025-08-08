@@ -13,6 +13,7 @@ const {
   updateTeam,
   getUserConnectedTeams,
   getTotalTeamMembersForAllTeams,
+  getMembersOfTeamById,
 } = require("../Controllers/TeamController");
 
 router
@@ -36,6 +37,7 @@ router
 router
   .route("/getAllTeams/:societyId")
   .get(isAuthenticatedUser("admin"), getAllTeams);
+router.route("/getMembersOfTeam/:teamId").get(isAuthenticatedUser("admin"), getMembersOfTeamById);
 router
   .route("/getTeamById/:teamId")
   .get(isAuthenticatedUser("admin"), getTeamById);

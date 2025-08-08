@@ -58,7 +58,7 @@ exports.getAllTeams = catchAsyncErrors(async (req, res, next) => {
 exports.getTeamById = catchAsyncErrors(async (req, res, next) => {
   const { teamId } = req.params;
   if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
-  const team = await Team.findById(teamId);
+  const team = await Team.findById(teamId).populate("societyId");
   if (!team) return next(new ErrorHandler("Team not found", 404));
   res.status(200).json({
     success: true,
@@ -113,6 +113,20 @@ exports.createTeamMember = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+exports.getMembersOfTeamById = catchAsyncErrors(async (req, res, next) => {
+  const { teamId } = req.params;
+  if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
+
+  // Find all members of the team
+  const teamMembers = await TeamMember.find({ teamId })
+    .populate("userId", "name email avatar university");
+
+  res.status(200).json({
+    success: true,
+    teamMembers,
+    message: "Team members fetched successfully",
+  });
+});
 
 // Get all team members by team Id
 

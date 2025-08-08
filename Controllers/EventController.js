@@ -5,6 +5,7 @@ const ErrorHandler = require("../utiles/Errorhandler");
 const mongoose=require("mongoose")
 // CREATE a new event in a society
 const { sendNotificationToUsers } = require('../utiles/notification');
+
 exports.createEvent = async (req, res) => {
   try {
     const societyId = req.params.societyId;
@@ -18,6 +19,8 @@ exports.createEvent = async (req, res) => {
       time,
       location,
       description,
+      speakers,
+      guests
     });
 
     await newEvent.save();
@@ -85,12 +88,65 @@ exports.getUserRegisteredSocietyEvents = async (req, res) => {
   }
 };
 
+exports.getEventbyId = async (req, res) => {
+  try {
+    const eventId = req.params.eventId;
+    const event = await Event.findById(eventId)
+      .populate("societyId")
+      .populate("attendees.userId", "name email");
+
+    if (!event) {
+      return res.status(404).json({ message: "Event not found" });
+    }
+
+    res.status(200).json(event);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching event",
+      error,
+    });
+  }
+};
 
 // UPDATE an event
 exports.updateEvent = async (req, res) => {
   try {
     const eventId = req.params.eventId;
-    const updates = req.body;
+    let updates = { ...req.body };
+
+    // Parse guests and speakers if sent as JSON strings
+    if (typeof updates.guests === 'string') {
+      try { updates.guests = JSON.parse(updates.guests); } catch {}
+    }
+    if (typeof updates.speakers === 'string') {
+      try { updates.speakers = JSON.parse(updates.speakers); } catch {}
+    }
+
+    console.log("FilesUploaded:", req.filesUploaded);
+    console.log("Files:", req.files);
+
+    // Handle single file upload for speakers[0] and guests[0]
+    const filesUploaded = req.filesUploaded || req.files;
+    if (filesUploaded) {
+      // For guest image
+      if (filesUploaded['guestFiles[0]']) {
+        updates.guests = updates.guests || [{}];
+        updates.guests[0].picture = {
+          public_id: filesUploaded['guestFiles[0]'].public_id || '',
+          url: filesUploaded['guestFiles[0]'].url || '',
+          name: filesUploaded['guestFiles[0]'].name,
+        };
+      }
+      // For speaker image
+      if (filesUploaded['speakerFiles[0]']) {
+        updates.speakers = updates.speakers || [{}];
+        updates.speakers[0].picture = {
+          public_id: filesUploaded['speakerFiles[0]'].public_id || '',
+          url: filesUploaded['speakerFiles[0]'].url || '',
+          name: filesUploaded['speakerFiles[0]'].name,
+        };
+      }
+    }
 
     const updatedEvent = await Event.findByIdAndUpdate(eventId, updates, {
       new: true,
@@ -100,19 +156,19 @@ exports.updateEvent = async (req, res) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
-    res
-      .status(200)
-      .json({ message: "Event updated successfully", updatedEvent });
+    return res.status(200).json({ message: "Event updated successfully", updatedEvent });
   } catch (error) {
-    res.status(500).json({ message: "Error updating event", error });
+    console.error("Error updating event:", error);
+    return res.status(500).json({ message: "Error updating event", error });
   }
 };
+
+
 
 // DELETE an event
 exports.deleteEvent = async (req, res) => {
   try {
     const eventId = req.params.eventId;
-
     const event = await Event.findByIdAndDelete(eventId);
 
     if (!event) {

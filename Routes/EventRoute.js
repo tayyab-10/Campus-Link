@@ -13,18 +13,28 @@ const {
   getUpcomingEvents,
   getEventsOrganizedPerYear,
   getEventsAttendedPerSociety,
+  getEventbyId,
 } = require("../Controllers/EventController");
 const { isAuthenticatedUser } = require("../Middleware/auth");
+const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 
 router
   .route("/createEvent/:societyId")
   .post(isAuthenticatedUser("admin"), createEvent);
 router
-  .route("/deleteEvent/:eventId")
+  .route("/:eventId")
   .delete(isAuthenticatedUser("admin"), deleteEvent);
 router
+  .route("/:eventId")
+  .get(isAuthenticatedUser("user"), getEventbyId);
+router
   .route("/updateEvent/:eventId")
-  .patch(isAuthenticatedUser("admin"), updateEvent);
+  .patch(
+    isAuthenticatedUser("admin"),
+    uploadFileToCloudinary("speakerFiles[0]", "event_speakers"),
+    uploadFileToCloudinary("guestFiles[0]", "event_guests"),
+    updateEvent
+  );
 router
   .route("/getEventsForSociety/:societyId")
   .post(isAuthenticatedUser("admin"), getEventsForSociety);
@@ -47,9 +57,12 @@ router
   .route("/getAllFeedbacks/:eventId")
   .get(isAuthenticatedUser("admin"), getAllFeedback);
 
-  router.get("/events-per-year/:societyId", getEventsOrganizedPerYear);
+router.get("/events-per-year/:societyId", getEventsOrganizedPerYear);
 
-  router.get("/eventsAttended-per-year", isAuthenticatedUser("user"),getEventsAttendedPerSociety);
-
+router.get(
+  "/eventsAttended-per-year",
+  isAuthenticatedUser("user"),
+  getEventsAttendedPerSociety
+);
 
 module.exports = router;
