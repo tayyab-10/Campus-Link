@@ -188,8 +188,6 @@ const handleSave = async() => {
 
   // Check if user has admin/lead privileges
   const isAdminOrLead = user?.role === "admin" || user?.role === "lead";
-  console.log('The user is either an admin or a lead:', isAdminOrLead);
-
   return (
     <div className="min-h-screen bg-white py-6 px-2 sm:px-6">
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl border border-blue-100 p-4 sm:p-8 flex flex-col gap-6 sm:gap-8">

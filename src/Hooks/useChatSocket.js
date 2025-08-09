@@ -26,13 +26,11 @@ export const useChatSocket = ({
 
       // Listen for real-time messages in the channel
       socket.current.on("newMessage", (data) => {
-        console.log("New Message Received:", data);
         updateMessages((prevMessages = []) => [...prevMessages, data.message]);
       });
 
       // Listen for updated messages
       socket.current.on("messageUpdated", ({ message }) => {
-        console.log("Message Updated:", message);
         updateMessages((prevMessages) =>
           prevMessages.map((msg) => (msg._id === message._id ? message : msg))
         );
@@ -40,7 +38,6 @@ export const useChatSocket = ({
 
       // Listen for messageDeleted event
       socket.current.on("messageDeleted", ({ messageId }) => {
-        console.log("Message Deleted:", messageId);
         updateMessages((prevMessages) =>
           prevMessages.filter((msg) => msg._id !== messageId)
         );
@@ -69,8 +66,6 @@ export const useChatSocket = ({
     }
 
     try {
-      // Debug: Log FormData contents before sending
-      console.log("Final FormData before API call:");
       for (let [key, value] of formData.entries()) {
         console.log(
           key,
@@ -89,7 +84,6 @@ export const useChatSocket = ({
         }
       );
 
-      console.log("Message Sent Successfully:", res.data);
       return res.data;
     } catch (error) {
       console.error(
@@ -106,7 +100,6 @@ export const useChatSocket = ({
       );
 
       if (res.status === 200) {
-        console.log("Fetched Messages:", res.data);
         updateMessages(res.data.data || []); // Ensure fallback is an empty array
       }
     } catch (error) {
@@ -134,7 +127,6 @@ export const useChatSocket = ({
       data.append("text", message.text);
 
       if (message.attachments && Array.isArray(message.attachments)) {
-        console.log("Appending Attachments:");
         message.attachments.forEach((file) => {
           data.append("attachments", file);
         });
@@ -150,7 +142,6 @@ export const useChatSocket = ({
       );
 
       if (res.status === 200) {
-        console.log("Message Updated Successfully");
         getMessages(); // Refresh messages after edit
       }
     } catch (error) {

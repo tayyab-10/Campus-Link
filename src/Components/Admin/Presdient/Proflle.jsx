@@ -46,7 +46,6 @@ const AdminProfile = () => {
       imageSrc={user.avatar.url}
     />
   );
-  console.log("User University:", user?.university);
 
   const MiddleComp = () => (
   <div className="w-full mb-6 sm:bg-gray-100">

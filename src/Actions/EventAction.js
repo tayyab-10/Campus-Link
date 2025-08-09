@@ -236,14 +236,20 @@ export const RegisterEvent = (eventId, formData) => async (dispatch) => {
       type: REGISTER_EVENT_SUCCESS,
       payload: data,
     });
+
+    return data; // Return the response payload
   } catch (error) {
+    const errorMessage =
+      error.response && error.response.data
+        ? error.response.data.error
+        : error.message;
+
     dispatch({
       type: REGISTER_EVENT_FAIL,
-      payload:
-        error.response && error.response.data
-          ? error.response.data.error
-          : error.message,
+      payload: errorMessage,
     });
+
+    throw new Error(errorMessage); // Throw the error for proper handling
   }
 };
 

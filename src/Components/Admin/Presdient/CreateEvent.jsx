@@ -24,12 +24,12 @@ const CreateEvent = () => {
 
 
   const [formData, setFormData] = useState({
-    name: "Community Meetup",
-    eventType: "social",
-    date: "2024-11-20",
-    time: "18:00",
-    location: "Community Hall",
-    description: "A meetup to discuss community goals and upcoming projects.",
+    name: "",
+    eventType: "",
+    date: "",
+    time: "",
+    location: "",
+    description: "",
   });
 
   const handleChange = (e) => {
@@ -42,12 +42,20 @@ const CreateEvent = () => {
     if (societies && societies.length > 0) {
         const societyId = societies[0]?.societyId._id;
         if (societyId) {
-          dispatch(createEvent(societyId,formData));
-          message.success("Event created successfully!");
+            dispatch(createEvent(societyId, formData));
+            message.success("Event created successfully!");
+            setFormData({
+                name: "",
+                eventType: "",
+                date: "",
+                time: "",
+                location: "",
+                description: "",
+            });
         } else {
-          message.warning("Society ID is not available.");
+            message.warning("Society ID is not available.");
         }
-      }
+    }
   };
 
 

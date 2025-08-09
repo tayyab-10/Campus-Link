@@ -506,7 +506,6 @@ const Chatroom = () => {
       message.error("Cannot send an empty message!");
       return;
     }
-    console.log("Message Sent:", messageText, "Attachments:", attachments);
 
     // Reset input and attachments after sending
     const newMessage = {

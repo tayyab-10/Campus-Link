@@ -142,7 +142,6 @@ export const userReducer = (state = initialState, action) => {
     case REGISTER_USER_FAIL:
     case LOAD_USER_FAIL:
     case GOOGLE_SIGNIN_FAIL:
-      console.log("Redux Error:", action.payload); // Debugging
       return {
         ...state,
         loading: false,

@@ -23,7 +23,6 @@ const AdminProfile = () => {
   );
 
   setAvailableTeamId(leadTeamId|| null);
-  console.log("Lead Team ID:", leadTeamId);
   const SocietyId=getSelectedSociety()
 
   useEffect(() => {
@@ -43,20 +42,21 @@ const AdminProfile = () => {
   }
 }, [dispatch,user, error]);
 
-console.log("Events:", events); 
 
 
   const handleRegisterEvent = async (event) => {
     try {
-      const result = await dispatch(RegisterEvent(event._id));
-      if (result) {
-        message.success("Successfully registered for the event!");
-        dispatch(getuserRegisteredEvent(user._id));
-      } else {
-        message.error(result?.message || "Failed to register for the event.");
-      }
+        const result = await dispatch(RegisterEvent(event._id));
+     
+        if (result?.success) { // Access success directly from result
+            message.success(result.message || "Successfully registered for the event!");
+            dispatch(getAllSocietyEvents(SocietyId));
+        } else {
+            message.error(result?.message || "Failed to register for the event.");
+        }
     } catch (err) {
-      message.error("An error occurred while registering for the event.");
+        console.error("Error in handleRegisterEvent:", err); // Log the error for debugging
+        message.error("An error occurred while registering for the event.");
     }
   };
 
@@ -110,103 +110,104 @@ console.log("Events:", events);
       </div>
   );
 
-  const now = new Date();
+  const BottomComp = () => {
+    const now = new Date();
 
-  const upcomingEvents = events?.filter(event => {
-    const eventDate = new Date(event.dateOfEvent || event.date);
-    return eventDate >= now;
-  });
+    const upcomingEvents = events?.filter((event) => {
+      const eventDate = new Date(event.dateOfEvent || event.date);
+      return eventDate >= now;
+    });
 
-  const pastEvents = events?.filter(event => {
-    const eventDate = new Date(event.dateOfEvent || event.date);
-    return eventDate < now;
-  });
+    const pastEvents = events?.filter((event) => {
+      const eventDate = new Date(event.dateOfEvent || event.date);
+      return eventDate < now;
+    });
 
-  const BottomComp = () => (
-    <div>
-      {/* Upcoming Events Section */}
-      <div className="w-full bg-gray-100 rounded-lg p-4 mb-6">
-        <h4 className="text-lg font-medium mb-4 text-gray-400">Upcoming Events</h4>
-        {upcomingEvents && upcomingEvents.length > 0 ? (
-          <div>
-            {upcomingEvents.map((event, index) => (
-              <div
-                key={index}
-                className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
-              >
-                {/* Event Card */}
-                <div className="flex-grow">
-                  <EventList
-                    events={[event]}
-                    societies={societies}
-                    onEventClick={(e) => console.log("Event clicked:", e)}
-                  />
-                </div>
+    return (
+      <div>
+        {/* Upcoming Events Section */}
+        <div className="w-full bg-gray-100 rounded-lg p-4 mb-6">
+          <h4 className="text-lg font-medium mb-4 text-gray-400">Upcoming Events</h4>
+          {upcomingEvents && upcomingEvents.length > 0 ? (
+            <div>
+              {upcomingEvents.map((event, index) => (
+                <div
+                  key={index}
+                  className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+                >
+                  {/* Event Card */}
+                  <div className="flex-grow">
+                    <EventList
+                      events={[event]}
+                      societies={societies}
+                    />
+                  </div>
 
-                {/* Register Button or Registered Text */}
-                {UserRegisteredEvents?.some((e) => e._id === event._id) ? (
-                  <span className="mt-2 sm:mt-0 px-3 py-1 text-sm font-medium text-green-700 bg-green-100 rounded-full border border-green-500 shadow-md">
-                    ✔ Registered
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => handleRegisterEvent(event)}
-                    className="mt-2 sm:mt-0 px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-200 ease-in-out text-sm sm:text-base"
-                  >
-                    Register Event
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
-            <span className="material-icons text-gray-400">event_busy</span>
-            <span>No upcoming events available.</span>
-          </p>
-        )}
-      </div>
-
-      {/* Past Events Section */}
-      <div className="w-full bg-gray-100 rounded-lg p-4 mb-8">
-        <h4 className="text-lg font-medium mb-4 text-gray-400">Past Events</h4>
-        {pastEvents && pastEvents.length > 0 ? (
-          <div>
-            {pastEvents.map((event, index) => (
-              <div
-                key={index}
-                className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
-              >
-                {/* Event Card */}
-                <div className="flex-grow">
-                  <EventList
-                    events={[event]}
-                    societies={societies}
-                  />
-                </div>
-
-                {/* Attendees Badge */}
-                <div className="mt-4 sm:mt-0 sm:ml-auto flex justify-start sm:justify-center">
-                  <span className="text-green-700 px-3 py-1 text-sm font-semibold flex items-center space-x-2">
-                    <span className="material-icons text-green-500">people</span>
-                    <span>
-                      {event.attendees.length}{" "}
-                      {event.attendees.length === 1 ? "attendee" : "attendees"}
+                  {/* Register Button or Registered Text */}
+                  {event.attendees.some((attendee) => attendee.userId === user._id) ? (
+                    <span className="mt-2 sm:mt-0 px-3 py-1 text-sm font-medium text-green-700 bg-green-100 rounded-full border border-green-500 shadow-md">
+                      ✔ Registered
                     </span>
-                  </span>
+                  ) : (
+                    <button
+                      onClick={() => handleRegisterEvent(event)}
+                      className="mt-2 sm:mt-0 px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-200 ease-in-out text-sm sm:text-base"
+                    >
+                      Register Event
+                    </button>
+                  )}
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
-            <span className="material-icons text-gray-400">event_busy</span>
-            <span>No past events available.</span>
-          </p>
-        )}
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+              <span className="material-icons text-gray-400">event_busy</span>
+              <span>No upcoming events available.</span>
+            </p>
+          )}
+        </div>
+
+        {/* Past Events Section */}
+        <div className="w-full bg-gray-100 rounded-lg p-4 mb-8">
+          <h4 className="text-lg font-medium mb-4 text-gray-400">Past Events</h4>
+          {pastEvents && pastEvents.length > 0 ? (
+            <div>
+              {pastEvents.map((event, index) => (
+                <div
+                  key={index}
+                  className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+                >
+                  {/* Event Card */}
+                  <div className="flex-grow">
+                    <EventList
+                      events={[event]}
+                      societies={societies}
+                    />
+                  </div>
+
+                  {/* Attendees Badge */}
+                  <div className="mt-4 sm:mt-0 sm:ml-auto flex justify-start sm:justify-center">
+                    <span className="text-green-700 px-3 py-1 text-sm font-semibold flex items-center space-x-2">
+                      <span className="material-icons text-green-500">people</span>
+                      <span>
+                        {event.attendees.length} {" "}
+                        {event.attendees.length === 1 ? "attendee" : "attendees"}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+              <span className="material-icons text-gray-400">event_busy</span>
+              <span>No past events available.</span>
+            </p>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="flex flex-col sm:flex-row bg-white min-h-screen">

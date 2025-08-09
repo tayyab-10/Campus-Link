@@ -49,7 +49,6 @@ const initialSocietyState = {
       case GET_SOCIETY_SUCCESS:
         case GET_USER_SOCIETY_SUCCESS:
           case GET_SOCIETY_SUCCESS_ADMIN:
-              console.log("Reducer: societies fetched", action.payload);
         return {
           ...state,
           loading: false,

@@ -79,9 +79,7 @@ const UltimateChat = ({
   // Use the correct reducer key as per your store setup (likely 'reactionReducer')
   const reactionState = useSelector(state => state.reactionReducer || state.reaction);
 
-  // Debug: log the actual function reference
-  console.log('addReaction function:', ReactionActions.addReaction);
-  console.log('fetchReactions function:', ReactionActions.fetchReactions);
+
 
   // State
   const [inputText, setInputText] = useState('');
@@ -106,14 +104,11 @@ const UltimateChat = ({
   // Fetch reactions for all messages on mount or when messages change
   useEffect(() => {
     messages.forEach(msg => {
-      console.log(`Fetching reactions for message ${msg._id}`);
       dispatch(ReactionActions.fetchReactions(msg._id));
     });
     // eslint-disable-next-line
   }, [dispatch, messages.length]);
 
-  console.log('Messages:', messages);
-  console.log('Reactions:', reactionState);
   const scrollToBottom = (behavior = 'smooth') => {
     messagesEndRef.current?.scrollIntoView({ behavior });
   };
@@ -201,8 +196,6 @@ const UltimateChat = ({
 
   // Handle reaction
   const handleReact = (messageId, emoji) => {
-    console.log(`Reacting to message ${messageId} with emoji ${emoji}`);
-    console.log('addReaction function in handler:', ReactionActions.addReaction);
     if (typeof dispatch === 'function' && typeof ReactionActions.addReaction === 'function') {
       dispatch(ReactionActions.addReaction(messageId, emoji));
     } else {

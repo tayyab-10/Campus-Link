@@ -123,10 +123,9 @@ const UserSettings = () => {
       cancelText: 'Cancel',
       onOk() {
         // Add your account deletion logic here
-        console.log('Account deletion confirmed');
       },
       onCancel() {
-        console.log('Account deletion cancelled');
+    
       },
     });
   };
