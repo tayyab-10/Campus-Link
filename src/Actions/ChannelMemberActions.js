@@ -23,14 +23,20 @@ import {
   REJECT_JOIN_REQUEST_FAIL,
 } from "../Constants/ChannelMemberConstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
+axios.defaults.withCredentials = true;
+
 export const joinChannel = (channelId, userId) => async (dispatch) => {
   try {
     dispatch({ type: JOIN_CHANNEL_REQUEST });
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channelMember/join`,
-      { channelId, userId },
-      { withCredentials: true }
+      `${BASE_URL}/api/channelMember/join`,
+      { channelId, userId }
     );
 
     dispatch({
@@ -51,9 +57,8 @@ export const sendChannelJoinRequest = (channelId, userId) => async (dispatch) =>
 
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${channelId}`,
+      `${BASE_URL}/api/channelJoinReq/${channelId}`,
       { userId }, // Pass userId in body
-      { withCredentials: true }
     );
 
 
@@ -75,8 +80,7 @@ export const getChannelJoinRequests = (channelId) => async (dispatch) => {
   try { 
     dispatch({ type: GET_CHANNEL_JOIN_REQUESTS_REQUEST });
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${channelId}`,
-      { withCredentials: true }
+      `${BASE_URL}/api/channelJoinReq/${channelId}`,
     );
     dispatch({
       type: GET_CHANNEL_JOIN_REQUESTS_SUCCESS,
@@ -96,11 +100,10 @@ export const approveJoinRequest = (requestId) => async (dispatch) => {
 
     const config = {
       headers: { "Content-Type": "application/json" },
-      withCredentials: true,
     };
 
     const { data } = await axios.put(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${requestId}`,
+      `${BASE_URL}/api/channelJoinReq/${requestId}`,
       {}, // assuming no body required
       config
     );
@@ -126,11 +129,10 @@ export const rejectJoinRequest = (requestId) => async (dispatch) => {
 
     const config = {
       headers: { "Content-Type": "application/json" },
-      withCredentials: true,
     };
 
     const { data } = await axios.delete(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channelJoinReq/${requestId}`,
+      `${BASE_URL}/api/channelJoinReq/${requestId}`,
       {}, // assuming no body required
       config
     );
@@ -157,8 +159,7 @@ export const getChannelMembers = (channelId) => async (dispatch) => {
     dispatch({ type: GET_CHANNEL_MEMBERS_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channel/members/${channelId}`,
-      { withCredentials: true }
+      `${BASE_URL}/api/channel/members/${channelId}`,
     );
 
     dispatch({
@@ -178,9 +179,8 @@ export const leaveChannel = (channelId, userId) => async (dispatch) => {
     dispatch({ type: LEAVE_CHANNEL_REQUEST });
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channel/leave`,
-      { channelId, userId },
-      { withCredentials: true }
+      `${BASE_URL}/api/channel/leave`,
+      { channelId, userId }
     );
 
     dispatch({

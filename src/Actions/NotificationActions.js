@@ -6,13 +6,19 @@ import {
   MARK_AS_READ_FAIL,
   MARK_AS_READ_SUCCESS} from '../Constants/notificationConstants';
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
+// Update all axios calls to use BASE_URL
 axios.defaults.withCredentials = true;
 
 export const fetchNotifications = () => async (dispatch) => {
   try {
     dispatch({ type: FETCH_NOTIFICATIONS_REQUEST });
 
-    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/notifications`, {
+    const { data } = await axios.get(`${BASE_URL}/api/notifications`, {
       withCredentials: true,
     });
 
@@ -32,7 +38,7 @@ export const fetchNotifications = () => async (dispatch) => {
 export const markNotificationAsRead = (notificationId) => async (dispatch) => {
   try {
     const { data } = await axios.patch(
-      `${process.env.REACT_APP_BACKEND_URL}/api/notifications/${notificationId}/read`,
+      `${BASE_URL}/api/notifications/${notificationId}/read`,
       {},
       { withCredentials: true }
     );

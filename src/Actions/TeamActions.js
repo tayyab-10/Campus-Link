@@ -1,10 +1,12 @@
 import axios from "axios";
 import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, ALL_TEAM_MEMBER_FAIL, ALL_TEAM_MEMBER_REQUEST, ALL_TEAM_MEMBER_SUCCESS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_MEMBER_BY_ID_FAIL, GET_MEMBER_BY_ID_REQUEST, GET_MEMBER_BY_ID_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS, GET_TEAM_BY_ID_FAIL, GET_TEAM_BY_ID_REQUEST, GET_TEAM_BY_ID_SUCCESS, GET_USER_TEAMS_FAIL, GET_USER_TEAMS_REQUEST, GET_USER_TEAMS_SUCCESS } from "../Constants/TeamConstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
 
-
-// Create Society action
-
+// Update all axios calls to use BASE_URL
 axios.defaults.withCredentials = true;
 
 export const createTeam = (societyId,formData) => async (dispatch) => {
@@ -18,7 +20,7 @@ export const createTeam = (societyId,formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/teams/createTeam/${societyId}`,
+      `${BASE_URL}/api/teams/createTeam/${societyId}`,
       formData, 
       config
     );
@@ -50,7 +52,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
       };
   
       const { data } = await axios.get(
-        `${process.env.REACT_APP_BACKEND_URL}/api/teams/getAllTeams/${societyId}`,
+        `${BASE_URL}/api/teams/getAllTeams/${societyId}`,
         config
       );
   
@@ -80,7 +82,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
       };
   
       const { data } = await axios.get(
-        `${process.env.REACT_APP_BACKEND_URL}/api/teams/getTeamById/${teamId}`,
+        `${BASE_URL}/api/teams/getTeamById/${teamId}`,
         config
       );
   
@@ -110,7 +112,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
       };
   
       const { data } = await axios.get(
-        `${process.env.REACT_APP_BACKEND_URL}/api/teams/getMembersOfTeam/${teamId}`,
+        `${BASE_URL}/api/teams/getMembersOfTeam/${teamId}`,
         config
       );
   
@@ -140,7 +142,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
       };
   
       const { data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}/api/teams/addMemberToTeam/${teamId}/${userId}`,
+        `${BASE_URL}/api/teams/addMemberToTeam/${teamId}/${userId}`,
         {role},
         config
       );
@@ -173,7 +175,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
     const requestBody = role ? { societyId, role } : { societyId };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/teams/getMembersOfTeam`,
+      `${BASE_URL}/api/teams/getMembersOfTeam`,
       requestBody,
       config
     );
@@ -200,7 +202,7 @@ export const getUserConnectedTeams = (userId) => async (dispatch) => {
     dispatch({ type: GET_USER_TEAMS_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/teams/get-User-Connected-teams/${userId}`,
+      `${BASE_URL}/api/teams/get-User-Connected-teams/${userId}`,
       { withCredentials: true }
     );
 
@@ -221,7 +223,7 @@ export const getTotalTeamMembers = () => async (dispatch) => {
     dispatch({ type: ALL_TEAM_MEMBER_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/teams/get-team-members`,
+      `${BASE_URL}/api/teams/get-team-members`,
       { withCredentials: true }
     );
 
@@ -236,4 +238,4 @@ export const getTotalTeamMembers = () => async (dispatch) => {
     });
   }
 };
-  
+

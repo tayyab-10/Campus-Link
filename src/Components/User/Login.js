@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button, message, Modal } from "antd";
 import axios from "axios";
-import { clearError, googleSignIn, LoadUser } from "../../Actions/userActions";
+import { clearError, googleSignIn, LoadUser, LoginUser } from "../../Actions/userActions";
 import { useDispatch, useSelector } from "react-redux";
 import { GoogleOutlined } from "@ant-design/icons";
 import loginImage from "../../Assets/Images/login updated.png";
@@ -48,29 +48,22 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}/api/auth/login`,
-        { email, password },
-        { withCredentials: true }
-      );
+        const result = await dispatch(LoginUser(email, password));
 
-      if (data.isMFAEnabled) {
-        setPendingUserId(data.userId);
-        setIsOtpModalVisible(true);
-        message.success(data.message || "OTP sent to your email");
-      } else {
-        await dispatch(LoadUser());
-        const updatedUser = store.getState().User.user;
-        navigateUser(updatedUser);
-      }
+        if (result.isMFAEnabled) {
+            setPendingUserId(result.userId);
+            setIsOtpModalVisible(true);
+            message.success(result.message || "OTP sent to your email");
+        } else {
+            await dispatch(LoadUser());
+            const updatedUser = store.getState().User.user;
+            navigateUser(updatedUser);
+        }
     } catch (err) {
-      console.error("Login error:", err);
-      message.error(
-        err.response?.data?.message ||
-          "Login failed Try again with your valid credientials "
-      );
+        console.error("Login error:", err);
+        message.error(err.message || "Login failed. Try again with valid credentials.");
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
   };
 

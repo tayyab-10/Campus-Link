@@ -1,6 +1,13 @@
 import axios from "axios";
 import { CLEAR_ERRORS, CREATE_FORM_FAIL, CREATE_FORM_REQUEST, CREATE_FORM_SUCCESS, DELETE_FORM_FAIL, DELETE_FORM_REQUEST, DELETE_FORM_SUCCESS, GET_ALL_FORM_FAIL, GET_ALL_FORM_REQUEST, GET_ALL_FORM_SUCCESS, GET_FORM_FAIL, GET_FORM_REQUEST, GET_FORM_SUCCESS, UPDATE_FORM_FAIL, UPDATE_FORM_REQUEST, UPDATE_FORM_SUCCESS } from "../Constants/Formconstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
+// Update all axios calls to use BASE_URL
+axios.defaults.withCredentials = true;
 
 // Create Form
 export const createForm = (formdata) => async (dispatch) => {
@@ -13,7 +20,7 @@ export const createForm = (formdata) => async (dispatch) => {
       };
   
       const { data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}/api/form/createform`,
+        `${BASE_URL}/api/form/createform`,
         formdata,
         config
       );
@@ -27,7 +34,7 @@ export const createForm = (formdata) => async (dispatch) => {
     try {
       dispatch({ type: GET_FORM_REQUEST });
       
-      const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/form/forms/${id}`);
+      const { data } = await axios.get(`${BASE_URL}/api/form/forms/${id}`);
       
       dispatch({
         type: GET_FORM_SUCCESS,
@@ -48,7 +55,7 @@ export const fetchFormBySocietyId = (societyId) => async (dispatch) => {
     dispatch({ type: GET_FORM_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/form/get-form-by-SocietyId/${societyId}`
+      `${BASE_URL}/api/form/get-form-by-SocietyId/${societyId}`
     );
 
     dispatch({ type: GET_FORM_SUCCESS, payload: data.form });
@@ -72,7 +79,7 @@ export const fetchFormBySocietyId = (societyId) => async (dispatch) => {
     };
 
     const { data } = await axios.put(
-      `${process.env.REACT_APP_BACKEND_URL}/api/form/update-Society-form/${formId}`,
+      `${BASE_URL}/api/form/update-Society-form/${formId}`,
       updatedFormData,
       config
     );
@@ -102,7 +109,7 @@ export const DeleteFormById = (formId) => async (dispatch) => {
     };
 
     const { data } = await axios.delete(
-      `${process.env.REACT_APP_BACKEND_URL}/api/form/delete-Society-form/${formId}`,
+      `${BASE_URL}/api/form/delete-Society-form/${formId}`,
       config
     );
 

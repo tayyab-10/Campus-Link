@@ -13,23 +13,20 @@ import {
   SOCKET_REMOVE_REACTION
 } from '../Constants/ReactionConstants';
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
+// Update all axios calls to use BASE_URL
+axios.defaults.withCredentials = true;
+
 // Add or update reaction
-export const addReaction = (messageId, emoji) => async (dispatch, getState) => {
+export const addReaction = (messageId, emoji) => async (dispatch) => {
   try {
     dispatch({ type: ADD_REACTION_REQUEST });
 
-    const config = {
-      headers: { "Content-Type": "application/json" },
-      withCredentials: true,
-      credentials: "include",
-    };
-
-
-    const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/react/${messageId}`,
-      { emoji },
-      config
-    );
+    const { data } = await axios.post(`${BASE_URL}/api/react/${messageId}`, { emoji });
 
     if (data.data) {
       dispatch({
@@ -54,7 +51,7 @@ export const addReaction = (messageId, emoji) => async (dispatch, getState) => {
 };
 
 // Fetch reactions for a message
-export const fetchReactions = (messageId) => async (dispatch, getState) => {
+export const fetchReactions = (messageId) => async (dispatch) => {
   try {
     dispatch({ type: FETCH_REACTIONS_REQUEST, payload: messageId });
 
@@ -65,7 +62,7 @@ export const fetchReactions = (messageId) => async (dispatch, getState) => {
       credentials: "include",
     };
     
-    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/reactions/${messageId}`, config);
+    const { data } = await axios.get(`${BASE_URL}/api/reactions/${messageId}`, config);
 
     dispatch({
       type: FETCH_REACTIONS_SUCCESS,

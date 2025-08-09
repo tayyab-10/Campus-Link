@@ -12,6 +12,11 @@ import {
   GET_USER_CHANNELS_FAIL,
 } from "../Constants/ChannelConstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
 // Create Society action
 
 axios.defaults.withCredentials = true;
@@ -27,7 +32,7 @@ export const createChannel = (societyId, values) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channels/createChannel/${societyId}`,
+      `${BASE_URL}/api/channels/createChannel/${societyId}`,
       values,
       config
     );
@@ -59,7 +64,7 @@ export const getChannels = (societyId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channels/getAllChannels/${societyId}`,
+      `${BASE_URL}/api/channels/getAllChannels/${societyId}`,
       config
     );
     dispatch({
@@ -83,7 +88,7 @@ export const getUserChannels = (userId) => async (dispatch) => {
     dispatch({ type: GET_USER_CHANNELS_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/channels/get-user-Channel/${userId}`,
+      `${BASE_URL}/api/channels/get-user-Channel/${userId}`,
       {
         withCredentials: true,
       }
@@ -112,7 +117,7 @@ export const getuserRegisteredEvent = (userId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
+      `${BASE_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
       config
     );
 

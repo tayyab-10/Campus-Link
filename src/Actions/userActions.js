@@ -31,7 +31,11 @@ import {
 } from "../Constants/UserConstants";
 import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
-import { clearSelectedSociety } from "../Utils/societyStorage";
+
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
 
 axios.defaults.withCredentials = true;
 
@@ -47,7 +51,7 @@ export const LoginUser = (email, password) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/auth/login`,
+      `${BASE_URL}/api/auth/login`,
       { email, password },
       config
     );
@@ -105,7 +109,7 @@ export const googleSignIn = (formData = null) => async (dispatch) => {
     formData.append("name", firebaseUser.displayName);
 
     const { data } = await axios.patch(
-      `${process.env.REACT_APP_BACKEND_URL}/api/auth/signInUsingGoogle`,
+      `${BASE_URL}/api/auth/signInUsingGoogle`,
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
@@ -141,7 +145,7 @@ export const SignupUser = (formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/auth/register`,
+      `${BASE_URL}/api/auth/register`,
       formData,
       config
     );
@@ -166,7 +170,7 @@ export const LoadUser = () => async (dispatch) => {
 
     const config = { withCredentials: true,credentials: "include",};
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/auth/userdetail`,
+      `${BASE_URL}/api/auth/userdetail`,
       config
     );
 
@@ -180,7 +184,7 @@ export const LoadUser = () => async (dispatch) => {
 export const LogoutUser = () => async (dispatch) => {
   try {
     // Call the backend logout API
-    await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/logout`, {
+    await axios.get(`${BASE_URL}/api/auth/logout`, {
       withCredentials: true,
     });
 
@@ -214,7 +218,7 @@ export const forgotPassword = (email) => async (dispatch) => {
     const config = { headers: { "Content-Type": "application/json" } };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/auth/password/forgot`,
+      `${BASE_URL}/api/auth/password/forgot`,
       email,
       config
     );
@@ -236,7 +240,7 @@ export const resetPassword = (token, passwords) => async (dispatch) => {
     const config = { headers: { "Content-Type": "application/json" } };
 
     const { data } = await axios.put(
-      `${process.env.REACT_APP_BACKEND_URL}/api/auth/password/reset/${token}`,
+      `${BASE_URL}/api/auth/password/reset/${token}`,
       passwords,
       config
     );
@@ -287,7 +291,7 @@ export const UpdateProfile = (formdata) => async (dispatch) => {
     const config = { headers: { "Content-Type": "multipart/form-data" } };
 
     const { data } = await axios.patch(
-      `${process.env.REACT_APP_BACKEND_URL}/api/auth/updateUser`,
+      `${BASE_URL}/api/auth/updateUser`,
       formdata,
       config
     );
@@ -310,13 +314,13 @@ export const clearError = () => async (dispatch) => {
 
 // Get current notification preference
 export const getNotificationPreference = () => async (dispatch) => {
-  const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/notifications`);
+  const { data } = await axios.get(`${BASE_URL}/api/auth/notifications`);
   dispatch({ type: GET_NOTIFICATION_PREF_SUCCESS, payload: data.isNotificationsEnabled });
 };
 
 // Toggle notification preference
 export const updateNotificationPreference = (isEnabled) => async (dispatch) => {
-  const { data } = await axios.patch(`${process.env.REACT_APP_BACKEND_URL}/api/auth/notifications`, { isNotificationsEnabled: isEnabled });
+  const { data } = await axios.patch(`${BASE_URL}/api/auth/notifications`, { isNotificationsEnabled: isEnabled });
   if (data.success) {
     dispatch({ type: UPDATE_NOTIFICATION_PREF_SUCCESS, payload: data.isNotificationsEnabled });
   }

@@ -33,6 +33,10 @@ import {
 
 // Create Society action
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
 axios.defaults.withCredentials = true;
 
 export const createEvent = (societyId, formData) => async (dispatch) => {
@@ -46,7 +50,7 @@ export const createEvent = (societyId, formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/createEvent/${societyId}`,
+      `${BASE_URL}/api/events/createEvent/${societyId}`,
       formData,
       config
     );
@@ -77,7 +81,7 @@ export const getEventbyId = (eventId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/${eventId}`,
+      `${BASE_URL}/api/events/${eventId}`,
       config
     );
 
@@ -105,7 +109,7 @@ export const updateEvent = (eventId, formData) => async (dispatch) => {
     };
 
     const { data } = await axios.patch(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/updateEvent/${eventId}`,
+      `${BASE_URL}/api/events/updateEvent/${eventId}`,
       formData,
       config
     );
@@ -136,7 +140,7 @@ export const deleteEvent = (eventId) => async (dispatch) => {
     };
 
     await axios.delete(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/${eventId}`,
+      `${BASE_URL}/api/events/${eventId}`,
       config
     );
 
@@ -167,7 +171,7 @@ export const getuserRegisteredEvent = (userId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
+      `${BASE_URL}/api/events/getUserRegisteredSocietyEvents/${userId}`,
       config
     );
 
@@ -197,7 +201,7 @@ export const getAllSocietyEvents = (societyId) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/getEventsForSociety/${societyId}`,
+      `${BASE_URL}/api/events/getEventsForSociety/${societyId}`,
       config
     );
 
@@ -227,7 +231,7 @@ export const RegisterEvent = (eventId, formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/registerEvent/${eventId}`,
+      `${BASE_URL}/api/events/registerEvent/${eventId}`,
       formData,
       config
     );
@@ -263,7 +267,7 @@ export const EventFeedback = (eventId, userId) => async (dispatch) => {
       credentials: "include",
     };
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/giveFeedback/${eventId}`,
+      `${BASE_URL}/api/events/giveFeedback/${eventId}`,
       { userId },
       config
     );
@@ -288,7 +292,7 @@ export const getEventsPerYear = (societyId) => async (dispatch) => {
     dispatch({ type: EVENTS_PER_YEAR_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/events-per-year/${societyId}`
+      `${BASE_URL}/api/events/events-per-year/${societyId}`
     );
 
     dispatch({
@@ -311,7 +315,7 @@ export const getEventsAttendedPerSociety = () => async (dispatch) => {
     dispatch({ type: EVENTS_ATTENDED_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/events/eventsAttended-per-year`
+      `${BASE_URL}/api/events/eventsAttended-per-year`
     );
 
     dispatch({

@@ -18,6 +18,14 @@ import {
   CLEAR_SOCIETY_ERRORS,
 } from "../Constants/SocietyConstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
+// Update all axios calls to use BASE_URL
+axios.defaults.withCredentials = true;
+
 // 1️⃣ Create Society Request
 export const RegisterSocietyRequest = (formdata) => async (dispatch) => {
   try {
@@ -29,7 +37,7 @@ export const RegisterSocietyRequest = (formdata) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/Society/createSocietyRequest`,
+      `${BASE_URL}/api/Society/createSocietyRequest`,
       formdata,
       config
     );
@@ -49,7 +57,7 @@ export const getAllSocietyRequests = () => async (dispatch) => {
     dispatch({ type: GET_ALL_SOCIETY_REQUESTS });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/Society/getAllRequests`,
+      `${BASE_URL}/api/Society/getAllRequests`,
       { withCredentials: true }
     );
 
@@ -68,14 +76,14 @@ export const approveSocietyRequest = (id) => async (dispatch) => {
     dispatch({ type: APPROVE_SOCIETY_REQUEST });
 
     const { data } = await axios.patch(
-      `${process.env.REACT_APP_BACKEND_URL}/api/Society/approveSocietyRequset/${id}`,
+      `${BASE_URL}/api/Society/approveSocietyRequset/${id}`,
       {},
       { withCredentials: true }
     );
 
     dispatch({ type: APPROVE_SOCIETY_REQUEST_SUCCESS, payload: data });
 
-    return data; 
+    return data;
   } catch (error) {
     const message = error.response?.data?.message || error.message;
 
@@ -84,10 +92,9 @@ export const approveSocietyRequest = (id) => async (dispatch) => {
       payload: message,
     });
 
-    return { success: false, message }; 
+    return { success: false, message };
   }
 };
-
 
 // 4️⃣ Reject Request
 export const rejectSocietyRequest = (id) => async (dispatch) => {
@@ -95,7 +102,7 @@ export const rejectSocietyRequest = (id) => async (dispatch) => {
     dispatch({ type: REJECT_SOCIETY_REQUEST });
 
     const { data } = await axios.delete(
-      `${process.env.REACT_APP_BACKEND_URL}/api/Society/rejectSocietyRequset/${id}`,
+      `${BASE_URL}/api/Society/rejectSocietyRequset/${id}`,
       {},
       { withCredentials: true }
     );
@@ -117,7 +124,7 @@ export const deleteSocietyRequest = (id) => async (dispatch) => {
     dispatch({ type: DELETE_SOCIETY_REQUEST });
 
     const { data } = await axios.delete(
-      `${process.env.REACT_APP_BACKEND_URL}/api/Society/delete/${id}`,
+      `${BASE_URL}/api/Society/delete/${id}`,
       { withCredentials: true }
     );
 

@@ -2,10 +2,12 @@ import axios from "axios";
 import { CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_COMPLETED_TASKS_FAIL, GET_COMPLETED_TASKS_REQUEST, GET_COMPLETED_TASKS_SUCCESS, GET_TASKS_COMPLETED_MONTHLY_FAIL, GET_TASKS_COMPLETED_MONTHLY_REQUEST, GET_TASKS_COMPLETED_MONTHLY_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, TASKS_COMPLETED_PER_MEMBER_FAIL, TASKS_COMPLETED_PER_MEMBER_REQUEST, TASKS_COMPLETED_PER_MEMBER_SUCCESS, TASKS_PENDING_PER_MEMBER_FAIL, TASKS_PENDING_PER_MEMBER_REQUEST, TASKS_PENDING_PER_MEMBER_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS, USER_TASKS_PER_SOCIETY_FAIL, USER_TASKS_PER_SOCIETY_REQUEST, USER_TASKS_PER_SOCIETY_SUCCESS } from "../Constants/TaskConstant";
 import { UPDATE_USER_RESPONSE_STATUS_SUCCESS } from "../Constants/ResponseConstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
 
-
-// Create Society action
-
+// Update all axios calls to use BASE_URL
 axios.defaults.withCredentials = true;
 
 export const createTask = (teamId,userId,formData) => async (dispatch) => {
@@ -19,7 +21,7 @@ export const createTask = (teamId,userId,formData) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/createTask/${teamId}/${userId}`,
+      `${BASE_URL}/api/tasks/createTask/${teamId}/${userId}`,
       formData, 
       config
     );
@@ -51,7 +53,7 @@ export const GetUserTasks = (userId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/getUserTasks/${userId}`,
+      `${BASE_URL}/api/tasks/getUserTasks/${userId}`,
       config
     );
 
@@ -83,7 +85,7 @@ export const GetTeamTasks = (teamId) => async (dispatch) => {
     };
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/getTasks/${teamId}`,
+      `${BASE_URL}/api/tasks/getTasks/${teamId}`,
       config
     );
 
@@ -113,7 +115,7 @@ export const updateTaskStatus = (taskId,newStatus) => async (dispatch) => {
     };
 
     const { data } = await axios.put(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/updateTask/${taskId}`,{ status: newStatus },
+      `${BASE_URL}/api/tasks/updateTask/${taskId}`,{ status: newStatus },
       config
     );
 
@@ -144,7 +146,7 @@ export const uploadTaskFile = (taskId, formData) => async (dispatch) => {
     };
 
     const { data } = await axios.put(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/uploadAttachments/${taskId}`,
+      `${BASE_URL}/api/tasks/uploadAttachments/${taskId}`,
       formData,
       config
     );
@@ -166,7 +168,7 @@ export const getCompletedTasksByTeam = (societyId) => async (dispatch) => {
     dispatch({ type: GET_COMPLETED_TASKS_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-tasks/completed/${societyId}`,
+      `${BASE_URL}/api/tasks/get-tasks/completed/${societyId}`,
       { withCredentials: true }
     );
 
@@ -186,7 +188,7 @@ export const getCompletedTasksPerMonth = (societyId) => async (dispatch) => {
   try {
     dispatch({ type: GET_TASKS_COMPLETED_MONTHLY_REQUEST });
 
-    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-Month-tasks/completed/${societyId}`);
+    const { data } = await axios.get(`${BASE_URL}/api/tasks/get-Month-tasks/completed/${societyId}`);
 
     dispatch({
       type: GET_TASKS_COMPLETED_MONTHLY_SUCCESS,
@@ -206,7 +208,7 @@ export const getTasksCompletedPerMember = (societyId) => async (dispatch) => {
     dispatch({ type: TASKS_COMPLETED_PER_MEMBER_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-tasks-per-Member/completed/${societyId}`
+      `${BASE_URL}/api/tasks/get-tasks-per-Member/completed/${societyId}`
     );
 
     dispatch({
@@ -229,7 +231,7 @@ export const getTasksPendingPerMember = (societyId) => async (dispatch) => {
     dispatch({ type: TASKS_PENDING_PER_MEMBER_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-tasks-per-Member/pending/${societyId}`
+      `${BASE_URL}/api/tasks/get-tasks-per-Member/pending/${societyId}`
     );
 
     dispatch({
@@ -251,7 +253,7 @@ export const getUserTasksPerSociety = () => async (dispatch) => {
   try {
     dispatch({ type: USER_TASKS_PER_SOCIETY_REQUEST });
 
-    const { data } = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/tasks/get-usertasks-per-Society`);
+    const { data } = await axios.get(`${BASE_URL}/api/tasks/get-usertasks-per-Society`);
 
     dispatch({
       type: USER_TASKS_PER_SOCIETY_SUCCESS,

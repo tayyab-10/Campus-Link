@@ -19,6 +19,11 @@ import {
   GET_ALL_FORM_SUCCESS,
 } from "../Constants/Formconstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
 axios.defaults.withCredentials = true;
 export const saveFormResponse = (formId, responses) => async (dispatch) => {
   try {
@@ -32,7 +37,7 @@ export const saveFormResponse = (formId, responses) => async (dispatch) => {
 
     // Ensure the payload is correctly formatted
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/responses/userResponse/${formId}`,
+      `${BASE_URL}/api/responses/userResponse/${formId}`,
       { responses }, // Changed from 'Responses' to 'responses'
       config
     );
@@ -57,7 +62,7 @@ export const GetAllForms = () => async (dispatch) => {
     dispatch({ type: GET_ALL_FORM_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllUserResponses`
+      `${BASE_URL}/api/responses/getAllUserResponses`
     );
 
     dispatch({
@@ -80,7 +85,7 @@ export const GetSingleSocietyResponses = (formId) => async (dispatch) => {
     dispatch({ type: GET_ALL_SOCIETY_RESPONSES_REQUEST });
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/responses/getAllResponses/${formId}`
+      `${BASE_URL}/api/responses/getAllResponses/${formId}`
     );
 
     dispatch({
@@ -103,7 +108,7 @@ export const getUserFormResponse = (userId) => async (dispatch) => {
     dispatch({ type: GET_USER_FORM_RESPONSE_REQUEST });
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_BACKEND_URL}/api/responses/getUserResponses/${userId}`
+      `${BASE_URL}/api/responses/getUserResponses/${userId}`
     );
 
     dispatch({
@@ -126,7 +131,7 @@ export const UpdateUserResponseStatus =
     try {
       dispatch({ type: UPDATE_USER_RESPONSE_STATUS_REQUEST });
       const { data } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}/api/responses/processUserResponse/${userId}/${formId}`,
+        `${BASE_URL}/api/responses/processUserResponse/${userId}/${formId}`,
         { status }
       );
 

@@ -1,7 +1,12 @@
 import axios from "axios";
 import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
 
+// Update all axios calls to use BASE_URL
 axios.defaults.withCredentials = true;
 export const updateMemberRole = (memberId, newRole,status) => async (dispatch) => {
     try {
@@ -11,7 +16,7 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
             withCredentials: true,
             credentials: "include",
           };
-      const { data } = await axios.put(`${process.env.REACT_APP_BACKEND_URL}/api/member/updateMember/${memberId}`, 
+      const { data } = await axios.put(`${BASE_URL}/api/member/updateMember/${memberId}`, 
         {role: newRole,status},
         config
       );
@@ -40,7 +45,7 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
       };
   
       const { data } = await axios.put(
-        `${process.env.REACT_APP_BACKEND_URL}/api/member/updateLead/${memberId}`,
+        `${BASE_URL}/api/member/updateLead/${memberId}`,
         { teamId }, // Correct request body
         config // Configuration
       );
@@ -68,7 +73,7 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
             withCredentials: true,
             credentials: "include",
           };
-      const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/member/getLeads/${societyId}`,
+      const { data } = await axios.post(`${BASE_URL}/api/member/getLeads/${societyId}`,
         { role },
         config
       );
@@ -92,7 +97,7 @@ export const inviteLeadToSociety = (societyId, userId, teamId) => async (dispatc
     dispatch({ type: INVITE_LEAD_REQUEST });
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_BACKEND_URL}/api/member/invite-lead/${societyId}/${userId}`,
+      `${BASE_URL}/api/member/invite-lead/${societyId}/${userId}`,
       { teamId },
       {
         headers: {
@@ -118,7 +123,7 @@ export const sendInterviewInvite = (societyId, userId) => async (dispatch) => {
   try {
     dispatch({ type: SEND_INTERVIEW_REQUEST });
 
-    const { data } = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/member/send-interview-request/${societyId}/${userId}`);
+    const { data } = await axios.post(`${BASE_URL}/api/member/send-interview-request/${societyId}/${userId}`);
 
     dispatch({
       type: SEND_INTERVIEW_SUCCESS,
