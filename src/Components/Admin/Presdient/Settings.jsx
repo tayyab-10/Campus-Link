@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
-import Sidebar from "./Sidebar";
 import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
 import { LoadUser, UpdateProfile } from "../../../Actions/userActions";
 import { clearError, DeleteMemberFromSociety, getSocietyMembers, updateSociety } from "../../../Actions/societyactions";
 import { updateEvent } from "../../../Actions/EventAction";
-import { UPDATE_PASSWORD_RESET } from "../../../Constants/UserConstants";
+import { AdminSidebarItems, UPDATE_PASSWORD_RESET } from "../../../Constants/UserConstants";
 import { useNavigate } from "react-router-dom";
 import EventList from "../../Reuseable Components/EventsList";
 import { AiOutlineDelete } from "react-icons/ai";
+import ReusableSidebar from "../../ReusableSidebar";
 
 const AdminSettings = () => {
   const dispatch = useDispatch();
@@ -163,7 +163,11 @@ const handleSocietyUpdate = (e) => {
 
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
-      <Sidebar />
+      <ReusableSidebar
+                                items={AdminSidebarItems}
+                                profilePath="/:user/Admin/AdminProfile"
+                                settingsPath="/:user/Admin/AdminSettings"
+                              />
       <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg ml-10 mt-5">
         {/* Header */}
         <div className="border-b px-6 py-4">

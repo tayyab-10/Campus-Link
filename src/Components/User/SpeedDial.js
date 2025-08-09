@@ -16,10 +16,11 @@ export default function UserOptions() {
 
 
   const { unreadCount } = useSelector(state => state.Notification);
+  const { user } = useSelector(state => state.User);
 
   // Define the options for the SpeedDial actions
   const options = [
-    { icon: <Person2Rounded />, name: 'Profile' },
+    { icon: <Person2Rounded />, name: 'Profile', func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
   ];
 
@@ -28,6 +29,9 @@ export default function UserOptions() {
        message.success("Logout Successfully")
        navigate("/")
     }
+  function Profile(){
+  navigate(`/${user.name}/${user.role}/ProfileDetails`)
+  }
 
   return (
     <>

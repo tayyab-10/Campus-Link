@@ -139,7 +139,7 @@ const LeadInductionResponses = () => {
       {/* Header */}
       <div className="text-center mb-10">
         <img
-          src={society?.picture.url}
+          src={society?.picture?.url}
           alt="Society Logo"
           className="mx-auto w-24 h-24 rounded-full border-4 border-white shadow-lg"
         />

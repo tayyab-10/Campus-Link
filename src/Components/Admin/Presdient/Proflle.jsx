@@ -1,6 +1,4 @@
 import React, { useEffect } from "react";
-import Sidebar from "./Sidebar";
-
 import { useDispatch, useSelector } from "react-redux";
 import ProfileHeader from "../../Reuseable Components/UserProfileHeader";
 import { message } from "antd";
@@ -13,7 +11,7 @@ import { getSocietyMembers } from "../../../Actions/societyactions";
 import Loader from "../../Loader/Loader";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
 import ReusableSidebar from "../../ReusableSidebar";
-import { sidebarItems } from "../../../Constants/UserConstants";
+import { AdminSidebarItems } from "../../../Constants/UserConstants";
 
 const AdminProfile = () => {
   const dispatch=useDispatch()
@@ -215,8 +213,12 @@ const AdminProfile = () => {
       ) : (
         <div className="flex flex-col sm:flex-row bg-white min-h-screen">
           <UserOptions />
-          <div className="w-full sm:w-64 sm:h-screen">
-           <Sidebar />
+          <div className="w-full sm:w-64 sm:h-max">
+            <ReusableSidebar
+              items={AdminSidebarItems}
+              profilePath="/:user/Admin/AdminProfile"
+              settingsPath="/:user/Admin/AdminSettings"
+            />
           </div>
           <div className="flex-1 p-4 sm:p-6">
             <div className="w-full bg-transparent sm:bg-white sm:rounded-2xl sm:shadow-lg sm:p-8 mb-6">

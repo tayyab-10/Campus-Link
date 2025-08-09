@@ -11,6 +11,8 @@ import { getUserConnectedTeams } from "../../Actions/TeamActions";
 import Sidebar from "../Admin/Leads/Sidebar";
 import { useAlert } from "react-alert";
 import { Message } from "@material-ui/icons";
+import { AdminSidebarItems, leadSidebarItems, UserSidebarItems } from "../../Constants/UserConstants"
+import ReusableSidebar from "../ReusableSidebar";
 
 const { Title, Text } = Typography;
 
@@ -40,13 +42,42 @@ const Profile = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
+  const getSidebarConfig = (role) => {
+    switch (role) {
+      case "admin":
+        return {
+          items: AdminSidebarItems,
+          profilePath: "/:user/Admin/AdminProfile",
+          settingsPath: "/:user/Admin/AdminSettings",
+        };
+      case "lead":
+        return {
+          items: leadSidebarItems,
+          profilePath: "/:user/lead/MyProfile",
+          settingsPath: "/:user/lead/Settings",
+        };
+      default:
+        return {
+          items: UserSidebarItems,
+          profilePath: "/:user/user/profile",
+          settingsPath: "/:user/user/Settings",
+        };
+    }
+  };
+
+  const { items, profilePath, settingsPath } = getSidebarConfig(user?.role);
+
   if (loading || !user) return <Loader />;
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
       {/* Sidebar for Desktop, Drawer for Mobile */}
       <div className="hidden md:block md:w-64 bg-white shadow-md">
-        <Sidebar />
+        <ReusableSidebar
+          items={items}
+          profilePath={profilePath}
+          settingsPath={settingsPath}
+        />
       </div>
 
       {/* Main Content */}

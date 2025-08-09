@@ -19,7 +19,7 @@ import { GetUserTasks, uploadTaskFile } from "../../Actions/TaskActions";
 import { getSelectedSociety } from "../../Utils/societyStorage";
 import UserOptions from "./SpeedDial";
 import ReusableSidebar from "../ReusableSidebar";
-import { sidebarItems } from "../../Constants/UserConstants";
+import { UserSidebarItems } from "../../Constants/UserConstants";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
@@ -257,11 +257,11 @@ const UserProfile = () => {
   return (
     <div className="flex flex-col sm:flex-row bg-gray-100 min-h-screen">
       <UserOptions />
-      <div className="w-full sm:w-64 sm:h-screen">
+      <div className="w-full sm:w-64 sm:h-max">
         <ReusableSidebar
-  items={sidebarItems}
+  items={UserSidebarItems}
   profilePath="/:user/user/profile"
-  settingsPath="/:user/user/settings"
+  settingsPath="/:user/user/Settings"
 />
       </div>
       <div className="flex-1 p-4 sm:p-6">

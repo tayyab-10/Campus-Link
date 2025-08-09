@@ -1,6 +1,5 @@
 import React, { useEffect,useState} from 'react';
-import Chart from 'chart.js/auto';
-import Sidebar from './Sidebar';
+
 import { useDispatch, useSelector } from 'react-redux';
 import DashboardWrapper from '../../ReusableDashboard/ReusableDashboard';
 import ChartComponent from '../../ChartComponent/ChartComponent';
@@ -15,6 +14,8 @@ import { getCompletedTasksByTeam, getCompletedTasksPerMonth } from '../../../Act
 import { getEventsPerYear } from '../../../Actions/EventAction';
 import { getUserConnectedTeams } from '../../../Actions/TeamActions';
 import { useNavigate } from 'react-router-dom';
+import ReusableSidebar from '../../ReusableSidebar';
+import { AdminSidebarItems } from '../../../Constants/UserConstants';
 
 const AdminDashboard = () => {
    const dispatch=useDispatch()
@@ -45,7 +46,7 @@ const AdminDashboard = () => {
 
    useEffect(() => {
       if (user?._id) {
-        dispatch(getUserSocieties(user?._id));
+        // dispatch(getUserSocieties(user?._id));
         dispatch(getUserConnectedTeams(user._id));
       }
     }, [user?._id, dispatch]);
@@ -71,15 +72,13 @@ const AdminDashboard = () => {
   }, [forms]);
 
   useEffect(() => {
-    if (societies && societies.length > 0) {
-      const societyId = societies[0]?.societyId._id;
-      if (societyId) {
-        dispatch(getSocietyMembers(societyId));
-        dispatch(getSocietyMembers(societyId,"lead"));
+      if (SocietyId) {
+        dispatch(getSocietyMembers(SocietyId));
+        dispatch(getSocietyMembers(SocietyId,"lead"));
       } else {
         message.warning("Society ID is not available.");
       }
-    }
+    
   }, [dispatch, societies]);
 
    const handleSocietyClick = (societyId,userRole) => {
@@ -250,7 +249,11 @@ const AdminDashboard = () => {
       ) : (
         <div className="flex flex-col lg:flex-row bg-gray-100 min-h-screen">
           <div className="lg:w-1/4">
-            <Sidebar />
+            <ReusableSidebar
+                          items={AdminSidebarItems}
+                          profilePath="/:user/Admin/AdminProfile"
+                          settingsPath="/:user/Admin/AdminSettings"
+                        />
           </div>
 
         <div className="flex-1 p-4 lg:p-6 space-y-6 min-h-screen">

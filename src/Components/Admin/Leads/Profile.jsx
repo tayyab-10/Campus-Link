@@ -11,6 +11,8 @@ import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
 import { getSelectedSociety, setAvailableTeamId } from "../../../Utils/societyStorage";
+import ReusableSidebar from "../../ReusableSidebar";
+import { leadSidebarItems } from "../../../Constants/UserConstants";
 
 const AdminProfile = () => {
   const dispatch = useDispatch();
@@ -212,8 +214,12 @@ const AdminProfile = () => {
   return (
     <div className="flex flex-col sm:flex-row bg-white min-h-screen">
       <UserOptions />
-      <div className="w-full sm:w-64 sm:h-screen">
-        <Sidebar />
+      <div className="w-full sm:w-64 sm:h-max">
+        <ReusableSidebar
+                      items={leadSidebarItems}
+                      profilePath="/:user/lead/MyProfile"
+                      settingsPath="/:user/lead/Settings"
+                    />
       </div>
       <div className="flex-1 p-4 sm:p-6">
         <ReusableProfile
