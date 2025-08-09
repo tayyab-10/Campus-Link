@@ -19,8 +19,6 @@ exports.createEvent = async (req, res) => {
       time,
       location,
       description,
-      speakers,
-      guests
     });
 
     await newEvent.save();
