@@ -29,8 +29,6 @@ app.get("/", async (req, res) => {
 
 const allowedOrigins = process.env.FRONTEND_URL.split(",").map(url => url.trim());
 
-
-
 app.use(
   fileUpload({
     useTempFiles: true,
@@ -38,22 +36,32 @@ app.use(
   })
 );
 
-app.options("*", cors());
-
 app.use(cors({
-  origin: (origin, callback) => {
-    // Allow requests with no origin (like Postman)
-    if (!origin) return callback(null, true);
-
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true); // allow Postman etc
     if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS"));
     }
   },
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
 }));
+
+// Explicitly respond to OPTIONS preflight
+app.options('*', (req, res) => {
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin)) {
+    res.header("Access-Control-Allow-Origin", origin);
+    res.header("Access-Control-Allow-Credentials", "true");
+    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
+    return res.sendStatus(200);
+  }
+  res.sendStatus(403);
+});
 
 //Available Routes
 

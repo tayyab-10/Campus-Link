@@ -1,26 +1,3 @@
-// // Create Token and saving in cookie
-// const sendToken = (user, statusCode, res) => {
-//     const token = user.getJWTToken();
-  
-//     // Options for cookie
-//     const options = {
-//       expires: new Date(
-//         Date.now() + process.env.COOKIE_EXPIRE * 24 * 60 * 60 * 1000
-//       ),
-//       httpOnly: true,
-//       sameSite: "None",
-//     };
-  
-//     res.status(statusCode).cookie("token", token).json({
-//       success: true,
-//       token
-//     });
-// };
-  
-// module.exports = sendToken;
-
-
-
 const sendToken = (user, statusCode, res, customMaxAgeMs) => {
    
     const token = user.getJWTToken();
@@ -45,7 +22,7 @@ const sendToken = (user, statusCode, res, customMaxAgeMs) => {
     // 4️⃣ Send the cookie plus JSON payload
     res
       .status(statusCode)
-      .cookie('token', token, options)
+      .cookie('token', token, options)s
       .json({
         success: true,
         token,
