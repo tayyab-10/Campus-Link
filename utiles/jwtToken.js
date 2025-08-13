@@ -22,7 +22,7 @@ const sendToken = (user, statusCode, res, customMaxAgeMs) => {
     // 4️⃣ Send the cookie plus JSON payload
     res
       .status(statusCode)
-      .cookie('token', token, options)s
+      .cookie('token', token, options)
       .json({
         success: true,
         token,
