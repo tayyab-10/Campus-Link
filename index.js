@@ -27,7 +27,8 @@ app.get("/", async (req, res) => {
   
 });
 
-const allowedOrigins = process.env.FRONTEND_URL.split(",");
+const allowedOrigins = process.env.FRONTEND_URL.split(",").map(url => url.trim());
+
 
 
 app.use(
@@ -37,6 +38,7 @@ app.use(
   })
 );
 
+app.options("*", cors());
 
 app.use(cors({
   origin: (origin, callback) => {
