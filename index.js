@@ -9,6 +9,8 @@ const { initSocket } = require("./socket");
 const cookieParser = require("cookie-parser");
 const notificationRoute = require("./Routes/NotificationRoute");
 const reactionRoutes = require('./Routes/ReactionRoutes');
+const path = require("path");
+
 connectToMongo();
 
 dotenv.config({ path: "backend/Config/config.env" });
