@@ -2,7 +2,6 @@
 import React from "react";
 import ProfilePic from "../../Assets/Images/ProfilePic.jpg";
 import Profile from "../../Assets/Images/Profile.jpg";
-import Marvin from "../../Assets/Images/marvin-meyer-SYTO3xs06fU-unsplash.jpg";
 
 const About = () => (
   <div className="bg-white py-24 px-4 sm:px-6 lg:px-8 border-t border-gray-100">

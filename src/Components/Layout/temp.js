@@ -156,7 +156,7 @@ const Home = () => {
               Powerful Features
             </motion.span>
             <motion.h2
-              className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 mb-4"
+              className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4"
               variants={itemVariants}
             >
               Power Your <span className="text-blue-600">Campus Life</span>
@@ -241,7 +241,7 @@ const Home = () => {
             >
               Why Choose Us
             </motion.span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
               The <span className="text-blue-600">Complete Solution</span> for Campus Life
             </h2>
             <p className="text-lg text-gray-600">
@@ -329,7 +329,7 @@ const Home = () => {
               Testimonials
             </motion.span>
             <motion.h2
-              className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 mb-4"
+              className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4"
               variants={itemVariants}
             >
               Students <span className="text-blue-600">Love</span> Campus Link
@@ -455,10 +455,10 @@ const Home = () => {
 >
   <div className="max-w-5xl mx-auto text-center">
     <motion.h2
-      className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-blue-700 mb-6"
+      className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4"
       variants={itemVariants}
     >
-      Flexible Pricing for Every Campus
+      Flexible <span className="text-blue-600">Pricing</span> for Every Campus
     </motion.h2>
     <motion.p className="text-lg text-blue-600 mb-12 max-w-2xl mx-auto" variants={itemVariants}>
       Choose a plan that fits your needs. No hidden fees. Cancel anytime.
@@ -498,7 +498,7 @@ const Home = () => {
         )}
         <h3 className="text-2xl font-bold text-blue-600 mb-2">Monthly Plan</h3>
         <div className="mb-4">
-          <p className="text-5xl font-extrabold text-gray-900">3000 <span className="text-lg font-normal">PKR/month</span></p>
+          <p className="text-5xl font-bold text-gray-900">3000 <span className="text-lg font-normal">PKR/month</span></p>
         </div>
         <ul className="text-gray-600 mb-8 space-y-3 text-left w-full max-w-xs mx-auto">
           <li className="flex items-start gap-2">
@@ -539,7 +539,7 @@ const Home = () => {
         )}
         <h3 className="text-2xl font-bold text-green-600 mb-2">Yearly Plan</h3>
         <div className="mb-4">
-          <p className="text-5xl font-extrabold text-gray-900">30000 <span className="text-lg font-normal">PKR/year</span></p>
+          <p className="text-5xl font-bold text-gray-900">30000 <span className="text-lg font-normal">PKR/year</span></p>
           <p className="text-sm text-gray-500 mt-1">2 months free (Save 6000 PKR - Pay for 10 months, get 12 months access)</p>
           <p className="text-sm text-gray-500 mt-1">Equivalent to 2500 PKR/month</p>
         </div>
@@ -744,7 +744,7 @@ const Home = () => {
               Contact Us
             </motion.span>
             <motion.h2
-              className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 mb-4"
+              className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4"
               variants={itemVariants}
             >
               Let's <span className="text-blue-600">Connect</span>
