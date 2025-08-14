@@ -22,17 +22,19 @@ const server = http.createServer(app);
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(cookieParser());
-// Serve static files from React build
-app.use(express.static(path.join(__dirname, "client/build")));
 
 app.get("/", async (req, res) => {
   res.send("Hello World");
   
 });
-// Catch-all to handle React routing
-app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "client/build", "index.html"));
-});
+
+
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../../frontend/Campus-Link/build')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../../frontend/Campus-Link/build', 'index.html'));
+  });
+}
 
 const allowedOrigins = process.env.FRONTEND_URL.split(",").map(url => url.trim());
 
