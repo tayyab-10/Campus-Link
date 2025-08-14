@@ -5,15 +5,16 @@ import Signup from "./Components/User/Signup";
 import Tump from "./Components/Layout/temp";
 import Updates from "./Components/Layout/Updates";
 import Roadmap from "./Components/Layout/Roadmap";
+import Features from "./Components/Layout/Features";
 import Blog from "./Components/Layout/Blog";
 import HelpCenter from "./Components/Layout/HelpCenter";
 import Tutorials from "./Components/Layout/Tutorials";
 import Community from "./Components/Layout/Community";
 import About from "./Components/Layout/About";
 import Careers from "./Components/Layout/Careers";
+import GeneralApplication from "./Components/Layout/GeneralApplication";
 import Privacy from "./Components/Layout/Privacy";
 import Terms from "./Components/Layout/Terms";
-import Cookies from "./Components/Layout/Cookies";
 import ForgotPassword from "./Components/User/ForgotPassword";
 import ResetPassword from "./Components/User/ResetPassword";
 import UserProfile from "./Components/User/UserProfile";
@@ -43,6 +44,7 @@ import SocietyDetailPage from "./Components/Layout/SocietyDetailpage";
 import CardDetails from "./Components/Layout/CardDetails";
 import EventDetails from "./Components/Events/EventDetails";
 import TeamPage from "./Components/Team/TeamPage";
+import Pricing from "./Components/Layout/Pricing";
 function App() {
 
   return (
@@ -92,15 +94,17 @@ function App() {
         {/* Footer pages */}
         <Route path="/updates" element={<Updates />} />
         <Route path="/roadmap" element={<Roadmap />} />
+        <Route path="/features" element={<Features />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/help" element={<HelpCenter />} />
         <Route path="/tutorials" element={<Tutorials />} />
         <Route path="/community" element={<Community />} />
         <Route path="/about" element={<About />} />
         <Route path="/careers" element={<Careers />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/cookies" element={<Cookies />} />
+  <Route path="/privacy" element={<Privacy />} />
+  <Route path="/terms" element={<Terms />} />
+  <Route path="/pricing" element={<Pricing />} />
+  <Route path="/general-application" element={<GeneralApplication />} />
 
       </Routes>
     </Router>

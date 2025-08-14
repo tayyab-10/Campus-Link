@@ -248,23 +248,26 @@ const Home = () => {
               Campus Link is the all-in-one solution for students, societies, and campuses. 
               Streamline collaboration, organize events, and connect effortlessly.
             </p>
-            <ul className="space-y-4 text-gray-600">
-              {[
-                "Unified platform for all campus activities",
-                "Real-time collaboration tools",
-                "Free to use, no credit card needed",
-                "Customizable for your university's needs"
-              ].map((item, index) => (
-                <motion.li
-                  key={index}
-                  className="flex items-center space-x-3"
-                  variants={itemVariants}
-                  whileHover={{ x: 5 }}
-                >
-                  <i className="fas fa-check-circle text-blue-600 text-lg"></i>
-                  <span>{item}</span>
-                </motion.li>
-              ))}
+            <ul className="space-y-6 text-gray-600">
+              <div className="space-y-2 w-full">
+                {[
+                  "Unified platform for all campus activities",
+                  "Real-time collaboration and chat tools",
+                  "Advanced event management & analytics",
+                  "Role-based dashboards for Presidents, Leads, and Members",
+                  "Mobile-friendly and accessible anywhere",
+                ].map((item, index) => (
+                  <motion.li
+                    key={index}
+                    className="flex items-center space-x-3"
+                    variants={itemVariants}
+                    whileHover={{ x: 5 }}
+                  >
+                    <i className="fas fa-check-circle text-blue-600 text-lg"></i>
+                    <span>{item}</span>
+                  </motion.li>
+                ))}
+              </div>
             </ul>
             <motion.div 
               whileHover={{ scale: 1.05 }}
@@ -300,7 +303,7 @@ const Home = () => {
                     <i key={i} className="fas fa-star text-yellow-400"></i>
                   ))}
                 </div>
-                <p className="mt-2 font-semibold text-gray-900">Sarah K., UET Lahore</p>
+                <p className="mt-2 font-semibold text-gray-900">Laiba Tariq., UET Lahore</p>
               </div>
             </div>
             <div className="absolute -z-10 -inset-4 bg-blue-100/50 rounded-xl blur-lg"></div>
@@ -343,18 +346,18 @@ const Home = () => {
             {[
               {
                 quote: "Organizing events has never been easier! Our society's productivity increased by 200%.",
-                author: "Ahmed R., Student Leader",
-                role: "Computer Science Society"
+                author: "Khalil Ahmad, Student Leader",
+                role: "MLSA Club"
               },
               {
                 quote: "Collaboration across campuses is seamless. We've connected with students from 5 different universities.",
-                author: "Emma L., Campus Ambassador",
-                role: "Debate Club President"
+                author: "Zainab Idrees., Campus Ambassador",
+                role: "Arbisoft Lahore"
               },
               {
                 quote: "The best platform for student networking! We've grown our society membership by 150%.",
-                author: "Ali M., Society President",
-                role: "Entrepreneurship Society"
+                author: "Ghous Ali., Society President",
+                role: "ICE Society UET Lahore"
               },
             ].map((testimonial, index) => (
               <motion.div
@@ -756,7 +759,7 @@ const Home = () => {
             variants={itemVariants}
           >
             <div>
-              <div className="space-y-8 ml-20 mt-10">
+              <div className="space-y-8 ml-5 md:ml-20 mt-10">
                 <div>
                   <h3 className="text-xl font-semibold text-gray-900 mb-4">Contact Details</h3>
                   <ul className="space-y-4">
@@ -952,15 +955,12 @@ const Home = () => {
             <p className="text-gray-400 text-sm">
               © 2025 Campus Link. All rights reserved.
             </p>
-            <div className="flex space-x-6 mt-4 md:mt-0">
+            <div className="flex space-x-6 mt-4 md:mt-0 mr-16">
               <Link to="/privacy" className="text-gray-400 hover:text-white text-sm transition">
                 Privacy Policy
               </Link>
               <Link to="/terms" className="text-gray-400 hover:text-white text-sm transition">
                 Terms of Service
-              </Link>
-              <Link to="/cookies" className="text-gray-400 hover:text-white text-sm transition">
-                Cookies
               </Link>
             </div>
           </div>
