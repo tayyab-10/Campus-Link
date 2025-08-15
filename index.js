@@ -19,6 +19,8 @@ const port = process.env.PORT;
 const app = express();
 const server = http.createServer(app);
 
+const allowedOrigins = process.env.FRONTEND_URL.split(",").map(url => url.trim());
+
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(cookieParser());
@@ -28,34 +30,6 @@ app.get("/", async (req, res) => {
   
 });
 
-// Explicitly respond to OPTIONS preflight
-app.options('*', (req, res) => {
-  const origin = req.headers.origin;
-  if (allowedOrigins.includes(origin)) {
-    res.header("Access-Control-Allow-Origin", origin);
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
-    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-    return res.sendStatus(200);
-  }
-  res.sendStatus(403);
-});
-
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../../frontend/Campus-Link/build')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../../frontend/Campus-Link/build', 'index.html'));
-  });
-}
-
-const allowedOrigins = process.env.FRONTEND_URL.split(",").map(url => url.trim());
-
-app.use(
-  fileUpload({
-    useTempFiles: true,
-    tempFileDir: "/tmp/", 
-  })
-);
 
 app.use(cors({
   origin: function (origin, callback) {
@@ -71,6 +45,27 @@ app.use(cors({
   allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
 }));
 
+
+
+// Explicitly respond to OPTIONS preflight
+app.options('*', (req, res) => {
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin)) {
+    res.header("Access-Control-Allow-Origin", origin);
+    res.header("Access-Control-Allow-Credentials", "true");
+    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
+    return res.sendStatus(200);
+  }
+  res.sendStatus(403);
+});
+
+app.use(
+  fileUpload({
+    useTempFiles: true,
+    tempFileDir: "/tmp/", 
+  })
+);
 
 //Available Routes
 
@@ -109,6 +104,13 @@ app.use("/api/channelMember", require("./Routes/ChannelMemberRoutes.js"));
 app.use("/api/channelJoinReq", require("./Routes/ChannelJoinRequest.js"));
 
 app.use('/api', reactionRoutes);
+
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../../frontend/Campus-Link/build')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../../frontend/Campus-Link/build', 'index.html'));
+  });
+}
 
 app.use(errorMiddleware);
 // Initialize Socket.IO
