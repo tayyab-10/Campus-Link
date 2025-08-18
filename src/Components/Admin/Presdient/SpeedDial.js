@@ -1,11 +1,11 @@
 import * as React from 'react';
 import SpeedDial from '@mui/material/SpeedDial';
 import SpeedDialAction from '@mui/material/SpeedDialAction';
-import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded, CreateRounded, CreateOutlined, TheaterComedySharp } from '@mui/icons-material';
+import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded, CreateRounded, CreateOutlined, TheaterComedySharp, Task } from '@mui/icons-material';
 import { Backdrop } from '@mui/material';
 import image from "../../../Assets/Images/ProfilePic.jpg";
 import { useNavigate } from 'react-router-dom';
-import { Announcement, Create, CreateNewFolder, EventAvailable } from '@material-ui/icons';
+import { Announcement, AssignmentIndOutlined, Create, CreateNewFolder, EventAvailable } from '@material-ui/icons';
 import { ProfileFilled, TeamOutlined } from '@ant-design/icons';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -44,6 +44,7 @@ React.useEffect(() => {
       ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
       : []
     ),
+    { icon: <AssignmentIndOutlined />, name: 'Assign Tasks',func: AssignTasks},
     { icon: <EventAvailable />, name: 'Create Events',func: CreateEvent},
     { icon: <Announcement />, name: 'Create Induction Form',func: CreateInductionForm },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
@@ -57,22 +58,25 @@ React.useEffect(() => {
      navigate("/")
   }
   function CreateLeads(){
-    navigate("createLeads")
+    navigate("/president/leads")
   }
   function approveReq(){
-    navigate("InductionReponses")
+    navigate("/president/induction-responses")
   }
   function Profile(){
-  navigate(`/${user.name}/${user.role}/ProfileDetails`)
+  navigate(`/profile-details`)
   }
   function CreateEvent(){
-    navigate("createEvent")
+    navigate("/president/events")
   }
   function CreateInductionForm(){
-    navigate("createInductionForm")
+    navigate("/president/induction-form")
   }
   function CreateTeams(){
-    navigate("createTeams")
+    navigate("/president/teams")
+  }
+  function AssignTasks(){
+    navigate("/president/assign-task")
   }
 
 

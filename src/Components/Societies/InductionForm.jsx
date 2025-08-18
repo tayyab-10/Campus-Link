@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useAlert } from "react-alert";
 import { useDispatch, useSelector } from "react-redux";
 import { 
   createForm, 
@@ -14,11 +13,10 @@ import { getUserSocieties } from "../../Actions/societyactions";
 import { GetAllSocietyTeams } from "../../Actions/TeamActions";
 import { getSelectedSociety } from "../../Utils/societyStorage";
 import { FaTrash, FaEdit, FaPlus, FaCalendarAlt } from "react-icons/fa";
-import { Modal } from "antd";
+import { message, Modal } from "antd";
 
 const InductionForm = () => {
   const navigate = useNavigate();
-  const alert = useAlert();
   const dispatch = useDispatch();
 
   // Form state
@@ -114,7 +112,7 @@ const InductionForm = () => {
 
   const handleAddField = () => {
     if (!newField.fieldName || !newField.fieldLabel) {
-      alert.error("Field Name and Label are required.");
+      message.error("Field Name and Label are required.");
       return;
     }
 
@@ -191,7 +189,7 @@ const InductionForm = () => {
     const { societyType, societyName, universityName, description } = formData;
     
     if (!societyType || !societyName || !universityName || !description) {
-      alert.error("All basic information fields are required.");
+      message.error("All basic information fields are required.");
       return;
     }
 
@@ -212,10 +210,10 @@ const InductionForm = () => {
       let response;
       if (form?._id) {
         response = await dispatch(updateFormById(form._id, submissionData));
-        alert.success("Form updated successfully");
+        message.success("Form updated successfully");
       } else {
         response = await dispatch(createForm(submissionData));
-        alert.success("Form created successfully");
+        message.success("Form created successfully");
       }
 
       if (response?.formId || response?._id) {
@@ -223,7 +221,7 @@ const InductionForm = () => {
         navigate(`/form/${response.formId || response._id}`);
       }
     } catch (error) {
-      alert.error("Failed to submit form");
+      message.error("Failed to submit form");
     }
   };
 
@@ -236,7 +234,7 @@ const InductionForm = () => {
       cancelText: "Cancel",
       onOk: async () => {
         await dispatch(DeleteFormById(id));
-        alert.success("Form deleted successfully");
+        message.success("Form deleted successfully");
         setFormData({
           societyType: "",
           societyName: "",

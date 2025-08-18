@@ -216,8 +216,8 @@ const AdminProfile = () => {
           <div className="w-full sm:w-64 sm:h-max">
             <ReusableSidebar
               items={AdminSidebarItems}
-              profilePath="/:user/Admin/AdminProfile"
-              settingsPath="/:user/Admin/AdminSettings"
+              profilePath="/president/profile"
+              settingsPath="/president/settings"
             />
           </div>
           <div className="flex-1 p-4 sm:p-6">

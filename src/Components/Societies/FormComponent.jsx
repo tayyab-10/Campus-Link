@@ -17,7 +17,6 @@ const FormComponent = () => {
   const { formId } = useParams();
   const navigate = useNavigate();
   const [responses, setResponses] = useState([]);
-  const alert = useAlert();
 
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;
@@ -63,10 +62,10 @@ const FormComponent = () => {
 
     try {
       await dispatch(saveFormResponse(formId, responses));
-      alert.success("Form submitted successfully");
-      navigate(`/forms/${formId}/success`);
+      message.success("Form submitted successfully");
+      navigate(`/${formId}/success`);
     } catch (error) {
-      alert.error("Failed to submit the form");
+      message.error("Failed to submit the form");
     }
   };
 

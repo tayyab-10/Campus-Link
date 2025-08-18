@@ -1,6 +1,6 @@
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import Login from "./Components/User/Login";
-import "./App.css"
+import "./App.css";
 import Signup from "./Components/User/Signup";
 import Tump from "./Components/Layout/temp";
 import Updates from "./Components/Layout/Updates";
@@ -45,53 +45,78 @@ import CardDetails from "./Components/Layout/CardDetails";
 import EventDetails from "./Components/Events/EventDetails";
 import TeamPage from "./Components/Team/TeamPage";
 import Pricing from "./Components/Layout/Pricing";
+import FormComponent from "./Components/Societies/FormComponent";
+import ResponseSuccess from "./Components/Layout/ResponseSuccess";
+import TeamPerformance from "./Components/Admin/Leads/teamPerformance";
 function App() {
 
-  return (
 
+  return (
     <Router>
-        <ChatbotWidget/>
-       <Routes>
+      <ChatbotWidget/>
+      <Routes>
+        {/* Public routes */}
         <Route path='/' element={<Tump/>} />
         <Route path='/login' element={<Login />} />
         <Route path='/signup' element={<Signup />} />
-        <Route path='/forgotpassword' element={<ForgotPassword />} />
-        <Route path='/password/reset/:token' element={<ResetPassword />} />
+        <Route path='/forgot-password' element={<ForgotPassword />} />
+        <Route path='/reset-password/:token' element={<ResetPassword />} />
 
-        {/* Protected Routes */}
+        {/* Unified user routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/:name/:role/Profile" element={<UserProfile/>}/>
-          <Route path='/:name/:role/dashboard' element={<UserDashboard/>} />
-          <Route path='/:name/:role/chats' element={<Chatroom/>} />
-          <Route path='/:name/:role/chats/:channelId' element={<Chatroom/>} />
+          <Route path='/Profile' element={<UserProfile/>}/>
+          <Route path='/dashboard' element={<UserDashboard/>} />
+          <Route path='/settings' element={<UserSettings/>}/>
+          <Route path='/societies' element={<LandingPage/>}/>
+          <Route path='/society/:societyId' element={<SocietyDetailPage/>}/>
           <Route path='/card-details' element={<CardDetails/>} />
-          <Route path='/:name/:role/Settings' element={<UserSettings/>}/>
-          <Route path='/:name/:role/Societies' element={<LandingPage/>}/>
-          <Route path='/society/:societyid' element={<SocietyDetailPage/>}/>
-          <Route path='/:name/:role/AdminProfile' element={<AdminProfile/>}/>
-          <Route path='/:name/select-Society' element={<SocietySelector/>}/>
-          <Route path='/:name/:role/AdminProfile/createLeads' element={<SocietyMembers/>}/>
-          <Route path='/:name/:role/AdminProfile/createInductionForm' element={<InductionForm/>} />
-          <Route path='/:name/:role/AdminProfile/createEvent' element={<CreateEvent/>}/>
-          <Route path='/:name/:role/AdminProfile/createTeams' element={<CreateTeam/>}/>
-          <Route path='/:name/:role/Admindashboard' element={<AdminDashboard/>}/>
-          <Route path='/:name/:role/AdminSettings' element={<AdminSettings/>}/>
-          <Route path='/:name/:role/MyProfile' element={<LeadProfile/>}/>
-          <Route path="/:name/:role/LeadDashboard" element={<LeadDashboard />} />
-          <Route path="/:name/:role/MyProfile/assignTask" element={<TeamMemberTasks />} />
-          <Route path="/:name/:role/MyProfile/InductionReponses/assignTask" element={<TeamMemberTasks />} />
-          <Route path='/:name/:role/MyProfile/InductionReponses' element={<ApproveRequest/>}/>
-          <Route path='/:name/:role/MyProfile/interviewCalender' element={<InterviewCalendar/>}/>
-          <Route path='/:name/:role/AdminProfile/InductionReponses' element={<ApproveRequest/>}/>
-          <Route path='/:name/:role/CreatorProfile' element={<CreatorProfile/>}/>
-          <Route path='/:name/:role/CreatorProfile/SecurityLogs' element={<SecurityLogs/>}/>
-          <Route path='/:name/:role/MyProfile/assignTask/InductionReponses' element={<ApproveRequest/>}/>
-          <Route path='/:name/:role/ProfileDetails' element={<Profile/>}/>
-          <Route path='/:eventId' element={<EventDetails/>}/>
-          <Route path = "/team/:teamId" element={<TeamPage/>}/>
+          <Route path='/chat' element={<Chatroom/>} />
+          <Route path='/chat/:channelId' element={<Chatroom/>} />
+          <Route path='/profile-details' element={<Profile/>}/>
         </Route>
 
-        {/* Footer pages */}
+        {/* Admin routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/president/dashboard' element={<AdminDashboard/>}/>
+          <Route path='/president/profile' element={<AdminProfile/>}/>
+          <Route path='/president/leads' element={<SocietyMembers/>}/>
+          <Route path='/president/induction-form' element={<InductionForm/>} />
+          <Route path='/president/events' element={<CreateEvent/>}/>
+          <Route path='/president/teams' element={<CreateTeam/>}/>
+          <Route path='/president/settings' element={<AdminSettings/>}/>
+          <Route path='/president/induction-responses' element={<ApproveRequest/>}/>
+        </Route>
+
+        {/* Lead routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/lead/dashboard' element={<LeadDashboard/>}/>
+          <Route path='/lead/profile' element={<LeadProfile/>}/>
+          <Route path='/:role/assign-task' element={<TeamMemberTasks/>}/>
+           <Route path='/lead/performance' element={<TeamPerformance/>}/>
+          <Route path='/lead/induction-responses' element={<ApproveRequest/>}/>
+          <Route path='/lead/interview-calendar' element={<InterviewCalendar/>}/>
+        </Route>
+    {/* complete 15 8 */}
+        {/* Creator routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/creator/profile' element={<CreatorProfile/>}/>
+          <Route path='/creator/security-logs' element={<SecurityLogs/>}/>
+        </Route>
+
+        {/* Event and team routes */}
+        <Route path='/event/:eventId' element={<EventDetails/>}/>
+        <Route path='/team/:teamId' element={<TeamPage/>}/>
+
+        {/* Miscellaneous and static pages */}
+        <Route path='/select-society' element={<SocietySelector/>}/>
+        <Route path='/card-details' element={<CardDetails/>}/>
+
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:formId' element={<FormComponent />} />
+        <Route path='/:formId/success' element={<ResponseSuccess />} />
+        </Route>
+
+        {/* Footer/static pages */}
         <Route path="/updates" element={<Updates />} />
         <Route path="/roadmap" element={<Roadmap />} />
         <Route path="/features" element={<Features />} />
@@ -101,14 +126,12 @@ function App() {
         <Route path="/community" element={<Community />} />
         <Route path="/about" element={<About />} />
         <Route path="/careers" element={<Careers />} />
-  <Route path="/privacy" element={<Privacy />} />
-  <Route path="/terms" element={<Terms />} />
-  <Route path="/pricing" element={<Pricing />} />
-  <Route path="/general-application" element={<GeneralApplication />} />
-
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/general-application" element={<GeneralApplication />} />
       </Routes>
     </Router>
-
   );
 }
 

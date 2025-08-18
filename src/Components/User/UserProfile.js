@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Sidebar from "./Sidebar";
 import ProfileHeader from "../Reuseable Components/UserProfileHeader";
 import TaskList from "../Reuseable Components/TaskList";
 import { useNavigate } from "react-router-dom";

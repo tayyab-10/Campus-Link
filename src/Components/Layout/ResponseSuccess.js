@@ -1,25 +1,25 @@
 import React, { useEffect } from "react";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import { Typography } from "@material-ui/core";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useAlert } from "react-alert";
 import { getsocietyById } from "../../Actions/societyactions";
 import Loader from "../Loader/Loader";
+import { message } from "antd";
 
 const ResponseSuccess = () => {
   const { formId } = useParams();
   const dispatch = useDispatch();
-  const alert = useAlert();
+  const navigate=useNavigate();
 
   const { error, loading, society } = useSelector((state) => state.SingleSocietyReducer);
 
   useEffect(() => {
     if (error) {
-      alert.error(error);
+      message.error(error);
     }
     dispatch(getsocietyById(formId));
-  }, [dispatch, alert, error, formId]);
+  }, [dispatch, message, error, formId]);
 
   return (
     <>
@@ -80,7 +80,7 @@ const ResponseSuccess = () => {
 
             {/* Back Button */}
             <Link
-              to="/"
+              onClick={() => navigate("/societies")}
               className="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg text-lg font-medium transition-transform transform hover:scale-105"
             >
               Back to Home

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { useAlert } from "react-alert";
 import { GoogleOutlined, UserOutlined, MailOutlined, LockOutlined, BankOutlined } from "@ant-design/icons";
 import { Button, message } from "antd";
 import { motion } from "framer-motion";
@@ -12,7 +11,6 @@ import Loader from "../Loader/Loader";
 
 const Signup = () => {
   const dispatch = useDispatch();
-  const alert = useAlert();
   const navigate = useNavigate();
   const { error, loading, isAuthenticated, user } = useSelector((state) => state.User);
 
@@ -34,7 +32,7 @@ const Signup = () => {
 
   useEffect(() => {
     if (error) {
-      alert.error(error);
+      message.error(error);
       dispatch(clearError());
     }
 
@@ -46,7 +44,7 @@ const Signup = () => {
       message.success("Signup Successful");
       setShowWelcomeScreen(true);
     }
-  }, [dispatch, error, alert, isAuthenticated, user]);
+  }, [dispatch, error, message, isAuthenticated, user]);
 
   const handleSignUp = (e) => {
     e.preventDefault();

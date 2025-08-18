@@ -67,25 +67,25 @@ export const DELETE_USER_RESET = "DELETE_USER_RESET";
 export const CLEAR_ERRORS = "CLEAR_ERRORS";
 
 export const UserSidebarItems = [
-  { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/:user/user/profile" },
-  { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/:user/user/dashboard" },
-  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/:user/user/Societies" },
-  { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/:user/user/chats" },
-  { label: "Settings", icon: <Settings className="mb-2" />, to: "/:user/user/Settings" }
+  { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/Profile" },
+  { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/dashboard" },
+  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/societies" },
+  { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
+  { label: "Settings", icon: <Settings className="mb-2" />, to: "/settings" }
 ];
 
 export const AdminSidebarItems = [
-  { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/:user/Admin/AdminProfile" },
-  { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/:user/Admin/Admindashboard" },
-  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/:user/Admin/Societies" },
-  { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/:user/Admin/chats" },
-  { label: "Settings", icon: <Settings className="mb-2" />, to: "/:user/Admin/AdminSettings" }
+  { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/president/profile" },
+  { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/president/dashboard" },
+  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/societies" },
+  { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
+  { label: "Settings", icon: <Settings className="mb-2" />, to: "/president/settings" }
 ];
 
 export const leadSidebarItems = [
-  { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/:user/lead/MyProfile" },
-  { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/:user/lead/LeadDashboard" },
-  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/:user/lead/Societies" },
-  { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/:user/lead/Chats" },
-  { label: "Settings", icon: <Settings className="mb-2" />, to: "/:user/lead/Settings" }
+  { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/lead/profile" },
+  { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/lead/dashboard" },
+  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/societies" },
+  { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
+  { label: "Settings", icon: <Settings className="mb-2" />, to: "/settings" }
 ];

@@ -9,10 +9,13 @@ import DashboardWrapper from '../../ReusableDashboard/ReusableDashboard';
 import StatBox from '../../StatBox/StatBox';
 import { getSelectedSociety } from '../../../Utils/societyStorage';
 import { getCompletedTasksPerMonth, getTasksCompletedPerMember, getTasksPendingPerMember } from '../../../Actions/TaskActions';
-import { getTotalTeamMembers, getUserConnectedTeams } from '../../../Actions/TeamActions';
+import { GetMembersOfTeam, getTotalTeamMembers, getUserConnectedTeams } from '../../../Actions/TeamActions';
 import { use } from 'react';
 import { getUserSocieties } from '../../../Actions/societyactions';
 import { useNavigate } from 'react-router-dom';
+import ReusableSidebar from '../../ReusableSidebar';
+import { leadSidebarItems } from '../../../Constants/UserConstants';
+import { getAllSocietyEvents } from '../../../Actions/EventAction';
 
 const LeadDashboard = () => {
   const dispatch=useDispatch()
@@ -23,16 +26,18 @@ const LeadDashboard = () => {
   const { teams: userTeams } = useSelector((state) => state.CreateTeams);
   const {user} = useSelector((state) => state.User);
   const { societies } = useSelector((state) => state.GetSocieties);
+  const {members} = useSelector((state) => state.getTeamMembers);
   const upcomingEvents = events ? events.length : 0;
   const pendingtask = pendingtasks ? pendingtasks.length : 0;
-  const totalteams = userTeams ? userTeams.reduce((acc, team) => acc + team.totalMembers, 0) : 0;
-
+ 
   const SocietyId = getSelectedSociety();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (user?._id) {
       dispatch(getUserSocieties(user?._id));
+      dispatch(getAllSocietyEvents(SocietyId))
+      dispatch(GetMembersOfTeam(SocietyId))
     }
   }, [user?._id, dispatch]);
 
@@ -44,31 +49,58 @@ const LeadDashboard = () => {
        dispatch(getCompletedTasksPerMonth(SocietyId))
        dispatch(getUserConnectedTeams(user._id));
      }
-  }, [SocietyId, dispatch]);
+  }, [SocietyId, dispatch, user._id]);
 
 
-  const handleSocietyClick = (societyId,userRole) => {
-    if (societyId) {
-      localStorage.removeItem("selectedSocietyId");
-      if(userRole === 'member') {
-      navigate(`/${user.name}/${userRole}/Profile`);
-      }else if(userRole === 'lead') {
-        navigate(`/${user.name}/${userRole}/MyProfile`);
-      }else if(userRole === 'admin') {
-        navigate(`/${user.name}/${userRole}/AdminProfile`);
-      }
-      localStorage.setItem("selectedSocietyId", societyId);
-    }
+ const handleSocietyClick = (societyId, userRole) => {
+  if (!societyId) return;
+  
+  localStorage.setItem("selectedSocietyId", societyId);
+
+  switch ((userRole || '').toLowerCase()) {
+    case 'member':
+      navigate(`/profile`);
+      break;
+    case 'lead':
+      navigate(`/lead/profile`);
+      break;
+    case 'admin':
+      navigate(`/president/profile`);
+      break;
+    default:
+      console.warn('Unknown role:', userRole);
+  }
+};
+
+
+  // Determine the user's role in the selected society
+  let userSocietyRole = null;
+  if (societies && SocietyId) {
+    const found = societies.find(s => s.societyId && s.societyId._id === SocietyId);
+    userSocietyRole = found?.role
+  }
+
+  const TopComponent = () => {
+    if (userSocietyRole === 'member') {
+      return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatBox title="Total Societies Joined" desc={societies ? societies.length : 0}/>
+          <StatBox title="Total Tasks Completed" desc={tasksByMember?.length} />
+          <StatBox title="Pending Tasks" desc={pendingtask} />
+          <StatBox title="Upcoming Events" desc={upcomingEvents} />
+        </div>
+      );
+    } else if (userSocietyRole === 'lead') {
+      return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatBox title="Societies Joined" desc={societies ? societies.length : 0}/>
+          <StatBox title="Teams Joined" desc={userTeams ? userTeams.length : 0}/>
+          <StatBox title="Total Team Members" desc={members ? members.length : 0}/>
+          <StatBox title="Upcoming Events" desc={upcomingEvents} />
+        </div>
+      );
+    } 
   };
-
-  const TopComponent = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatBox title="Total Team Members" desc={totalteams}/>
-      <StatBox title="Pending Tasks" desc={pendingtask} />
-      <StatBox title="Completed Tasks" desc={tasksByMember?.length} />
-      <StatBox title="Upcoming Events" desc={upcomingEvents} />
-    </div>
-  );
 
    // Redesigned horizontal card style for societies
   const SocietiesList = () => (
@@ -210,7 +242,11 @@ const LeadDashboard = () => {
       ) : (
         <div className="flex flex-col lg:flex-row bg-gray-100 min-h-screen">
           <div className="lg:w-1/4">
-            <Sidebar />
+            <ReusableSidebar
+                                  items={leadSidebarItems}
+                                  profilePath="/lead/profile"
+                                  settingsPath="/settings"
+                                />
           </div>
 
           <div className="flex-1 p-4 lg:p-6 space-y-6 min-h-screen">

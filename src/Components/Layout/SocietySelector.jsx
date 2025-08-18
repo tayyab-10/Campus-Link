@@ -28,10 +28,10 @@ const SocietySelector = () => {
     const role = selectedSocietyObj?.role;
     localStorage.setItem("UserRole", role);
     let path = "/";
-    if (role === "admin") path = `/${user.name}/admin/AdminProfile`;
-    else if (role === "lead") path = `/${user.name}/lead/MyProfile`;
-    else if (role === "creator") path = `/${user.name}/creator/CreatorProfile`;
-    else path = `/${user.name}/user/Profile`;
+    if (role === "admin") path = `/president/profile`;
+    else if (role === "lead") path = `/lead/profile`;
+    else if (role === "creator") path = `/creator/profile`;
+    else path = `/Profile`;
 
     navigate(path, { state: { societyId } });
   };

@@ -1,4 +1,3 @@
-import Sidebar from "./Sidebar";
 import StatBox from "../StatBox/StatBox";
 import ChartComponent from "../ChartComponent/ChartComponent";
 import DashboardWrapper from "../ReusableDashboard/ReusableDashboard";
@@ -21,6 +20,8 @@ import {
   getUserTasksPerSociety,
 } from "../../Actions/TaskActions";
 import { getUserConnectedTeams } from "../../Actions/TeamActions";
+import ReusableSidebar from "../ReusableSidebar";
+import { UserSidebarItems } from "../../Constants/UserConstants";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
@@ -115,19 +116,25 @@ const Dashboard = () => {
     count: tasksByMonth[index],
   }));
 
-  const handleSocietyClick = (societyId,userRole) => {
-    if (societyId) {
-      localStorage.removeItem("selectedSocietyId");
-      if(userRole === 'member') {
-      navigate(`/${user.name}/${userRole}/Profile`);
-      }else if(userRole === 'lead') {
-        navigate(`/${user.name}/${userRole}/MyProfile`);
-      }else if(userRole === 'admin') {
-        navigate(`/${user.name}/${userRole}/AdminProfile`);
-      }
-      localStorage.setItem("selectedSocietyId", societyId);
-    }
-  };
+ const handleSocietyClick = (societyId, userRole) => {
+  if (!societyId) return;
+  
+  localStorage.setItem("selectedSocietyId", societyId);
+
+  switch ((userRole || '').toLowerCase()) {
+    case 'member':
+      navigate(`/profile`);
+      break;
+    case 'lead':
+      navigate(`/lead/profile`);
+      break;
+    case 'admin':
+      navigate(`/president/profile`);
+      break;
+    default:
+      console.warn('Unknown role:', userRole);
+  }
+};
 
   const handleTeamClick = (teamId) => {
     if (teamId) {
@@ -284,7 +291,11 @@ const Dashboard = () => {
       ) : (
         <div className="flex flex-col lg:flex-row bg-gray-100 min-h-screen">
           <div className="lg:w-1/4">
-            <Sidebar />
+           <ReusableSidebar
+  items={UserSidebarItems}
+  profilePath="/Profile"
+  settingsPath="/settings"
+/>
           </div>
 
           <div className="flex-1 p-4 lg:p-6 space-y-6 min-h-screen">

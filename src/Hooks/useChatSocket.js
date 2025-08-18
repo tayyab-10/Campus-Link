@@ -9,7 +9,11 @@ export const useChatSocket = ({
   userId,
 }) => {
   const socket = useSocket({ userId }); // Use the socket instance from the hook
-  const backendUrl = process.env.REACT_APP_BACKEND_URL; // Replace with your server URL
+
+  const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
 
   useEffect(() => {
     if (selectedChannel?._id && socket?.current) {
@@ -74,7 +78,7 @@ export const useChatSocket = ({
       }
 
       const res = await axios.post(
-        `${backendUrl}/api/messages/sendMessage/${selectedChannel._id}`,
+        `${BASE_URL}/api/messages/sendMessage/${selectedChannel._id}`,
         formData, // Pass FormData directly
         {
           headers: {
@@ -96,7 +100,7 @@ export const useChatSocket = ({
   const getMessages = async () => {
     try {
       const res = await axios.get(
-        `${backendUrl}/api/messages/getMessages/${selectedChannel?._id}`
+        `${BASE_URL}/api/messages/getMessages/${selectedChannel?._id}`
       );
 
       if (res.status === 200) {
@@ -110,7 +114,7 @@ export const useChatSocket = ({
   const deleteMessage = async (messageId) => {
     try {
       const res = await axios.delete(
-        `${backendUrl}/api/messages/deleteMessage/${messageId}`
+        `${BASE_URL}/api/messages/deleteMessage/${messageId}`
       );
 
       if (res.status === 200) {
@@ -133,7 +137,7 @@ export const useChatSocket = ({
       }
 
       const res = await axios.put(
-        `${backendUrl}/api/messages/updateMessage/${messageId}`,
+        `${BASE_URL}/api/messages/updateMessage/${messageId}`,
         data,
         {
           headers: { "Content-Type": "multipart/form-data" },

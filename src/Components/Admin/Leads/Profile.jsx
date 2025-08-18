@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import { useDispatch, useSelector } from "react-redux";
 import ProfileHeader from "../../Reuseable Components/UserProfileHeader";
@@ -6,6 +6,7 @@ import { message } from "antd";
 import EventList from "../../Reuseable Components/EventsList";
 import { clearError } from "../../../Actions/userActions";
 import { getAllSocietyEvents, getuserRegisteredEvent, RegisterEvent } from "../../../Actions/EventAction";
+import TaskList from "../../Reuseable Components/TaskList";
 import ReusableProfile from "../../ReusableProfile/ReusableProfile";
 import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
@@ -13,8 +14,10 @@ import { getUserSocieties } from "../../../Actions/societyactions";
 import { getSelectedSociety, setAvailableTeamId } from "../../../Utils/societyStorage";
 import ReusableSidebar from "../../ReusableSidebar";
 import { leadSidebarItems } from "../../../Constants/UserConstants";
+import { GetUserTasks } from "../../../Actions/TaskActions";
 
 const AdminProfile = () => {
+  const [selectedTask, setSelectedTask] = useState(null);
   const dispatch = useDispatch();
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
@@ -23,13 +26,17 @@ const AdminProfile = () => {
   const { events: UserRegisteredEvents } = useSelector(
     (state) => state.GetuserREgisterEvents
   );
+  const { userTasks } = useSelector((state) => state.GetUserTask);
 
   setAvailableTeamId(leadTeamId|| null);
   const SocietyId=getSelectedSociety()
 
   useEffect(() => {
-  dispatch(getUserSocieties(user?._id)); 
-}, [dispatch]);
+    if(user?._id){
+      dispatch(getUserSocieties(user?._id)); 
+      dispatch(GetUserTasks(user._id))
+    }
+  }, [dispatch,user?._id]);
 
 
   useEffect(() => {
@@ -71,7 +78,13 @@ const AdminProfile = () => {
   );
 
   const MiddleComp = () => (
-    <div className="w-full mb-6 sm:bg-gray-100">
+    <>
+      <div className="w-full mb-6">
+        <div className="flex flex-col md:flex-row justify-between gap-4 sm:gap-6">
+          <TaskList title="TO DO" tasks={userTasks} onTaskClick={setSelectedTask} />
+        </div>
+      </div>
+      <div className="w-full mb-6 sm:bg-gray-100">
         <div className="w-full p-2 sm:p-4 bg-gray-00 rounded-lg shadow-md">
           <h3 className="text-lg sm:text-base font-medium mb-2 sm:mb-4 text-gray-400">
             Team Members
@@ -110,6 +123,7 @@ const AdminProfile = () => {
           </ul>
         </div>
       </div>
+    </>
   );
 
   const BottomComp = () => {
@@ -217,8 +231,8 @@ const AdminProfile = () => {
       <div className="w-full sm:w-64 sm:h-max">
         <ReusableSidebar
                       items={leadSidebarItems}
-                      profilePath="/:user/lead/MyProfile"
-                      settingsPath="/:user/lead/Settings"
+                      profilePath="/lead/profile"
+                      settingsPath="/settings"
                     />
       </div>
       <div className="flex-1 p-4 sm:p-6">

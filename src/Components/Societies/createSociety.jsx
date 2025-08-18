@@ -4,12 +4,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { clearError, createSociety } from "../../Actions/societyactions";
 import { useNavigate } from "react-router-dom";
 import Loader from "../Loader/Loader";
-import { useAlert } from "react-alert";
+import { message } from "antd";
 
 const SocietyForm = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const alert = useAlert();
 
   const { error, loading, isAuthenticated, newSociety } = useSelector(
     (state) => state.CreateSociety
@@ -17,15 +16,15 @@ const SocietyForm = () => {
 
   useEffect(() => {
     if (error) {
-      alert.error(error);
+      message.error(error);
       dispatch(clearError());
     }
 
     if (isAuthenticated) {
-      alert.success("Society Created Successfully");
+      message.success("Society Created Successfully");
       navigate("society/:id");
     }
-  }, [dispatch, alert, navigate, isAuthenticated]);
+  }, [dispatch, message, navigate, isAuthenticated]);
   const inputs = [
     {
       name: "name",

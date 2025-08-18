@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Sidebar from "./Sidebar";
 import { useDispatch, useSelector } from "react-redux";
 import { message, Modal } from "antd";
 import {
@@ -9,12 +8,13 @@ import {
   updateNotificationPreference,
   UpdateProfile,
 } from "../../Actions/userActions";
-import { UPDATE_PASSWORD_RESET } from "../../Constants/UserConstants";
+import { UPDATE_PASSWORD_RESET, UserSidebarItems, LeadSidebarItems, leadSidebarItems } from "../../Constants/UserConstants";
 import { useNavigate } from "react-router-dom";
 import { getUserSocieties } from "../../Actions/societyactions";
 import { getuserRegisteredEvent } from "../../Actions/ChannelActions";
 import { EventFeedback } from "../../Actions/EventAction";
 import axios from 'axios'; // Add axios for API calls
+import ReusableSidebar from "../ReusableSidebar";
 
 const UserSettings = () => {
   const dispatch = useDispatch();
@@ -192,9 +192,14 @@ const handleNotificationToggle = (e) => {
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
       {/* Sidebar: hidden on mobile, visible on md+ */}
-       <div className="lg:w-1/4">
-                  <Sidebar />
-        </div>
+
+      <div className="lg:w-1/4">
+        <ReusableSidebar
+          items={user?.role === 'lead' ? leadSidebarItems : UserSidebarItems}
+          profilePath={user?.role === "lead" ? "/lead/profile" : "/Profile"}
+          settingsPath="/settings"
+        />
+      </div>
 
       {/* Main content */}
       <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg mx-auto mt-5 px-2 mr-12 sm:px-4 md:ml-10 md:mt-5">

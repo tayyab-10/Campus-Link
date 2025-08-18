@@ -163,11 +163,11 @@ const handleSocietyUpdate = (e) => {
 
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
-      <ReusableSidebar
-                                items={AdminSidebarItems}
-                                profilePath="/:user/Admin/AdminProfile"
-                                settingsPath="/:user/Admin/AdminSettings"
-                              />
+     <ReusableSidebar
+              items={AdminSidebarItems}
+              profilePath="/president/profile"
+              settingsPath="/president/settings"
+            />
       <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg ml-10 mt-5">
         {/* Header */}
         <div className="border-b px-6 py-4">

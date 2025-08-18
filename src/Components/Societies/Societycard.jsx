@@ -16,9 +16,7 @@ const SocietyCard = ({ society,fetchedLeads}) => {
      }, [dispatch, society?._id]);
    
   const handlejoinButton = () => {
-    // console.log("The Form ID is ", formId)
-
-    navigate(`/forms/${form?._id}/${society?._id}`)
+      navigate(`/${form?._id}`)
   };
 
   return (

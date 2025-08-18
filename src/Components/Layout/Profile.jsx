@@ -9,7 +9,6 @@ import { GetUserTasks } from "../../Actions/TaskActions";
 import { getUserChannels } from "../../Actions/ChannelActions";
 import { getUserConnectedTeams } from "../../Actions/TeamActions";
 import Sidebar from "../Admin/Leads/Sidebar";
-import { useAlert } from "react-alert";
 import { Message } from "@material-ui/icons";
 import { AdminSidebarItems, leadSidebarItems, UserSidebarItems } from "../../Constants/UserConstants"
 import ReusableSidebar from "../ReusableSidebar";
@@ -18,7 +17,6 @@ const { Title, Text } = Typography;
 
 const Profile = () => {
   const dispatch = useDispatch();
-  const alert = useAlert();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const { user, loading } = useSelector((state) => state.User);
@@ -47,20 +45,20 @@ const Profile = () => {
       case "admin":
         return {
           items: AdminSidebarItems,
-          profilePath: "/:user/Admin/AdminProfile",
-          settingsPath: "/:user/Admin/AdminSettings",
+          profilePath: "/president/profile",
+          settingsPath: "/president/settings",
         };
       case "lead":
         return {
           items: leadSidebarItems,
-          profilePath: "/:user/lead/MyProfile",
-          settingsPath: "/:user/lead/Settings",
+          profilePath: "/lead/profile",
+          settingsPath: "/lead/settings",
         };
       default:
         return {
           items: UserSidebarItems,
-          profilePath: "/:user/user/profile",
-          settingsPath: "/:user/user/Settings",
+          profilePath: "/Profile",
+          settingsPath: "/settings",
         };
     }
   };

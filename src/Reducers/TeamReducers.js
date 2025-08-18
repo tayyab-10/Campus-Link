@@ -34,16 +34,20 @@ export const teamReducer=(state=initialState,action)=>{
                 team: action.payload
             }
 
-        case GET_ALL_TEAMS_SUCCESS:
-             case GET_USER_TEAMS_SUCCESS:
+            case GET_USER_TEAMS_SUCCESS:
                 case ALL_TEAM_MEMBER_SUCCESS:
-                return{
-                    ...state,
-                    loading:false,
-                    teams: action.payload
-                }
+                    return{
+                        ...state,
+                        loading:false,
+                        teams: action.payload
+                    }
+            case GET_ALL_TEAMS_SUCCESS:
+                 return{
+                        ...state,
+                        loading:false,
+                        totalteams: action.payload
+                    }
        
-   
 
         case CREATE_TEAM_FAIL:
            case GET_ALL_TEAMS_FAIL:

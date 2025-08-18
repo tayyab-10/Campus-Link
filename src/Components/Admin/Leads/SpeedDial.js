@@ -1,12 +1,12 @@
 import * as React from 'react';
 import SpeedDial from '@mui/material/SpeedDial';
 import SpeedDialAction from '@mui/material/SpeedDialAction';
-import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded } from '@mui/icons-material';
+import { ExitToAppRounded } from '@mui/icons-material';
 import { Backdrop } from '@mui/material';
 import image from "../../../Assets/Images/ProfilePic.jpg";
 import { useNavigate } from 'react-router-dom';
-import { Announcement, CalendarViewDay, CalendarViewDayRounded, Create, EventAvailable } from '@material-ui/icons';
-import { CalendarFilled, ProfileFilled } from '@ant-design/icons';
+import { Create, EventAvailable } from '@material-ui/icons';
+import { CalendarFilled, ProfileFilled, TeamOutlined } from '@ant-design/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { LogoutUser } from '../../../Actions/userActions';
 import { message } from 'antd';
@@ -25,6 +25,7 @@ export default function UserOptions() {
     { icon: <Create />, name: 'Approve Request',func: approveReq},
     { icon: <CalendarFilled />, name: 'View Interviews',func: interviewCalender},
     { icon: <EventAvailable />, name: 'Assign Tasks',func: AssinTasks},
+    { icon: <TeamOutlined />, name: 'Team Performance',func: Performance },
     { icon: <ProfileFilled />, name: 'Profile',func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
   ];
@@ -35,16 +36,19 @@ export default function UserOptions() {
        navigate("/")
     }
   function approveReq(){
-    navigate("InductionReponses")
+    navigate("/lead/induction-responses")
   }
   function interviewCalender(){
-    navigate("interviewCalender")
+    navigate("/lead/interview-calendar")
   }
   function Profile(){
-    navigate(`/${user.name}/${user.role}/ProfileDetails`)
+    navigate(`/profile-details`)
   }
   function AssinTasks(){
-    navigate("assignTask")
+    navigate("/lead/assign-task")
+  }
+  function Performance(){
+    navigate("/lead/performance")
   }
 
 

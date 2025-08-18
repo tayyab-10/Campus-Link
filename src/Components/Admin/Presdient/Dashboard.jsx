@@ -11,8 +11,8 @@ import { getSelectedSociety } from '../../../Utils/societyStorage';
 import { fetchFormBySocietyId } from '../../../Actions/formActions';
 import { GetSingleSocietyResponses } from '../../../Actions/FormResponse';
 import { getCompletedTasksByTeam, getCompletedTasksPerMonth } from '../../../Actions/TaskActions';
-import { getEventsPerYear } from '../../../Actions/EventAction';
-import { getUserConnectedTeams } from '../../../Actions/TeamActions';
+import { getAllSocietyEvents, getEventsPerYear } from '../../../Actions/EventAction';
+import { GetAllSocietyTeams, getUserConnectedTeams } from '../../../Actions/TeamActions';
 import { useNavigate } from 'react-router-dom';
 import ReusableSidebar from '../../ReusableSidebar';
 import { AdminSidebarItems } from '../../../Constants/UserConstants';
@@ -31,7 +31,7 @@ const AdminDashboard = () => {
   const {eventsbyyear}=useSelector((state)=>state.SocietyEvents)
   const {groupedTasks}=useSelector((state)=>state.GetTeamTasks)
   const {tasksCompletedPerMonth}=useSelector((state)=>state.TaskCompletedPerMonth)
-  const { teams: userTeams } = useSelector((state) => state.CreateTeams);
+  const { teams: userTeams, totalteams } = useSelector((state) => state.CreateTeams);
 
   const {form}=useSelector((state)=>state.GetForm)
   const now = new Date();
@@ -46,10 +46,12 @@ const AdminDashboard = () => {
 
    useEffect(() => {
       if (user?._id) {
-        // dispatch(getUserSocieties(user?._id));
         dispatch(getUserConnectedTeams(user._id));
+        dispatch(getUserSocieties(user._id));
+        dispatch(GetAllSocietyTeams(SocietyId))
+        dispatch(getAllSocietyEvents(SocietyId));
       }
-    }, [user?._id, dispatch]);
+    }, [user?._id, dispatch,SocietyId]);
   
     useEffect(() => {
       if (SocietyId) {
@@ -64,7 +66,7 @@ const AdminDashboard = () => {
       if (form?._id ) {
         dispatch(GetSingleSocietyResponses(form?._id));
       }
-    }, [societies, dispatch]);
+    }, [form?._id, dispatch]);
   
     useEffect(() => {  
       const pendingForms = forms?.filter((form) => form.status === "pending");
@@ -81,19 +83,25 @@ const AdminDashboard = () => {
     
   }, [dispatch, societies]);
 
-   const handleSocietyClick = (societyId,userRole) => {
-    if (societyId) {
-      localStorage.removeItem("selectedSocietyId");
-      if(userRole === 'member') {
-      navigate(`/${user.name}/${userRole}/Profile`);
-      }else if(userRole === 'lead') {
-        navigate(`/${user.name}/${userRole}/MyProfile`);
-      }else if(userRole === 'admin') {
-        navigate(`/${user.name}/${userRole}/AdminProfile`);
-      }
-      localStorage.setItem("selectedSocietyId", societyId);
-    }
-  };
+   const handleSocietyClick = (societyId, userRole) => {
+  if (!societyId) return;
+  
+  localStorage.setItem("selectedSocietyId", societyId);
+
+  switch ((userRole || '').toLowerCase()) {
+    case 'member':
+      navigate(`/profile`);
+      break;
+    case 'lead':
+      navigate(`/lead/profile`);
+      break;
+    case 'admin':
+      navigate(`/president/profile`);
+      break;
+    default:
+      console.warn('Unknown role:', userRole);
+  }
+};
 
   const handleTeamClick = (teamId) => {
     if (teamId) {
@@ -103,7 +111,7 @@ const AdminDashboard = () => {
 
   const TopComponent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatBox title="Total Members" desc={members.length} />
+      <StatBox title="Total Teams" desc={totalteams?.length} />
       <StatBox title="Total No of Leads" desc={Leads.length} />
       <StatBox title="Pending Approval Requests" desc={filteredForms.length} />
       <StatBox title="Upcoming Events" desc={upcomingEvents} />
@@ -251,8 +259,8 @@ const AdminDashboard = () => {
           <div className="lg:w-1/4">
             <ReusableSidebar
                           items={AdminSidebarItems}
-                          profilePath="/:user/Admin/AdminProfile"
-                          settingsPath="/:user/Admin/AdminSettings"
+                          profilePath="/president/profile"
+                          settingsPath="/president/settings"
                         />
           </div>
 

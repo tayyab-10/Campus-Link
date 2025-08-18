@@ -148,24 +148,24 @@ const Login = () => {
           message.warning("No societies assigned to your account yet.");
         }
       } else if (userData.role === "creator") {
-        const path = `/${userData.name}/creator/CreatorProfile`;
+        const path = `/creator/profile`;
         navigate(path, { replace: true });
       } else if (societiesList.length === 1) {
         const societyId = societiesList[0].societyId?._id;
         setSelectedSociety(societyId);
         let path = "/";
         if (userData.role === "admin")
-          path = `/${userData.name}/admin/AdminProfile`;
+          path = `/president/profile`;
         else if (userData.role === "lead")
-          path = `/${userData.name}/lead/MyProfile`;
+          path = `/lead/profile`;
         else if (userData.role === "user")
-          path = `/${userData.name}/user/Profile`;
+          path = `/Profile`;
         navigate(path, {
           state: { societyId },
           replace: true,
         });
       } else {
-        navigate(`/${userData.name}/select-Society`, {
+        navigate(`/select-Society`, {
           state: { user: userData, societies: societiesList },
           replace: true,
         });

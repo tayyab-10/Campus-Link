@@ -3,11 +3,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { Modal, Button, Select, DatePicker, Input, message, List, Typography } from "antd";
 import { CheckCircleOutlined, ClockCircleOutlined, FileOutlined } from "@ant-design/icons";
 import moment from "moment";
-import { GetMembersOfTeam } from "../../../Actions/TeamActions";
 import { createTask, GetTeamTasks } from "../../../Actions/TaskActions";
-import { clearError } from "../../../Actions/formActions";
-import { getUserSocieties } from "../../../Actions/societyactions";
-import { getAvailableTeamId } from "../../../Utils/societyStorage";
+import { GetAllSocietyTeams, getAllTeams, GetMembersOfTeam, getMembersofTeambyId } from "../../../Actions/TeamActions";
+import { getAvailableTeamId, getSelectedSociety } from "../../../Utils/societyStorage";
+import { getSocietyMembers } from "../../../Actions/societyactions";
 
 const { Text } = Typography;
 
@@ -24,10 +23,13 @@ const AssignTasks = () => {
     status: "pending",
   });
 
+
   const dispatch = useDispatch();
-  const { members, loading } = useSelector((state) => state.getTeamMembers);
-  const { societies,error } = useSelector((state) => state.GetSocieties);
+  const { teamMembers, loading } = useSelector((state) => state.getTeamMembers);
+  // Removed societies selector as society search bar is not needed
   const { user } = useSelector((state) => state.User);
+  // Get society members from the store
+  const { members: societyMembers, filteredMembers } = useSelector((state) => state.GetSocietyMembers || {});
   const { teamTasks } = useSelector((state) => state.GetTeamTasks);
 
   const [taskCounts, setTaskCounts] = useState({
@@ -36,16 +38,44 @@ const AssignTasks = () => {
     inprogress: 0,
   });
 
-  const teamId = getAvailableTeamId()
   
+  // Find the logged-in user's role in the societyMembers array
+  const mySocietyMember = societyMembers?.find(m => m.userId?._id === user?._id);
+  const mySocietyRole = mySocietyMember?.role;
+  
+  // Determine teamId based on society role
+  const teamId = getAvailableTeamId();
+  const SocietyId = getSelectedSociety();
+  
+  // Always fetch society members when SocietyId changes (ensures reload always fetches)
   useEffect(() => {
-     if(user?._id) {
-       dispatch(GetTeamTasks(teamId))
+    if (SocietyId) {
+      dispatch(getSocietyMembers(SocietyId));
     }
-  }, [societies]);
+  }, [SocietyId, dispatch]);
 
+  // Fetch filtered leads for admin, or team members for others
   useEffect(() => {
-    if (teamTasks && user) {
+    if (mySocietyRole === 'admin') {
+      dispatch(getSocietyMembers(SocietyId, 'lead'));
+    } else {
+      dispatch(getMembersofTeambyId(teamId));
+    }
+  }, [mySocietyRole, SocietyId, teamId, dispatch]);
+  
+  const leads = mySocietyRole === 'admin' ? filteredMembers || [] : [];
+
+  // Fetch team members for selected team (admin) or current team (lead)
+  useEffect(() => {
+    if (teamId) {
+      dispatch({ type: 'GET_TEAM_MEMBERS_REQUEST', payload: teamId });
+      dispatch(GetTeamTasks(teamId));
+    }
+  }, [teamId, dispatch]);
+
+  // For leads, keep current task count logic
+  useEffect(() => {
+    if (teamTasks && user && user.role !== 'admin') {
       const pendingTasks = teamTasks.filter(
         (task) =>
           task.assignedMembers.some((member) => member._id === user._id) &&
@@ -110,8 +140,20 @@ const AssignTasks = () => {
     }
 
     const userId = user?._id;
+    let assignTeamId = teamId;
 
-    if (!teamId || !userId) {
+    // If admin, get the selected lead's teamId from filteredMembers
+    if (mySocietyRole === 'admin') {
+      // Find the selected lead in filteredMembers
+      const leadMember = filteredMembers?.find(m => m.userId?._id === selectedMember._id);
+      if (!leadMember || !leadMember.teamId || !leadMember.teamId._id) {
+        message.error("Selected lead does not have a team assigned.");
+        return;
+      }
+      assignTeamId = leadMember.teamId._id;
+    }
+
+    if (!assignTeamId || !userId) {
       message.error("Team ID or User ID is missing.");
       return;
     }
@@ -123,8 +165,8 @@ const AssignTasks = () => {
       deadline: moment(taskDetails.deadline).toISOString(),
     };
 
-    await dispatch(createTask(teamId, userId, formData));
-    await dispatch(GetTeamTasks(teamId)); // Real-time update
+    await dispatch(createTask(assignTeamId, userId, formData));
+    await dispatch(GetTeamTasks(assignTeamId)); // Real-time update
 
     handleCloseAssignModal();
     message.success("Task assigned successfully!");
@@ -138,17 +180,18 @@ const AssignTasks = () => {
     ).length || 0;
   };
 
+
   return (
     <div className="min-h-screen bg-gradient-to-r from-gray-50 to-gray-100 px-4 sm:px-6 py-6">
       <h1 className="text-xl sm:text-3xl font-bold text-center text-gray-800 mb-6">
-        Assign Tasks to Team Members
+        {mySocietyRole === 'admin' ? 'Assign Tasks to Team Leads' : 'Assign Tasks to Team Members'}
       </h1>
 
-      {loading ? (
+  {loading ? (
         <div className="text-center text-gray-600">Loading...</div>
       ) : (
         <>
-          {/* Team Members Section */}
+          {/* Team Members/Leads Section */}
           <div className="bg-white rounded-lg shadow-md mb-8">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
               <div className="flex items-center space-x-3">
@@ -165,7 +208,7 @@ const AssignTasks = () => {
                     d="M4 6h16M4 12h16M4 18h7"
                   />
                 </svg>
-                <h2 className="text-xl font-bold text-gray-800">Team Members</h2>
+                <h2 className="text-xl font-bold text-gray-800">{user?.role === 'admin' ? 'Team Leads' : 'Team Members'}</h2>
               </div>
             </div>
             {/* Desktop Table View */}
@@ -183,58 +226,53 @@ const AssignTasks = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {members
-  ?.filter((memberObj) => memberObj.role !== "lead") // Exclude leads
-  .map((memberObj, index) => {
-    const member = memberObj.user;
-    return (
-      <tr
-        key={member._id}
-        className={`${
-          index % 2 === 0 ? "bg-gray-50" : "bg-white"
-        } border-t`}
-      >
-        <td className="px-4 py-3">
-          <img
-            src={member?.avatar?.url || "https://via.placeholder.com/150"}
-            alt={member?.name}
-            className="w-10 h-10 rounded-full object-cover"
-          />
-        </td>
-        <td className="px-4 py-3 text-gray-800">{member?.name}</td>
-        <td className="px-4 py-3 text-gray-600">{memberObj.role || "Member"}</td>
-        <td className="px-4 py-3 text-center">
-          <ClockCircleOutlined className="text-yellow-500 mr-1" />
-          {getMemberTaskCount(member._id, "pending")}
-        </td>
-        <td className="px-4 py-3 text-center">
-          <CheckCircleOutlined className="text-blue-500 mr-1" />
-          {getMemberTaskCount(member._id, "in progress")}
-        </td>
-        <td className="px-4 py-3 text-center">
-          <CheckCircleOutlined className="text-green-500 mr-1" />
-          {getMemberTaskCount(member._id, "completed")}
-        </td>
-        <td className="px-4 py-3 text-center">
-          <button
-            className="bg-blue-500 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-600 transition"
-            onClick={() => handleOpenAssignModal(member)}
-          >
-            Assign Task
-          </button>
-        </td>
-      </tr>
-    );
-  })}
-
+                  {(mySocietyRole === 'admin' ? leads : teamMembers?.filter((memberObj) => memberObj.role !== "lead"))?.map((memberObj, index) => {
+                    const member = memberObj.userId;
+                    return (
+                      <tr
+                        key={member._id}
+                        className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t`}
+                      >
+                        <td className="px-4 py-3">
+                          <img
+                            src={member?.avatar?.url || "https://via.placeholder.com/150"}
+                            alt={member?.name}
+                            className="w-10 h-10 rounded-full object-cover"
+                          />
+                        </td>
+                        <td className="px-4 py-3 text-gray-800">{member?.name}</td>
+                        <td className="px-4 py-3 text-gray-600">{memberObj.role || (user?.role === 'admin' ? 'Lead' : 'Member')}</td>
+                        <td className="px-4 py-3 text-center">
+                          <ClockCircleOutlined className="text-yellow-500 mr-1" />
+                          {getMemberTaskCount(member._id, "pending")}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <CheckCircleOutlined className="text-blue-500 mr-1" />
+                          {getMemberTaskCount(member._id, "in progress")}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <CheckCircleOutlined className="text-green-500 mr-1" />
+                          {getMemberTaskCount(member._id, "completed")}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <button
+                            className="bg-blue-500 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-600 transition"
+                            onClick={() => handleOpenAssignModal(member)}
+                          >
+                            Assign Task
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
             {/* Mobile Card View */}
             <div className="sm:hidden space-y-4 p-4">
-              {members?.map((memberObj, index) => {
-                const member = memberObj.user; // Updated to match backend response structure
+              {(mySocietyRole === 'admin' ? leads : teamMembers?.filter((memberObj) => memberObj.role !== "lead"))?.map((memberObj, index) => {
+                const member = memberObj.userId;
                 return (
                   <div
                     key={member._id}
@@ -248,7 +286,7 @@ const AssignTasks = () => {
                       />
                       <div>
                         <h3 className="text-lg font-semibold text-gray-800">{member.name}</h3>
-                        <p className="text-gray-600 text-sm">{memberObj.role || "Member"}</p>
+                        <p className="text-gray-600 text-sm">{memberObj.role || (user?.role === 'admin' ? 'Lead' : 'Member')}</p>
                       </div>
                     </div>
                     <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -322,7 +360,12 @@ const AssignTasks = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {teamTasks?.map((task, index) => (
+                  {(mySocietyRole === 'admin'
+                    ? teamTasks?.filter(task =>
+                        task.assignedMembers.some(m => leads.some(lead => lead.userId._id === m._id))
+                      )
+                    : teamTasks.filter(task => task.assignedMembers.some(m => m._id !== user._id))
+                  )?.map((task, index) => (
                     <tr
                       key={task._id}
                       className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t cursor-pointer hover:bg-gray-100`}
@@ -356,7 +399,12 @@ const AssignTasks = () => {
 
             {/* Mobile Card View for Tasks */}
             <div className="sm:hidden space-y-4 p-4">
-              {teamTasks?.map((task) => (
+              {(mySocietyRole === 'admin'
+                ? teamTasks?.filter(task =>
+                    task.assignedMembers.some(m => leads.some(lead => lead.userId._id === m._id))
+                  )
+                : teamTasks
+              )?.map((task) => (
                 <div
                   key={task._id}
                   className="bg-white border rounded-lg p-4 shadow-sm cursor-pointer"
