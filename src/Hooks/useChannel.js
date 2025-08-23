@@ -3,7 +3,12 @@ import { useDispatch } from "react-redux";
 import { createChannel } from "../Actions/ChannelActions";
 
 export const useChannel = ({ societyId }) => {
-  const backendUrl = process.env.REACT_APP_BACKEND_URL
+
+  const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
   const dispatch = useDispatch();
   
 
@@ -26,7 +31,7 @@ export const useChannel = ({ societyId }) => {
       };
 
       const { data } = await axios.get(
-        `${backendUrl}/api/channels/getAllChannels/${societyId}`,
+        `${BASE_URL}/api/channels/getAllChannels/${societyId}`,
         config
       );
 

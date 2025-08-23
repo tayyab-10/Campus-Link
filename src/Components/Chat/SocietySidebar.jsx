@@ -17,11 +17,14 @@ const SocietySidebar = ({
     if (selectedSociety) {
       const fetchMembers = async () => {
         const resp = await getSocietyMembers(selectedSociety?._id);
-        if (resp) setMembers(resp?.members);
+        if (resp && Array.isArray(resp.members)) setMembers(resp.members);
+        else setMembers([]);
       };
       fetchMembers();
+    } else {
+      setMembers([]);
     }
-  }, [selectedSociety?._id]);
+  }, [selectedSociety]);
 
   return (
     <div className="p-4 h-full overflow-auto">

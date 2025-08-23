@@ -1,11 +1,15 @@
 import axios from "axios";
 
 export const useSocietyMembers = () => {
-  const API_URL = process.env.REACT_APP_BACKEND_URL
+  const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
   const getSocietyMembers = async (societyId) => {
     try {
       const response = await axios.get(
-        `${API_URL}/api/societies/getMembersOfSociety/${societyId}`,
+        `${BASE_URL}/api/societies/getMembersOfSociety/${societyId}`,
         { withCredentials: true }
       );
       const data = response.data;
