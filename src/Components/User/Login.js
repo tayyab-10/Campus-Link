@@ -27,43 +27,108 @@ const Login = () => {
   const [isOtpModalVisible, setIsOtpModalVisible] = useState(false);
   const [pendingUserId, setPendingUserId] = useState(null);
   const [navigated, setNavigated] = useState(false);
+  const [loginTriggered, setLoginTriggered] = useState(false);
 
   const { error, isAuthenticated, user } = useSelector((state) => state.User);
   const { societies, loading: societiesLoading } = useSelector(
     (state) => state.GetSocieties
   );
 
+    // Reset auth state on mount to avoid stale user data
+
+    useEffect(() => {
+    dispatch({ type: 'LOGOUT_USER' });
+  }, [dispatch]);
+
   useEffect(() => {
     if (error) {
       message.error("Some error has occurred");
       dispatch(clearError());
     }
-    if (user?._id) {
-      dispatch(getUserSocieties(user._id));
+  }, [error, dispatch]);
+
+  // Navigate user after login and societies are loaded
+  // Only run navigation if user is authenticated and token exists
+  useEffect(() => {
+    // Only run navigation after login, not on initial mount
+    if (navigated || !loginTriggered) return;
+    if (!isAuthenticated) return;
+    if (user && user._id && !societiesLoading) {
+      if ((!societies || societies.length === 0) && user.role !== "creator") {
+        console.log('[Login Debug] Navigating: user has no societies and is not creator. user.role:', user.role);
+        if (user.role === "user") {
+          setNavigated(true);
+          setLoginTriggered(false);
+          console.log('[Login Debug] Navigating to /Societies for user:', user);
+          navigate(`/Societies`, {
+            state: {
+              message:
+                "You are not part of any society yet. Join a society to get started.",
+            },
+            replace: true,
+          });
+        } else {
+          setNavigated(true);
+          setLoginTriggered(false);
+          console.log('[Login Debug] Showing warning for non-user role with no societies.');
+          message.warning("No societies assigned to your account yet.");
+        }
+      } else if (user.role === "creator") {
+        setNavigated(true);
+        setLoginTriggered(false);
+        console.log('[Login Debug] Navigating to /creator/profile for creator.');
+        navigate(`/creator/profile`, { replace: true });
+      } else if (societies.length === 1) {
+        setNavigated(true);
+        setLoginTriggered(false);
+        const societyId = societies[0].societyId?._id;
+        setSelectedSociety(societyId);
+        let path = "/";
+        if (user.role === "admin") path = `/president/profile`;
+        else if (user.role === "lead") path = `/lead/profile`;
+        else if (user.role === "user") path = `/Profile`;
+        console.log('[Login Debug] Navigating to single society profile:', path, '| societyId:', societyId);
+        navigate(path, {
+          state: { societyId },
+          replace: true,
+        });
+      } else if (societies.length > 1) {
+        setNavigated(true);
+        setLoginTriggered(false);
+        console.log('[Login Debug] Navigating to /select-Society for multiple societies.');
+        navigate(`/select-Society`, {
+          state: { user, societies },
+          replace: true,
+        });
+      }
     }
-  }, [user?._id, dispatch]);
+  }, [user, societies, societiesLoading, isAuthenticated, navigate, navigated, loginTriggered]);
 
   // 1) Email/Password login
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-        const result = await dispatch(LoginUser(email, password));
-
-        if (result.isMFAEnabled) {
-            setPendingUserId(result.userId);
-            setIsOtpModalVisible(true);
-            message.success(result.message || "OTP sent to your email");
-        } else {
-            await dispatch(LoadUser());
-            const updatedUser = store.getState().User.user;
-            navigateUser(updatedUser);
+      const result = await dispatch(LoginUser(email, password));
+      if (result.isMFAEnabled) {
+        setPendingUserId(result.userId);
+        setIsOtpModalVisible(true);
+        message.success(result.message || "OTP sent to your email");
+      } else {
+        await dispatch(LoadUser());
+        // Now load societies for the user
+        const updatedUser = store.getState().User.user;
+        if (updatedUser?._id) {
+          await dispatch(getUserSocieties(updatedUser._id));
         }
+        setLoginTriggered(true); // Mark that login was just performed
+        // Navigation will be handled by useEffect below
+      }
     } catch (err) {
-        console.error("Login error:", err);
-        message.error(err.message || "Login failed. Try again with valid credentials.");
+      console.error("Login error:", err);
+      message.error(err.message || "Login failed. Try again with valid credentials.");
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -77,11 +142,13 @@ const Login = () => {
         { withCredentials: true }
       );
       setIsOtpModalVisible(false);
-      navigateUser(updatedUser);
       await dispatch(LoadUser());
       const updatedUser = store.getState().User.user;
-      navigateUser(updatedUser);
+      if (updatedUser?._id) {
+        await dispatch(getUserSocieties(updatedUser._id));
+      }
       message.success("OTP verified, welcome!");
+      // Navigation will be handled by useEffect
     } catch (err) {
       console.error("OTP verify error:", err);
       message.error(err.response?.data?.message || "OTP verification failed");
@@ -94,14 +161,13 @@ const Login = () => {
     try {
       setGoogleLoading(true);
       await dispatch(googleSignIn());
-
       const updatedUser = store.getState().User.user;
-
-      if (updatedUser) {
-        navigateUser(updatedUser);
+      if (updatedUser?._id) {
+        await dispatch(getUserSocieties(updatedUser._id));
       } else {
         message.error("User not loaded after Google sign-in");
       }
+      // Navigation will be handled by useEffect
     } catch (error) {
       console.error("Google Sign-In error:", error);
       message.error("Google Sign-In failed");
@@ -121,60 +187,7 @@ const Login = () => {
     setShowPassword(!showPassword);
   };
 
-  // Always use the latest societies from the action result, not possibly stale store
-  const navigateUser = async (userData) => {
-    try {
-      const result = await dispatch(getUserSocieties(userData._id));
-
-      let societiesList =
-        result && result.payload && Array.isArray(result.payload)
-          ? result.payload
-          : store.getState().GetSocieties.societies;
-
-      // Fix logic: handle creator role, and always define path before use
-      if (
-        (!societiesList || societiesList.length === 0) &&
-        userData.role !== "creator"
-      ) {
-        if (userData.role === "user") {
-          navigate(`/${userData.name}/user/Societies`, {
-            state: {
-              message:
-                "You are not part of any society yet. Join a society to get started.",
-            },
-            replace: true,
-          });
-        } else {
-          message.warning("No societies assigned to your account yet.");
-        }
-      } else if (userData.role === "creator") {
-        const path = `/creator/profile`;
-        navigate(path, { replace: true });
-      } else if (societiesList.length === 1) {
-        const societyId = societiesList[0].societyId?._id;
-        setSelectedSociety(societyId);
-        let path = "/";
-        if (userData.role === "admin")
-          path = `/president/profile`;
-        else if (userData.role === "lead")
-          path = `/lead/profile`;
-        else if (userData.role === "user")
-          path = `/Profile`;
-        navigate(path, {
-          state: { societyId },
-          replace: true,
-        });
-      } else {
-        navigate(`/select-Society`, {
-          state: { user: userData, societies: societiesList },
-          replace: true,
-        });
-      }
-    } catch (err) {
-      console.error("Navigation error:", err);
-    }
-  };
-
+ 
   // OTP Modal
   const renderOtpModal = () => (
     <Modal
@@ -294,224 +307,196 @@ const Login = () => {
       <div className="flex w-full h-full">
         {/* Left Section: Branding and Testimonial */}
         <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-900 text-white p-10 flex-col justify-between relative">
-          {/* Logo */}
-          <div className="absolute top-6 left-6">
-            <h1 className="text-2xl font-bold">CampusLink</h1>
-          </div>
-
-          {/* Welcome Text */}
-          <div className="mt-20">
-            <h2 className="text-4xl font-bold mb-4">Welcome Back</h2>
-            <p className="text-lg">
-              Your community awaits. Sign in to continue your journey.
-            </p>
-          </div>
-
-          <div className="flex-1 flex items-center justify-center">
-            <img
-              src={loginImage}
-              alt="Signup"
-              className="w-80 h-auto object-contain transform scale-90 mr-auto"
-            />
-          </div>
-
-          {/* Testimonial */}
-          <div className="mt-auto">
-            <p className="text-sm italic mb-2">
-              "CampusLink has transformed how I connect with my peers and manage
-              my academic life."
-            </p>
-            <p className="text-sm font-semibold">Muhammad Tayyab</p>
-            <p className="text-xs text-gray-200">
-              Student, University of Engineering and Technology, Lahore
-            </p>
-          </div>
-
-          {/* Decorative Circles */}
-          <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"></div>
-          <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"></div>
-          <div className="absolute bottom-1/4 right-16 w-32 h-32 bg-blue-500 rounded-full opacity-20"></div>
+          {/* ...existing code... */}
         </div>
 
         {/* Right Section: Login Form */}
         <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-10 rounded-xl shadow-md">
-          {/* Sign In Header */}
-          <h3 className="text-2xl font-semibold mb-2">Sign in</h3>
-          <p className="text-sm text-gray-500 mb-6">
-            Enter your credentials to continue
-          </p>
-
-          {/* Google Sign In Button */}
-          <Button
-            onClick={handleGoogleSignIn}
-            className="w-full flex items-center justify-center bg-white text-gray-700 py-2.5 rounded-md border border-gray-300 hover:bg-gray-100 transition-all duration-200 mb-6"
-            icon={<GoogleOutlined className="text-xl mr-2" />}
+          <form
+            onSubmit={handleLogin}
+            autoComplete="on"
+            className="flex flex-col"
           >
-            Sign in with Google
-          </Button>
+            {/* Sign In Header */}
+            <h3 className="text-2xl font-semibold mb-2">Sign in</h3>
+            <p className="text-sm text-gray-500 mb-6">
+              Enter your credentials to continue
+            </p>
 
-          {/* Divider */}
-          <div className="flex items-center my-6">
-            <div className="flex-1 h-px bg-gray-300" />
-            <span className="px-4 text-sm text-gray-400">Or continue with</span>
-            <div className="flex-1 h-px bg-gray-300" />
-          </div>
-          {/* Email Input */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
-            </label>
-            <div className="relative">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-              <svg
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
-                ></path>
-              </svg>
-            </div>
-          </div>
-
-          {/* Password Input */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-              <button
-                type="button"
-                onClick={togglePasswordVisibility}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2"
-              >
-                {showPassword ? (
-                  <svg
-                    className="w-5 h-5 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                    ></path>
-                  </svg>
-                ) : (
-                  <svg
-                    className="w-5 h-5 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    ></path>
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                    ></path>
-                  </svg>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Remember Me and Forgot Password */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                id="remember-me"
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              />
-              <label
-                htmlFor="remember-me"
-                className="ml-2 text-sm text-gray-600"
-              >
-                Remember me
-              </label>
-            </div>
-            <Link
-              to="/forgotpassword"
-              className="text-sm text-blue-600 hover:underline"
+            {/* Google Sign In Button */}
+            <Button
+              onClick={handleGoogleSignIn}
+              className="w-full flex items-center justify-center bg-white text-gray-700 py-2.5 rounded-md border border-gray-300 hover:bg-gray-100 transition-all duration-200 mb-6"
+              icon={<GoogleOutlined className="text-xl mr-2" />}
             >
-              Forgot password?
-            </Link>
-          </div>
+              Sign in with Google
+            </Button>
 
-          {/* Sign In Button */}
-          <button
-            onClick={handleLogin}
-            disabled={loading}
-            className="w-full bg-blue-800 text-white py-2 rounded-md hover:bg-blue-900 transition-colors duration-300 disabled:opacity-50"
-          >
-            {loading ? (
-              <div className="flex items-center justify-center">
+            {/* Divider */}
+            <div className="flex items-center my-6">
+              <div className="flex-1 h-px bg-gray-300" />
+              <span className="px-4 text-sm text-gray-400">Or continue with</span>
+              <div className="flex-1 h-px bg-gray-300" />
+            </div>
+            {/* Email Input */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email Address
+              </label>
+              <div className="relative">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                  autoComplete="email"
+                />
                 <svg
-                  className="animate-spin h-5 w-5 text-white mr-2"
-                  xmlns="http://www.w3.org/2000/svg"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
                   fill="none"
+                  stroke="currentColor"
                   viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
                 >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
                   <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v8H4z"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
                   ></path>
                 </svg>
-                Loading...
               </div>
-            ) : (
-              "Sign In"
-            )}
-          </button>
+            </div>
 
-          {/* Register Link */}
-          <p className="text-center text-sm text-gray-600 mt-4">
-            Don't have an account?{" "}
-            <Link to="/signup" className="text-blue-600 hover:underline">
-              Register
-            </Link>
-          </p>
+            {/* Password Input */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={togglePasswordVisibility}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                >
+                  {showPassword ? (
+                    <svg
+                      className="w-5 h-5 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                      ></path>
+                    </svg>
+                  ) : (
+                    <svg
+                      className="w-5 h-5 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      ></path>
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      ></path>
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Remember Me and Forgot Password */}
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center">
+                <input
+                  type="checkbox"
+                  id="remember-me"
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                />
+                <label
+                  htmlFor="remember-me"
+                  className="ml-2 text-sm text-gray-600"
+                >
+                  Remember me
+                </label>
+              </div>
+              <Link
+                to="/forgotpassword"
+                className="text-sm text-blue-600 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            {/* Sign In Button */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-blue-800 text-white py-2 rounded-md hover:bg-blue-900 transition-colors duration-300 disabled:opacity-50"
+            >
+              {loading ? (
+                <div className="flex items-center justify-center">
+                  <svg
+                    className="animate-spin h-5 w-5 text-white mr-2"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v8H4z"
+                    ></path>
+                  </svg>
+                  Loading...
+                </div>
+              ) : (
+                "Sign In"
+              )}
+            </button>
+
+            {/* Register Link */}
+            <p className="text-center text-sm text-gray-600 mt-4">
+              Don't have an account?{" "}
+              <Link to="/signup" className="text-blue-600 hover:underline">
+                Register
+              </Link>
+            </p>
+          </form>
         </div>
       </div>
     </div>

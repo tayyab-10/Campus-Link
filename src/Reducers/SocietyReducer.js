@@ -67,6 +67,13 @@ const initialSocietyState = {
           ...state,
           error: null,
         };
+      case 'LOGOUT_USER':
+        return {
+          ...state,
+          societies: [],
+          loading: false,
+          error: null,
+        };
       default:
         return state;
     }

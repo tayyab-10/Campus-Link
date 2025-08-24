@@ -2,13 +2,16 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
 import { LoadUser, UpdateProfile } from "../../../Actions/userActions";
-import { clearError, DeleteMemberFromSociety, getSocietyMembers, updateSociety } from "../../../Actions/societyactions";
+import { clearError, DeleteMemberFromSociety, getsocietyBySocietyId, getSocietyMembers, updateSociety } from "../../../Actions/societyactions";
 import { updateEvent } from "../../../Actions/EventAction";
 import { AdminSidebarItems, UPDATE_PASSWORD_RESET } from "../../../Constants/UserConstants";
 import { useNavigate } from "react-router-dom";
 import EventList from "../../Reuseable Components/EventsList";
 import { AiOutlineDelete } from "react-icons/ai";
 import ReusableSidebar from "../../ReusableSidebar";
+import { getSelectedSociety } from "../../../Utils/societyStorage";
+import { updateMemberRole } from "../../../Actions/MemberAction";
+import { FiMenu, FiX } from "react-icons/fi";
 
 const AdminSettings = () => {
   const dispatch = useDispatch();
@@ -17,9 +20,10 @@ const AdminSettings = () => {
   const { events } = useSelector((state) => state.getuserEvents);
   const { user } = useSelector((state) => state.User);
   const { error,loading, isUpdated } = useSelector((state) => state.UpdateUserProfile);
-  const { members } = useSelector(
+  const { members,filteredMembers } = useSelector(
     (state) => state.GetSocietyMembers
   );
+  const {society}=useSelector((state) => state.SingleSocietyReducer)
 
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -27,35 +31,86 @@ const AdminSettings = () => {
   const [updatedTime, setUpdatedTime] = useState("");
   const [updatedPlace, setUpdatedPlace] = useState("");
   const [selectedTab, setSelectedTab] = useState("profile");
-  // const [eventTitle, setEventTitle] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
- 
   const [avatar, setAvatar] = useState();
   const [avatarPreview, setAvatarPreview] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [SocietyName, setSocietyName] = useState("");
+  const [Societydescription, setSocietydescription] = useState("");
+  const [SocietyAvatar, setSocietyAvatar] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-const [SocietyName, setSocietyName] = useState("");
-const [Societydescription, setSocietydescription] = useState("");
-const [SocietyAvatar, setSocietyAvatar] = useState("");
+  const societyId = getSelectedSociety();
 
+  // Fetch society and members only when societyId changes
+  useEffect(() => {
+    if (societyId) {
+      dispatch(getsocietyBySocietyId(societyId));
+      dispatch(getSocietyMembers(societyId, "lead"));
+    }
+    // eslint-disable-next-line
+  }, [dispatch, societyId]);
 
-const handleSocietyUpdate = (e) => {
+  // Set user data when user changes
+  useEffect(() => {
+    if (user && !name && !email) {
+      setName(user.name);
+      setEmail(user.email);
+      setAvatarPreview(user.avatar?.url || "");
+    }
+    // eslint-disable-next-line
+  }, [user]);
+
+  // Set society data when society changes
+  useEffect(() => {
+    if (society) {
+      setSocietyName(society.Societyname);
+      setSocietydescription(society.description);
+      setSocietyAvatar(society.picture?.url);
+    }
+  }, [society]);
+
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
+
+  // Handle profile update
+  useEffect(() => {
+    if (isUpdated) {
+      message.success("Profile Updated Successfully");
+      dispatch(LoadUser());
+      setPassword("");
+      setConfirmPassword("");
+      navigate("/user/Profile");
+      dispatch({ type: UPDATE_PASSWORD_RESET });
+    }
+  }, [isUpdated, dispatch, navigate]);
+
+  const handleSocietyUpdate = (e) => {
   e.preventDefault();
-
-  // Create a FormData object to include the name, description, and image
   const formData = new FormData();
+
   if (SocietyName) formData.append("name", SocietyName);
   if (Societydescription) formData.append("description", Societydescription);
-  if (SocietyAvatar) formData.append("image", SocietyAvatar);
 
-  if (societies) {
-    const societyId = societies[0]?.societyId?._id; // Extract the society ID
+  // Always send picture, whether string (old URL) or File
+  if (SocietyAvatar) {
+    if (typeof SocietyAvatar === "string") {
+      formData.append("picture", SocietyAvatar); // send URL as string
+    } else {
+      formData.append("picture", SocietyAvatar); // send File
+    }
+  }
 
-    // Dispatch the update action with the FormData
+  if (societyId) {
     dispatch(updateSociety(societyId, formData));
-    dispatch(getSocietyMembers(societyId))
+    message.success("Society updated successfully");
   }
 };
 
@@ -130,55 +185,37 @@ const handleSocietyUpdate = (e) => {
     }
   }
 
-  useEffect(() => {
-    if (user && !name && !email) {
-      // Set user data only if it hasn't been set yet
-      setName(user.name);
-      setEmail(user.email);
-      setAvatarPreview(user.avatar?.url || "");
-    }
-    if(societies){
-      setSocietyName(societies[0]?.societyId?.name)
-      setSocietydescription(societies[0]?.societyId?.description)
-      setSocietyAvatar(societies[0]?.societyId?.picture)
-    }
-   
-  
-    if (error) {
-      message.error(error);
-      dispatch(clearError());
-    }
-  
-    if (isUpdated) {
-      message.success("Profile Updated Successfully");
-      dispatch(LoadUser()); // Load user only once after an update
-      setPassword("");
-      setConfirmPassword(""); // Clear confirm password field
-      navigate("/user/Profile")
-      dispatch({ type: UPDATE_PASSWORD_RESET });
-    }
-  }, [dispatch, error, user, isUpdated, name, email]);
-
-
+  const handlePromoteToPresident = (leadUserId) => {
+    if (!user || !user._id) return;
+    // Demote current admin (logged-in user) to member
+    dispatch(updateMemberRole(user._id, "member"));
+    // Promote selected lead to admin
+    dispatch(updateMemberRole(leadUserId, "admin"));
+    dispatch(getSocietyMembers(societyId));
+    message.success("Lead promoted to President. You are now a member.");
+  };
 
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
+      {/* Mobile Sidebar Toggle */}
+      
      <ReusableSidebar
               items={AdminSidebarItems}
               profilePath="/president/profile"
               settingsPath="/president/settings"
             />
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg ml-10 mt-5">
+
+      <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg md:ml-10 mt-5 mx-4 md:mx-0 mb-6 md:mb-0">
         {/* Header */}
-        <div className="border-b px-6 py-4">
+        <div className="border-b px-4 md:px-6 py-8">
           <h2 className="text-xl font-bold text-gray-700">Admin Settings</h2>
           <p className="text-sm text-gray-500">
             Manage societies, events, and admin preferences
           </p>
         </div>
 
-        {/* Tabs Navigation */}
-        <div className="flex border-b text-gray-600">
+        {/* Tabs Navigation - Scrollable on mobile */}
+         <div className="flex flex-wrap w-full border-b text-gray-600 text-xs sm:text-sm">
           {[
             { id: "profile", name: "Profile Management" },
             { id: "society", name: "Manage Society" },
@@ -189,11 +226,11 @@ const handleSocietyUpdate = (e) => {
             <button
               key={tab.id}
               onClick={() => setSelectedTab(tab.id)}
-              className={`flex-1 text-sm py-3 border-b-2 ${
+              className={`flex-1 text-center py-2 px-1 sm:py-3 sm:px-2 border-b-2 ${
                 selectedTab === tab.id
                   ? "border-blue-600 text-blue-600 font-medium"
-                  : "border-transparent hover:text-blue-600"
-              } transition-all duration-300`}
+                  : "border-transparent hover:text-blue-600 hover:border-gray-300"
+              } transition-all duration-300 whitespace-nowrap`}
             >
               {tab.name}
             </button>
@@ -201,9 +238,9 @@ const handleSocietyUpdate = (e) => {
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-4 md:p-6">
 
-        {selectedTab === "profile" && (
+          {selectedTab === "profile" && (
             <form className="space-y-4" onSubmit={updateProfileSubmit}>
               <div>
                 <label className="block text-sm font-medium text-gray-600 mb-1">
@@ -229,28 +266,28 @@ const handleSocietyUpdate = (e) => {
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
                 />
               </div>
-             {/* Password */}
-          <div className="mb-4">
-            <label className="block text-gray-600 text-sm mb-2">New Password</label>
-            <input
-              type="password"
-              placeholder="********"
-              value={password}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
-              onChange={(e)=>setPassword(e.target.value)}
-            />
-          </div>
+              {/* Password */}
+              <div className="mb-4">
+                <label className="block text-gray-600 text-sm mb-2">New Password</label>
+                <input
+                  type="password"
+                  placeholder="********"
+                  value={password}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+                  onChange={(e)=>setPassword(e.target.value)}
+                />
+              </div>
 
-          <div className="mb-6">
-            <label className="block text-gray-600 text-sm mb-2">Confirm New Password</label>
-            <input
-              type="password"
-              placeholder="********"
-              value={confirmPassword}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
-              onChange={(e)=>setConfirmPassword(e.target.value)}
-            />
-          </div>
+              <div className="mb-6">
+                <label className="block text-gray-600 text-sm mb-2">Confirm New Password</label>
+                <input
+                  type="password"
+                  placeholder="********"
+                  value={confirmPassword}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+                  onChange={(e)=>setConfirmPassword(e.target.value)}
+                />
+              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-600 mb-1">
                   Profile Picture
@@ -280,55 +317,102 @@ const handleSocietyUpdate = (e) => {
           
           {/* Manage Societies Tab */}
           {selectedTab === "society" && (
-            <form className="space-y-4" onSubmit={handleSocietyUpdate}>
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Society Name
-                </label>
-                <input
-                  type="text"
-                  placeholder="Enter society name"
-                  value={SocietyName}
-                  onChange={(e) => setSocietyName(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Description
-                </label>
-                <input
-                  type="description"
-                  value={Societydescription}
-                  onChange={(e) => setSocietydescription(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Society Picture
-                </label>
-                <input
-                  type="file"
-                  onChange={handleAvatarChange}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
-                />
-                {setSocietyAvatar && (
-                  <img
-                    src={SocietyAvatar}
-                    alt="Avatar Preview"
-                    className="w-16 h-16 mt-2 rounded-full"
+            <>
+              <form className="space-y-4" onSubmit={handleSocietyUpdate}>
+                <div>
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Society Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter society name"
+                    value={SocietyName}
+                    onChange={(e) => setSocietyName(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
                   />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    value={Societydescription}
+                    onChange={(e) => setSocietydescription(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
+                    rows="3"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Society Picture
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    value={SocietyAvatar instanceof File ? SocietyAvatar.name : ''}
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        setSocietyAvatar(file);
+                      }
+                    }}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:border-blue-500"
+                  />
+                  {/* Show preview for both file and string */}
+                  {SocietyAvatar && (
+                    <img
+                      src={
+                        typeof SocietyAvatar === 'string'
+                          ? SocietyAvatar
+                          : SocietyAvatar instanceof File || SocietyAvatar instanceof Blob
+                            ? URL.createObjectURL(SocietyAvatar)
+                            : ''
+                      }
+                      alt="Society Preview"
+                      className="w-16 h-16 mt-2 rounded-full"
+                    />
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-blue-600 text-white font-medium py-2 rounded-lg hover:bg-blue-700 transition-all"
+                >
+                  {loading ? "Updating..." : "Update Society"}
+                </button>
+              </form>
+
+              {/* Leads Section - Improved for mobile */}
+              <div className="mt-8">
+                <h3 className="text-lg font-semibold text-gray-700 mb-4">Team Leads</h3>
+                {filteredMembers && filteredMembers.length > 0 ? (
+                  <div className="grid gap-4 md:grid-cols-1">
+                    {filteredMembers.map((lead) => (
+                      <div key={lead._id} className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <h4 className="font-medium text-gray-800">{lead.userId?.name}</h4>
+                            <p className="text-sm text-gray-600">{lead.userId?.email}</p>
+                            <p className="text-sm text-gray-500 mt-1">
+                              Team: {lead.teamId?.name || 'No team assigned'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handlePromoteToPresident(lead.userId?._id)}
+                            className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors"
+                          >
+                            Promote
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 bg-gray-100 border border-gray-200 rounded-lg p-4 text-center mt-2">No leads found for this society.</p>
                 )}
               </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-blue-600 text-white font-medium py-2 rounded-lg hover:bg-blue-700 transition-all"
-              >
-                {loading ? "Updating..." : "Update Society"}
-              </button>
-            </form>
+            </>
           )}
 
           {/* Manage Events Tab */}
@@ -341,7 +425,7 @@ const handleSocietyUpdate = (e) => {
                 <EventList
                   events={upcomingEvents}
                   societies={societies}
-                  onEventClick={handleEventClick} // Pass the click handler
+                  onEventClick={handleEventClick}
                 />
               ) : (
                 <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
@@ -352,49 +436,48 @@ const handleSocietyUpdate = (e) => {
             </div>
           )}
 
-{selectedTab === "users" && (
-  // Members Section
-  <div className="bg-white shadow-lg rounded-lg p-6">
-    <div className="overflow-x-auto">
-      <table className="min-w-full border-collapse text-gray-700">
-        <thead>
-          <tr className="border-b bg-gray-50">
-            <th className="py-3 px-4 text-left">Name</th>
-            <th className="py-3 px-4 text-left">Email</th>
-            <th className="py-3 px-4 text-left">Team</th>
-            <th className="py-3 px-4 text-left">Role</th>
-            <th className="py-3 px-4 text-left">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((member) => (
-            <tr key={member._id} className="border-b hover:bg-gray-100">
-              <td className="py-3 px-4">{member.userId.name}</td>
-              <td className="py-3 px-4">{member.userId.email}</td>
-              <td className="py-3 px-4">
-                {member.teamId ? member.teamId.name : "No team assigned"}
-              </td>
-              <td className="py-3 px-4">
-                {member.role}
-              </td>
-              <td className="py-3 px-4 text-center">
-                <button
-                  onClick={() => handleDeleteMember(member.userId._id)}
-                  className="text-red-600 hover:text-red-800"
-                >
-                  <AiOutlineDelete size={20} />
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-)}
+          {selectedTab === "users" && (
+            // Members Section - Improved for mobile
+            <div className="bg-white rounded-lg">
+              <h3 className="text-lg font-semibold text-gray-700 mb-4">Society Members</h3>
+              {members.length > 0 ? (
+                <div className="grid gap-3">
+                  {members.map((member) => (
+                    <div key={member._id} className="border rounded-lg p-4 bg-white shadow-sm">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="font-medium text-gray-800">{member.userId.name}</h4>
+                          <p className="text-sm text-gray-600">{member.userId.email}</p>
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
+                              {member.teamId ? member.teamId.name : "No team"}
+                            </span>
+                            <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded">
+                              {member.role}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteMember(member.userId._id)}
+                          className="text-red-600 hover:text-red-800 p-1"
+                          aria-label="Delete member"
+                        >
+                          <AiOutlineDelete size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 bg-gray-100 border border-gray-200 rounded-lg p-4 text-center">
+                  No members found in this society.
+                </p>
+              )}
+            </div>
+          )}
 
-        {/* Admin Preferences Tab */}
-        {selectedTab === "notifications" && (
+          {/* Admin Preferences Tab */}
+          {selectedTab === "notifications" && (
             <div>
               <h3 className="text-lg font-semibold text-gray-700 mb-4">
                 Admin Preferences
@@ -407,14 +490,13 @@ const handleSocietyUpdate = (e) => {
               </button>
             </div>
           )}
-
+        </div>
       </div>
-
 
       {/* Modal */}
       {modalVisible && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white rounded-lg p-6 w-96">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 p-4">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-lg font-bold text-gray-700 mb-4">
               Update Event Details
             </h3>
@@ -471,7 +553,6 @@ const handleSocietyUpdate = (e) => {
           </div>
         </div>
       )}
-    </div>
     </div>
   );
 };

@@ -12,6 +12,7 @@ import {
   updateMemberRole,
 } from "../../../Actions/MemberAction";
 import { GetAllSocietyTeams } from "../../../Actions/TeamActions";
+import { getSelectedSociety } from "../../../Utils/societyStorage";
 
 const SocietyMember = () => {
   const dispatch = useDispatch();
@@ -37,6 +38,8 @@ const SocietyMember = () => {
   const [leads, setLeads] = useState([]);
   const [allTeams, setAllTeams] = useState([]);
 
+  const societyId = getSelectedSociety();
+
   // Handle errors
   useEffect(() => {
     const error = societyError || membersError;
@@ -58,8 +61,6 @@ const SocietyMember = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        if (societies && societies.length > 0) {
-          const societyId = societies[0]?.societyId._id;
           if (societyId) {
             await Promise.all([
               dispatch(getSocietyMembers(societyId)),
@@ -68,7 +69,6 @@ const SocietyMember = () => {
             ]);
           } else {
             message.warning("Society ID is not available.");
-          }
         }
       } finally {
         setLoading(false);
@@ -115,12 +115,9 @@ const SocietyMember = () => {
     try {
       setLoading(true);
       await dispatch(updateMemberRole(id, newRole));
-      if (societies && societies.length > 0) {
-        const societyId = societies[0]?.societyId._id;
         if (societyId) {
           await dispatch(getSocietyMembers(societyId, "Lead"));
         }
-      }
       message.success("Role updated successfully!");
     } catch (error) {
       message.error("Failed to update role");

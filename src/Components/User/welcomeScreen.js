@@ -21,8 +21,8 @@ const WelcomeScreen = () => {
   ];
 
   const handleDashboardClick = () => {
-    if (loaded && user && user.name && user.role) {
-      navigate(`/${user.name}/${user.role}/Societies`);
+    if (loaded && user) {
+      navigate(`/societies`);
     }
   };
 

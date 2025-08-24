@@ -32,7 +32,7 @@ const SocietyCard = ({ society,fetchedLeads}) => {
 
       {/* Society picture */}
       <img
-        src={society.picture}
+        src={society.picture?.url}
         alt={society.name}
         className="w-full h-auto object-cover rounded-lg transition-transform duration-300 group-hover:scale-110"
       />
@@ -41,7 +41,7 @@ const SocietyCard = ({ society,fetchedLeads}) => {
         {/* Left Section */}
         <div className="w-full md:w-1/2">
         <h3 className="text-white text-xl md:text-2xl font-bold mb-2">
-            {society.name}
+            {society.Societyname}
           </h3>
           <p className="text-gray-300 text-xs md:text-sm mb-4">
             {society.description}
