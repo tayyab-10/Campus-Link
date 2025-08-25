@@ -27,7 +27,7 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
     url: "https://res.cloudinary.com/your-cloud/image/upload/v123/default_avatar.png"
   };
 
-  const universityCard = req.filesUploaded?.universityIdCard?.[0];
+  const universityCard = req.filesUploaded?.universityIdCard;
 
    if (!universityCard) {
     return res.status(400).json({ message: "University ID card is required" });
@@ -135,7 +135,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     
 
-    if (user.failedAttempts >= 20) {
+    if (user.failedAttempts >= 1000010) {
       user.status = 'locked';
       await SecurityLog.create({
         eventType: 'account_lockout',

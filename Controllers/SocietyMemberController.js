@@ -67,6 +67,23 @@ exports.updateLeadWithTeamId = catchAsyncErrors(async (req, res, next) => {
   res.status(200).json({ success: true, member: updatedMember });
 });
 
+exports.getUserStatusInSociety = catchAsyncErrors(async (req, res, next) => {
+  const { userId, societyId } = req.body;
+
+  const member = await Member.findOne({ userId, societyId }).lean(); // use lean to get plain object
+
+  if (!member) {
+    return res.status(404).json({ message: 'User is not a member of this society' });
+  }
+
+  // Only return status if it exists as an own property
+  const status = Object.prototype.hasOwnProperty.call(member, 'status') ? member.status : null;
+
+  res.status(200).json({ success: true, status });
+});
+
+
+
 exports.inviteLead = async (req, res) => {
   try {
     const { societyId, userId } = req.params;
@@ -205,6 +222,7 @@ exports.sendInterviewInvite = async (req, res) => {
 
           <p style="margin: 20px 0;">
             To confirm your interest and proceed with the interview process, please click the button below:
+            By clicking the button you agree to participate in the interview process meanwhile you can login and navigate to your society dashboard. You can explore society events also you can ask take interview guidance by visiting Interview Guidance channel.
           </p>
 
           <a href="${acceptInterviewLink}" target="_blank"

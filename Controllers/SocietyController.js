@@ -98,29 +98,34 @@ exports.getSocietyByUserId = async (req, res) => {
 };
 // UPDATE Society Information
 exports.updateSociety = async (req, res) => {
-  // try {
-    const {societyId} = req.params;
-    console.log(societyId)
-    let updates = req.body; // Allow partial updates
-    updates = {
-      ...updates,
-      picture: req?.filesUploaded?.[0].url,
-    };
+  try {
+    const { societyId } = req.params;
+    let updates = { ...req.body };
+
+    if (req.filesUploaded && req.filesUploaded.picture) {
+      updates.picture = req.filesUploaded.picture; 
+    }
+
     const updatedSociety = await Society.findByIdAndUpdate(societyId, updates, {
       new: true,
+      runValidators: true,
     });
 
     if (!updatedSociety) {
       return res.status(404).json({ message: "Society not found" });
     }
 
-    res
-      .status(200)
-      .json({ message: "Society updated successfully", updatedSociety });
-  // } catch (error) {
-  //   res.status(500).json({ message: "Error updating society", error });
-  // }
+    res.status(200).json({
+      message: "Society updated successfully",
+      updatedSociety,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Error updating society", error });
+  }
 };
+
+
+
 
 // DELETE Society
 exports.deleteSociety = async (req, res) => {

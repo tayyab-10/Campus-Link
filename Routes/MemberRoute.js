@@ -2,7 +2,7 @@ const express=require("express");
 const router=express.Router();
 
 const { isAuthenticatedUser } = require("../Middleware/auth");
-const { updateSocietyMember, GetLeadsoftheSociety, updateLeadWithTeamId, updateMemberofSociety, GetMembersofSocietybyId, inviteLead, sendInterviewInvite } = require("../Controllers/SocietyMemberController");
+const { updateSocietyMember, GetLeadsoftheSociety, updateLeadWithTeamId,  GetMembersofSocietybyId, inviteLead, sendInterviewInvite,  getUserStatusInSociety } = require("../Controllers/SocietyMemberController");
 
 
 router
@@ -20,6 +20,10 @@ router
   router
   .route("/get-members-of-Society/:societId")
   .post(isAuthenticatedUser("admin"), GetMembersofSocietybyId);
+
+  router
+  .route("/get-user-status")
+  .post(isAuthenticatedUser("user"), getUserStatusInSociety);
 
    router
   .route("/invite-lead/:societyId/:userId")
