@@ -45,7 +45,7 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
   };
 
   if (req?.filesUploaded?.[0]?.url) {
-    updateData.attachments = req.filesUploaded[0].url;
+    updateData.attachments = req.filesUploaded.url;
   }
 
   const teamTask = await TeamTask.findByIdAndUpdate(taskId, updateData, {

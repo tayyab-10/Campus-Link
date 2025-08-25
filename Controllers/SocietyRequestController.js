@@ -11,8 +11,8 @@ exports.createSocietyRequest = async (req, res, next) => {
     const contactName=req.user?.name;
     // Validate required files
     if (
-      !req.filesUploaded?.societybanner?.[0]?.url ||
-      !req.filesUploaded?.presidentialProof?.[0]?.url
+      !req.filesUploaded?.societybanner?.url ||
+      !req.filesUploaded?.presidentialProof?.url
     ) {
       return res.status(400).json({
         success: false,
@@ -27,8 +27,8 @@ exports.createSocietyRequest = async (req, res, next) => {
       contactEmail,
       contactName,
       university,
-      societybanner: { url: req.filesUploaded.societybanner[0].url },
-      presidentialProof: { url: req.filesUploaded.presidentialProof[0].url }
+      societybanner: { url: req.filesUploaded.societybanner.url },
+      presidentialProof: { url: req.filesUploaded.presidentialProof.url }
     });
 
     res.status(201).json({

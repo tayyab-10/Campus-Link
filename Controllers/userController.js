@@ -22,7 +22,7 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
   }
 
   // Handle avatar safely
-  const avatar = req.filesUploaded?.avatar?.[0] || {
+  const avatar = req.filesUploaded?.avatar || {
     public_id: "default_avatar",
     url: "https://res.cloudinary.com/your-cloud/image/upload/v123/default_avatar.png"
   };
@@ -235,7 +235,7 @@ exports.signInUsingGoogle = async (req, res, next) => {
     return sendToken(user, 200, res);
   }
 
-  const universityCard = req.filesUploaded?.universityIdCard?.[0];
+  const universityCard = req.filesUploaded?.universityIdCard;
 
   if (!universityCard) {
     return res.status(400).json({ message: "University ID card is required for new users" });
@@ -396,8 +396,8 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
 
   if (req.filesUploaded && req.filesUploaded.length > 0) {
     data.avatar = {
-      public_id: req.filesUploaded[0].public_id,
-      url: req.filesUploaded[0].url,
+      public_id: req.filesUploaded.public_id,
+      url: req.filesUploaded.url,
     };
   }
 
