@@ -48,6 +48,7 @@ import Pricing from "./Components/Layout/Pricing";
 import FormComponent from "./Components/Societies/FormComponent";
 import ResponseSuccess from "./Components/Layout/ResponseSuccess";
 import TeamPerformance from "./Components/Admin/Leads/teamPerformance";
+import InviteConfirm from "./Components/Layout/inviteConfirm";
 function App() {
 
 
@@ -110,6 +111,7 @@ function App() {
         {/* Miscellaneous and static pages */}
         <Route path='/select-society' element={<SocietySelector/>}/>
         <Route path='/card-details' element={<CardDetails/>}/>
+        <Route path='/accept-invite/:societyId/:userId/:teamId' element={<InviteConfirm/>}/>
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:formId' element={<FormComponent />} />
