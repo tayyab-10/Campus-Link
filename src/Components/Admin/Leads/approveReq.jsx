@@ -24,7 +24,7 @@ const LeadInductionResponses = () => {
     (state) => state.GetSingleSocietyUserResponses
   );
   const { form } = useSelector((state) => state.GetForm);
-  const { teams } = useSelector((state) => state.CreateTeams);
+  const { totalteams : teams } = useSelector((state) => state.CreateTeams);
 
   const [filteredForms, setFilteredForms] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
