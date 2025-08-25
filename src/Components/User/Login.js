@@ -147,6 +147,7 @@ const Login = () => {
       if (updatedUser?._id) {
         await dispatch(getUserSocieties(updatedUser._id));
       }
+      setLoginTriggered(true); // Ensure navigation useEffect runs after OTP
       message.success("OTP verified, welcome!");
       // Navigation will be handled by useEffect
     } catch (err) {
@@ -164,10 +165,10 @@ const Login = () => {
       const updatedUser = store.getState().User.user;
       if (updatedUser?._id) {
         await dispatch(getUserSocieties(updatedUser._id));
+        setLoginTriggered(true); // Ensure navigation useEffect runs after Google sign-in
       } else {
         message.error("User not loaded after Google sign-in");
       }
-      // Navigation will be handled by useEffect
     } catch (error) {
       console.error("Google Sign-In error:", error);
       message.error("Google Sign-In failed");
@@ -306,9 +307,46 @@ const Login = () => {
       {/* Main Container - Full Width and Height */}
       <div className="flex w-full h-full">
         {/* Left Section: Branding and Testimonial */}
-        <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-900 text-white p-10 flex-col justify-between relative">
-          {/* ...existing code... */}
+               <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-900 text-white p-10 flex-col justify-between relative">
+          {/* Logo */}
+          <div className="absolute top-6 left-6">
+            <h1 className="text-2xl font-bold">CampusLink</h1>
+          </div>
+
+          {/* Welcome Text */}
+          <div className="mt-20">
+            <h2 className="text-4xl font-bold mb-4">Welcome Back</h2>
+            <p className="text-lg">
+              Your community awaits. Sign in to continue your journey.
+            </p>
+          </div>
+
+          <div className="flex-1 flex items-center justify-center">
+            <img
+              src={loginImage}
+              alt="Signup"
+              className="w-80 h-auto object-contain transform scale-90 mr-auto"
+            />
+          </div>
+
+          {/* Testimonial */}
+          <div className="mt-auto">
+            <p className="text-sm italic mb-2">
+              "CampusLink has transformed how I connect with my peers and manage
+              my academic life."
+            </p>
+            <p className="text-sm font-semibold">Muhammad Tayyab</p>
+            <p className="text-xs text-gray-200">
+              Student, University of Engineering and Technology, Lahore
+            </p>
+          </div>
+
+          {/* Decorative Circles */}
+          <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"></div>
+          <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"></div>
+          <div className="absolute bottom-1/4 right-16 w-32 h-32 bg-blue-500 rounded-full opacity-20"></div>
         </div>
+
 
         {/* Right Section: Login Form */}
         <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-10 rounded-xl shadow-md">

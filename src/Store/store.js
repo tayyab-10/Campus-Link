@@ -18,7 +18,7 @@ import {
 import {
   EventReducer, GetUserEventReducer, GetUserRegisterEvents, UserEventFeedback
 } from "../Reducers/EventReducer";
-import { GetSocietyleadsReducer, updateLeadReducer } from "../Reducers/MemberReducer";
+import { GetSocietyleadsReducer, updateLeadReducer, userRoleInSocietyReducer, userStatusInSocietyReducer } from "../Reducers/MemberReducer";
 import {
   AddMemberTeamReducer, GetmemberofteamReducer, teamReducer
 } from "../Reducers/TeamReducers";
@@ -33,7 +33,7 @@ import { reactionReducer } from "../Reducers/ReactionReducer";
 import { channelJoinReducer, channelJoinRequestReducer, channelLeaveReducer, channelMembersReducer } from "../Reducers/ChannelMemberReducer";
 
 // 1. Combine all reducers
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
   User: userReducer,
   forgotpassword: forgotPasswordReducer,
   Inductionform: formreducer,
@@ -73,8 +73,17 @@ const rootReducer = combineReducers({
   channelJoin:channelJoinReducer,
   getChannelMember:channelMembersReducer,
   channelLeave:channelLeaveReducer,
-  channelJoinRequest:channelJoinRequestReducer
+  channelJoinRequest:channelJoinRequestReducer,
+  GetUserStatusInSociety:userStatusInSocietyReducer
 });
+
+// Root reducer that resets all state on LOGOUT_USER
+const rootReducer = (state, action) => {
+  if (action.type === 'LOGOUT_USER') {
+    state = undefined;
+  }
+  return appReducer(state, action);
+};
 
 // 2. Persist Config
 const persistConfig = {

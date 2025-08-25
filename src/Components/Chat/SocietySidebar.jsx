@@ -38,7 +38,7 @@ const SocietySidebar = ({
           renderItem={(society) => (
             <List.Item
               className={`p-2 rounded-lg cursor-pointer ${
-                selectedSociety?._id === society.societyId._id
+                selectedSociety?._id === society.societyId?._id
                   ? "bg-blue-50"
                   : ""
               }`}

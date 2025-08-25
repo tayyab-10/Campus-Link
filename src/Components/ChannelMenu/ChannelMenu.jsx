@@ -12,6 +12,7 @@ const ChannelMenu = ({
   channels,
   onChannelSelect,
   user,
+  userStatus
 }) => {
   const [groupedChannels, setGroupedChannels] = useState({});
   const [selectedChannel, setSelectedChannel] = useState(null);

@@ -10,6 +10,7 @@ import UltimateChat from "./MessageInput";
 import SocietySidebar from "./SocietySidebar";
 import { useNavigate } from "react-router-dom";
 import { MessageOutlined } from "@material-ui/icons";
+import { getUserStatusInSociety } from "../../Actions/MemberAction";
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
@@ -28,6 +29,7 @@ const Chatroom = () => {
   const [selectedSociety, setSelectedSociety] = useState({});
   const [fetchedChannels, setFetchedChannels] = useState({});
   const { user } = useSelector((state) => state.User);
+  const { status } = useSelector((state) => state.GetUserStatusInSociety);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -55,8 +57,11 @@ const Chatroom = () => {
     }
     if (user && societies) {
       setSelectedSociety(societies[0]?.societyId);
+      dispatch(getUserStatusInSociety(societies[0]?.societyId, user._id));
     }
   }, [dispatch, user, error]);
+
+  console.log("The user status in the society is ", status);
 
   useEffect(() => {
     if (selectedSociety) {
@@ -82,6 +87,14 @@ const Chatroom = () => {
 
   // UltimateChat expects onSend(formData), onEdit(messageId, {text}), onDelete(messageId)
   const handleSendMessage = async (formData) => {
+     if (status === "pending" || (status === "interview" && status !== "")) {
+       // Restrict pending/interview users to only Interview Guidance channel
+       const isInterviewGuidance = selectedChannel?.channelName === "Interview Guidance";
+       if (!isInterviewGuidance) {
+         message.warning("You can only send messages in the Interview Guidance channel.");
+         return;
+       }
+     }
     // Ensure formData is a real FormData instance
     if (!(formData instanceof FormData)) {
       // Try to convert if it's a plain object
@@ -167,6 +180,7 @@ const Chatroom = () => {
             user={user}
             societyId={selectedSociety?._id}
             userSocieties={societies}
+            userStatus={status}
           />
         </Sider>
         

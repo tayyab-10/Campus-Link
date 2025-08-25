@@ -79,6 +79,7 @@ const LeadInductionResponses = () => {
         .then(() => message.success("Interview invite sent to member."))
         .catch(() => message.error("Failed to send interview invite."));
     }
+    dispatch(GetSingleSocietyResponses(form?._id));
   };
 
   // Reject

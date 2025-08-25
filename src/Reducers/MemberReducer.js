@@ -1,4 +1,13 @@
-import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
+
+
+import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, GET_USER_STATUS_FAIL, GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
+import { GET_USER_ROLE_REQUEST, GET_USER_ROLE_SUCCESS, GET_USER_ROLE_FAIL } from "../Constants/MemberConstants";
+
+const initialUserRoleState = {
+  loading: false,
+  role: null,
+  error: null,
+};
 
 const initialState = {
     member: {},
@@ -6,6 +15,19 @@ const initialState = {
     loading:false,
     leads:[]
   };
+
+  export const userStatusInSocietyReducer = (state = initialUserRoleState, action) => {
+  switch (action.type) {
+    case GET_USER_STATUS_REQUEST:
+      return { ...state, loading: true, error: null };
+    case GET_USER_STATUS_SUCCESS:
+      return { ...state, loading: false, status: action.payload };
+    case GET_USER_STATUS_FAIL:
+      return { ...state, loading: false, error: action.payload };
+    default:
+      return state;
+  }
+};
   
   export const societyMembersReducer = (state = initialState, action) => {
     switch (action.type) {

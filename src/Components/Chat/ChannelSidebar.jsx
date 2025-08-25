@@ -13,7 +13,8 @@ const ChannelSidebar = ({
   loadingChannels,
   user,
   societyId,
-  userSocieties
+  userSocieties,
+  userStatus
 }) => {
   const { addChannel } = useChannel({ societyId });
   const [openModal, setOpenModal] = useState(false);
@@ -74,6 +75,7 @@ const ChannelSidebar = ({
             channels={filteredChannels}
             onChannelSelect={onChannelSelect}
             user={user}
+            userStatus={userStatus}
           />
         )}
       </div>

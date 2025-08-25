@@ -1,3 +1,5 @@
+import { GET_USER_ROLE_REQUEST, GET_USER_ROLE_SUCCESS, GET_USER_ROLE_FAIL, GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, GET_USER_STATUS_FAIL } from "../Constants/MemberConstants";
+
 import axios from "axios";
 import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
 
@@ -90,6 +92,32 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
       });
     }
   };
+
+  // Get a user's status in a society
+export const getUserStatusInSociety = (societyId, userId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_USER_STATUS_REQUEST });
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+    const { data } = await axios.post(
+      `${BASE_URL}/api/member/get-user-status`,
+      { societyId, userId },
+      config
+    );
+    dispatch({
+      type: GET_USER_STATUS_SUCCESS,
+      payload: data.status,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_USER_STATUS_FAIL,
+      payload: error.response?.data?.message || 'Failed to get user status',
+    });
+  }
+};
 
 // Invite a Lead
 export const inviteLeadToSociety = (societyId, userId, teamId) => async (dispatch) => {
