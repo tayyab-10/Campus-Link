@@ -22,7 +22,7 @@ export default function UserOptions() {
 
   const {user}=useSelector((state)=>state.User)
   const {members}=useSelector((state)=>state.GetSocietyMembers)
-  const {teams}=useSelector((state)=> state.CreateTeams)
+  const {totalteams:teams}=useSelector((state)=> state.CreateTeams)
 
   const leads = members.filter(member => member.role === 'lead');
    const SocietyId = getSelectedSociety();
