@@ -98,8 +98,12 @@ exports.inviteLead = async (req, res) => {
     if (!user || !society || !president || !team) {
       return res.status(404).json({ success: false, message: 'Required data missing' });
     }
+    const BASE_URL =
+  process.env.NODE_ENV === "development"
+    ? process.env.REACT_APP_LOCAL_CLIENT_URL
+    : process.env.REACT_APP_PROD_CLIENT_URL;
 
-    const inviteLink = `${process.env.CLIENT_URL}/accept-invite/${societyId}/${userId}/${teamId}`;
+    const inviteLink = `${BASE_URL}/accept-invite/${societyId}/${userId}/${teamId}`;
     const societyName = society.Societyname;
     const presidentName = president.name;
     const teamName = team.name;
