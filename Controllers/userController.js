@@ -241,13 +241,9 @@ exports.signInUsingGoogle = async (req, res, next) => {
     return res.status(400).json({ message: "University ID card is required for new users" });
   }
 
-
   const ocrText = await extractTextFromImage(universityCard.url);
-  console.log("OCR Text:", ocrText);
-  
-  
+
   const universityName = extractUniversityName(ocrText);
-  console.log("Extracted University:", universityName);
 
   if (!universityName) {
     return res.status(400).json({ message: "Unable to extract university name from ID card" });
