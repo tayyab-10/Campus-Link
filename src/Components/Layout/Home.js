@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getSocieties, getSocietyMembers } from "../../Actions/societyactions";
 import Loader from "../Loader/Loader";
-import { Modal, Form, Input, Upload, Button, Select } from "antd";
+import { Modal, Form, Input, Upload, Button, Select, message as antdMessage } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import SocietyCard from "../Societies/Societycard";
 import { RegisterSocietyRequest } from "../../Actions/RegisterSocietyAction";
@@ -66,13 +66,13 @@ const LandingPage = () => {
     return groupedLeads;
   }, [allLeads]);
 
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const handleSubmit = (values) => {
     const formData = new FormData();
     formData.append('societyName', values.societyName);
     formData.append('category', values.category);
     formData.append('description', values.description);
     formData.append('contactEmail', values.contactEmail);
-    
     // Append files if they exist
     if (values.societybanner?.[0]?.originFileObj) {
       formData.append('societybanner', values.societybanner[0].originFileObj);
@@ -86,7 +86,24 @@ const LandingPage = () => {
     form.resetFields();
     setFileListBanner([]);
     setFileListCard([]);
+    setShowSuccessModal(true);
   };
+      <Modal
+        title="Request Submitted"
+        open={showSuccessModal}
+        onCancel={() => setShowSuccessModal(false)}
+        footer={[
+          <Button key="ok" type="primary" onClick={() => setShowSuccessModal(false)}>
+            OK
+          </Button>
+        ]}
+        centered
+      >
+        <div className="text-center p-4">
+          <h3 className="text-lg font-semibold mb-2">Thank you for your request!</h3>
+          <p>Our team will contact you through your provided email address soon.</p>
+        </div>
+      </Modal>
 
   // Custom upload handler for Ant Design Upload component
   const handleUpload = (file, setFileList) => {

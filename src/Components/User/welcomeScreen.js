@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import SuperAdminPhoto from "../../Assets/Images/ProfilePic.jpg"
 
 const WelcomeScreen = () => {
   const [loaded, setLoaded] = useState(false);
@@ -14,9 +15,9 @@ const WelcomeScreen = () => {
   }, []);
 
   const socialLinks = [
-    { icon: "🌐", url: "#", label: "Portfolio" },
-    { icon: "💼", url: "#", label: "LinkedIn" },
-    { icon: "🐙", url: "#", label: "GitHub" },
+    { icon: "🌐", url: "https://tayyab01-portfolio.vercel.app/", label: "Portfolio" },
+    { icon: "💼", url: "https://www.linkedin.com/in/muhammad-tayyab-366640286/", label: "LinkedIn" },
+    { icon: "📸", url: "https://www.instagram.com/warraich_139/", label: "Instagram" },
     { icon: "📧", url: "mailto:mu.tayyab001@gmail.com", label: "Email" }
   ];
 
@@ -47,7 +48,7 @@ const WelcomeScreen = () => {
               className="relative mb-6"
             >
               <img
-                src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80"
+                src={SuperAdminPhoto}
                 alt="Founder"
                 className="w-40 h-40 rounded-full object-cover border-4 border-white shadow-lg"
               />
