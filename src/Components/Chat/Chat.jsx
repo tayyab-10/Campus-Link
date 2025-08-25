@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Layout, Typography, message, Button, Drawer, Badge, Avatar } from "antd";
+import { Layout, Typography, message, Button, Drawer, Avatar } from "antd";
 import { MenuOutlined, CloseOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getUserSocieties } from "../../Actions/societyactions";
@@ -22,7 +22,7 @@ const Chatroom = () => {
   const { error, loading, societies } = useSelector(
     (state) => state.GetSocieties
   );
-  const { channels, loading: loadingChannels } = useSelector(
+  const { loading: loadingChannels } = useSelector(
     (state) => state.getChannels
   );
   const [selectedChannel, setSelectedChannel] = useState({});

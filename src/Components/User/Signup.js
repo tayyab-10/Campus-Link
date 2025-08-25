@@ -118,8 +118,10 @@ const Signup = () => {
     localStorage.setItem("fromSignup", "true");
     dispatch(googleSignIn(formData));
     setShowIdCardModal(false);
+    if(user){
     message.success("Signup Successful");
     setShowWelcomeScreen(true);
+    }
   };
 
 
