@@ -49,7 +49,7 @@ const InductionForm = () => {
   const { form, loading } = useSelector((state) => state.GetForm || {});
   const { user } = useSelector((state) => state.User || {});
   const { societies = [] } = useSelector((state) => state.GetSocieties);
-  const { teams = [] } = useSelector((state) => state.CreateTeams);
+  const { totalteams : teams } = useSelector((state) => state.CreateTeams);
   const societyId = getSelectedSociety();
 
   useEffect(() => {
@@ -59,12 +59,13 @@ const InductionForm = () => {
     }
   }, [societyId, dispatch]);
 
+
   useEffect(() => {
     if (form) {
       const socialObj = {};
       form.socialLinks?.forEach((link) => {
         if (link.includes("facebook")) socialObj.facebook = link;
-        if (link.includes("twitter")) socialObj.twitter = link;
+        if (link.includes("linkedin")) socialObj.linkedin = link;
         if (link.includes("instagram")) socialObj.instagram = link;
       });
       
@@ -360,14 +361,14 @@ const InductionForm = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Twitter
+                      LinkedIn
                     </label>
                     <input
                       type="url"
-                      name="twitter"
-                      value={formData.socialLinks.twitter || ""}
+                      name="linkedin"
+                      value={formData.socialLinks.linkedin || ""}
                       onChange={handleSocialLinksChange}
-                      placeholder="https://twitter.com/yourpage"
+                      placeholder="https://linkedin.com/yourpage"
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
@@ -398,7 +399,7 @@ const InductionForm = () => {
                       type="text"
                       value={newSessionOption}
                       onChange={(e) => setNewSessionOption(e.target.value)}
-                      placeholder="E.g., Monday 3-5pm, Tuesday 4-6pm"
+                      placeholder="E.g., 2022, 2023, 2024, 2025"
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
@@ -665,9 +666,9 @@ const InductionForm = () => {
               Facebook
             </a>
           )}
-          {formData.socialLinks.twitter && (
+          {formData.socialLinks.linkedin && (
             <a 
-              href={formData.socialLinks.twitter} 
+              href={formData.socialLinks.linkedin} 
               target="_blank" 
               rel="noopener noreferrer"
               className="text-blue-400 hover:underline flex items-center gap-1"
@@ -677,7 +678,7 @@ const InductionForm = () => {
                   <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"/>
                 </svg>
               </span>
-              Twitter
+              LinkedIn
             </a>
           )}
           {formData.socialLinks.instagram && (
