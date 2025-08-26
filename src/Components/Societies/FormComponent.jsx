@@ -16,7 +16,8 @@ const FormComponent = () => {
   const dispatch = useDispatch();
   const { formId } = useParams();
   const navigate = useNavigate();
-  const [responses, setResponses] = useState([]);
+  // Use an object to track responses by fieldId for uniqueness
+  const [responses, setResponses] = useState({});
 
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;
@@ -35,16 +36,13 @@ const FormComponent = () => {
 
   useEffect(() => {}, [form]);
 
-  const handleInputChange = (e, fieldName) => {
+  // Change function signature to accept fieldId
+  const handleInputChange = (e, fieldId, fieldLabel) => {
     const value = e.target.value;
-
-    setResponses((prevResponses) => {
-      const updatedResponses = prevResponses.filter(
-        (response) => response.fieldName !== fieldName
-      );
-      updatedResponses.push({ fieldName, value });
-      return updatedResponses;
-    });
+    setResponses((prevResponses) => ({
+      ...prevResponses,
+      [fieldId]: { fieldLabel, value }
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -59,8 +57,11 @@ const FormComponent = () => {
       return;
     }
 
+    // Convert responses object to array of { fieldLabel, value }
+    const responseArray = Object.values(responses);
+
     try {
-      await dispatch(saveFormResponse(formId, responses));
+      await dispatch(saveFormResponse(formId, responseArray));
       message.success("Form submitted successfully");
       navigate(`/${formId}/success`);
     } catch (error) {
@@ -124,7 +125,7 @@ const FormComponent = () => {
         <form className="space-y-6" onSubmit={handleSubmit}>
           {form?.fields?.map((field, index) => {
             return (
-              <div key={index} className="flex flex-col mb-4">
+              <div key={field._id || index} className="flex flex-col mb-4">
                 <label className="text-gray-600 mb-2">{field.fieldLabel}</label>
                 {field.fieldType === "radio" ? (
                   <div className="space-y-2">
@@ -136,7 +137,7 @@ const FormComponent = () => {
                             type="radio"
                             name={field._id || `radio-${index}`}
                             value={option}
-                            onChange={(e) => handleInputChange(e, field.fieldName)}
+                            onChange={(e) => handleInputChange(e, field._id, field.fieldLabel)}
                             className="form-radio h-4 w-4 text-indigo-600"
                             required={field.required}
                           />
@@ -150,10 +151,10 @@ const FormComponent = () => {
                 ) : (
                   <input
                     type={field.fieldType}
-                    name={field.fieldName}
+                    name={field._id}
                     className="border border-gray-300 rounded-md px-4 py-2"
                     placeholder={field.fieldName}
-                    onChange={(e) => handleInputChange(e, field.fieldName)}
+                    onChange={(e) => handleInputChange(e, field._id, field.fieldLabel)}
                     required={field.required}
                   />
                 )}
