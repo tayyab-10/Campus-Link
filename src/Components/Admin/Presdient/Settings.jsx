@@ -41,6 +41,8 @@ const AdminSettings = () => {
   const [Societydescription, setSocietydescription] = useState("");
   const [SocietyAvatar, setSocietyAvatar] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Social links state
+  const [socialLinks, setSocialLinks] = useState([{ name: '', url: '' }]);
 
   const societyId = getSelectedSociety();
 
@@ -69,6 +71,11 @@ const AdminSettings = () => {
       setSocietyName(society.Societyname);
       setSocietydescription(society.description);
       setSocietyAvatar(society.picture?.url);
+      setSocialLinks(
+        Array.isArray(society.social_links) && society.social_links.length > 0
+          ? society.social_links.map(link => ({ name: link.name || '', url: link.url || '' }))
+          : [{ name: '', url: '' }]
+      );
     }
   }, [society]);
 
@@ -93,26 +100,29 @@ const AdminSettings = () => {
   }, [isUpdated, dispatch, navigate]);
 
   const handleSocietyUpdate = (e) => {
-  e.preventDefault();
-  const formData = new FormData();
-
-  if (SocietyName) formData.append("name", SocietyName);
-  if (Societydescription) formData.append("description", Societydescription);
-
-  // Always send picture, whether string (old URL) or File
-  if (SocietyAvatar) {
-    if (typeof SocietyAvatar === "string") {
-      formData.append("picture", SocietyAvatar); // send URL as string
-    } else {
-      formData.append("picture", SocietyAvatar); // send File
+    e.preventDefault();
+    const formData = new FormData();
+    if (SocietyName) formData.append("name", SocietyName);
+    if (Societydescription) formData.append("description", Societydescription);
+    // Always send picture, whether string (old URL) or File
+    if (SocietyAvatar) {
+      if (typeof SocietyAvatar === "string") {
+        // Send as picture[url] for backend compatibility
+        formData.append("picture[url]", SocietyAvatar);
+      } else {
+        formData.append("picture", SocietyAvatar); // send File
+      }
     }
-  }
-
-  if (societyId) {
-    dispatch(updateSociety(societyId, formData));
-    message.success("Society updated successfully");
-  }
-};
+    // Add social_links as JSON string
+    socialLinks.filter(link => link.name && link.url).forEach((link, idx) => {
+      formData.append(`social_links[${idx}][name]`, link.name);
+      formData.append(`social_links[${idx}][url]`, link.url);
+    });
+    if (societyId) {
+      dispatch(updateSociety(societyId, formData));
+      message.success("Society updated successfully");
+    }
+  };
 
 
   const updateProfileSubmit = (e) => {
@@ -373,10 +383,57 @@ const AdminSettings = () => {
                     />
                   )}
                 </div>
+                {/* Social Links Section */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-600 mb-1">Social Links</label>
+                  <div className="space-y-2">
+                    {socialLinks.map((link, idx) => (
+                      <div key={idx} className="flex gap-2 items-center">
+                        <input
+                          type="text"
+                          placeholder="Platform (e.g. Facebook)"
+                          value={link.name}
+                          onChange={e => {
+                            const updated = [...socialLinks];
+                            updated[idx].name = e.target.value;
+                            setSocialLinks(updated);
+                          }}
+                          className="w-1/3 border border-gray-300 rounded-lg px-2 py-1 text-gray-700 focus:outline-none focus:border-blue-500"
+                        />
+                        <input
+                          type="url"
+                          placeholder="https://..."
+                          value={link.url}
+                          onChange={e => {
+                            const updated = [...socialLinks];
+                            updated[idx].url = e.target.value;
+                            setSocialLinks(updated);
+                          }}
+                          className="w-2/3 border border-gray-300 rounded-lg px-2 py-1 text-gray-700 focus:outline-none focus:border-blue-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setSocialLinks(socialLinks.filter((_, i) => i !== idx))}
+                          className="text-red-500 hover:text-red-700 text-lg px-2"
+                          title="Remove"
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setSocialLinks([...socialLinks, { name: '', url: '' }])}
+                      className="mt-2 bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200 text-sm"
+                    >
+                      + Add Social Link
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-blue-600 text-white font-medium py-2 rounded-lg hover:bg-blue-700 transition-all"
+                  className="w-full bg-blue-600 text-white font-medium py-2 rounded-lg hover:bg-blue-700 transition-all mt-4"
                 >
                   {loading ? "Updating..." : "Update Society"}
                 </button>
