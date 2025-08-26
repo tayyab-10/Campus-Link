@@ -127,11 +127,9 @@ const FormComponent = () => {
                         <div key={optIndex} className="flex items-center">
                           <input
                             type="radio"
-                            name={field.fieldName}
+                            name={field._id || `radio-${index}`}
                             value={option}
-                            onChange={(e) =>
-                              handleInputChange(e, field.fieldName)
-                            }
+                            onChange={(e) => handleInputChange(e, field.fieldName)}
                             className="form-radio h-4 w-4 text-indigo-600"
                             required={field.required}
                           />
