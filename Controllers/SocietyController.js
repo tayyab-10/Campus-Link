@@ -101,6 +101,25 @@ exports.updateSociety = async (req, res) => {
   try {
     const { societyId } = req.params;
     let updates = { ...req.body };
+    console.log('Incoming updates:', updates);
+
+  const socialLinks = [];
+Object.keys(updates).forEach(key => {
+  const match = key.match(/^social_links\[(\d+)\]\[(name|url)\]$/);
+  if (match) {
+    const idx = parseInt(match[1], 10);
+    const field = match[2];
+    socialLinks[idx] = socialLinks[idx] || {};
+    socialLinks[idx][field] = updates[key];
+    // Remove the flat key from updates
+    delete updates[key];
+  }
+});
+if (socialLinks.length > 0) {
+  updates.social_links = socialLinks.filter(link => link.name && link.url);
+}
+
+console.log('Parsed social_links:', updates.social_links);
 
     if (req.filesUploaded && req.filesUploaded.picture) {
       updates.picture = req.filesUploaded.picture; 
@@ -148,10 +167,11 @@ exports.getAllSocieties = async (req, res) => {
   try {
     const { universityName } = req.body;
 
+    // Find all societies for the university
     const societies = await Society.find({
       university: { $regex: `^${universityName}$`, $options: "i" }
-    }).populate("PresidentName");
-    
+    });
+
     if (!societies.length) {
       return res.status(404).json({
         success: false,
@@ -159,9 +179,21 @@ exports.getAllSocieties = async (req, res) => {
       });
     }
 
+    // Attach president details from User model
+    const societiesWithPresident = await Promise.all(
+      societies.map(async (society) => {
+        // Try to find a user with the same name as PresidentName
+        const president = await User.findOne({ name: society.PresidentName });
+        return {
+          ...society.toObject(),
+          presidentDetails: president || null,
+        };
+      })
+    );
+
     res.status(200).json({
       success: true,
-      societies,
+      societies: societiesWithPresident,
     });
   } catch (error) {
     res.status(500).json({
