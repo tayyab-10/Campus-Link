@@ -25,7 +25,7 @@ const FormComponent = () => {
 
   useEffect(() => {
     if (error) {
-      alert.error(error);
+      message.error(error);
       dispatch(clearError());
     }
 
@@ -64,7 +64,14 @@ const FormComponent = () => {
       message.success("Form submitted successfully");
       navigate(`/${formId}/success`);
     } catch (error) {
-      message.error("Failed to submit the form");
+      // Show error from backend if available, else generic error
+      if (error && error.message) {
+        message.error(error.message);
+      } else if (error && error.response && error.response.data && error.response.data.message) {
+        message.error(error.response.data.message);
+      } else {
+        message.error("Failed to submit the form");
+      }
     }
   };
 
