@@ -30,7 +30,7 @@ const FormComponent = () => {
     }
 
     dispatch(fetchFormById(formId));
-    dispatch(GetSingleSocietyResponses(formId));
+    // dispatch(GetSingleSocietyResponses(formId));
   }, [dispatch, formId, error, alert]);
 
   useEffect(() => {}, [form]);
@@ -50,7 +50,6 @@ const FormComponent = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // ✅ Check if user has already submitted this form
     const alreadySubmitted = forms?.some(
       (response) => response.userId === user?._id && response.formId === formId
     );
@@ -148,7 +147,7 @@ const FormComponent = () => {
                     type={field.fieldType}
                     name={field.fieldName}
                     className="border border-gray-300 rounded-md px-4 py-2"
-                    placeholder={field.fieldLabel}
+                    placeholder={field.fieldName}
                     onChange={(e) => handleInputChange(e, field.fieldName)}
                     required={field.required}
                   />

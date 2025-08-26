@@ -40,7 +40,7 @@ React.useEffect(() => {
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},
     { icon: <TeamOutlined/>, name: 'Create Teams',func: CreateTeams},
-    ...(SocietyId && leads.length <= teams.length
+    ...(SocietyId && leads?.length <= teams?.length
       ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
       : []
     ),

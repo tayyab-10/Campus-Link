@@ -9,6 +9,11 @@ const ChatbotWidget = () => {
   const [loading, setLoading] = useState(false);
   const chatEndRef = useRef(null);
 
+ const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
   const toggleChatbot = () => setIsOpen(!isOpen);
 
   const predefinedAnswers = (question) => {
@@ -49,7 +54,7 @@ const ChatbotWidget = () => {
   
     // If not predefined, call the backend
     try {
-      const response = await axios.post('https://campus-link-hbro.onrender.com/api/chatbot', {
+      const response = await axios.post(`${BASE_URL}/api/chatbot`, {
         message: newMessage.text,
       });
   

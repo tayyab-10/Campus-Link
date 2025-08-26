@@ -30,6 +30,8 @@ const InductionForm = () => {
     sessionOptions: [],
     fields: []
   });
+  // Track form mode: 'create' or 'update'
+  const [formMode, setFormMode] = useState('create');
 
   // Field editing state
   const [newField, setNewField] = useState({
@@ -61,14 +63,13 @@ const InductionForm = () => {
 
 
   useEffect(() => {
-    if (form) {
+    if (form && form._id) {
       const socialObj = {};
       form.socialLinks?.forEach((link) => {
         if (link.includes("facebook")) socialObj.facebook = link;
         if (link.includes("linkedin")) socialObj.linkedin = link;
         if (link.includes("instagram")) socialObj.instagram = link;
       });
-      
       setFormData({
         societyType: form.societyType || "",
         societyName: form.societyName || "",
@@ -79,6 +80,9 @@ const InductionForm = () => {
         sessionOptions: form.sessionOptions || [],
         fields: form.fields || []
       });
+      setFormMode('update');
+    } else {
+      setFormMode('create');
     }
   }, [form]);
 
@@ -195,6 +199,14 @@ const InductionForm = () => {
     }
 
     const socialLinksArray = Object.values(formData.socialLinks).filter(link => link);
+    // Send all field properties as required by the backend model
+    const mappedFields = formData.fields.map(({ fieldName, fieldLabel, fieldType, required, options }) => ({
+      fieldName,
+      fieldLabel,
+      fieldType,
+      required,
+      options,
+    }));
     const submissionData = {
       societyId,
       societyType,
@@ -203,20 +215,20 @@ const InductionForm = () => {
       societybanner: formData.societybanner,
       socialLinks: socialLinksArray,
       description,
-      fields: formData.fields,
+      fields: mappedFields,
       sessionOptions: formData.sessionOptions,
     };
 
     try {
       let response;
-      if (form?._id) {
+      if (formMode === 'update' && form?._id) {
         response = await dispatch(updateFormById(form._id, submissionData));
         message.success("Form updated successfully");
       } else {
         response = await dispatch(createForm(submissionData));
         message.success("Form created successfully");
+        setFormMode('update');
       }
-
       if (response?.formId || response?._id) {
         dispatch(fetchFormById(response.formId || response._id));
         navigate(`/form/${response.formId || response._id}`);
@@ -246,6 +258,7 @@ const InductionForm = () => {
           sessionOptions: [],
           fields: []
         });
+        setFormMode('create');
       }
     });
   };
@@ -785,9 +798,9 @@ const InductionForm = () => {
                   type="submit"
                   className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition flex items-center gap-2"
                 >
-                  {form?._id ? "Update Form" : "Create Form"}
+                  {formMode === 'update' ? "Update Form" : "Create Form"}
                 </button>
-                {form?._id && (
+                {formMode === 'update' && (
                   <button
                     type="button"
                     className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-md transition flex items-center gap-2"
