@@ -5,7 +5,7 @@ const FormResponseSchema = new mongoose.Schema({
     formId: { type: mongoose.Schema.Types.ObjectId, ref: "Form", required: true }, // Link to the specific form
     responses: [
       {
-        fieldName: { type: String, required: true }, // Name of the field from the form
+        fieldLabel: { type: String, required: true }, // Name of the field from the form
         value: { type: mongoose.Schema.Types.Mixed, required: true } // Value entered by the user
       }
     ],
