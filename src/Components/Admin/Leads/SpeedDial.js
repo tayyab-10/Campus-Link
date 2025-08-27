@@ -9,7 +9,7 @@ import { Create, EventAvailable } from '@material-ui/icons';
 import { CalendarFilled, ProfileFilled, TeamOutlined } from '@ant-design/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { LogoutUser } from '../../../Actions/userActions';
-import { message } from 'antd';
+import { Badge, message } from 'antd';
 
 
 
@@ -19,6 +19,7 @@ export default function UserOptions() {
   const dispatch = useDispatch();
 
   const {user}=useSelector((state)=>state.User)
+  const { unreadCount } = useSelector(state => state.Notification);
   
   // Define the options for the SpeedDial actions
   const options = [
@@ -50,7 +51,9 @@ export default function UserOptions() {
   function Performance(){
     navigate("/lead/performance")
   }
-
+  React.useEffect(() => {
+    window.dispatchEvent(new CustomEvent('speeddial-toggle', { detail: open ? 'open' : 'close' }));
+  }, [open]);
 
 
   return (
@@ -81,6 +84,7 @@ export default function UserOptions() {
             alt="User Avatar" 
             style={{ width: '100%', height: '100%', borderRadius: '50%' }} 
           />
+         
         }
       >
         {options.map((action) => (

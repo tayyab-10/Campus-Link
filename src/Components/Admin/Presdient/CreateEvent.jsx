@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { clearError, getUserSocieties } from "../../../Actions/societyactions";
 import { createEvent } from "../../../Actions/EventAction";
 import UserOptions from "./SpeedDial";
+import { getSelectedSociety } from "../../../Utils/societyStorage";
 
 const CreateEvent = () => {
   const dispatch = useDispatch();
@@ -11,10 +12,16 @@ const CreateEvent = () => {
   const { error, loading, newEvent } = useSelector((state) => state.SocietyEvents);
   const { societies } = useSelector((state) => state.GetSocieties);
   const {user}=useSelector((state)=>state.User)
+  const societyId=getSelectedSociety()
 
   useEffect(() => {
     if (error) {
-      message["error"](error);
+      // If error is an object, try to extract a readable message
+      let errorMsg = typeof error === 'string'
+        ? error
+        : error.message || error._message || JSON.stringify(error);
+
+      message["error"](errorMsg);
       dispatch(clearError());
     }
     if (user) {
@@ -22,10 +29,10 @@ const CreateEvent = () => {
     }
   }, [dispatch, user, error]);
 
-
+  
   const [formData, setFormData] = useState({
     name: "",
-    eventType: "",
+    eventType: "social", // set default to avoid empty value
     date: "",
     time: "",
     location: "",
@@ -39,22 +46,20 @@ const CreateEvent = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (societies && societies.length > 0) {
-        const societyId = societies[0]?.societyId._id;
-        if (societyId) {
-            dispatch(createEvent(societyId, formData));
-            message.success("Event created successfully!");
-            setFormData({
-                name: "",
-                eventType: "",
-                date: "",
-                time: "",
-                location: "",
-                description: "",
-            });
-        } else {
-            message.warning("Society ID is not available.");
-        }
+      if (societyId) {
+        const payload = { ...formData, eventType: formData.eventType };
+        dispatch(createEvent(societyId, payload));
+        message.success("Event created successfully!");
+        setFormData({
+          name: "",
+          eventType: "social",
+          date: "",
+          time: "",
+          location: "",
+          description: "",
+        });
+      } else {
+        message.warning("Society ID is not available.");
     }
   };
 

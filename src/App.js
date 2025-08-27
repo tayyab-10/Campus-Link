@@ -40,7 +40,7 @@ import SecurityLogs from "./Components/Admin/Creator/securityLogs";
 import SocietySelector from "./Components/Layout/SocietySelector";
 import InterviewCalendar from "./Components/Admin/Leads/interviewCalendar";
 import Profile from "./Components/Layout/Profile";
-import SocietyDetailPage from "./Components/Layout/SocietyDetailpage";
+import SocietyDetail from "./Components/Societies/SocietyDetail";
 import CardDetails from "./Components/Layout/CardDetails";
 import EventDetails from "./Components/Events/EventDetails";
 import TeamPage from "./Components/Team/TeamPage";
@@ -69,7 +69,7 @@ function App() {
           <Route path='/dashboard' element={<UserDashboard/>} />
           <Route path='/settings' element={<UserSettings/>}/>
           <Route path='/societies' element={<LandingPage/>}/>
-          <Route path='/society/:societyId' element={<SocietyDetailPage/>}/>
+          <Route path='/society/:id' element={<SocietyDetail/>}/>
           <Route path='/card-details' element={<CardDetails/>} />
           <Route path='/chat' element={<Chatroom/>} />
           <Route path='/chat/:channelId' element={<Chatroom/>} />

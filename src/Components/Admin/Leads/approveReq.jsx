@@ -180,10 +180,10 @@ const LeadInductionResponses = () => {
               <tbody className="text-gray-700 text-sm">
                 {filteredForms.map((form) => {
                   const name = form.responses.find(
-                    (r) => r.fieldName === "Name"
+                    (r) => r.fieldLabel && r.fieldLabel.toLowerCase().includes("name")
                   )?.value;
                   const email = form.responses.find(
-                    (r) => r.fieldName === "Email"
+                    (r) => r.fieldLabel && r.fieldLabel.toLowerCase().includes("email")
                   )?.value;
 
                   return (
@@ -198,13 +198,12 @@ const LeadInductionResponses = () => {
                           {form.responses
                             .filter(
                               (r) =>
-                                r.fieldName !== "Name" &&
-                                r.fieldName !== "Email"
+                                !(r.fieldLabel && (r.fieldLabel.toLowerCase().includes("name") || r.fieldLabel.toLowerCase().includes("email")))
                             )
                             .map((r, idx) => (
                               <li key={idx}>
                                 <span className="font-semibold">
-                                  {r.fieldName}:
+                                  {r.fieldLabel || r.fieldName}:
                                 </span>{" "}
                                 {r.value}
                               </li>
@@ -274,10 +273,10 @@ const LeadInductionResponses = () => {
           <div className="md:hidden space-y-4">
             {filteredForms.map((form) => {
               const name = form.responses.find(
-                (r) => r.fieldName === "Name"
+                (r) => r.fieldLabel && r.fieldLabel.toLowerCase().includes("name")
               )?.value;
               const email = form.responses.find(
-                (r) => r.fieldName === "Email"
+                (r) => r.fieldLabel && r.fieldLabel.toLowerCase().includes("email")
               )?.value;
 
               return (
@@ -298,13 +297,12 @@ const LeadInductionResponses = () => {
                       {form.responses
                         .filter(
                           (r) =>
-                            r.fieldName !== "Name" &&
-                            r.fieldName !== "Email"
+                            !(r.fieldLabel && (r.fieldLabel.toLowerCase().includes("name") || r.fieldLabel.toLowerCase().includes("email")))
                         )
                         .map((r, idx) => (
                           <li key={idx}>
                             <span className="font-semibold">
-                              {r.fieldName}:
+                              {r.fieldLabel || r.fieldName}:
                             </span>{" "}
                             {r.value}
                           </li>

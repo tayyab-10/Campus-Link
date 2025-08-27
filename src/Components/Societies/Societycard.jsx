@@ -12,12 +12,16 @@ const SocietyCard = ({ society, fetchedLeads }) => {
     dispatch(fetchFormBySocietyId(society?._id));
   }, [dispatch, society?._id]);
 
+  // Navigate to detailed society page
+  const handleCardClick = () => {
+    navigate(`/society/${society._id}`);
+  };
   const handlejoinButton = () => {
     navigate(`/${form?._id}`);
   };
 
   return (
-    <div className="relative bg-gray-50 p-4">
+    <div className="relative bg-gray-50 p-4 cursor-pointer" onClick={handleCardClick}>
       {/* Decorative Elements */}
       <div className="absolute top-10 left-5 w-20 h-20 bg-blue-200 rounded-full opacity-30 animate-float"></div>
       <div className="absolute bottom-10 right-5 w-24 h-24 bg-purple-200 rounded-full opacity-30 animate-float delay-2000"></div>
@@ -69,16 +73,16 @@ const SocietyCard = ({ society, fetchedLeads }) => {
             <h4 className="text-white text-sm font-semibold mb-2 text-center">
               Team Leads
             </h4>
-            <div className="flex justify-center gap-3 flex-wrap">
+            <div className="flex justify-center gap-4 flex-nowrap">
               {fetchedLeads && fetchedLeads.length > 0 ? (
                 fetchedLeads.slice(0, 3).map((lead, index) => (
-                  <div key={index} className="text-center">
+                  <div key={index} className="flex flex-col items-center min-w-0 max-w-[80px]">
                     <img
                       src={lead?.userId?.avatar?.url || "/api/placeholder/40/40"}
                       alt={lead?.userId?.name}
                       className="w-10 h-10 rounded-full mb-1 mx-auto border border-white"
                     />
-                    <p className="text-xs text-white">{lead?.userId?.name}</p>
+                    <p className="text-xs text-white truncate text-center px-1 max-w-[80px]">{lead?.userId?.name}</p>
                   </div>
                 ))
               ) : (
@@ -118,13 +122,7 @@ const SocietyCard = ({ society, fetchedLeads }) => {
             )}
           </div>
 
-          {/* Join Button */}
-          <button
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-300 hover:scale-105 text-sm mx-auto shadow-md"
-            onClick={handlejoinButton}
-          >
-            Join Now
-          </button>
+          {/* No Join Button, card is now clickable */}
         </div>
 
         {/* Desktop Layout (visible on hover) */}
@@ -143,16 +141,16 @@ const SocietyCard = ({ society, fetchedLeads }) => {
               <h4 className="text-lg text-white font-semibold mb-2">
                 Team Leads
               </h4>
-              <div className="flex flex-wrap justify-center gap-4">
+              <div className="flex justify-center gap-6 flex-nowrap">
                 {fetchedLeads && fetchedLeads.length > 0 ? (
-                  fetchedLeads.map((lead, index) => (
-                    <div key={index} className="text-center">
+                  fetchedLeads.slice(0, 3).map((lead, index) => (
+                    <div key={index} className="flex flex-col items-center min-w-0 max-w-[100px]">
                       <img
                         src={lead?.userId?.avatar?.url || "/api/placeholder/60/60"}
                         alt={lead?.userId?.name}
                         className="w-14 h-14 rounded-full mb-2 border border-white"
                       />
-                      <p className="text-sm text-white">{lead?.userId?.name}</p>
+                      <p className="text-sm text-white truncate text-center px-1 max-w-[100px]">{lead?.userId?.name}</p>
                     </div>
                   ))
                 ) : (
@@ -214,7 +212,7 @@ const SocietyCard = ({ society, fetchedLeads }) => {
           </div>
         </div>
 
-        {/* Join Button at Bottom (Desktop) */}
+    {/* Join Button at Bottom (Desktop) */}
         <button
           className="hidden md:block absolute left-1/2 transform -translate-x-1/2 bottom-4 bg-blue-600 hover:bg-blue-700 text-white px-4 md:px-6 py-2 rounded-lg transition-all duration-300 group-hover:scale-105 text-xs md:text-sm shadow-md"
           onClick={handlejoinButton}

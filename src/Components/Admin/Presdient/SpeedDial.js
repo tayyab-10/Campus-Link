@@ -35,7 +35,9 @@ React.useEffect(() => {
   }
 }, [dispatch, SocietyId]);
 
-  
+    React.useEffect(() => {
+    window.dispatchEvent(new CustomEvent('speeddial-toggle', { detail: open ? 'open' : 'close' }));
+  }, [open]);
   
   const options = [
     { icon: <Create />, name: 'Create Leads',func: CreateLeads},

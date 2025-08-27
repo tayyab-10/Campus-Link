@@ -33,6 +33,11 @@ export default function UserOptions() {
   navigate(`/profile-details`)
   }
 
+  // Fire a custom event to notify other components (like chatbot) when SpeedDial opens/closes
+  React.useEffect(() => {
+    window.dispatchEvent(new CustomEvent('speeddial-toggle', { detail: open ? 'open' : 'close' }));
+  }, [open]);
+
   return (
     <>
       <Backdrop

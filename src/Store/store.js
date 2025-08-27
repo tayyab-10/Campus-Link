@@ -31,6 +31,7 @@ import { RegisterSocietyReducer, societyReducer } from "../Reducers/RegisterSoci
 import { notificationReducer } from "../Reducers/notificationReducer";
 import { reactionReducer } from "../Reducers/ReactionReducer";
 import { channelJoinReducer, channelJoinRequestReducer, channelLeaveReducer, channelMembersReducer } from "../Reducers/ChannelMemberReducer";
+import { PostReducer } from "../Reducers/PostReducers";
 
 // 1. Combine all reducers
 const appReducer = combineReducers({
@@ -74,7 +75,8 @@ const appReducer = combineReducers({
   getChannelMember:channelMembersReducer,
   channelLeave:channelLeaveReducer,
   channelJoinRequest:channelJoinRequestReducer,
-  GetUserStatusInSociety:userStatusInSocietyReducer
+  GetUserStatusInSociety:userStatusInSocietyReducer,
+  Post: PostReducer
 });
 
 // Root reducer that resets all state on LOGOUT_USER

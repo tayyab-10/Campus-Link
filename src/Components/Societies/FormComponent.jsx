@@ -19,6 +19,15 @@ const FormComponent = () => {
   // Use an object to track responses by fieldId for uniqueness
   const [responses, setResponses] = useState({});
 
+  // Helper to get default value for name/email fields
+  const getDefaultValue = (field) => {
+    if (!user) return '';
+    const label = field.fieldLabel?.toLowerCase() || '';
+    if (label.includes('name')) return user.name || '';
+    if (label.includes('email')) return user.email || '';
+    return '';
+  };
+
   const formDetails = useSelector((state) => state.GetForm);
   const { loading, error, form } = formDetails;
   const { user } = useSelector((state) => state.User);
@@ -124,6 +133,9 @@ const FormComponent = () => {
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           {form?.fields?.map((field, index) => {
+            const isNameField = field.fieldLabel?.toLowerCase().includes('name');
+            const isEmailField = field.fieldLabel?.toLowerCase().includes('email');
+            const defaultValue = getDefaultValue(field);
             return (
               <div key={field._id || index} className="flex flex-col mb-4">
                 <label className="text-gray-600 mb-2">{field.fieldLabel}</label>
@@ -156,6 +168,12 @@ const FormComponent = () => {
                     placeholder={field.fieldName}
                     onChange={(e) => handleInputChange(e, field._id, field.fieldLabel)}
                     required={field.required}
+                    value={
+                      (isNameField || isEmailField)
+                        ? (responses[field._id]?.value ?? defaultValue)
+                        : (responses[field._id]?.value ?? '')
+                    }
+                    readOnly={isNameField || isEmailField}
                   />
                 )}
               </div>
