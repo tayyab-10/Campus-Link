@@ -1,0 +1,239 @@
+const Post = require("../Model/PostModel");
+const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
+const ErrorHandler = require("../utiles/Errorhandler");
+const Notification = require("../Model/NotificationModel");
+const User = require("../Model/userModel");
+const SocietyMember = require("../Model/SocietyMember");
+
+// Helper: Only allow admin or lead
+function checkRole(user) {
+  return user.role === "admin" || user.role === "lead";
+}
+
+// Helper to notify all users of a society
+async function notifySocietyUsers(societyId, notification) {
+  const members = await SocietyMember.find({ societyId });
+  const userIds = members.map(m => m.userId);
+  const notifications = userIds.map(userId => ({ ...notification, userId, societyId }));
+  await Notification.insertMany(notifications);
+}
+
+// Helper to notify all leads and admins of a society
+async function notifyLeadsAndAdmins(societyId, notification) {
+  const members = await SocietyMember.find({ societyId, role: { $in: ["lead", "admin"] } });
+  const userIds = members.map(m => m.userId);
+  const notifications = userIds.map(userId => ({ ...notification, userId, societyId }));
+  await Notification.insertMany(notifications);
+}
+
+// Create a new post
+exports.createPost = catchAsyncErrors(async (req, res, next) => {
+  if (!checkRole(req.user)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+  const { societyId, content } = req.body;
+  const userId = req.user._id;
+
+  const pictures = [];
+  const threads = [];
+
+  if (req.filesUploaded && req.filesUploaded.pictures) {
+    const files = Array.isArray(req.filesUploaded.pictures)
+      ? req.filesUploaded.pictures
+      : [req.filesUploaded.pictures];
+    files.forEach(file => {
+      pictures.push({ public_id: file.public_id, url: file.url });
+    });
+  }
+  if (req.filesUploaded && req.filesUploaded.threads) {
+    const files = Array.isArray(req.filesUploaded.threads)
+      ? req.filesUploaded.threads
+      : [req.filesUploaded.threads];
+    files.forEach(file => {
+      threads.push({ public_id: file.public_id, url: file.url });
+    });
+  }
+
+  const post = await Post.create({
+    societyId,
+    userId,
+    content,
+    pictures,
+    threads,
+  });
+
+  // Notify all users of the society
+  await notifySocietyUsers(societyId, {
+    type: "event",
+    title: "New Post in Society",
+    message: `${req.user.name} posted: ${content.substring(0, 50)}...`,
+    data: { postId: post._id },
+  });
+
+  res.status(201).json({
+    success: true,
+    post,
+    message: "Post created successfully",
+  });
+});
+
+// Get all posts for a society
+exports.getSocietyPosts = catchAsyncErrors(async (req, res, next) => {
+  if (!checkRole(req.user)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+  const { societyId } = req.params;
+  const posts = await Post.find({ societyId })
+    .populate("userId", "name email avatar role")
+    .sort({ createdAt: -1 });
+
+  res.status(200).json({
+    success: true,
+    posts,
+  });
+});
+
+// Like or unlike a post
+exports.toggleLike = catchAsyncErrors(async (req, res, next) => {
+  if (!checkRole(req.user)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+  const { postId } = req.params;
+  const userId = req.user._id;
+  const userName = req.user.name;
+  const userAvatar = req.user.avatar;
+
+  const post = await Post.findById(postId);
+  if (!post) return next(new ErrorHandler("Post not found", 404));
+
+  // Check if already liked
+  const likeIndex = post.likes.findIndex(like => like.user.toString() === userId.toString());
+  let action = "";
+  if (likeIndex === -1) {
+    post.likes.push({ user: userId, userName, userAvatar });
+    action = "liked";
+  } else {
+    post.likes.splice(likeIndex, 1);
+    action = "unliked";
+  }
+  await post.save();
+
+  // Notify leads and admins only on like
+  if (action === "liked") {
+    await notifyLeadsAndAdmins(post.societyId, {
+      type: "event",
+      title: "New Like on Post",
+      message: `${userName} liked a post`,
+      data: { postId: post._id },
+    });
+  }
+
+  res.status(200).json({
+    success: true,
+    likes: post.likes,
+    message: likeIndex === -1 ? "Liked" : "Unliked",
+  });
+});
+
+// Delete a post
+exports.deletePost = catchAsyncErrors(async (req, res, next) => {
+  if (!checkRole(req.user)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+  const { postId } = req.params;
+  const userId = req.user._id;
+
+  const post = await Post.findById(postId);
+  if (!post) return next(new ErrorHandler("Post not found", 404));
+  if (post.userId.toString() !== userId.toString() && req.user.role !== "admin") {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+
+  await post.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    message: "Post deleted successfully",
+  });
+});
+
+// Add a comment to a post
+exports.addComment = catchAsyncErrors(async (req, res, next) => {
+  if (!checkRole(req.user)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+  const { postId } = req.params;
+  const { text } = req.body;
+  const userId = req.user._id;
+  const userName = req.user.name;
+  const userAvatar = req.user.avatar;
+
+  const post = await Post.findById(postId);
+  if (!post) return next(new ErrorHandler("Post not found", 404));
+
+  post.comments.push({ user: userId, userName, userAvatar, text });
+  await post.save();
+
+  // Notify leads and admins
+  await notifyLeadsAndAdmins(post.societyId, {
+    type: "event",
+    title: "New Comment on Post",
+    message: `${userName} commented: ${text.substring(0, 50)}...`,
+    data: { postId: post._id },
+  });
+
+  res.status(200).json({
+    success: true,
+    comments: post.comments,
+    message: "Comment added successfully",
+  });
+});
+
+// Delete a comment from a post
+exports.deleteComment = catchAsyncErrors(async (req, res, next) => {
+  if (!checkRole(req.user)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+  const { postId, commentId } = req.params;
+  const userId = req.user._id;
+
+  const post = await Post.findById(postId);
+  if (!post) return next(new ErrorHandler("Post not found", 404));
+
+  // Find the comment index
+  const commentIndex = post.comments.findIndex(c => c._id.toString() === commentId);
+  if (commentIndex === -1) return next(new ErrorHandler("Comment not found", 404));
+  const comment = post.comments[commentIndex];
+  if (comment.user.toString() !== userId.toString() && req.user.role !== "admin") {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+
+  post.comments.splice(commentIndex, 1);
+  await post.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Comment deleted successfully",
+  });
+});
+
+// Share a post
+exports.sharePost = catchAsyncErrors(async (req, res, next) => {
+  if (!checkRole(req.user)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+  const { postId } = req.params;
+  const userId = req.user._id;
+
+  const post = await Post.findById(postId);
+  if (!post) return next(new ErrorHandler("Post not found", 404));
+
+  post.shares.push({ user: userId });
+  await post.save();
+
+  res.status(200).json({
+    success: true,
+    shares: post.shares,
+    message: "Post shared successfully",
+  });
+});

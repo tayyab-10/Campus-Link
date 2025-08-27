@@ -9,6 +9,7 @@ const { initSocket } = require("./socket");
 const cookieParser = require("cookie-parser");
 const notificationRoute = require("./Routes/NotificationRoute");
 const reactionRoutes = require('./Routes/ReactionRoutes');
+const postRoutes = require('./Routes/PostRoute');
 const path = require("path");
 
 connectToMongo();
@@ -104,6 +105,8 @@ app.use("/api/channelMember", require("./Routes/ChannelMemberRoutes.js"));
 app.use("/api/channelJoinReq", require("./Routes/ChannelJoinRequest.js"));
 
 app.use('/api', reactionRoutes);
+
+app.use('/api/posts', postRoutes);
 
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '../../frontend/Campus-Link/build')));

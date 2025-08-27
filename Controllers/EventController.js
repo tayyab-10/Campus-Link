@@ -10,7 +10,7 @@ exports.createEvent = async (req, res) => {
   try {
     const societyId = req.params.societyId;
     const { name, eventType, date, time, location, description } = req.body;
-
+    console.log("The request body is ", req.body)
     const newEvent = new Event({
       societyId,
       name,
@@ -20,6 +20,7 @@ exports.createEvent = async (req, res) => {
       location,
       description,
     });
+    console.log("New Event Created:", newEvent);
 
     await newEvent.save();
 

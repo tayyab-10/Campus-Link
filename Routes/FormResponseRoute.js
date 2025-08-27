@@ -5,7 +5,7 @@ const { saveUserResponse, fetchUserResponse, fetchAllUsersResponses, processUser
 
 
 
-router.post('/userResponse/:formId', isAuthenticatedUser("admin"),saveUserResponse);
+router.post('/userResponse/:formId', isAuthenticatedUser("user"),saveUserResponse);
 router.get('/getUserResponses/:userId', isAuthenticatedUser("user"),fetchUserResponse);
 router.post('/getAllResponses/:formId', isAuthenticatedUser("admin"),fetchAllUsersResponses);
 router.get('/getAllUserResponses', isAuthenticatedUser("admin"),GetallUserResponses);
