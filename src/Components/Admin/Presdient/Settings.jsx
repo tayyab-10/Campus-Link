@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
-import { LoadUser, UpdateProfile } from "../../../Actions/userActions";
+import { LoadUser, updateNotificationPreference, UpdateProfile } from "../../../Actions/userActions";
 import { clearError, DeleteMemberFromSociety, getsocietyBySocietyId, getSocietyMembers, updateSociety } from "../../../Actions/societyactions";
 import { updateEvent } from "../../../Actions/EventAction";
 import { AdminSidebarItems, UPDATE_PASSWORD_RESET } from "../../../Constants/UserConstants";
@@ -18,7 +18,7 @@ const AdminSettings = () => {
   const navigate = useNavigate();
   const { societies } = useSelector((state) => state.GetSocieties);
   const { events } = useSelector((state) => state.getuserEvents);
-  const { user } = useSelector((state) => state.User);
+  const { user,isNotificationsEnabled} = useSelector((state) => state.User);
   const { error,loading, isUpdated } = useSelector((state) => state.UpdateUserProfile);
   const { members,filteredMembers } = useSelector(
     (state) => state.GetSocietyMembers
@@ -124,6 +124,15 @@ const AdminSettings = () => {
     }
   };
 
+  const handleNotificationToggle = (e) => {
+    const isChecked = e.target.checked;
+    dispatch(updateNotificationPreference(isChecked));
+    message.success(
+      isChecked
+        ? "You will receive event notifications."
+        : "You have opted out of event notifications."
+    );
+  };
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();
@@ -533,18 +542,38 @@ const AdminSettings = () => {
             </div>
           )}
 
-          {/* Admin Preferences Tab */}
           {selectedTab === "notifications" && (
             <div>
               <h3 className="text-lg font-semibold text-gray-700 mb-4">
-                Admin Preferences
+                Notification Preferences
               </h3>
-              <button className="w-full bg-gray-100 text-gray-700 py-2 rounded-lg border border-gray-300 hover:bg-gray-200">
-                Enable Maintenance Mode
-              </button>
-              <button className="w-full bg-red-100 text-red-600 py-2 rounded-lg border border-red-300 hover:bg-red-200 mt-4">
-                Reset All Data
-              </button>
+              <div className="space-y-4">
+    <div className="flex items-center">
+   {typeof isNotificationsEnabled === 'boolean' && (
+  <input
+    type="checkbox"
+    id="event-notifications"
+    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+    checked={isNotificationsEnabled}
+    onChange={handleNotificationToggle}
+  />
+)}
+      <label htmlFor="event-notifications" className="ml-2 text-gray-600">
+        Receive event notifications
+      </label>
+    </div>
+
+    <div className="flex items-center">
+      <input
+        type="checkbox"
+        id="email-alerts"
+        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+      />
+      <label htmlFor="email-alerts" className="ml-2 text-gray-600">
+        Receive email alerts
+      </label>
+    </div>
+  </div>
             </div>
           )}
         </div>

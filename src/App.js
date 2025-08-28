@@ -105,7 +105,7 @@ function App() {
         </Route>
 
         {/* Event and team routes */}
-        <Route path='/event/:eventId' element={<EventDetails/>}/>
+        <Route path='/:eventId' element={<EventDetails/>}/>
         <Route path='/team/:teamId' element={<TeamPage/>}/>
 
         {/* Miscellaneous and static pages */}

@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getsocietyBySocietyId, getSocietyMembers, getSocietyPhotos, likeSocietyPhoto, uploadSocietyPhoto } from "../../Actions/societyactions";
 import { GetAllSocietyTeams } from "../../Actions/TeamActions";
@@ -16,6 +16,7 @@ const { Meta } = Card;
 const SocietyDetail = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const { user } = useSelector((state) => state.User);
   const { society, error, loading } = useSelector((state) => state.SingleSocietyReducer);
@@ -29,7 +30,7 @@ const SocietyDetail = () => {
   });
   const upcomingEvents = events?.filter((event) => {
       const eventDate = new Date(event.dateOfEvent || event.date);
-      return eventDate >= now;
+      return eventDate >= now();
     });
 
   useEffect(() => {
@@ -247,36 +248,115 @@ const SocietyDetail = () => {
 
         {/* Sidebar Column */}
         <div className="space-y-6">
+
+           {/* upcoming Events Carousel */}
+          {upcomingEvents && upcomingEvents.length > 0 && (
+  <Card>
+    <Meta
+      avatar={<CalendarOutlined className="text-orange-500 text-lg" />}
+      title="Upcoming Events"
+      className="mb-4"
+    />
+    <Carousel
+      dots
+      arrows
+      className="rounded-lg overflow-hidden"
+      adaptiveHeight
+    >
+      {upcomingEvents.map((event) => {
+        // Format the date from the event model (event.date is a Date object)
+        const eventDate = new Date(event.date).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+
+        // Find a suitable image: use the first speaker's picture, a guest's picture, or a placeholder
+        const eventImage = event.speakers?.[0]?.picture?.url || 
+                           event.guests?.[0]?.picture?.url || 
+                           "https://via.placeholder.com/300x150?text=Event";
+
+        return (
+          <div key={event._id} className="relative h-48 cursor-pointer" 
+               onClick={() => navigate(`/${event._id}`)}>
+            <img
+              src={eventImage}
+              alt={event.name}
+              className="w-full h-full object-cover rounded"
+            />
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white">
+              <h4 className="font-bold text-sm truncate">{event.name}</h4>
+              <p className="text-xs opacity-80">
+                {eventDate} • {event.time} {/* Display the time from the model */}
+              </p>
+              <p className="text-xs opacity-80 truncate">
+                {event.location} {/* Display the location from the model */}
+              </p>
+              {/* Optional: Show attendee count */}
+              <p className="text-xs opacity-80 mt-1">
+                {event.attendees?.length || 0} attendees
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </Carousel>
+  </Card>
+)}
           {/* Past Events Carousel */}
           {pastEvents && pastEvents.length > 0 && (
-            <Card>
-              <Meta
-                avatar={<CalendarOutlined className="text-orange-500 text-lg" />}
-                title="Past Events"
-                className="mb-4"
-              />
-              <Carousel
-                dots
-                arrows
-                className="rounded-lg overflow-hidden"
-                adaptiveHeight
-              >
-                {pastEvents.map((event) => (
-                  <div key={event._id} className="relative h-48">
-                    <img
-                      src={event.photo?.url || "https://via.placeholder.com/300x150?text=Event"}
-                      alt={event.name}
-                      className="w-full h-full object-cover rounded"
-                    />
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white">
-                      <h4 className="font-bold text-sm truncate">{event.name}</h4>
-                      <p className="text-xs opacity-80">{event.date}</p>
-                    </div>
-                  </div>
-                ))}
-              </Carousel>
-            </Card>
-          )}
+  <Card>
+    <Meta
+      avatar={<CalendarOutlined className="text-orange-500 text-lg" />}
+      title="Past Events"
+      className="mb-4"
+    />
+    <Carousel
+      dots
+      arrows
+      className="rounded-lg overflow-hidden"
+      adaptiveHeight
+    >
+      {pastEvents.map((event) => {
+        // Format the date from the event model (event.date is a Date object)
+        const eventDate = new Date(event.date).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+
+        // Find a suitable image: use the first speaker's picture, a guest's picture, or a placeholder
+        const eventImage = event.speakers?.[0]?.picture?.url || 
+                           event.guests?.[0]?.picture?.url || 
+                           "https://via.placeholder.com/300x150?text=Event";
+
+        return (
+          <div key={event._id} className="relative h-48 cursor-pointer" 
+               onClick={() => navigate(`/${event._id}`)}>
+            <img
+              src={eventImage}
+              alt={event.name}
+              className="w-full h-full object-cover rounded"
+            />
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white">
+              <h4 className="font-bold text-sm truncate">{event.name}</h4>
+              <p className="text-xs opacity-80">
+                {eventDate} • {event.time} {/* Display the time from the model */}
+              </p>
+              <p className="text-xs opacity-80 truncate">
+                {event.location} {/* Display the location from the model */}
+              </p>
+              {/* Optional: Show attendee count */}
+              <p className="text-xs opacity-80 mt-1">
+                {event.attendees?.length || 0} attendees
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </Carousel>
+  </Card>
+)}
   {/* President Card - styled like Stats Card */}
       {members && members.length > 0 && (() => {
         const president = members.find(m => m.role === 'admin');

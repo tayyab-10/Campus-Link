@@ -1,6 +1,31 @@
-
 import { Dashboard, HomeRounded,MessageOutlined } from "@material-ui/icons";
 import { Settings } from "lucide-react";
+// Settings tabs for each role
+export const SETTINGS_TABS = {
+  user: [
+    { id: "profile", name: "Profile Management" },
+    { id: "notifications", name: "Notification Preferences" },
+    { id: "privacy", name: "Privacy & Security" },
+    { id: "societies", name: "Connected Societies" },
+    { id: "events", name: "Event Feedback" },
+  ],
+  lead: [
+    { id: "profile", name: "Profile Management" },
+    { id: "society", name: "Manage Society" },
+    { id: "events", name: "Manage Events" },
+    { id: "users", name: "Manage Users" },
+    { id: "notifications", name: "Notification Preferences" },
+  ],
+  admin: [
+    { id: "profile", name: "Profile Management" },
+    { id: "society", name: "Manage Society" },
+    { id: "events", name: "Manage Events" },
+    { id: "users", name: "Manage Users" },
+    { id: "notifications", name: "Notification Preferences" },
+    { id: "privacy", name: "Privacy & Security" },
+  ],
+};
+
 
 export const LOGIN_REQUEST = "LOGIN_REQUEST";
 export const LOGIN_SUCCESS = "LOGIN_SUCCESS";
