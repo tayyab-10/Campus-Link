@@ -121,7 +121,7 @@ exports.toggleLike = catchAsyncErrors(async (req, res, next) => {
   // Notify leads and admins only on like
   if (action === "liked") {
     await notifyLeadsAndAdmins(post.societyId, {
-      type: "event",
+      type: "like",
       title: "New Like on Post",
       message: `${userName} liked a post`,
       data: { postId: post._id },
@@ -176,7 +176,7 @@ exports.addComment = catchAsyncErrors(async (req, res, next) => {
 
   // Notify leads and admins
   await notifyLeadsAndAdmins(post.societyId, {
-    type: "event",
+    type: "comment",
     title: "New Comment on Post",
     message: `${userName} commented: ${text.substring(0, 50)}...`,
     data: { postId: post._id },
@@ -230,6 +230,14 @@ exports.sharePost = catchAsyncErrors(async (req, res, next) => {
 
   post.shares.push({ user: userId });
   await post.save();
+
+  // Notify leads and admins
+  await notifyLeadsAndAdmins(post.societyId, {
+    type: "share",
+    title: "New Share on Post",
+    message: `${req.user.name} shared a post`,
+    data: { postId: post._id },
+  });
 
   res.status(200).json({
     success: true,

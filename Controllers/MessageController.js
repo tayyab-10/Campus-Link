@@ -5,6 +5,7 @@ const { getSocket } = require("../socket");
 const { sendNotificationToUsers } = require("../utiles/notification");
 const ChannelMember = require("../Model/ChannelMemberModel");
 const Channel = require("../Model/ChannelModel");
+
 const ErrorResponse = require("../utiles/Errorhandler");
 // Helper function to determine file type
 const determineFileType = (file) => {
@@ -113,7 +114,6 @@ exports.sendMessage = catchAsyncError(async (req, res, next) => {
       .filter((uid) => uid !== req.user._id.toString());
 
     if (notifyUserIds.length > 0) {
-      const Channel = require("../Model/ChannelModel");
       const channel = await Channel.findById(channelId);
       const societyId = channel ? channel.societyId : null;
 

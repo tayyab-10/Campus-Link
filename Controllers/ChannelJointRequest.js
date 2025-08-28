@@ -3,6 +3,17 @@ const JoinRequest = require("../Model/ChannelJoinRequest");
 const ChannelMember = require("../Model/ChannelMemberModel");
 const Channel = require("../Model/ChannelModel");
 
+const Notification = require("../Model/NotificationModel");
+const SocietyMember = require("../Model/SocietyMember");
+
+// Helper to notify all leads and admins of a society
+async function notifyLeadsAndAdmins(societyId, notification) {
+  const members = await SocietyMember.find({ societyId, role: { $in: ["lead", "admin"] } });
+  const userIds = members.map(m => m.userId);
+  const notifications = userIds.map(userId => ({ ...notification, userId, societyId }));
+  await Notification.insertMany(notifications);
+}
+
 exports.sendChannelJoinRequest = async (req, res) => {
   try {
     const { channelId } = req.params;
@@ -41,6 +52,16 @@ exports.sendChannelJoinRequest = async (req, res) => {
       channel: channelId,
     });
     await request.save();
+
+    // Notify leads and admins of the parent society if channel is private and has a societyId
+    if (channel.isPrivate && channel.societyId) {
+      await notifyLeadsAndAdmins(channel.societyId, {
+        type: "channel_join",
+        title: "New Channel Join Request",
+        message: `${req.user.name} has requested to join the channel '${channel.name}'.`,
+        data: { channelId: channel._id, userId }
+      });
+    }
 
     return res.status(200).json({ message: "Join request sent" });
   } catch (error) {
@@ -109,6 +130,16 @@ exports.approveJoinRequest = async (req, res) => {
 
     await newChannelMember.save();
 
+    // Send notification to user on approval
+    await Notification.create({
+      userId: request.user,
+      type: "channel_join",
+      title: "Channel Join Request Approved",
+      message: `Your request to join the channel '${channel.name}' has been approved!`,
+      data: { channelId: channel._id },
+      societyId: channel.societyId || undefined
+    });
+
     return res.status(200).json({
       message: "Join request approved",
       data: request,
@@ -125,7 +156,7 @@ exports.rejectJoinRequest = async (req, res, next) => {
     const { requestId } = req.params;
 
     // Find the request
-    const joinRequest = await JoinRequest.findById(requestId);
+    const joinRequest = await JoinRequest.findById(requestId).populate("channel");
     if (!joinRequest) {
       return res.status(404).json({ success: false, message: "Join request not found" });
     }
@@ -133,6 +164,18 @@ exports.rejectJoinRequest = async (req, res, next) => {
     // Reject the request
     joinRequest.status = "rejected";
     await joinRequest.save();
+
+    // Send notification to user on rejection
+    if (joinRequest.user && joinRequest.channel) {
+      await Notification.create({
+        userId: joinRequest.user,
+        type: "channel_join",
+        title: "Channel Join Request Rejected",
+        message: `Your request to join the channel '${joinRequest.channel.name}' has been rejected.`,
+        data: { channelId: joinRequest.channel._id },
+        societyId: joinRequest.channel.societyId || undefined
+      });
+    }
 
     res.status(200).json({
       success: true,

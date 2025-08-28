@@ -24,18 +24,20 @@ exports.createEvent = async (req, res) => {
 
     await newEvent.save();
 
-    // Notify all users of the society
+    // Notify all users except admins of the society
     if (newEvent && newEvent.societyId) {
       const members = await SocietyMember.find({ societyId: newEvent.societyId });
-      const userIds = members.map(m => m.userId);
-      await sendNotificationToUsers({
-        userIds,
-        societyId: newEvent.societyId,
-        type: 'event',
-        title: 'New Event Created',
-        message: `A new event "${newEvent.name}" has been created in your society!`,
-        data: { eventId: newEvent._id }
-      });
+      const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
+      if (userIds.length > 0) {
+        await sendNotificationToUsers({
+          userIds,
+          societyId: newEvent.societyId,
+          type: 'event',
+          title: 'New Event Created',
+          message: `A new event "${newEvent.name}" has been created in your society!`,
+          data: { eventId: newEvent._id }
+        });
+      }
     }
 
     res.status(201).json({ message: "Event created successfully", newEvent });
@@ -146,11 +148,25 @@ exports.updateEvent = async (req, res) => {
         };
       }
     }
-
+    
     const updatedEvent = await Event.findByIdAndUpdate(eventId, updates, {
       new: true,
     });
-
+    
+    // Notify all users of the society
+   if (updatedEvent && updatedEvent.societyId) {
+     const members = await SocietyMember.find({ societyId: updatedEvent.societyId });
+    const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
+     await sendNotificationToUsers({
+       userIds,
+       societyId: updatedEvent.societyId,
+       type: 'event',
+       title: 'Event Updated',
+       message: `The event "${updatedEvent.name}" has been updated in your society with the following changes: ${JSON.stringify(updates)}`,
+       data: { eventId: updatedEvent._id }
+     });
+   }
+   
     if (!updatedEvent) {
       return res.status(404).json({ message: "Event not found" });
     }
@@ -174,6 +190,18 @@ exports.deleteEvent = async (req, res) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
+    if (event && event.societyId) {
+     const members = await SocietyMember.find({ societyId: event.societyId });
+     const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
+     await sendNotificationToUsers({
+       userIds,
+       societyId: event.societyId,
+       type: 'event',
+       title: 'Event Deleted',
+       message: `The event "${event.name}" has been deleted from your society.`,
+       data: { eventId: event._id }
+     });
+   }
     res.status(200).json({ message: "Event deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error deleting event", error });
@@ -191,6 +219,22 @@ exports.registerEvent = catchAsyncErrors(async (req, res) => {
   )
     .populate("attendees.userId")
     .exec();
+
+    if (event && event.societyId) {
+      // Only notify society admins and leads
+      const members = await SocietyMember.find({ societyId: event.societyId, role: { $in: ["admin", "lead"] } });
+      const userIds = members.map(m => m.userId);
+      if (userIds.length > 0) {
+        await sendNotificationToUsers({
+          userIds,
+          societyId: event.societyId,
+          type: 'registration',
+          title: 'Event Registration',
+          message: `${req.user.name} has registered for the event "${event.name}".`,
+          data: { eventId: event._id }
+        });
+      }
+    }
   if (!event) return next(new ErrorHandler("Event not found", 404));
   res.status(200).json({
     success: true,
@@ -229,6 +273,21 @@ exports.giveFeedback = catchAsyncErrors(async (req, res) => {
   )
     .populate("feedback.userId")
     .exec();
+  if (event && event.societyId) {
+      // Only notify society admins and leads
+      const members = await SocietyMember.find({ societyId: event.societyId, role: { $in: ["admin", "lead"] } });
+      const userIds = members.map(m => m.userId);
+      if (userIds.length > 0) {
+        await sendNotificationToUsers({
+          userIds,
+          societyId: event.societyId,
+          type: 'event-feedback',
+          title: 'Event Feedback',
+          message: `${req.user.name} has given feedback for the event "${event.name}".`,
+          data: { eventId: event._id }
+        });
+      }
+    }
   if (!event) return next(new ErrorHandler("Event not found", 404));
   res.status(200).json({
     success: true,

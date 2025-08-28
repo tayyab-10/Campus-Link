@@ -3,6 +3,8 @@ const Message = require('../Model/MessageModel');
 const catchAsyncError = require('../Middleware/catchAsyncErrors');
 const { getSocket } = require('../socket');
 
+const Notification = require('../Model/NotificationModel');
+
 exports.addOrUpdateReaction = catchAsyncError(async (req, res, next) => {
   const { messageId } = req.params;
   const { emoji } = req.body;
@@ -24,11 +26,13 @@ exports.addOrUpdateReaction = catchAsyncError(async (req, res, next) => {
   });
 
   let reaction;
+  let isAddOrUpdate = false;
   if (existingReaction) {
     // Update existing reaction if emoji is different
     if (existingReaction.emoji !== emoji) {
       existingReaction.emoji = emoji;
       reaction = await existingReaction.save();
+      isAddOrUpdate = true;
     } else {
       // Remove reaction if same emoji is clicked again (toggle off)
       await Reaction.findByIdAndDelete(existingReaction._id);
@@ -59,6 +63,7 @@ exports.addOrUpdateReaction = catchAsyncError(async (req, res, next) => {
       userId,
       emoji
     });
+    isAddOrUpdate = true;
 
     // Add to message's reactions array
     await Message.findByIdAndUpdate(messageId, {
@@ -76,6 +81,18 @@ exports.addOrUpdateReaction = catchAsyncError(async (req, res, next) => {
     messageId,
     reaction: populatedReaction
   });
+
+  // Send notification to message author if someone else reacts
+  if (isAddOrUpdate && message.userId && message.userId.toString() !== userId.toString()) {
+    await Notification.create({
+      userId: message.userId,
+      type: 'message_reaction',
+      title: 'New Reaction on Your Message',
+      message: `${req.user.name} reacted to your message with ${emoji}.`,
+      data: { messageId, emoji, reactorId: userId },
+      channelId: message.channelId
+    });
+  }
 
   res.status(200).json({
     success: true,

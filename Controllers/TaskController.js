@@ -5,8 +5,15 @@ const Team=require("../Model/TeamModel")
 const SocietyMember=require("../Model/SocietyMember")
 const mongoose=require("mongoose")
 
-// Create a task for a team
+const Notification = require("../Model/NotificationModel");
 
+// Helper to notify users
+async function notifyUsers(userIds, notification) {
+  const notifications = userIds.map(userId => ({ ...notification, userId }));
+  await Notification.insertMany(notifications);
+}
+
+// Create a task for a team
 exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
   const { teamId, userId } = req.params;
 
@@ -22,6 +29,16 @@ exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
   };
 
   const teamTask = await TeamTask.create(data);
+
+  // Notify assigned members
+  if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
+    await notifyUsers(teamTask.assignedMembers, {
+      type: "task",
+      title: "New Task Assigned",
+      message: `You have been assigned a new task: ${teamTask.title || teamTask._id}`,
+      data: { taskId: teamTask._id, teamId },
+    });
+  }
 
   res.status(201).json({
     success: true,
@@ -58,6 +75,16 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
 
   if (!teamTask) {
     return next(new ErrorHandler("Task not found", 404));
+  }
+
+  // Notify assigned members about update
+  if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
+    await notifyUsers(teamTask.assignedMembers, {
+      type: "task",
+      title: "Task Updated",
+      message: `A task assigned to you has been updated: ${teamTask.title || teamTask._id}`,
+      data: { taskId: teamTask._id },
+    });
   }
 
   res.status(200).json({
@@ -136,6 +163,16 @@ exports.changeTaskStatus = catchAsyncErrors(async (req, res, next) => {
 
   if (!updatedTask) {
     return next(new ErrorHandler("Task not found", 404));
+  }
+
+  // Notify assigned members about status change
+  if (updatedTask.assignedMembers && updatedTask.assignedMembers.length > 0) {
+    await notifyUsers(updatedTask.assignedMembers, {
+      type: "task",
+      title: "Task Status Changed",
+      message: `The status of a task assigned to you has changed to: ${status}`,
+      data: { taskId: updatedTask._id, status },
+    });
   }
 
   res.status(200).json({
