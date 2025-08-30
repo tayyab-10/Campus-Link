@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchFormBySocietyId } from "../../Actions/formActions";
 import { useDispatch, useSelector } from "react-redux";
+import { message } from "antd";
 
 const SocietyCard = ({ society, fetchedLeads }) => {
   const navigate = useNavigate();
@@ -16,12 +17,17 @@ const SocietyCard = ({ society, fetchedLeads }) => {
   const handleCardClick = () => {
     navigate(`/society/${society._id}`);
   };
-  const handlejoinButton = () => {
-    navigate(`/${form?._id}`);
+  const handleJoinButton = (e) => {
+    e.stopPropagation(); // Prevent card click
+    if (form?._id) {
+      navigate(`/${form._id}`);
+    } else {
+      message.error("Induction form not available for this society.");
+    }
   };
 
   return (
-    <div className="relative bg-gray-50 p-4 cursor-pointer" onClick={handleCardClick}>
+  <div className="relative bg-gray-50 p-4 cursor-pointer" onClick={handleCardClick}>
       {/* Decorative Elements */}
       <div className="absolute top-10 left-5 w-20 h-20 bg-blue-200 rounded-full opacity-30 animate-float"></div>
       <div className="absolute bottom-10 right-5 w-24 h-24 bg-purple-200 rounded-full opacity-30 animate-float delay-2000"></div>
@@ -215,7 +221,7 @@ const SocietyCard = ({ society, fetchedLeads }) => {
     {/* Join Button at Bottom (Desktop) */}
         <button
           className="hidden md:block absolute left-1/2 transform -translate-x-1/2 bottom-4 bg-blue-600 hover:bg-blue-700 text-white px-4 md:px-6 py-2 rounded-lg transition-all duration-300 group-hover:scale-105 text-xs md:text-sm shadow-md"
-          onClick={handlejoinButton}
+          onClick={handleJoinButton}
         >
           Join Now
         </button>

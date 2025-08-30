@@ -39,7 +39,7 @@ const EventList = ({ events, societies }) => {
             <div
               key={index}
               className="border bg-white rounded-lg p-3 flex flex-col sm:flex-row sm:items-center gap-3 shadow-sm hover:shadow-md transition-all cursor-pointer"
-              onClick={() => navigate(`/${event._id}`)}
+              onClick={() => navigate(`/event/${event._id}`)}
             >
               {/* Date Box - Compact on mobile */}
               <div className="flex items-center justify-between sm:flex-col bg-gray-100 rounded-lg w-full sm:w-20 h-14 sm:h-28 p-2">
