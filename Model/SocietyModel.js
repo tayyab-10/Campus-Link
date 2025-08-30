@@ -54,7 +54,6 @@ const SocietySchema = new mongoose.Schema({
     type:String,
     lowercase: true,
     trim: true,
-    required:true
   },
   createdAt: {
     type: Date,

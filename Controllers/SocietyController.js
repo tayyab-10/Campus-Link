@@ -167,9 +167,13 @@ exports.getAllSocieties = async (req, res) => {
   try {
     const { universityName } = req.body;
 
-    // Find all societies for the university
+    // Find all societies for the university OR those without a university field
     const societies = await Society.find({
-      university: { $regex: `^${universityName}$`, $options: "i" }
+      $or: [
+        { university: { $regex: `^${universityName}$`, $options: "i" } },
+        { university: { $exists: false } },
+        { university: null }
+      ]
     });
 
     if (!societies.length) {
