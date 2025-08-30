@@ -184,7 +184,7 @@ const AdminSettings = () => {
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
+    if (file && file.size <= 5 * 1024 * 1024) {
       setAvatar(file);
       const reader = new FileReader();
       reader.onload = () => {
@@ -193,6 +193,10 @@ const AdminSettings = () => {
         }
       };
       reader.readAsDataURL(file);
+    } else if (file) {
+      message.error("File size must be less than 5MB");
+      setAvatar(null);
+      setAvatarPreview(null);
     }
   };
 
@@ -372,6 +376,10 @@ const AdminSettings = () => {
                     onChange={(e) => {
                       const file = e.target.files[0];
                       if (file) {
+                        if (file.size > 5 * 1024 * 1024) {
+                          message.error('Society picture must be less than 5MB');
+                          return;
+                        }
                         setSocietyAvatar(file);
                       }
                     }}

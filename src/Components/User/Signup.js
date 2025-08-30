@@ -64,7 +64,10 @@ const Signup = () => {
   const handleAvatarChange = (e) => {
     const reader = new FileReader();
     const file = e.target.files[0];
-    
+    if(file && file.size > 2 * 1024 * 1024) {
+      message.error("Avatar must be less than 2MB");
+      return;
+    }
     reader.onload = () => {
       if (reader.readyState === 2) {
         setAvatarPreview(reader.result);
@@ -95,7 +98,10 @@ const Signup = () => {
   const handleUniversityCardChange = (e) => {
     const reader = new FileReader();
     const file = e.target.files[0];
-    
+    if (file && file.size > 2 * 1024 * 1024) {
+      message.error("University ID Card must be less than 2MB");
+      return;
+    }
     reader.onload = () => {
       if (reader.readyState === 2) {
         setUniversityCardPreview(reader.result);

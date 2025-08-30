@@ -34,6 +34,11 @@ const CreateTeam = ({ societyId }) => {
   };
 
   const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file && file.size > 5 * 1024 * 1024) {
+      message.error("Team Picture must be less than 5MB");
+      return;
+    }
     setFormData({ ...formData, picture: e.target.files[0] });
   };
 

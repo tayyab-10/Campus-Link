@@ -105,8 +105,12 @@ const LandingPage = () => {
         </div>
       </Modal>
 
-  // Custom upload handler for Ant Design Upload component
+  // Custom upload handler for Ant Design Upload component with 1MB size restriction
   const handleUpload = (file, setFileList) => {
+    if (file.size > 1 * 1024 * 1024) {
+      antdMessage.error('File size must be less than 1MB');
+      return Upload.LIST_IGNORE;
+    }
     setFileList([{
       uid: file.uid,
       name: file.name,

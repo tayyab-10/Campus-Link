@@ -1,4 +1,5 @@
-import { Dashboard, HomeRounded,MessageOutlined } from "@material-ui/icons";
+import {  Dashboard,  HomeRounded,MessageOutlined } from "@material-ui/icons";
+import {  Groups, PeopleAltSharp } from "@mui/icons-material";
 import { Settings } from "lucide-react";
 // Settings tabs for each role
 export const SETTINGS_TABS = {
@@ -94,7 +95,7 @@ export const CLEAR_ERRORS = "CLEAR_ERRORS";
 export const UserSidebarItems = [
   { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/Profile" },
   { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/dashboard" },
-  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/societies" },
+  { label: "Societies", icon: <Groups className="mb-2" />, to: "/societies" },
   { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
   { label: "Settings", icon: <Settings className="mb-2" />, to: "/settings" }
 ];
@@ -102,7 +103,7 @@ export const UserSidebarItems = [
 export const AdminSidebarItems = [
   { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/president/profile" },
   { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/president/dashboard" },
-  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/societies" },
+  { label: "Societies", icon: <Groups className="mb-2" />, to: "/societies" },
   { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
   { label: "Settings", icon: <Settings className="mb-2" />, to: "/president/settings" }
 ];
@@ -110,7 +111,7 @@ export const AdminSidebarItems = [
 export const leadSidebarItems = [
   { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: "/lead/profile" },
   { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: "/lead/dashboard" },
-  { label: "Societies", icon: <MessageOutlined className="mb-2" />, to: "/societies" },
+  { label: "Societies", icon: <Groups className="mb-2" />, to: "/societies" },
   { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
   { label: "Settings", icon: <Settings className="mb-2" />, to: "/settings" }
 ];

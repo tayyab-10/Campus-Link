@@ -14,6 +14,8 @@ import { Avatar, Card, Carousel, Tag, Divider, Skeleton, Button, Tooltip } from 
 const { Meta } = Card;
 
 const SocietyDetail = () => {
+  // Show error message from backend if error exists
+
   const { id } = useParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();

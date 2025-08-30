@@ -372,6 +372,10 @@ const handleSave = async() => {
                         onChange={e => {
                           const file = e.target.files[0];
                           if (file) {
+                            if (file.size > 2 * 1024 * 1024) {
+                              message.error('Speaker picture must be less than 2MB');
+                              return;
+                            }
                             // For preview
                             const reader = new FileReader();
                             reader.onloadend = () => {
@@ -465,6 +469,10 @@ const handleSave = async() => {
                         onChange={e => {
                           const file = e.target.files[0];
                           if (file) {
+                            if (file.size > 2 * 1024 * 1024) {
+                              message.error('Guest picture must be less than 2MB');
+                              return;
+                            }
                             // For preview
                             const reader = new FileReader();
                             reader.onloadend = () => {

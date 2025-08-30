@@ -150,7 +150,11 @@ const UltimateChat = ({
 
   const handleAttachment = (file) => {
     if (!file) return false;
-    
+    // Restrict to 5MB
+    if (file.size > 5 * 1024 * 1024) {
+      message.error('Attachment must be less than 5MB');
+      return false;
+    }
     const previewFile = {
       file,
       uid: `${Date.now()}-${file.name}`,
@@ -159,7 +163,6 @@ const UltimateChat = ({
       size: file.size,
       url: URL.createObjectURL(file)
     };
-
     setAttachments(prev => [...prev, previewFile]);
     return false;
   };
