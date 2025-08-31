@@ -13,8 +13,8 @@ const { extractUniversityName } = require("../utiles/universityExtractor");
 
 
 exports.registerUser = catchAsyncError(async (req, res, next) => {
-  const { name, email, password } = req.body;
-  
+  const { name, email, password, university } = req.body;
+
   // Check for existing user
   const foundUser = await User.findOne({ email });
   if (foundUser) {
@@ -27,26 +27,26 @@ exports.registerUser = catchAsyncError(async (req, res, next) => {
     url: "https://res.cloudinary.com/your-cloud/image/upload/v123/default_avatar.png"
   };
 
-  const universityCard = req.filesUploaded?.universityIdCard;
+//   const universityCard = req.filesUploaded?.universityIdCard;
 
-   if (!universityCard) {
-    return res.status(400).json({ message: "University ID card is required" });
-  }
+//    if (!universityCard) {
+//     return res.status(400).json({ message: "University ID card is required" });
+//   }
  
-  const ocrText = await extractTextFromImage(universityCard.url);
+//   const ocrText = await extractTextFromImage(universityCard.url);
 
-const universityName = extractUniversityName(ocrText);
+// const universityName = extractUniversityName(ocrText);
 
-if (!universityName) {
-  return res.status(400).json({ message: "Unable to extract university name from ID card" });
-}
+// if (!universityName) {
+//   return res.status(400).json({ message: "Unable to extract university name from ID card" });
+// }
 
 
   const user = await User.create({
     name,
     email,
     password,
-    university: universityName,
+    university,
     avatar: {
       public_id: avatar.public_id,
       url: avatar.url
@@ -223,7 +223,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 // SignIn Using Google
 
 exports.signInUsingGoogle = async (req, res, next) => {
-  const { email, name, password, photoUrl } = req.body;
+  const { email, name, password, photoUrl, university } = req.body;
 
   if (!email || !password || !name || !photoUrl) {
     return next(new ErrorHandler("Incomplete Google user data", 400));
@@ -235,25 +235,11 @@ exports.signInUsingGoogle = async (req, res, next) => {
     return sendToken(user, 200, res);
   }
 
-  const universityCard = req.filesUploaded?.universityIdCard;
-
-  if (!universityCard) {
-    return res.status(400).json({ message: "University ID card is required for new users" });
-  }
-
-  const ocrText = await extractTextFromImage(universityCard.url);
-
-  const universityName = extractUniversityName(ocrText);
-
-  if (!universityName) {
-    return res.status(400).json({ message: "Unable to extract university name from ID card" });
-  }
-
   user = await User.create({
     name,
     email,
     password,
-    university: universityName,
+    university,
     avatar: {
       public_id: "public id", 
       url: photoUrl,
