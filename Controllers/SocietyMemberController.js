@@ -114,7 +114,7 @@ exports.inviteLead = async (req, res) => {
   subject: `You're Invited to Join ${societyName} as a Team Lead on CampusLink`,
   html: `
     <div style="font-family: Arial, sans-serif; line-height: 1.7; color: #333;">
-      <h2 style="color: #007bff;">🎉 Leadership Invitation to ${societyName}</h2>
+      <h2 style="color: #007bff;">Leadership Invitation to ${societyName}</h2>
 
       <p>Dear <strong>${user.name}</strong>,</p>
 
@@ -203,7 +203,7 @@ exports.sendInterviewInvite = async (req, res) => {
       subject: `Interview Invitation for ${societyName} – CampusLink`,
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.7; color: #333;">
-          <h2 style="color: #4CAF50;">🎓 Interview Invitation for ${societyName}</h2>
+          <h2 style="color: #4CAF50;">Interview Invitation for ${societyName}</h2>
 
           <p>Dear <strong>${user.name}</strong>,</p>
 
