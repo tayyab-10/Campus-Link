@@ -3,8 +3,8 @@ import "./loader.css";
 
 const Loader = () => {
   return (
-    <div className="loading">
-      <div></div>
+    <div className="loader-container">
+      <div className="loader-spinner"></div>
     </div>
   );
 };

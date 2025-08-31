@@ -9,6 +9,7 @@ import loginImage from "../../Assets/Images/login updated.png";
 import { getUserSocieties } from "../../Actions/societyactions";
 import { store } from "../../Store/store"; // adjust path as needed
 import { setSelectedSociety } from "../../Utils/societyStorage";
+import { motion, AnimatePresence } from "framer-motion";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -306,46 +307,129 @@ const Login = () => {
 
       {/* Main Container - Full Width and Height */}
       <div className="flex w-full h-full">
-        {/* Left Section: Branding and Testimonial */}
-               <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-900 text-white p-10 flex-col justify-between relative">
-          {/* Logo */}
-          <div className="absolute top-6 left-6">
-            <h1 className="text-2xl font-bold">CampusLink</h1>
-          </div>
+        <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-700 to-blue-900 text-white p-10 flex-col relative overflow-hidden">
+  <div>
+    <motion.h2 
+      className="text-4xl font-bold mb-2"
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.2 }}
+    >
+      Welcome Back
+    </motion.h2>
+    <motion.p 
+      className="text-lg mb-4"
+      initial={{ opacity: 0, y: -15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.4 }}
+    >
+      Your Community awaits. Sign in to continue your journey.
+    </motion.p>
+  </div>
+  
+  <div className="flex items-start justify-center mt-0 mb-2 mr-36" style={{ minHeight: '220px' }}>
+    <motion.img
+      src={loginImage}
+      alt="Signup"
+      className="w-80 h-auto object-contain"
+      initial={{ 
+        opacity: 0, 
+        scale: 0.8,
+        rotate: -5,
+        y: 20
+      }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1,
+        rotate: 0,
+        y: 0
+      }}
+      transition={{ 
+        duration: 0.8,
+        ease: "easeOut",
+        delay: 0.6
+      }}
+      whileHover={{
+        scale: 1.05,
+        rotate: 1,
+        transition: { duration: 0.3 }
+      }}
+    />
+  </div>
+  
+  <motion.div 
+    className="mt-0"
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.8, delay: 1.2 }}
+  >
+    <p className="text-sm italic mb-2">
+      "CampusLink has transformed how I connect with peers and manage my academic life."
+    </p>
+    <p className="text-sm font-semibold">Muhammad Tayyab</p>
+    <p className="text-xs text-blue-200">Student, University of Engineering and Technology, Lahore</p>
+  </motion.div>
+  
+  {/* Animated background circles */}
+  <motion.div 
+    className="absolute top-[35%] right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"
+    initial={{ scale: 0, opacity: 0 }}
+    animate={{ scale: 1, opacity: 0.2 }}
+    transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
+  />
+  <motion.div 
+    className="absolute top-[22%] right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"
+    initial={{ scale: 0, opacity: 0 }}
+    animate={{ scale: 1, opacity: 0.2 }}
+    transition={{ duration: 1, delay: 1, ease: "easeOut" }}
+  />
+  <motion.div 
+    className="absolute top-[54%] right-16 w-32 h-32 bg-blue-500 rounded-full opacity-20"
+    initial={{ scale: 0, opacity: 0 }}
+    animate={{ scale: 1, opacity: 0.2 }}
+    transition={{ duration: 1.4, delay: 0.6, ease: "easeOut" }}
+  />
 
-          {/* Welcome Text */}
-          <div className="mt-20">
-            <h2 className="text-4xl font-bold mb-4">Welcome Back</h2>
-            <p className="text-lg">
-              Your community awaits. Sign in to continue your journey.
-            </p>
-          </div>
-
-          <div className="flex-1 flex items-center justify-center">
-            <img
-              src={loginImage}
-              alt="Signup"
-              className="w-80 h-auto object-contain transform scale-90 mr-auto"
-            />
-          </div>
-
-          {/* Testimonial */}
-          <div className="mt-auto">
-            <p className="text-sm italic mb-2">
-              "CampusLink has transformed how I connect with my peers and manage
-              my academic life."
-            </p>
-            <p className="text-sm font-semibold">Muhammad Tayyab</p>
-            <p className="text-xs text-gray-200">
-              Student, University of Engineering and Technology, Lahore
-            </p>
-          </div>
-
-          {/* Decorative Circles */}
-          <div className="absolute top-1/2 right-10 w-40 h-40 bg-blue-400 rounded-full opacity-20"></div>
-          <div className="absolute top-1/3 right-20 w-24 h-24 bg-blue-300 rounded-full opacity-20"></div>
-          <div className="absolute bottom-1/4 right-16 w-32 h-32 bg-blue-500 rounded-full opacity-20"></div>
-        </div>
+  {/* Floating particles animation */}
+  <motion.div 
+    className="absolute top-1/3 left-8 w-3 h-3 bg-white rounded-full opacity-10"
+    animate={{
+      y: [0, -15, 0],
+      opacity: [0.1, 0.2, 0.1],
+    }}
+    transition={{
+      duration: 4,
+      repeat: Infinity,
+      ease: "easeInOut",
+    }}
+  />
+  <motion.div 
+    className="absolute bottom-1/4 left-16 w-2 h-2 bg-white rounded-full opacity-15"
+    animate={{
+      y: [0, -10, 0],
+      opacity: [0.15, 0.25, 0.15],
+    }}
+    transition={{
+      duration: 3.5,
+      repeat: Infinity,
+      ease: "easeInOut",
+      delay: 0.5,
+    }}
+  />
+  <motion.div 
+    className="absolute top-1/2 left-24 w-4 h-4 bg-white rounded-full opacity-5"
+    animate={{
+      y: [0, -12, 0],
+      opacity: [0.05, 0.15, 0.05],
+    }}
+    transition={{
+      duration: 4.2,
+      repeat: Infinity,
+      ease: "easeInOut",
+      delay: 1,
+    }}
+  />
+</div>
 
 
         {/* Right Section: Login Form */}
