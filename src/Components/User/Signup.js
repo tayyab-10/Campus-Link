@@ -1,21 +1,24 @@
 import { useState, useEffect, useRef } from 'react';
+import Select from "react-select";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { GoogleOutlined, UserOutlined, MailOutlined, LockOutlined, BankOutlined } from "@ant-design/icons";
+import { GoogleOutlined, UserOutlined, MailOutlined, LockOutlined, CloseOutlined, DeleteOutlined } from "@ant-design/icons";
 import { Button, message } from "antd";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import loginImage from "../../Assets/Images/login updated.png";
 import { clearError, googleSignIn, LoadUser, LogoutUser, SignupUser } from "../../Actions/userActions";
 import WelcomeScreen from "./welcomeScreen";
 import Loader from "../Loader/Loader";
+import { universities } from '../../Constants/UserConstants';
+import { customSelectStyles, CustomOption, CustomSingleValue, CustomDropdownIndicator } from './DropdownStyles';
 
 const Signup = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { error, loading, isAuthenticated, user } = useSelector((state) => state.User);
   
-    const [showPassword, setShowPassword] = useState(false);
-    const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
+  const [showPassword, setShowPassword] = useState(false);
+  const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
 
   // Form state
   const [name, setName] = useState('');
@@ -23,17 +26,18 @@ const Signup = () => {
   const [password, setPassword] = useState('');
   const [avatar, setAvatar] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState('');
-  const [showIdCardModal, setShowIdCardModal] = useState(false);
-  const [universityCard, setUniversityCard] = useState(null);
-  const [universityCardPreview, setUniversityCardPreview] = useState('');
+  const [selectedUniversity, setSelectedUniversity] = useState(null);
+  const [showUniversityModal, setShowUniversityModal] = useState(false);
   const [expandedImage, setExpandedImage] = useState(null);
   const [expandedImageType, setExpandedImageType] = useState(null); // 'avatar' or 'universityCard'
   const [showWelcomeScreen, setShowWelcomeScreen] = useState(false);
+  // No need for searchUniversity state with react-select
   const hasSignedUp = useRef(false);
 
-  // Remove the LogoutUser and reload logic to prevent the welcome screen from disappearing
+  // Prepare options for react-select
+  const universityOptions = universities.map(u => ({ value: u, label: u }));
 
-  useEffect(() => {
+    useEffect(() => {
     if (error) {
       message.error(error);
       dispatch(clearError());
@@ -48,18 +52,6 @@ const Signup = () => {
       setShowWelcomeScreen(true);
     }
   }, [dispatch, error, message, isAuthenticated, user]);
-
-  const handleSignUp = (e) => {
-    e.preventDefault();
-    const formData = new FormData();
-    formData.append("name", name);
-    formData.append("email", email);
-    formData.append("password", password);
-    formData.append("universityIdCard", universityCard);
-    formData.append("avatar", avatar);
-    localStorage.setItem("fromSignup", "true");
-    dispatch(SignupUser(formData));
-  };
 
   const handleAvatarChange = (e) => {
     const reader = new FileReader();
@@ -89,48 +81,46 @@ const Signup = () => {
     if (type === 'avatar') {
       setAvatar(null);
       setAvatarPreview('');
-    } else {
-      setUniversityCard(null);
-      setUniversityCardPreview('');
     }
+    setExpandedImage(null);
   };
 
-  const handleUniversityCardChange = (e) => {
-    const reader = new FileReader();
-    const file = e.target.files[0];
-    if (file && file.size > 2 * 1024 * 1024) {
-      message.error("University ID Card must be less than 2MB");
+  // Google sign-in: require university selection first
+  const handleGoogleSignIn = () => {
+    setShowUniversityModal(true);
+  };
+
+  const handleGoogleSignupWithUniversity = async () => {
+    if (!selectedUniversity) {
+      message.error("Please select your university.");
       return;
     }
-    reader.onload = () => {
-      if (reader.readyState === 2) {
-        setUniversityCardPreview(reader.result);
-        setUniversityCard(file);
-      }
-    };
-    
-    if (file) {
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleGoogleSignIn = () => {
-    setShowIdCardModal(true);
-  };
-
-  const handleGoogleSignupWithIdCard = async () => {
     const formData = new FormData();
-    formData.append("universityIdCard", universityCard);
+    formData.append("university", selectedUniversity);
     localStorage.setItem("fromSignup", "true");
     dispatch(googleSignIn(formData));
-    setShowIdCardModal(false);
+    setShowUniversityModal(false);
     if(user){
-    message.success("Signup Successful");
-    setShowWelcomeScreen(true);
+      message.success("Signup Successful");
+      setShowWelcomeScreen(true);
     }
   };
-
-
+  // Handle signup form submission
+  const handleSignUp = (e) => {
+    e.preventDefault();
+    if (!selectedUniversity) {
+      message.error("Please select your university.");
+      return;
+    }
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("email", email);
+    formData.append("password", password);
+    formData.append("university", selectedUniversity.value);
+    if (avatar) formData.append("avatar", avatar);
+    localStorage.setItem("fromSignup", "true");
+    dispatch(SignupUser(formData));
+  };
   return (
     <>
       {showWelcomeScreen ? (
@@ -202,7 +192,7 @@ const Signup = () => {
                 >
                   <Button
                     onClick={handleGoogleSignIn}
-                    className="w-full flex items-center justify-center bg-white text-gray-700 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-all mb-6"
+                    className="w-full flex items-center justify-center bg-white text-gray-700 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 transition-all mb-6 shadow-sm hover:shadow-md"
                     icon={<GoogleOutlined className="text-lg mr-2" />}
                   >
                     Sign up with Google
@@ -236,8 +226,8 @@ const Signup = () => {
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="John Doe"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
+                        placeholder="Muhammad Tayyab"
+                        className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                         required
                       />
                     </div>
@@ -258,8 +248,8 @@ const Signup = () => {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="john@university.edu"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
+                        placeholder="mu.tayyab001@gmail.com"
+                        className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                         required
                       />
                     </div>
@@ -281,7 +271,7 @@ const Signup = () => {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Enter your password"
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
+                          className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                           required
                         />
                         <button
@@ -331,179 +321,118 @@ const Signup = () => {
                       </div>
                   </motion.div>
 
-                  {/* Profile Picture and University Card in the same row */}
+                  {/* University Dropdown */}
                   <motion.div
-                    className="grid grid-cols-2 gap-4"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.75 }}
+                  >
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      University
+                    </label>
+                    <Select
+                      options={universityOptions}
+                      value={selectedUniversity}
+                      onChange={setSelectedUniversity}
+                      placeholder="Select your university..."
+                      isClearable
+                      isSearchable
+                      classNamePrefix="react-select"
+                       styles={customSelectStyles}
+  components={{
+    Option: CustomOption,
+    SingleValue: CustomSingleValue,
+    DropdownIndicator: CustomDropdownIndicator,
+  }}
+                    />
+                  </motion.div>
+
+                  {/* Profile Picture */}
+                  <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.7 }}
                   >
-                    {/* Profile Picture */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Profile Picture
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <div className="relative">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleAvatarChange}
-                            className="hidden"
-                            id="avatar-upload"
-                          />
-                          <label
-                            htmlFor="avatar-upload"
-                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-all"
-                          >
-                            Choose
-                          </label>
-                        </div>
-                        {avatarPreview ? (
-                          <div className="relative group">
-                            <img
-                              src={avatarPreview}
-                              alt="Avatar Preview"
-                              className="w-10 h-10 rounded-full object-cover border-2 border-blue-200 cursor-pointer"
-                              onClick={() => handleExpandImage(avatarPreview, 'avatar')}
-                            />
-                            <button
-                              onClick={() => handleDeleteImage('avatar')}
-                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
-                              title="Remove"
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                            <UserOutlined className="text-gray-400" />
-                          </div>
-                        )}
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Profile Picture
+                    </label>
+                    <div className="flex items-center space-x-4">
+                      <div className="relative">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarChange}
+                          className="hidden"
+                          id="avatar-upload"
+                        />
+                        <label
+                          htmlFor="avatar-upload"
+                          className="cursor-pointer px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-all bg-white shadow-sm hover:shadow-md flex items-center"
+                        >
+                          <UserOutlined className="mr-2" />
+                          Choose Image
+                        </label>
                       </div>
-                    </div>
-
-                    {/* University Card */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        University ID Card
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <div className="relative">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleUniversityCardChange}
-                            className="hidden"
-                            id="university-card-upload"
+                      {avatarPreview ? (
+                        <div className="relative group">
+                          <img
+                            src={avatarPreview}
+                            alt="Avatar Preview"
+                            className="w-12 h-12 rounded-full object-cover border-2 border-blue-200 cursor-pointer shadow-sm"
+                            onClick={() => handleExpandImage(avatarPreview, 'avatar')}
                           />
-                          <label
-                            htmlFor="university-card-upload"
-                            className="cursor-pointer px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-all"
-                          >
-                            Choose
-                          </label>
-                        </div>
-                        {universityCardPreview ? (
-                          <div className="relative group">
-                            <img
-                              src={universityCardPreview}
-                              alt="University Card Preview"
-                              className="w-10 h-10 rounded object-cover border-2 border-blue-200 cursor-pointer"
-                              onClick={() => handleExpandImage(universityCardPreview, 'universityCard')}
-                            />
-                            <button
-                              onClick={() => handleDeleteImage('universityCard')}
-                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
-                              title="Remove"
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="w-10 h-10 rounded bg-gray-200 flex items-center justify-center">
-                            <BankOutlined className="text-gray-400" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {showIdCardModal && (
-                    <motion.div
-                      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <div className="bg-white rounded-lg shadow-lg p-6 w-96 relative">
-                        <h2 className="text-lg font-semibold mb-4 text-center text-gray-800">Upload University ID Card</h2>
-                        <div className="flex flex-col items-center mb-4">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleUniversityCardChange}
-                            className="mb-2 w-full"
-                          />
-                          {universityCardPreview && (
-                            <img
-                              src={universityCardPreview}
-                              alt="University Card Preview"
-                              className="w-32 h-auto mt-2 border rounded"
-                            />
-                          )}
-                        </div>
-                        <div className="flex justify-end space-x-2">
                           <button
-                            onClick={() => setShowIdCardModal(false)}
-                            className="px-4 py-1 border border-gray-400 text-gray-600 rounded-lg hover:bg-gray-100 transition-all"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            onClick={handleGoogleSignupWithIdCard}
-                            className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all disabled:opacity-50"
-                            disabled={!universityCard}
-                          >
-                            Continue
-                          </button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {expandedImage && (
-                    <motion.div
-                      className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <div className="relative bg-white rounded-lg max-w-4xl max-h-[90vh]">
-                        <div className="absolute top-2 right-2 flex space-x-2 z-10">
-                          <button
-                            onClick={() => handleDeleteImage(expandedImageType)}
-                            className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600"
-                            title="Delete image"
-                          >
-                            ✕
-                          </button>
-                          <button
-                            onClick={() => setExpandedImage(null)}
-                            className="p-2 bg-gray-500 text-white rounded-full hover:bg-gray-600"
-                            title="Close"
+                            onClick={() => handleDeleteImage('avatar')}
+                            className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all text-xs shadow-md"
+                            title="Remove"
                           >
                             ×
                           </button>
                         </div>
-                        <img
-                          src={expandedImage}
-                          alt="Expanded preview"
-                          className="w-full h-full object-contain max-h-[85vh] p-4"
-                        />
-                      </div>
-                    </motion.div>
-                  )}
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center border border-gray-300 shadow-sm">
+                          <UserOutlined className="text-gray-400" />
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">Upload a profile picture (optional, max 2MB)</p>
+                  </motion.div>
+
+                  <AnimatePresence>
+                    {expandedImage && (
+                      <motion.div
+                        className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <div className="relative bg-white rounded-lg max-w-4xl max-h-[90vh] overflow-hidden shadow-xl">
+                          <div className="absolute top-4 right-4 flex space-x-2 z-10">
+                            <button
+                              onClick={() => handleDeleteImage(expandedImageType)}
+                              className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600 shadow-md flex items-center justify-center"
+                              title="Delete image"
+                            >
+                              <DeleteOutlined className="text-sm" />
+                            </button>
+                            <button
+                              onClick={() => setExpandedImage(null)}
+                              className="p-2 bg-gray-500 text-white rounded-full hover:bg-gray-600 shadow-md flex items-center justify-center"
+                              title="Close"
+                            >
+                              <CloseOutlined className="text-sm" />
+                            </button>
+                          </div>
+                          <img
+                            src={expandedImage}
+                            alt="Expanded preview"
+                            className="w-full h-full object-contain max-h-[85vh] p-8"
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
@@ -512,7 +441,8 @@ const Signup = () => {
                   >
                     <Button
                       htmlType="submit"
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition-all"
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+                      size="large"
                     >
                       Create Account
                     </Button>
@@ -536,6 +466,72 @@ const Signup = () => {
               </div>
             </div>
           </div>
+
+          {/* University Selection Modal for Google Signup */}
+          <AnimatePresence>
+            {showUniversityModal && (
+              <motion.div
+                className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <motion.div 
+                  className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden"
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="p-6 border-b border-gray-200">
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="text-xl font-semibold text-gray-800">Select Your University</h2>
+                      <button 
+                        onClick={() => setShowUniversityModal(false)}
+                        className="text-gray-400 hover:text-gray-600 transition-colors"
+                      >
+                        <CloseOutlined />
+                      </button>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-4">
+                      To sign up with Google, please select your university first.
+                    </p>
+                    <Select
+                      options={universityOptions}
+                      value={selectedUniversity}
+                      onChange={setSelectedUniversity}
+                      placeholder="Select your university..."
+                      isClearable
+                      isSearchable
+                      classNamePrefix="react-select"
+                       styles={customSelectStyles}
+  components={{
+    Option: CustomOption,
+    SingleValue: CustomSingleValue,
+    DropdownIndicator: CustomDropdownIndicator,
+  }}
+                    />
+                  </div>
+                  <div className="flex justify-end p-6 bg-gray-50">
+                    <button
+                      onClick={() => setShowUniversityModal(false)}
+                      className="px-5 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-all mr-3 font-medium"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleGoogleSignupWithUniversity}
+                      className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                      disabled={!selectedUniversity}
+                    >
+                      Continue with Google
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
     </>

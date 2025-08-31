@@ -128,7 +128,13 @@ const SocietyCard = ({ society, fetchedLeads }) => {
             )}
           </div>
 
-          {/* No Join Button, card is now clickable */}
+          {/* Join Now Button for Mobile */}
+          <button
+            className="md:hidden w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-300 text-xs shadow-md"
+            onClick={handleJoinButton}
+          >
+            Join Now
+          </button>
         </div>
 
         {/* Desktop Layout (visible on hover) */}

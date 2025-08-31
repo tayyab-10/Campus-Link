@@ -83,7 +83,9 @@ const LeadInductionResponses = () => {
   };
 
   // Reject
-  const handleRejectClick = (formId, memberId) => {
+  const handleRejectClick = (memberId,formId) => {
+
+    console.log("Rejecting member:", memberId, "for form:", formId);
     dispatch(UpdateUserResponseStatus(memberId, formId, "rejected"));
     if (!error) {
       message.success("Response Rejected Successfully");
@@ -253,9 +255,7 @@ const LeadInductionResponses = () => {
                               : "Accept"}
                           </button>
                           <button
-                            onClick={() =>
-                              handleRejectClick(form._id, form.userId)
-                            }
+                            onClick={() => handleRejectClick(form.userId, form._id)}
                             className="bg-red-500 hover:bg-red-600 text-white px-4 py-1.5 rounded text-sm"
                           >
                             Reject
@@ -348,7 +348,7 @@ const LeadInductionResponses = () => {
                     </button>
                     <button
                       onClick={() =>
-                        handleRejectClick(form._id, form.userId)
+                        handleRejectClick(form.userId, form.formId)
                       }
                       className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm w-full"
                     >

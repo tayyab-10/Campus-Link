@@ -16,6 +16,11 @@ const FormComponent = () => {
   const dispatch = useDispatch();
   const { formId } = useParams();
   const navigate = useNavigate();
+  // Selectors must come first so user/form are available for all code below
+  const formDetails = useSelector((state) => state.GetForm);
+  const { loading, error, form } = formDetails;
+  const { user } = useSelector((state) => state.User);
+  const { forms } = useSelector((state) => state.GetFormResponsesByFormId);
   // Use an object to track responses by fieldId for uniqueness
   const [responses, setResponses] = useState({});
 
@@ -28,10 +33,22 @@ const FormComponent = () => {
     return '';
   };
 
-  const formDetails = useSelector((state) => state.GetForm);
-  const { loading, error, form } = formDetails;
-  const { user } = useSelector((state) => state.User);
-  const { forms } = useSelector((state) => state.GetFormResponsesByFormId);
+  // Pre-fill responses with default name/email values when form or user changes
+  useEffect(() => {
+    if (!form || !user) return;
+    const newResponses = { ...responses };
+    form.fields?.forEach((field) => {
+      const label = field.fieldLabel?.toLowerCase() || '';
+      if ((label.includes('name') || label.includes('email')) && !newResponses[field._id]) {
+        newResponses[field._id] = {
+          fieldLabel: field.fieldLabel,
+          value: getDefaultValue(field)
+        };
+      }
+    });
+    setResponses(newResponses);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form, user]);
 
   useEffect(() => {
     if (error) {
@@ -66,8 +83,20 @@ const FormComponent = () => {
       return;
     }
 
+
+    // Ensure name/email fields are included in responses before submit
+    const filledResponses = { ...responses };
+    form?.fields?.forEach((field) => {
+      const label = field.fieldLabel?.toLowerCase() || '';
+      if ((label.includes('name') || label.includes('email')) && !filledResponses[field._id]) {
+        filledResponses[field._id] = {
+          fieldLabel: field.fieldLabel,
+          value: getDefaultValue(field)
+        };
+      }
+    });
     // Convert responses object to array of { fieldLabel, value }
-    const responseArray = Object.values(responses);
+    const responseArray = Object.values(filledResponses);
 
     try {
       await dispatch(saveFormResponse(formId, responseArray));

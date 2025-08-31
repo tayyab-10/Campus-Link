@@ -628,19 +628,15 @@ const Home = () => {
             <div className="bg-blue-50 border border-blue-100 rounded-md p-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 font-medium">Bank Name:</span>
-                <span className="text-gray-800 font-semibold">Habib Bank Limited</span>
+                <span className="text-gray-800 font-semibold">MCB</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 font-medium">Account Title:</span>
-                <span className="text-gray-800 font-semibold">Muhammad Tayyab</span>
+                <span className="text-gray-800 font-semibold">Usman Haider</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 font-medium">Account Number:</span>
-                <span className="text-gray-800 font-semibold">3549301001011753</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600 font-medium">IBAN:</span>
-                <span className="text-gray-800 font-semibold">PK06FAYS3549331000011753</span>
+                <span className="text-gray-800 font-semibold">4523373309420017</span>
               </div>
             </div>
           </div>
@@ -676,7 +672,7 @@ const Home = () => {
           <div className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm space-y-2">
             <p className="text-gray-700 mb-1">
               <span className="font-medium">Email your payment proof to:</span>
-              <a href="mailto:payments@digilawyer.org" className="text-blue-600 hover:underline ml-1">payments@campuslink.org</a>
+              <a href="mailto:payments@digilawyer.org" className="text-blue-600 hover:underline ml-1">support@campus-link.app</a>
             </p>
             <p className="font-medium text-gray-700 mb-2">Include these details:</p>
             <ul className="list-disc list-inside text-gray-700 space-y-1 pl-6 text-left">
