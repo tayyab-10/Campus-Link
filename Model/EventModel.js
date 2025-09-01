@@ -115,7 +115,34 @@ const eventSchema = new mongoose.Schema(
         },
       },
     ],
+    paid: {
+      type: Boolean,
+      default: false,
+    },
+    paymentDetails: {
+      transactionId: {
+        type: String,
+      },
+      amount: {
+        type: Number,
+      },
+      paymentDate: {
+        type: Date,
+      },
+    },
+    bankDetails: {
+      bankName: {
+        type: String,
+      },
+      accountNumber: {
+        type: String,
+      },
+      accountHolderName: {
+        type: String,
+      },
+    },
   },
+
   { timestamps: true }
 );
 
