@@ -17,7 +17,7 @@ import ReusableProfile from "../ReusableProfile/ReusableProfile";
 import { GetUserTasks, uploadTaskFile } from "../../Actions/TaskActions";
 import { getSelectedSociety } from "../../Utils/societyStorage";
 import UserOptions from "./SpeedDial";
-import ReusableSidebar from "../ReusableSidebar";
+import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
 import { UserSidebarItems } from "../../Constants/UserConstants";
 
 const UserProfile = () => {

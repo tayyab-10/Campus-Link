@@ -14,7 +14,7 @@ import { getUserSocieties } from "../../Actions/societyactions";
 import { getuserRegisteredEvent } from "../../Actions/ChannelActions";
 import { EventFeedback } from "../../Actions/EventAction";
 import axios from 'axios'; // Add axios for API calls
-import ReusableSidebar from "../ReusableSidebar";
+import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
 
 const UserSettings = () => {
   const dispatch = useDispatch();

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Modal, Input, DatePicker, Button } from "antd";
 import Sidebar from "./Sidebar";
 import { useDispatch, useSelector } from "react-redux";
 import ProfileHeader from "../../Reuseable Components/UserProfileHeader";
@@ -12,12 +13,19 @@ import UserOptions from "./SpeedDial";
 import { GetMembersOfTeam } from "../../../Actions/TeamActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
 import { getSelectedSociety, setAvailableTeamId } from "../../../Utils/societyStorage";
-import ReusableSidebar from "../../ReusableSidebar";
+import ReusableSidebar from "../../Reuseable Components/ReusableSidebar";
 import { leadSidebarItems } from "../../../Constants/UserConstants";
 import { GetUserTasks } from "../../../Actions/TaskActions";
+import { CheckCircleOutlined, CreditCardOutlined } from "@material-ui/icons";
+import { BankOutlined, CalendarOutlined, DollarOutlined, ExclamationCircleOutlined, IdcardOutlined, InfoCircleOutlined, SafetyCertificateOutlined } from "@ant-design/icons";
 
 const AdminProfile = () => {
   const [selectedTask, setSelectedTask] = useState(null);
+    // Modal state for paid event registration
+  const [showPaidModal, setShowPaidModal] = useState(false);
+  const [selectedPaidEvent, setSelectedPaidEvent] = useState(null);
+  const [transactionId, setTransactionId] = useState("");
+  const [paymentDate, setPaymentDate] = useState(null);
   const dispatch = useDispatch();
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
   const { user } = useSelector((state) => state.User);
@@ -53,19 +61,52 @@ const AdminProfile = () => {
 
 
 
+
+
   const handleRegisterEvent = async (event) => {
-    try {
+    if (event.paid) {
+      setSelectedPaidEvent(event);
+      setShowPaidModal(true);
+    } else {
+      try {
         const result = await dispatch(RegisterEvent(event._id));
-     
-        if (result?.success) { // Access success directly from result
-            message.success(result.message || "Successfully registered for the event!");
-            dispatch(getAllSocietyEvents(SocietyId));
+        if (result?.success) {
+          message.success(result.message || "Successfully registered for the event!");
+          dispatch(getAllSocietyEvents(SocietyId));
         } else {
-            message.error(result?.message || "Failed to register for the event.");
+          message.error(result?.message || "Failed to register for the event.");
         }
-    } catch (err) {
-        console.error("Error in handleRegisterEvent:", err); // Log the error for debugging
+      } catch (err) {
+        console.error("Error in handleRegisterEvent:", err);
         message.error("An error occurred while registering for the event.");
+      }
+    }
+  };
+
+  const handlePaidRegister = async () => {
+    if (!transactionId || !paymentDate) {
+      message.error("Please provide both transaction ID and payment date.");
+      return;
+    }
+    try {
+      // Pass transactionId and paymentDate as part of registration payload if needed
+      const result = await dispatch(RegisterEvent(selectedPaidEvent._id, {
+        transactionId,
+        paymentDate: paymentDate.format ? paymentDate.format("YYYY-MM-DD") : paymentDate,
+      }));
+      if (result?.success) {
+        message.success(result.message || "Successfully registered for the event!");
+        dispatch(getAllSocietyEvents(SocietyId));
+        setShowPaidModal(false);
+        setTransactionId("");
+        setPaymentDate(null);
+        setSelectedPaidEvent(null);
+      } else {
+        message.error(result?.message || "Failed to register for the event.");
+      }
+    } catch (err) {
+      console.error("Error in handlePaidRegister:", err);
+      message.error("An error occurred while registering for the event.");
     }
   };
 
@@ -226,23 +267,170 @@ const AdminProfile = () => {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row bg-white min-h-screen">
-      <UserOptions />
-      <div className="w-full sm:w-64 sm:h-max">
-        <ReusableSidebar
-                      items={leadSidebarItems}
-                      profilePath="/lead/profile"
-                      settingsPath="/settings"
-                    />
+    <>
+      <div className="flex flex-col sm:flex-row bg-white min-h-screen">
+        <UserOptions />
+        <div className="w-full sm:w-64 sm:h-max">
+          <ReusableSidebar
+            items={leadSidebarItems}
+            profilePath="/lead/profile"
+            settingsPath="/settings"
+          />
+        </div>
+        <div className="flex-1 p-4 sm:p-6">
+          <ReusableProfile
+            TopBar={TopBar}
+            MiddleComp={MiddleComp}
+            BottomComp={BottomComp}
+          />
+        </div>
       </div>
-      <div className="flex-1 p-4 sm:p-6">
-        <ReusableProfile
-          TopBar={TopBar}
-          MiddleComp={MiddleComp}
-          BottomComp={BottomComp}
-        />
+      {/* Paid Event Registration Modal */}
+     <Modal
+  title={
+    <div className="flex items-center space-x-2">
+      <CreditCardOutlined className="text-blue-600 text-lg" />
+      <span className="text-lg font-semibold">Paid Event Registration</span>
+    </div>
+  }
+  open={showPaidModal}
+  onCancel={() => { setShowPaidModal(false); setSelectedPaidEvent(null); setTransactionId(''); setPaymentDate(null); }}
+  onOk={handlePaidRegister}
+  okText="Complete Registration"
+  cancelText="Cancel"
+  width={500}
+  footer={[
+    <Button 
+      key="submit" 
+      type="primary" 
+      onClick={handlePaidRegister}
+      disabled={!transactionId || !paymentDate}
+      className="bg-blue-600 hover:bg-blue-700"
+    >
+      <CheckCircleOutlined className="mr-2" />
+      Complete Registration
+    </Button>,
+  ]}
+  className="paid-event-modal"
+>
+  {selectedPaidEvent && (
+    <div className="space-y-6 py-2">
+      {/* Event Information */}
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+        <h3 className="font-semibold text-blue-800 mb-2 flex items-center">
+          <InfoCircleOutlined className="mr-2" />
+          Event Information
+        </h3>
+        <p className="text-gray-700 mb-1"><strong>Event:</strong> {selectedPaidEvent.name}</p>
+       
+      </div>
+
+      {/* Payment Details */}
+      {selectedPaidEvent.paymentDetails && typeof selectedPaidEvent.paymentDetails.amount !== 'undefined' && (
+        <div className="bg-green-50 p-4 rounded-lg border border-green-100">
+          <h3 className="font-semibold text-green-800 mb-3 flex items-center">
+            <DollarOutlined className="mr-2" />
+            Payment Details
+          </h3>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-white p-3 rounded-md shadow-sm">
+              <p className="text-sm text-gray-600 mb-1">Ticket Price</p>
+              <p className="text-xl font-bold text-green-700">Rs. {selectedPaidEvent.paymentDetails.amount}</p>
+            </div>
+            {selectedPaidEvent.paymentDetails.currency && (
+              <div className="bg-white p-3 rounded-md shadow-sm">
+                <p className="text-sm text-gray-600 mb-1">Currency</p>
+                <p className="font-medium text-gray-800">{selectedPaidEvent.paymentDetails.currency}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Bank Details */}
+      {selectedPaidEvent.bankDetails && (
+        <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+          <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+            <BankOutlined className="mr-2" />
+            Bank Transfer Details
+          </h3>
+          <div className="space-y-2">
+            <div className="flex justify-between items-center p-2 bg-white rounded-md">
+              <span className="text-sm text-gray-600">Bank Name</span>
+              <span className="font-medium">{selectedPaidEvent.bankDetails.bankName}</span>
+            </div>
+            <div className="flex justify-between items-center p-2 bg-white rounded-md">
+              <span className="text-sm text-gray-600">Account Number</span>
+              <span className="font-mono font-medium">{selectedPaidEvent.bankDetails.accountNumber}</span>
+            </div>
+            <div className="flex justify-between items-center p-2 bg-white rounded-md">
+              <span className="text-sm text-gray-600">Account Holder</span>
+              <span className="font-medium">{selectedPaidEvent.bankDetails.accountHolderName}</span>
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 mt-3 flex items-center">
+            <ExclamationCircleOutlined className="mr-1" />
+            Please include your name in the transaction reference
+          </p>
+        </div>
+      )}
+
+      {/* Payment Proof Form */}
+      <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+        <h3 className="font-semibold text-gray-800 mb-4 flex items-center">
+          <SafetyCertificateOutlined className="mr-2" />
+          Payment Verification
+        </h3>
+        
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+            <IdcardOutlined className="mr-2 text-blue-500" />
+            Transaction ID
+          </label>
+          <Input
+            placeholder="Enter your bank transaction ID"
+            value={transactionId}
+            onChange={e => setTransactionId(e.target.value)}
+            size="large"
+            prefix={<CreditCardOutlined className="text-gray-400" />}
+            className="w-full"
+          />
+          <p className="text-xs text-gray-500 mt-1">Found in your bank statement or payment confirmation</p>
+        </div>
+        
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+            <CalendarOutlined className="mr-2 text-blue-500" />
+            Payment Date
+          </label>
+          <DatePicker
+            style={{ width: "100%" }}
+            value={paymentDate}
+            onChange={date => setPaymentDate(date)}
+            format="YYYY-MM-DD"
+            size="large"
+            className="w-full"
+            placeholder="Select payment date"
+          />
+        </div>
+      </div>
+
+      {/* Important Notes */}
+      <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+        <h4 className="font-semibold text-yellow-800 mb-2 flex items-center">
+          <ExclamationCircleOutlined className="mr-2" />
+          Important Notes
+        </h4>
+        <ul className="text-sm text-yellow-700 space-y-1">
+          <li>• Registration will be confirmed after payment verification</li>
+          <li>• Keep your transaction receipt for reference</li>
+          <li>• Verification may take up to 24 hours</li>
+        </ul>
       </div>
     </div>
+  )}
+</Modal>
+    </>
   );
 };
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "../../Assets/Images/Campus_Link_Logo-removebg-preview.png";
+import logo from "../../Assets/Images/logo 4.png";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -45,8 +45,8 @@ const Navbar = () => {
   <img 
     src={logo} 
     alt="Campus Link Logo" 
-    className="w-20 h-20 md:w-24 md:h-24 lg:w-56 lg:h-28 object-contain transform scale-125"
-    style={{ minWidth: 70, minHeight: 70 }}
+    className="w-20 h-20 md:w-24 md:h-24 lg:w-60 lg:h-36 object-contain transform scale-125"
+    style={{ minWidth: 96, minHeight: 96 }}
   />
 </Link>
           </motion.div>

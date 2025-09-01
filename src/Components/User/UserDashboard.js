@@ -20,7 +20,7 @@ import {
   getUserTasksPerSociety,
 } from "../../Actions/TaskActions";
 import { getUserConnectedTeams } from "../../Actions/TeamActions";
-import ReusableSidebar from "../ReusableSidebar";
+import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
 import { UserSidebarItems } from "../../Constants/UserConstants";
 
 const Dashboard = () => {

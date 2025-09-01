@@ -280,7 +280,7 @@ const SocietyDetail = () => {
 
         return (
           <div key={event._id} className="relative h-48 cursor-pointer" 
-               onClick={() => navigate(`/${event._id}`)}>
+               onClick={() => navigate(`/event/${event._id}`)}>
             <img
               src={eventImage}
               alt={event.name}

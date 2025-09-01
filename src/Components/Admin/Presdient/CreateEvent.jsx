@@ -32,34 +32,76 @@ const CreateEvent = () => {
   
   const [formData, setFormData] = useState({
     name: "",
-    eventType: "social", // set default to avoid empty value
+    eventType: "social",
     date: "",
     time: "",
     location: "",
     description: "",
+    paid: false,
+    amount: "",
+    bankDetails: {
+      bankName: "",
+      accountNumber: "",
+      accountHolderName: "",
+    },
   });
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    if (name === "paid") {
+      setFormData((prev) => ({ ...prev, paid: checked }));
+    } else if (name === "amount") {
+      setFormData((prev) => ({ ...prev, amount: value }));
+    } else if (["bankName", "accountNumber", "accountHolderName"].includes(name)) {
+      setFormData((prev) => ({
+        ...prev,
+        bankDetails: {
+          ...prev.bankDetails,
+          [name]: value,
+        },
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-      if (societyId) {
-        const payload = { ...formData, eventType: formData.eventType };
-        dispatch(createEvent(societyId, payload));
-        message.success("Event created successfully!");
-        setFormData({
-          name: "",
-          eventType: "social",
-          date: "",
-          time: "",
-          location: "",
-          description: "",
-        });
-      } else {
-        message.warning("Society ID is not available.");
+    if (societyId) {
+      const payload = {
+        ...formData,
+        eventType: formData.eventType,
+        paid: formData.paid,
+        paymentDetails: formData.paid
+          ? {
+              amount: formData.amount,
+              bankDetails: {
+                bankName: formData.bankDetails.bankName,
+                accountNumber: formData.bankDetails.accountNumber,
+                accountHolderName: formData.bankDetails.accountHolderName,
+              },
+            }
+          : {},
+      };
+      dispatch(createEvent(societyId, payload));
+      message.success("Event created successfully!");
+      setFormData({
+        name: "",
+        eventType: "social",
+        date: "",
+        time: "",
+        location: "",
+        description: "",
+        paid: false,
+        amount: "",
+        bankDetails: {
+          bankName: "",
+          accountNumber: "",
+          accountHolderName: "",
+        },
+      });
+    } else {
+      message.warning("Society ID is not available.");
     }
   };
 
@@ -99,6 +141,13 @@ const CreateEvent = () => {
     <option value="social">Social</option>
     <option value="workshop">Workshop</option>
     <option value="seminar">Seminar</option>
+    <option value="conference">Conference</option>
+    <option value="webinar">Webinar</option>
+    <option value="networking">Networking</option>
+    <option value="hackathon">Hackathon</option>
+    <option value="fundraiser">Fundraiser</option>
+    <option value="competition">Competition</option>
+    <option value="other">Other</option>
     {/* Add other event types as needed */}
   </select>
 </div>
@@ -159,6 +208,73 @@ const CreateEvent = () => {
               required
             ></textarea>
           </div>
+          {/* Paid Event Section */}
+          <div className="mb-4 flex items-center">
+            <input
+              type="checkbox"
+              name="paid"
+              checked={formData.paid}
+              onChange={handleChange}
+              className="mr-2 h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              id="paid-event"
+            />
+            <label htmlFor="paid-event" className="text-sm font-medium text-gray-700">
+              This event requires a ticket (Paid Event)
+            </label>
+          </div>
+          {formData.paid && (
+            <>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Ticket Price (Amount)</label>
+                <input
+                  type="number"
+                  name="amount"
+                  value={formData.amount}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
+                  placeholder="Enter ticket price"
+                  min="0"
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bank Name</label>
+                <input
+                  type="text"
+                  name="bankName"
+                  value={formData.bankDetails.bankName}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
+                  placeholder="Enter bank name"
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Account Number</label>
+                <input
+                  type="text"
+                  name="accountNumber"
+                  value={formData.bankDetails.accountNumber}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
+                  placeholder="Enter account number"
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Account Holder Name</label>
+                <input
+                  type="text"
+                  name="accountHolderName"
+                  value={formData.bankDetails.accountHolderName}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
+                  placeholder="Enter account holder name"
+                  required
+                />
+              </div>
+            </>
+          )}
           <button
             type="submit"
             className="w-full py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:ring focus:ring-indigo-200"

@@ -11,7 +11,7 @@ import { getUserConnectedTeams } from "../../Actions/TeamActions";
 import Sidebar from "../Admin/Leads/Sidebar";
 import { Message } from "@material-ui/icons";
 import { AdminSidebarItems, leadSidebarItems, UserSidebarItems } from "../../Constants/UserConstants"
-import ReusableSidebar from "../ReusableSidebar";
+import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
 
 const { Title, Text } = Typography;
 

@@ -8,7 +8,7 @@ import { AdminSidebarItems, UPDATE_PASSWORD_RESET } from "../../../Constants/Use
 import { useNavigate } from "react-router-dom";
 import EventList from "../../Reuseable Components/EventsList";
 import { AiOutlineDelete } from "react-icons/ai";
-import ReusableSidebar from "../../ReusableSidebar";
+import ReusableSidebar from "../../Reuseable Components/ReusableSidebar";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
 import { updateMemberRole } from "../../../Actions/MemberAction";
 import { FiMenu, FiX } from "react-icons/fi";

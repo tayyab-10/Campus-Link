@@ -13,7 +13,7 @@ import { GetMembersOfTeam, getTotalTeamMembers, getUserConnectedTeams } from '..
 import { use } from 'react';
 import { getUserSocieties } from '../../../Actions/societyactions';
 import { useNavigate } from 'react-router-dom';
-import ReusableSidebar from '../../ReusableSidebar';
+import ReusableSidebar from '../../Reuseable Components/ReusableSidebar';
 import { leadSidebarItems } from '../../../Constants/UserConstants';
 import { getAllSocietyEvents } from '../../../Actions/EventAction';
 

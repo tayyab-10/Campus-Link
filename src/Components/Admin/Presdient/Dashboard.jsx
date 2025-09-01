@@ -14,7 +14,7 @@ import { getCompletedTasksByTeam, getCompletedTasksPerMonth } from '../../../Act
 import { getAllSocietyEvents, getEventsPerYear } from '../../../Actions/EventAction';
 import { GetAllSocietyTeams, getUserConnectedTeams } from '../../../Actions/TeamActions';
 import { useNavigate } from 'react-router-dom';
-import ReusableSidebar from '../../ReusableSidebar';
+import ReusableSidebar from '../../Reuseable Components/ReusableSidebar';
 import { AdminSidebarItems } from '../../../Constants/UserConstants';
 
 const AdminDashboard = () => {

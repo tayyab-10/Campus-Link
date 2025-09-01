@@ -10,7 +10,7 @@ import UserOptions from "./SpeedDial";
 import { getSocietyMembers } from "../../../Actions/societyactions";
 import Loader from "../../Loader/Loader";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
-import ReusableSidebar from "../../ReusableSidebar";
+import ReusableSidebar from "../../Reuseable Components/ReusableSidebar";
 import { AdminSidebarItems } from "../../../Constants/UserConstants";
 
 const AdminProfile = () => {

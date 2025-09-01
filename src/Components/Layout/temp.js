@@ -56,61 +56,61 @@ const Home = () => {
         transition={{ type: "spring", mass: 0.1 }}
       />
 
-      {/* Hero Section */}
-      <motion.section
-        id="home"
-        className="relative min-h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400"
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
-      >
-        <div className="max-w-6xl mx-auto text-center space-y-8 mt-16">
-          <motion.h1
-            className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-white"
-            variants={itemVariants}
+      {/* /* Hero Section */} 
+        <motion.section
+          id="home"
+          className="relative min-h-[100vh] sm:min-h-[95vh] md:min-h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400"
+          initial="hidden"
+          animate="visible"
+          variants={containerVariants}
+        >
+          <div className="max-w-6xl mx-auto text-center space-y-8 mt-16">
+            <motion.h1
+          className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-white"
+          variants={itemVariants}
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={() => setIsHovering(false)}
+            >
+          Unify Your <span className="text-blue-100">Campus Experience</span>
+            </motion.h1>
+            <motion.p
+              className="text-base xs:text-lg sm:text-xl md:text-2xl text-blue-100 max-w-2xl mx-auto text-center px-4 py-2 leading-relaxed"
+              variants={itemVariants}
+            >
+              <span className="block font-semibold">Campus Link brings students, societies, and events together in one powerful platform.</span>
+              <span className="block mt-2 font-medium">Collaborate, organize, and connect like never before.</span>
+            </motion.p>
+            <motion.div className="flex flex-col sm:flex-row justify-center gap-4" variants={itemVariants}>
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
           >
-            Unify Your <span className="text-blue-100">Campus Experience</span>
-          </motion.h1>
-          <motion.p
-            className="text-lg sm:text-xl md:text-2xl text-blue-100 max-w-3xl mx-auto"
-            variants={itemVariants}
-          >
-            Campus Link brings students, societies, and events together in one powerful platform. 
-            <span className="block mt-2 font-medium">Collaborate, organize, and connect like never before.</span>
-          </motion.p>
-          <motion.div className="flex flex-col sm:flex-row justify-center gap-4" variants={itemVariants}>
-            <motion.div 
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onMouseEnter={() => setIsHovering(true)}
-              onMouseLeave={() => setIsHovering(false)}
+            <Link
+              to="/signup"
+              className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300"
             >
-              <Link
-                to="/signup"
-                className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300"
-              >
-                Start for Free
-              </Link>
-            </motion.div>
-            <motion.div 
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onMouseEnter={() => setIsHovering(true)}
-              onMouseLeave={() => setIsHovering(false)}
-            >
-              <Link
-                to="/about"
-                className="inline-block border-2 border-white text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-white/10 transition-all duration-300"
-              >
-                Explore Features
-              </Link>
-            </motion.div>
+              Start for Free
+            </Link>
           </motion.div>
-        </div>
-        
-        {/* Floating background elements */}
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+          >
+            <Link
+              to="/about"
+              className="inline-block border-2 border-white text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-white/10 transition-all duration-300"
+            >
+              Explore Features
+            </Link>
+          </motion.div>
+            </motion.div>
+          </div>
+          
+          {/* Floating background elements */}
         <div className="absolute inset-0 -z-10 overflow-hidden">
           {[...Array(5)].map((_, i) => (
             <motion.div
@@ -765,7 +765,7 @@ const Home = () => {
                       </div>
                       <div>
                         <p className="text-gray-500">Email us at</p>
-                        <a href="mailto:mu.tayyab001@gmail.com" className="text-gray-900 font-medium hover:text-blue-600 transition">mu.tayyab001@gmail.com</a>
+                        <a href="mailto:support@campus-link.app" className="text-gray-900 font-medium hover:text-blue-600 transition">support@campus-link.app</a>
                       </div>
                     </li>
                     <li className="flex items-start gap-4">

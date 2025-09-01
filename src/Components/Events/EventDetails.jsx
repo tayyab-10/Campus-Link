@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from "react";
+import { Modal, Input, DatePicker, Button } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { deleteEvent, getEventbyId, updateEvent } from "../../Actions/EventAction";
+import { deleteEvent, getAllSocietyEvents, getEventbyId, RegisterEvent, updateEvent } from "../../Actions/EventAction";
 import Loader from "../Loader/Loader";
 import { Edit, Delete } from "@material-ui/icons";
 import { format } from "date-fns";
 import { message } from "antd";
+import { CheckCircleOutlined, CreditCardOutlined } from "@material-ui/icons";
+import { BankOutlined, CalendarOutlined, DollarOutlined, ExclamationCircleOutlined, IdcardOutlined, InfoCircleOutlined, SafetyCertificateOutlined } from "@ant-design/icons";
+import { getSelectedSociety } from "../../Utils/societyStorage";
 
 const EventDetails = () => {
   const { eventId } = useParams();
@@ -13,6 +17,12 @@ const EventDetails = () => {
   const { event, loading, error } = useSelector((state) => state.SocietyEvents);
   const { user } = useSelector((state) => state.User);
   const navigate = useNavigate();
+
+    // Modal state for paid event registration
+    const [showPaidModal, setShowPaidModal] = useState(false);
+    const [selectedPaidEvent, setSelectedPaidEvent] = useState(null);
+    const [transactionId, setTransactionId] = useState("");
+    const [paymentDate, setPaymentDate] = useState(null);
 
   useEffect(() => {
     if (eventId) {
@@ -24,6 +34,7 @@ const EventDetails = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(null);
 
+  const SocietyId=getSelectedSociety();
   // Start editing: copy event data
   const handleEdit = () => {
     setEditData({
@@ -154,6 +165,56 @@ const handleSave = async() => {
     setEditData((prev) => ({ ...prev, guests: updated }));
   };
 
+  
+    const handleRegisterEvent = async (event) => {
+      if (event.paid) {
+        setSelectedPaidEvent(event);
+        setShowPaidModal(true);
+      } else {
+        try {
+          const result = await dispatch(RegisterEvent(event._id));
+          if (result?.success) {
+            message.success(result.message || "Successfully registered for the event!");
+            dispatch(getAllSocietyEvents(SocietyId));
+          } else {
+            message.error(result?.message || "Failed to register for the event.");
+          }
+        } catch (err) {
+          console.error("Error in handleRegisterEvent:", err);
+          message.error("An error occurred while registering for the event.");
+        }
+      }
+    };
+    
+    
+      const handlePaidRegister = async () => {
+        if (!transactionId || !paymentDate) {
+          message.error("Please provide both transaction ID and payment date.");
+          return;
+        }
+        try {
+          // Pass transactionId and paymentDate as part of registration payload if needed
+          const result = await dispatch(RegisterEvent(selectedPaidEvent._id, {
+            transactionId,
+            paymentDate: paymentDate.format ? paymentDate.format("YYYY-MM-DD") : paymentDate,
+          }));
+          if (result?.success) {
+            message.success(result.message || "Successfully registered for the event!");
+            dispatch(getAllSocietyEvents(SocietyId));
+            setShowPaidModal(false);
+            setTransactionId("");
+            setPaymentDate(null);
+            setSelectedPaidEvent(null);
+          } else {
+            message.error(result?.message || "Failed to register for the event.");
+          }
+        } catch (err) {
+          console.error("Error in handlePaidRegister:", err);
+          message.error("An error occurred while registering for the event.");
+        }
+      };
+    
+
   // Delete handler
   const handleDelete = (event) => {
     if(window.confirm("Are you sure you want to delete this event?")) {
@@ -189,7 +250,7 @@ const handleSave = async() => {
   // Check if user has admin/lead privileges
   const isAdminOrLead = user?.role === "admin" || user?.role === "lead";
   return (
-    <div className="min-h-screen bg-white py-6 px-2 sm:px-6">
+    <><div className="min-h-screen bg-white py-6 px-2 sm:px-6">
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl border border-blue-100 p-4 sm:p-8 flex flex-col gap-6 sm:gap-8">
         {/* Header row: Event name, type, society, actions */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 mb-4">
@@ -199,8 +260,7 @@ const handleSave = async() => {
                 <img
                   src={event.societyId.picture.url}
                   alt={event.societyId.Societyname}
-                  className="h-full w-full object-cover"
-                />
+                  className="h-full w-full object-cover" />
               ) : (
                 <span className="text-3xl text-gray-400 font-bold">
                   {event.societyId?.Societyname?.charAt(0)}
@@ -213,8 +273,7 @@ const handleSave = async() => {
                   type="text"
                   className="text-3xl font-bold text-blue-700 mb-1 border-b border-blue-200 focus:outline-none px-2 py-1 w-full"
                   value={editData.name}
-                  onChange={e => handleChange("name", e.target.value)}
-                />
+                  onChange={e => handleChange("name", e.target.value)} />
               ) : (
                 <h1 className="text-3xl font-bold text-blue-700 mb-1">{event.name}</h1>
               )}
@@ -225,15 +284,13 @@ const handleSave = async() => {
                       type="text"
                       className="text-blue-600 font-medium text-lg border-b border-blue-200 focus:outline-none px-2 py-1"
                       value={editData.societyId?.Societyname || ""}
-                      onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, Societyname: e.target.value } }))}
-                    />
+                      onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, Societyname: e.target.value } }))} />
                     <span className="text-gray-500">•</span>
                     <input
                       type="text"
                       className="text-gray-600 capitalize text-lg border-b border-gray-200 focus:outline-none px-2 py-1"
                       value={editData.eventType}
-                      onChange={e => handleChange("eventType", e.target.value)}
-                    />
+                      onChange={e => handleChange("eventType", e.target.value)} />
                   </>
                 ) : (
                   <>
@@ -245,26 +302,39 @@ const handleSave = async() => {
               </div>
             </div>
           </div>
-          {(isAdminOrLead && (!event.date || new Date(event.date) > new Date())) && (
-            <div className="flex gap-2">
-              {!isEditing ? (
-                <button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full" onClick={handleEdit}>
-                  <Edit />
-                </button>
-              ) : (
-                <>
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg mr-2" onClick={handleSave}>Save</button>
-                  <button className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg" onClick={handleCancel}>Cancel</button>
-                </>
-              )}
-              <button className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full" onClick={() => handleDelete(event)}>
-                <Delete />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Main info row: Date/Time, Location, Attendees, Description, Speakers, Guests */}
+          <div></div>
+            {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
+              <div className="flex gap-4 items-center">
+                {/* Hide on mobile screens */}
+                <Button
+                  type="primary"
+                  size="large"
+                  className="bg-blue-600 hover:bg-blue-700 px-6 py-3 h-auto font-semibold hidden sm:inline-flex"
+                  onClick={() => handleRegisterEvent(event)}
+                  icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
+                  >
+                  {event.paid ? "Register (Paid)" : "Register Now"}
+                  </Button>
+                  {(isAdminOrLead && (!event.date || new Date(event.date) > new Date())) && (
+                  <div className="flex gap-2">
+                    {!isEditing ? (
+                    <Button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full" onClick={handleEdit}>
+                      <Edit />
+                    </Button>
+                    ) : (
+                    <>
+                      <Button className="px-4 py-2 bg-blue-600 text-white rounded-lg mr-2" onClick={handleSave}>Save</Button>
+                      <Button className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg" onClick={handleCancel}>Cancel</Button>
+                    </>
+                    )}
+                    <Button className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full" onClick={() => handleDelete(event)}>
+                    <Delete />
+                    </Button>
+                  </div>
+                  )}
+                </div>
+                )}
+              </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
           {/* Date & Time */}
           <div className="flex flex-col gap-2">
@@ -274,15 +344,13 @@ const handleSave = async() => {
                 <input
                   type="date"
                   className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
-                  value={editData.date?.slice(0,10) || ""}
-                  onChange={e => handleChange("date", e.target.value)}
-                />
+                  value={editData.date?.slice(0, 10) || ""}
+                  onChange={e => handleChange("date", e.target.value)} />
                 <input
                   type="time"
                   className="text-gray-600 border-b border-gray-200 focus:outline-none px-2 py-1"
                   value={editData.time}
-                  onChange={e => handleChange("time", e.target.value)}
-                />
+                  onChange={e => handleChange("time", e.target.value)} />
               </>
             ) : (
               <>
@@ -299,8 +367,7 @@ const handleSave = async() => {
                 type="text"
                 className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
                 value={editData.location}
-                onChange={e => handleChange("location", e.target.value)}
-              />
+                onChange={e => handleChange("location", e.target.value)} />
             ) : (
               <p className="text-gray-900 font-semibold">{event.location || "To be announced"}</p>
             )}
@@ -310,6 +377,20 @@ const handleSave = async() => {
             <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
             <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
           </div>
+           {/* Register Button for mobile */}
+          <div className="lg:hidden flex items-center justify-center">
+            {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
+              <Button
+                type="primary"
+                size="large"
+                className="bg-blue-600 hover:bg-blue-700 w-full py-3 font-semibold"
+                onClick={() => handleRegisterEvent(event)}
+                icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
+              >
+                {event.paid ? "Register (Paid)" : "Register Now"}
+              </Button>
+            )}
+          </div>
           {/* Description */}
           <div className="flex flex-col gap-2 lg:col-span-1">
             <h3 className="text-sm font-medium text-gray-500 mb-1">DESCRIPTION</h3>
@@ -317,8 +398,7 @@ const handleSave = async() => {
               <textarea
                 className="text-gray-800 whitespace-pre-line border-b border-gray-200 focus:outline-none px-2 py-1 w-full"
                 value={editData.description}
-                onChange={e => handleChange("description", e.target.value)}
-              />
+                onChange={e => handleChange("description", e.target.value)} />
             ) : (
               <p className="text-gray-800 whitespace-pre-line">{event.description || "No description provided."}</p>
             )}
@@ -342,29 +422,25 @@ const handleSave = async() => {
                       placeholder="Name"
                       className="border-b border-gray-200 px-2 py-1"
                       value={speaker.name}
-                      onChange={e => handleSpeakerChange(idx, "name", e.target.value)}
-                    />
+                      onChange={e => handleSpeakerChange(idx, "name", e.target.value)} />
                     <input
                       type="text"
                       placeholder="Email"
                       className="border-b border-gray-200 px-2 py-1"
                       value={speaker.email}
-                      onChange={e => handleSpeakerChange(idx, "email", e.target.value)}
-                    />
+                      onChange={e => handleSpeakerChange(idx, "email", e.target.value)} />
                     <input
                       type="text"
                       placeholder="Company"
                       className="border-b border-gray-200 px-2 py-1"
                       value={speaker.company}
-                      onChange={e => handleSpeakerChange(idx, "company", e.target.value)}
-                    />
+                      onChange={e => handleSpeakerChange(idx, "company", e.target.value)} />
                     <input
                       type="text"
                       placeholder="Designation"
                       className="border-b border-gray-200 px-2 py-1"
                       value={speaker.designation}
-                      onChange={e => handleSpeakerChange(idx, "designation", e.target.value)}
-                    />
+                      onChange={e => handleSpeakerChange(idx, "designation", e.target.value)} />
                     <div className="flex flex-col items-center lg:pl-4">
                       <input
                         type="file"
@@ -387,8 +463,7 @@ const handleSave = async() => {
                             handleSpeakerChange(idx, "picture", "");
                             handleSpeakerChange(idx, "pictureFile", null);
                           }
-                        }}
-                      />
+                        } } />
                       {speaker.picture && (
                         <img src={speaker.picture} alt="Preview" className="w-10 h-10 rounded-full mt-1 object-cover border" />
                       )}
@@ -414,8 +489,7 @@ const handleSave = async() => {
                       <img
                         src={speaker.picture.url || '/default-avatar.png'}
                         alt={speaker.name}
-                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2"
-                      />
+                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2" />
                     </li>
                   ))}
                 </ul>
@@ -439,29 +513,25 @@ const handleSave = async() => {
                       placeholder="Name"
                       className="border-b border-gray-200 px-2 py-1"
                       value={guest.name}
-                      onChange={e => handleGuestChange(idx, "name", e.target.value)}
-                    />
+                      onChange={e => handleGuestChange(idx, "name", e.target.value)} />
                     <input
                       type="text"
                       placeholder="Email"
                       className="border-b border-gray-200 px-2 py-1"
                       value={guest.email}
-                      onChange={e => handleGuestChange(idx, "email", e.target.value)}
-                    />
+                      onChange={e => handleGuestChange(idx, "email", e.target.value)} />
                     <input
                       type="text"
                       placeholder="Company"
                       className="border-b border-gray-200 px-2 py-1"
                       value={guest.company}
-                      onChange={e => handleGuestChange(idx, "company", e.target.value)}
-                    />
+                      onChange={e => handleGuestChange(idx, "company", e.target.value)} />
                     <input
                       type="text"
                       placeholder="Designation"
                       className="border-b border-gray-200 px-2 py-1"
                       value={guest.designation}
-                      onChange={e => handleGuestChange(idx, "designation", e.target.value)}
-                    />
+                      onChange={e => handleGuestChange(idx, "designation", e.target.value)} />
                     <div className="flex flex-col items-center lg:pl-4">
                       <input
                         type="file"
@@ -484,8 +554,7 @@ const handleSave = async() => {
                             handleGuestChange(idx, "picture", "");
                             handleGuestChange(idx, "pictureFile", null);
                           }
-                        }}
-                      />
+                        } } />
                       {guest.picture && (
                         <img src={guest.picture} alt="Preview" className="w-10 h-10 rounded-full mt-1 object-cover border" />
                       )}
@@ -511,8 +580,7 @@ const handleSave = async() => {
                       <img
                         src={guest.picture?.url || '/default-avatar.png'}
                         alt={guest.name}
-                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2"
-                      />
+                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2" />
                     </li>
                   ))}
                 </ul>
@@ -530,8 +598,7 @@ const handleSave = async() => {
               <img
                 src={event.societyId.picture.url}
                 alt={event.societyId.Societyname}
-                className="h-full w-full object-cover"
-              />
+                className="h-full w-full object-cover" />
             ) : (
               <div className="h-full w-full flex items-center justify-center text-gray-500 text-2xl font-bold">
                 {event.societyId?.Societyname?.charAt(0)}
@@ -545,20 +612,17 @@ const handleSave = async() => {
                   type="text"
                   className="font-medium text-gray-900 text-lg border-b border-gray-200 focus:outline-none px-2 py-1 mb-1"
                   value={editData.societyId?.Societyname || ""}
-                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, Societyname: e.target.value } }))}
-                />
+                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, Societyname: e.target.value } }))} />
                 <input
                   type="text"
                   className="text-sm text-gray-500 border-b border-gray-200 focus:outline-none px-2 py-1 mb-1"
                   value={editData.societyId?.university || ""}
-                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, university: e.target.value } }))}
-                />
+                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, university: e.target.value } }))} />
                 <input
                   type="text"
                   className="text-sm text-gray-500 mt-1 border-b border-gray-200 focus:outline-none px-2 py-1"
                   value={editData.societyId?.PresidentName || ""}
-                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, PresidentName: e.target.value } }))}
-                />
+                  onChange={e => setEditData(prev => ({ ...prev, societyId: { ...prev.societyId, PresidentName: e.target.value } }))} />
               </>
             ) : (
               <>
@@ -570,7 +634,148 @@ const handleSave = async() => {
           </div>
         </div>
       </div>
-    </div>
+  </div>
+  <Modal
+      title={<div className="flex items-center space-x-2">
+        <CreditCardOutlined className="text-blue-600 text-lg" />
+        <span className="text-lg font-semibold">Paid Event Registration</span>
+      </div>}
+      open={showPaidModal}
+      onCancel={() => { setShowPaidModal(false); setSelectedPaidEvent(null); setTransactionId(''); setPaymentDate(null); } }
+      onOk={handlePaidRegister}
+      okText="Complete Registration"
+      cancelText="Cancel"
+      width={500}
+      footer={[
+        <Button
+          key="submit"
+          type="primary"
+          onClick={handlePaidRegister}
+          disabled={!transactionId || !paymentDate}
+          className="bg-blue-600 hover:bg-blue-700"
+        >
+          <CheckCircleOutlined className="mr-2" />
+          Complete Registration
+        </Button>,
+      ]}
+      className="paid-event-modal"
+    >
+        {selectedPaidEvent && (
+          <div className="space-y-6 py-2">
+            {/* Event Information */}
+            <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+              <h3 className="font-semibold text-blue-800 mb-2 flex items-center">
+                <InfoCircleOutlined className="mr-2" />
+                Event Information
+              </h3>
+              <p className="text-gray-700 mb-1"><strong>Event:</strong> {selectedPaidEvent.name}</p>
+
+            </div>
+
+            {/* Payment Details */}
+            {selectedPaidEvent.paymentDetails && typeof selectedPaidEvent.paymentDetails.amount !== 'undefined' && (
+              <div className="bg-green-50 p-4 rounded-lg border border-green-100">
+                <h3 className="font-semibold text-green-800 mb-3 flex items-center">
+                  <DollarOutlined className="mr-2" />
+                  Payment Details
+                </h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-white p-3 rounded-md shadow-sm">
+                    <p className="text-sm text-gray-600 mb-1">Ticket Price</p>
+                    <p className="text-xl font-bold text-green-700">Rs. {selectedPaidEvent.paymentDetails.amount}</p>
+                  </div>
+                  {selectedPaidEvent.paymentDetails.currency && (
+                    <div className="bg-white p-3 rounded-md shadow-sm">
+                      <p className="text-sm text-gray-600 mb-1">Currency</p>
+                      <p className="font-medium text-gray-800">{selectedPaidEvent.paymentDetails.currency}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Bank Details */}
+            {selectedPaidEvent.bankDetails && (
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+                  <BankOutlined className="mr-2" />
+                  Bank Transfer Details
+                </h3>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center p-2 bg-white rounded-md">
+                    <span className="text-sm text-gray-600">Bank Name</span>
+                    <span className="font-medium">{selectedPaidEvent.bankDetails.bankName}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 bg-white rounded-md">
+                    <span className="text-sm text-gray-600">Account Number</span>
+                    <span className="font-mono font-medium">{selectedPaidEvent.bankDetails.accountNumber}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 bg-white rounded-md">
+                    <span className="text-sm text-gray-600">Account Holder</span>
+                    <span className="font-medium">{selectedPaidEvent.bankDetails.accountHolderName}</span>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500 mt-3 flex items-center">
+                  <ExclamationCircleOutlined className="mr-1" />
+                  Please include your name in the transaction reference
+                </p>
+              </div>
+            )}
+
+            {/* Payment Proof Form */}
+            <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+              <h3 className="font-semibold text-gray-800 mb-4 flex items-center">
+                <SafetyCertificateOutlined className="mr-2" />
+                Payment Verification
+              </h3>
+
+              <div className="mb-4">
+                <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                  <IdcardOutlined className="mr-2 text-blue-500" />
+                  Transaction ID
+                </label>
+                <Input
+                  placeholder="Enter your bank transaction ID"
+                  value={transactionId}
+                  onChange={e => setTransactionId(e.target.value)}
+                  size="large"
+                  prefix={<CreditCardOutlined className="text-gray-400" />}
+                  className="w-full" />
+                <p className="text-xs text-gray-500 mt-1">Found in your bank statement or payment confirmation</p>
+              </div>
+
+              <div className="mb-4">
+                <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                  <CalendarOutlined className="mr-2 text-blue-500" />
+                  Payment Date
+                </label>
+                <DatePicker
+                  style={{ width: "100%" }}
+                  value={paymentDate}
+                  onChange={date => setPaymentDate(date)}
+                  format="YYYY-MM-DD"
+                  size="large"
+                  className="w-full"
+                  placeholder="Select payment date" />
+              </div>
+            </div>
+
+            {/* Important Notes */}
+            <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+              <h4 className="font-semibold text-yellow-800 mb-2 flex items-center">
+                <ExclamationCircleOutlined className="mr-2" />
+                Important Notes
+              </h4>
+              <ul className="text-sm text-yellow-700 space-y-1">
+                <li>• Registration will be confirmed after payment verification</li>
+                <li>• Keep your transaction receipt for reference</li>
+                <li>• Verification may take up to 24 hours</li>
+              </ul>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </>
   );
 };
 

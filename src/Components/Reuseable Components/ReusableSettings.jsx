@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { SETTINGS_TABS } from "../Constants/UserConstants";
+import { SETTINGS_TABS } from "../../Constants/UserConstants";
 import ProfileSettings from "./Settings/ProfileSettings";
 import SocietySettings from "./Settings/SocietySettings";
 import EventSettings from "./Settings/EventSettings";
