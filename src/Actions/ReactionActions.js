@@ -45,7 +45,7 @@ export const addReaction = (messageId, emoji) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: ADD_REACTION_FAIL,
-      payload: error.response?.data?.message || error.message
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to add reaction." 
     });
   }
 };
@@ -74,7 +74,7 @@ export const fetchReactions = (messageId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: FETCH_REACTIONS_FAIL,
-      payload: error.response?.data?.message || error.message
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to fetch reactions."
     });
   }
 };

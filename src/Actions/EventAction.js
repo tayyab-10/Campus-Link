@@ -65,7 +65,7 @@ export const createEvent = (societyId, formData) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error // Handle specific error messages from backend
-          : error.message, // Fallback to a generic error message
+          : error.message || "Failed to create event." // Fallback to a generic error message
     });
   }
 };
@@ -95,7 +95,7 @@ export const getEventbyId = (eventId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to load event.",
     });
   }
 }
@@ -122,9 +122,9 @@ export const updateEvent = (eventId, formData) => async (dispatch) => {
     dispatch({
       type: UPDATE_EVENT_FAIL,
       payload:
-        error.response?.data?.error || 
-        error.response?.data?.message || 
-        error.message,
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message || "Failed to update event.",
     });
   }
 };
@@ -154,7 +154,7 @@ export const deleteEvent = (eventId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to delete event.",
     });
   }
 };
@@ -185,7 +185,7 @@ export const getuserRegisteredEvent = (userId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to load events.",
     });
   }
 };
@@ -215,7 +215,7 @@ export const getAllSocietyEvents = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to load events.",
     });
   }
 };
@@ -246,7 +246,7 @@ export const RegisterEvent = (eventId, formData) => async (dispatch) => {
     const errorMessage =
       error.response && error.response.data
         ? error.response.data.error
-        : error.message;
+        : error.message || "Failed to register for event.";
 
     dispatch({
       type: REGISTER_EVENT_FAIL,
@@ -282,7 +282,7 @@ export const EventFeedback = (eventId, userId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to give feedback.",
     });
   }
 };
@@ -305,7 +305,7 @@ export const getEventsPerYear = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to load events.",
     });
   }
 };
@@ -328,7 +328,7 @@ export const getEventsAttendedPerSociety = () => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to load events.",
     });
   }
 };

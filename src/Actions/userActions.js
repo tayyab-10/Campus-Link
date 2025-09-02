@@ -56,6 +56,8 @@ export const LoginUser = (email, password) => async (dispatch) => {
       config
     );
 
+  
+
     if (data.userId) {
       // MFA is enabled
       dispatch({
@@ -63,7 +65,7 @@ export const LoginUser = (email, password) => async (dispatch) => {
         payload: {
           userId: data.userId,
           isMFAEnabled: true,
-          isAuthenticated: true, // <--- Important
+          isAuthenticated: true,
         },
       });
     } else {
@@ -80,10 +82,11 @@ export const LoginUser = (email, password) => async (dispatch) => {
 
     return data;
   } catch (error) {
+    // Try to get error from backend response, fallback to generic
+    const backendError = error.response?.data?.error || error.response?.data?.message || error.message || "Login failed. Please try again.";
     dispatch({
       type: LOGIN_FAIL,
-      payload:
-        error.response?.data?.message || "Login failed. Please try again.",
+      payload: backendError,
     });
   }
 };
@@ -126,7 +129,7 @@ export const googleSignIn = (formData = null) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: LOGIN_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload:  error.response?.data?.error || error.response?.data?.message || error.message || "Login failed. Please try again.",
     });
   }
 };
@@ -158,7 +161,7 @@ export const SignupUser = (formData) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: REGISTER_USER_FAIL,
-      payload: error.response.data.message,
+      payload:  error.response?.data?.error || error.response?.data?.message || error.message || "Registration failed. Please try again.",
     });
   }
 };
@@ -176,7 +179,7 @@ export const LoadUser = () => async (dispatch) => {
 
     dispatch({ type: LOAD_USER_SUCCESS, payload: data.user }); //becasue there is a token in the response
   } catch (error) {
-    dispatch({ type: LOAD_USER_FAIL, payload: error.response.data.message });
+    dispatch({ type: LOAD_USER_FAIL, payload: error.response?.data?.error || error.response?.data?.message || error.message || "Failed to load user data." });
   }
 };
 
@@ -204,7 +207,7 @@ export const LogoutUser = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: LOGOUT_FAIL,
-      payload: error.response?.data?.message || "Logout failed",
+      payload: error.response?.data?.error || error.response?.data?.message || error.message || "Logout failed",
     });
   }
 };
@@ -227,7 +230,7 @@ export const forgotPassword = (email) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: FORGOT_PASSWORD_FAIL,
-      payload: error.response.data.message,
+      payload: error.response?.data?.error || error.response?.data?.message || error.message || "Forgot password failed.",
     });
   }
 };
@@ -252,7 +255,7 @@ export const resetPassword = (token, passwords) => async (dispatch) => {
     }
     dispatch({
       type: RESET_PASSWORD_FAIL,
-      payload: error.response?.data?.message || 'Password reset failed',
+      payload: error.response?.data?.error || error.response?.data?.message || error.message || 'Password reset failed',
     });
   }
 };
@@ -281,7 +284,7 @@ export const verifyOtp = (userId, otp) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: VERIFY_OTP_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.error || error.response?.data?.message || error.message || "OTP verification failed",
     });
     throw error;
   }
@@ -303,7 +306,7 @@ export const UpdateProfile = (formdata) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: UPDATE_PROFILE_FAIL,
-      payload: error.response.data.message,
+      payload: error.response?.data?.error || error.response?.data?.message || error.message || "Profile update failed.",
     });
   }
 };

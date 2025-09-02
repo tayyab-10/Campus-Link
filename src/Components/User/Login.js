@@ -43,7 +43,7 @@ const Login = () => {
 
   useEffect(() => {
     if (error) {
-      message.error("Some error has occurred");
+      message.error(error || "Some error has occurred");
       dispatch(clearError());
     }
   }, [error, dispatch]);
@@ -56,11 +56,9 @@ const Login = () => {
     if (!isAuthenticated) return;
     if (user && user._id && !societiesLoading) {
       if ((!societies || societies.length === 0) && user.role !== "creator") {
-        console.log('[Login Debug] Navigating: user has no societies and is not creator. user.role:', user.role);
         if (user.role === "user") {
           setNavigated(true);
           setLoginTriggered(false);
-          console.log('[Login Debug] Navigating to /Societies for user:', user);
           navigate(`/Societies`, {
             state: {
               message:
@@ -77,7 +75,6 @@ const Login = () => {
       } else if (user.role === "creator") {
         setNavigated(true);
         setLoginTriggered(false);
-        console.log('[Login Debug] Navigating to /creator/profile for creator.');
         navigate(`/creator/profile`, { replace: true });
       } else if (societies.length === 1) {
         setNavigated(true);
@@ -111,10 +108,12 @@ const Login = () => {
     setLoading(true);
     try {
       const result = await dispatch(LoginUser(email, password));
-      if (result.isMFAEnabled) {
+      if (result && result.isMFAEnabled) {
         setPendingUserId(result.userId);
         setIsOtpModalVisible(true);
         message.success(result.message || "OTP sent to your email");
+      } else if (result && result.success === false && result.error) {
+        // Error already handled by Redux, do nothing
       } else {
         await dispatch(LoadUser());
         // Now load societies for the user
@@ -122,8 +121,7 @@ const Login = () => {
         if (updatedUser?._id) {
           await dispatch(getUserSocieties(updatedUser._id));
         }
-        setLoginTriggered(true); // Mark that login was just performed
-        // Navigation will be handled by useEffect below
+        setLoginTriggered(true); 
       }
     } catch (err) {
       console.error("Login error:", err);

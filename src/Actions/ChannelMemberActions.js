@@ -46,7 +46,7 @@ export const joinChannel = (channelId, userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: JOIN_CHANNEL_FAIL,
-      payload: error.response?.data?.message || "Failed to join channel",
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to join channel",
     });
   }
 };
@@ -71,7 +71,7 @@ export const sendChannelJoinRequest = (channelId, userId) => async (dispatch) =>
 
     dispatch({
       type: CHANNEL_JOIN_REQUEST_FAIL,
-      payload: error.response?.data?.message || "Failed to send join request",
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to send join request",
     });
   }
 };
@@ -89,7 +89,7 @@ export const getChannelJoinRequests = (channelId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_CHANNEL_JOIN_REQUESTS_FAIL,
-      payload: error.response?.data?.message || "Failed to fetch join requests",
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to fetch join requests",
     });
   }
 };
@@ -118,7 +118,7 @@ export const approveJoinRequest = (requestId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to approve join request",
     });
   }
 };
@@ -147,7 +147,7 @@ export const rejectJoinRequest = (requestId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to reject join request",
     });
   }
 };
@@ -169,7 +169,7 @@ export const getChannelMembers = (channelId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_CHANNEL_MEMBERS_FAIL,
-      payload: error.response?.data?.message || "Failed to fetch members",
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to fetch members",
     });
   }
 };
@@ -190,7 +190,7 @@ export const leaveChannel = (channelId, userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: LEAVE_CHANNEL_FAIL,
-      payload: error.response?.data?.message || "Failed to leave channel",
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to leave channel",
     });
   }
 };

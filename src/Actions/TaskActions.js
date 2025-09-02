@@ -36,7 +36,7 @@ export const createTask = (teamId,userId,formData) => async (dispatch) => {
       payload: 
         error.response && error.response.data 
           ? error.response.data.error // Handle specific error messages from backend
-          : error.message, // Fallback to a generic error message
+          : error.message || "Failed to create task.",
     });
   }
 };
@@ -67,7 +67,7 @@ export const GetUserTasks = (userId) => async (dispatch) => {
       payload: 
         error.response && error.response.data 
           ? error.response.data.error // Handle specific error messages from backend
-          : error.message, // Fallback to a generic error message
+          : error.message || "Failed to get user tasks.", // Fallback to a generic error message
     });
   }
 };
@@ -99,7 +99,7 @@ export const GetTeamTasks = (teamId) => async (dispatch) => {
       payload: 
         error.response && error.response.data 
           ? error.response.data.error // Handle specific error messages from backend
-          : error.message, // Fallback to a generic error message
+          : error.message || "Failed to get team tasks.", // Fallback to a generic error message
     });
   }
 };
@@ -127,9 +127,9 @@ export const updateTaskStatus = (taskId,newStatus) => async (dispatch) => {
     dispatch({
       type: UPDATE_USER_TASK_STATUS_FAIL,
       payload: 
-        error.response && error.response.data 
-          ? error.response.data.error 
-          : error.message, 
+        error.response && error.response.data
+          ? error.response.data.error
+          : error.message || "Failed to update task status.",
     });
   }
 };
@@ -158,7 +158,7 @@ export const uploadTaskFile = (taskId, formData) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: UPLOAD_TASK_FILE_FAIL,
-      payload: error?.response?.data?.message || "Upload failed",
+      payload: error?.response?.data?.message  || "Upload failed",
     });
   }
 };
@@ -179,7 +179,7 @@ export const getCompletedTasksByTeam = (societyId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_COMPLETED_TASKS_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || "Failed to get completed tasks.",
     });
   }
 };
@@ -197,7 +197,7 @@ export const getCompletedTasksPerMonth = (societyId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_TASKS_COMPLETED_MONTHLY_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || "Failed to get tasks completed monthly.",
     });
   }
 };
@@ -221,7 +221,7 @@ export const getTasksCompletedPerMember = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to get tasks completed per member.",
     });
   }
 };
@@ -244,7 +244,7 @@ export const getTasksPendingPerMember = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to get tasks pending per member."
     });
   }
 };
@@ -262,7 +262,7 @@ export const getUserTasksPerSociety = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: USER_TASKS_PER_SOCIETY_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || "Failed to get user tasks per society."
     });
   }
 };

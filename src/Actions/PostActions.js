@@ -35,7 +35,7 @@ export const createPost = (formData) => async (dispatch) => {
     const { data } = await axios.post(`${BASE_URL}/api/posts`, formData, config);
     dispatch({ type: CREATE_POST_SUCCESS, payload: data.post });
   } catch (error) {
-    dispatch({ type: CREATE_POST_FAIL, payload: error.response?.data?.message || error.message });
+    dispatch({ type: CREATE_POST_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to create post." });
   }
 };
 
@@ -45,7 +45,7 @@ export const getSocietyPosts = (societyId) => async (dispatch) => {
     const { data } = await axios.get(`${BASE_URL}/api/posts/society/${societyId}`);
     dispatch({ type: GET_POSTS_SUCCESS, payload: data.posts });
   } catch (error) {
-    dispatch({ type: GET_POSTS_FAIL, payload: error.response?.data?.message || error.message });
+    dispatch({ type: GET_POSTS_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to get posts." });
   }
 };
 
@@ -55,7 +55,7 @@ export const toggleLike = (postId) => async (dispatch) => {
     const { data } = await axios.patch(`${BASE_URL}/api/posts/${postId}/like`);
     dispatch({ type: TOGGLE_LIKE_SUCCESS, payload: { postId, likes: data.likes } });
   } catch (error) {
-    dispatch({ type: TOGGLE_LIKE_FAIL, payload: error.response?.data?.message || error.message });
+    dispatch({ type: TOGGLE_LIKE_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to toggle like." });
   }
 };
 
@@ -65,7 +65,7 @@ export const deletePost = (postId) => async (dispatch) => {
     await axios.delete(`${BASE_URL}/api/posts/${postId}`);
     dispatch({ type: DELETE_POST_SUCCESS, payload: postId });
   } catch (error) {
-    dispatch({ type: DELETE_POST_FAIL, payload: error.response?.data?.message || error.message });
+    dispatch({ type: DELETE_POST_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to delete post." });
   }
 };
 
@@ -75,7 +75,7 @@ export const addComment = (postId, text) => async (dispatch) => {
     const { data } = await axios.post(`${BASE_URL}/api/posts/${postId}/comment`, { text });
     dispatch({ type: ADD_COMMENT_SUCCESS, payload: { postId, comments: data.comments } });
   } catch (error) {
-    dispatch({ type: ADD_COMMENT_FAIL, payload: error.response?.data?.message || error.message });
+    dispatch({ type: ADD_COMMENT_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to add comment." });
   }
 };
 
@@ -85,7 +85,7 @@ export const deleteComment = (postId, commentId) => async (dispatch) => {
     await axios.delete(`${BASE_URL}/api/posts/${postId}/comment/${commentId}`);
     dispatch({ type: DELETE_COMMENT_SUCCESS, payload: { postId, commentId } });
   } catch (error) {
-    dispatch({ type: DELETE_COMMENT_FAIL, payload: error.response?.data?.message || error.message });
+    dispatch({ type: DELETE_COMMENT_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to delete comment." });
   }
 };
 
@@ -95,6 +95,6 @@ export const sharePost = (postId) => async (dispatch) => {
     const { data } = await axios.post(`${BASE_URL}/api/posts/${postId}/share`);
     dispatch({ type: SHARE_POST_SUCCESS, payload: { postId, shares: data.shares } });
   } catch (error) {
-    dispatch({ type: SHARE_POST_FAIL, payload: error.response?.data?.message || error.message });
+    dispatch({ type: SHARE_POST_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to share post." });
   }
 };

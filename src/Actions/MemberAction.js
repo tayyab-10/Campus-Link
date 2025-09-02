@@ -31,7 +31,7 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
     } catch (error) {
       dispatch({
         type: UPDATE_MEMBER_ROLE_FAIL,
-        payload: error.response.data.message || 'Failed to update role',
+        payload: error.response.data.message || error.message || error.response.data.error || 'Failed to update role',
       });
     }
   };
@@ -59,7 +59,7 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
     } catch (error) {
       dispatch({
         type: UPDATE_LEAD_ROLE_FAIL,
-        payload: error.response?.data?.message || "Failed to update role",
+        payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to update role",
       });
     }
   };
@@ -88,7 +88,7 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
     } catch (error) {
       dispatch({
         type: GET_LEADS_FAIL,
-        payload: error.response.data.message || 'Failed to update role',
+        payload: error.response.data.message || error.message || error.response.data.error || 'Failed to update role',
       });
     }
   };
@@ -114,7 +114,7 @@ export const getUserStatusInSociety = (societyId, userId) => async (dispatch) =>
   } catch (error) {
     dispatch({
       type: GET_USER_STATUS_FAIL,
-      payload: error.response?.data?.message || 'Failed to get user status',
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || 'Failed to get user status',
     });
   }
 };
@@ -141,7 +141,7 @@ export const inviteLeadToSociety = (societyId, userId, teamId) => async (dispatc
   } catch (error) {
     dispatch({
       type: INVITE_LEAD_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to invite lead.",
     });
   }
 };
@@ -160,7 +160,7 @@ export const sendInterviewInvite = (societyId, userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: SEND_INTERVIEW_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to send interview invite.",
     });
   }
 };

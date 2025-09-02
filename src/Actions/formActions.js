@@ -26,7 +26,7 @@ export const createForm = (formdata) => async (dispatch) => {
       );
       dispatch({ type: CREATE_FORM_SUCCESS, payload: data.formId  }); 
     } catch (error) {
-      dispatch({ type: CREATE_FORM_FAIL, payload: error.response.data.error });
+      dispatch({ type: CREATE_FORM_FAIL, payload: error.response.data.error || error.response.data.message || error.message || "Failed to create form." });
     }
   };
 
@@ -45,7 +45,7 @@ export const createForm = (formdata) => async (dispatch) => {
         type: GET_FORM_FAIL,
         payload: error.response && error.response.data.message 
           ? error.response.data.message 
-          : error.message,
+          : error.message || "Failed to load form.",
       });
     }
   };
@@ -62,7 +62,7 @@ export const fetchFormBySocietyId = (societyId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_FORM_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to load form.",
     });
   }
 };
@@ -94,7 +94,7 @@ export const fetchFormBySocietyId = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to update form.",
     });
   }
 };
@@ -123,7 +123,7 @@ export const DeleteFormById = (formId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to delete form.",
     });
   }
 };

@@ -35,7 +35,7 @@ export const createTeam = (societyId,formData) => async (dispatch) => {
       payload: 
         error.response && error.response.data 
           ? error.response.data.error // Handle specific error messages from backend
-          : error.message, // Fallback to a generic error message
+          : error.message || "Failed to create team.", // Fallback to a generic error message
     });
   }
 };
@@ -66,7 +66,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
         payload: 
           error.response && error.response.data 
             ? error.response.data.error // Handle specific error messages from backend
-            : error.message, // Fallback to a generic error message
+            : error.message || "Failed to get all teams.", // Fallback to a generic error message
       });
     }
   };
@@ -96,7 +96,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
         payload: 
           error.response && error.response.data 
             ? error.response.data.error // Handle specific error messages from backend
-            : error.message, // Fallback to a generic error message
+            : error.message || "Failed to get team by ID.", // Fallback to a generic error message
       });
     }
   }
@@ -126,7 +126,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
         payload: 
           error.response && error.response.data 
             ? error.response.data.error // Handle specific error messages from backend
-            : error.message, // Fallback to a generic error message
+            : error.message || "Failed to get team members.",
       });
     }
   }
@@ -157,7 +157,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
         payload: 
           error.response && error.response.data 
             ? error.response.data.error // Handle specific error messages from backend
-            : error.message, // Fallback to a generic error message
+            : error.message || "Failed to add member to team.", // Fallback to a generic error message
       });
     }
   };
@@ -193,7 +193,7 @@ export const GetAllSocietyTeams = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.message || error.response.data.error
-          : error.message,
+          : error.message || "Failed to get single team.",
     });
   }
 };
@@ -213,7 +213,7 @@ export const getUserConnectedTeams = (userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_USER_TEAMS_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || "Failed to get user teams.",
     });
   }
 };
@@ -234,7 +234,7 @@ export const getTotalTeamMembers = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: ALL_TEAM_MEMBER_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || "Failed to get all team members.",
     });
   }
 };

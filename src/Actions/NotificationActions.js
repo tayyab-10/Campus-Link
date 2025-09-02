@@ -29,7 +29,7 @@ export const fetchNotifications = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: FETCH_NOTIFICATIONS_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to fetch notifications.",
     });
   }
 };
@@ -50,7 +50,7 @@ export const markNotificationAsRead = (notificationId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: MARK_AS_READ_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to mark notification as read.",
     });
   }
 };

@@ -48,7 +48,7 @@ export const createChannel = (societyId, values) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Channel creation failed.",
     });
   }
 };
@@ -78,7 +78,7 @@ export const getChannels = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to load channels.",
     });
   }
 };
@@ -101,7 +101,7 @@ export const getUserChannels = (userId) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_USER_CHANNELS_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || "Failed to load user channels.",
     });
   }
 };
@@ -131,7 +131,7 @@ export const getuserRegisteredEvent = (userId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to load user registered events.",
     });
   }
 };

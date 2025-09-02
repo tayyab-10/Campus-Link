@@ -68,7 +68,7 @@ export const createSociety = (formdata) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to create society.",
     });
   }
 };
@@ -99,7 +99,7 @@ export const updateSociety = (societyId, formdata) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to update society.",
     });
   }
 };
@@ -130,7 +130,7 @@ export const getSocieties = (universityName) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message, // Fallback to error message if response is undefined
+          : error.message || "Failed to get all societies.",
     });
   }
 };
@@ -160,7 +160,7 @@ export const getSocietiesAdmin = () => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message, // Fallback to error message if response is undefined
+          : error.message || "Failed to get all societies."
     });
   }
 };
@@ -191,7 +191,7 @@ export const DeleteMemberFromSociety =
         payload:
           error.response && error.response.data
             ? error.response.data.error
-            : error.message, // Fallback to error message if response is undefined
+            : error.message || "Failed to remove member from society."
       });
     }
   };
@@ -221,7 +221,7 @@ export const getsocietyById = (formId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message, // Fallback to error message if response is undefined
+          : error.message || "Failed to get society by form ID."
     });
   }
 };
@@ -251,7 +251,7 @@ export const getsocietyBySocietyId = (societyId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message, // Fallback to error message if response is undefined
+          : error.message || "Failed to get society by ID."
     });
   }
 };
@@ -281,7 +281,7 @@ export const getUserSocieties = (userId) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message, // Fallback to error message if response is undefined
+          : error.message || "Failed to get user societies.",
     });
   }
 };
@@ -313,7 +313,7 @@ export const getSocietyMembers = (societyId, role) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message, // Fallback to error message if response is undefined
+          : error.message || "Failed to get society members."
     });
   }
 };
@@ -345,7 +345,7 @@ export const AddMemberTosociety =
         payload:
           error.response && error.response.data
             ? error.response.data.error
-            : error.message, // Fallback to error message if response is undefined
+            : error.message || "Failed to add member to society."
       });
     }
   };

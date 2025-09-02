@@ -52,7 +52,7 @@ export const saveFormResponse = (formId, responses) => async (dispatch) => {
       payload:
         error.response && error.response.data
           ? error.response.data.error
-          : error.message,
+          : error.message || "Failed to save form response.",
     });
   }
 };
@@ -75,7 +75,7 @@ export const GetAllForms = () => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to load forms.",
     });
   }
 };
@@ -98,7 +98,7 @@ export const GetSingleSocietyResponses = (formId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to load society responses.",
     });
   }
 };
@@ -121,7 +121,7 @@ export const getUserFormResponse = (userId) => async (dispatch) => {
       payload:
         error.response && error.response.data.message
           ? error.response.data.message
-          : error.message,
+          : error.message || "Failed to load user form responses.",
     });
   }
 };
@@ -145,7 +145,7 @@ export const UpdateUserResponseStatus =
         payload:
           error.response && error.response.data.message
             ? error.response.data.message
-            : error.message,
+            : error.message || "Failed to update user response status.",
       });
     }
   };

@@ -46,7 +46,7 @@ export const RegisterSocietyRequest = (formdata) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: REGISTER_SOCIETY_REQUEST_FAIL,
-      payload: error.response?.data?.error || error.message,
+      payload: error.response?.data?.error || error.message || error.response?.data?.message || "Failed to register society.",
     });
   }
 };
@@ -65,7 +65,7 @@ export const getAllSocietyRequests = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: GET_ALL_SOCIETY_REQUESTS_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to get all society requests.",
     });
   }
 };
@@ -85,7 +85,7 @@ export const approveSocietyRequest = (id) => async (dispatch) => {
 
     return data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message;
+    const message = error.response?.data?.message || error.message || error.response?.data?.error || "Failed to approve society request.";
 
     dispatch({
       type: APPROVE_SOCIETY_REQUEST_FAIL,
@@ -112,7 +112,7 @@ export const rejectSocietyRequest = (id) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: REJECT_SOCIETY_REQUEST_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to reject society request.",
     });
     return { success: false, message: error.message };
   }
@@ -132,7 +132,7 @@ export const deleteSocietyRequest = (id) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: DELETE_SOCIETY_REQUEST_FAIL,
-      payload: error.response?.data?.message || error.message,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to delete society request.",
     });
   }
 };
