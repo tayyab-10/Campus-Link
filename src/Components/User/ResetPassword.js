@@ -2,15 +2,17 @@ import React, { useState, useEffect } from "react";
 import Loader from "../Loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, resetPassword } from "../../Actions/userActions";
-import { message } from "antd"; // Import Ant Design message
+import { message } from "antd";
 import MetaData from "../Layout/MetaData";
 import { useNavigate, useParams } from "react-router-dom";
-import { Lock } from "@mui/icons-material";
+import { Lock, Visibility, VisibilityOff } from "@mui/icons-material";
 
 const ResetPassword = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { token } = useParams(); // Extract token from URL params
+  const { token } = useParams();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const { error, success, loading } = useSelector(
     (state) => state.forgotpassword
@@ -26,17 +28,17 @@ const ResetPassword = () => {
     myForm.set("password", password);
     myForm.set("confirmPassword", confirmPassword);
 
-    dispatch(resetPassword(token, myForm)); // Use the token from useParams
+    dispatch(resetPassword(token, myForm));
   };
 
   useEffect(() => {
     if (error) {
-      message.error(error); // Ant Design message for error
+      message.error(error);
       dispatch(clearError());
     }
 
     if (success) {
-      message.success("Password Updated Successfully"); // Ant Design message for success
+      message.success("Password Updated Successfully");
       navigate("/login");
     }
   }, [dispatch, error, navigate, success]);
@@ -48,49 +50,74 @@ const ResetPassword = () => {
       ) : (
         <>
           <MetaData title="Change Password" />
-          <div className="flex items-center justify-center w-screen h-screen bg-gradient-to-br from-red-100 via-gray-50 to-red-200 fixed top-0 left-0">
-            <div className="bg-white w-full max-w-sm p-8 rounded-xl shadow-lg">
-              <h2 className="text-center text-gray-800 text-2xl font-bold mb-6 border-b pb-2 border-gray-300">
-                Update Password
-              </h2>
+          <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
+            <div className="bg-white w-full max-w-md p-8 rounded-lg shadow-sm border border-gray-100">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-semibold text-gray-800">
+                  Reset Password
+                </h2>
+                <p className="text-gray-500 mt-2 text-sm">
+                  Create a new password for your account
+                </p>
+              </div>
 
-              <form
-                className="flex flex-col items-center space-y-6"
-                onSubmit={resetPasswordSubmit}
-              >
+              <form onSubmit={resetPasswordSubmit} className="space-y-6">
                 {/* New Password */}
-                <div className="relative w-full flex items-center">
-                  <Lock className="absolute left-3 text-gray-400 text-lg" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Lock className="text-gray-400" />
+                  </div>
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     placeholder="New Password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-red-300 focus:border-red-400 transition"
+                    className="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                   />
+                  <span
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                  </span>
                 </div>
 
                 {/* Confirm Password */}
-                <div className="relative w-full flex items-center">
-                  <Lock className="absolute left-3 text-gray-400 text-lg" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Lock className="text-gray-400" />
+                  </div>
                   <input
-                    type="password"
+                    type={showConfirmPassword ? "text" : "password"}
                     placeholder="Confirm Password"
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-red-300 focus:border-red-400 transition"
+                    className="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                   />
+                  <span
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  >
+                    {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                  </span>
                 </div>
 
                 {/* Submit Button */}
-                <input
+                <button
                   type="submit"
-                  value="Update Password"
-                  className="w-full bg-gradient-to-r from-red-500 to-pink-500 hover:from-pink-600 hover:to-red-600 text-white font-semibold py-3 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1"
-                />
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  Update Password
+                </button>
               </form>
+
+              <div className="text-center mt-6">
+                <p className="text-xs text-gray-500">
+                  Make sure your new password is strong and secure
+                </p>
+              </div>
             </div>
           </div>
         </>

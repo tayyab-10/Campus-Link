@@ -61,8 +61,8 @@ function App() {
         <Route path='/' element={<Tump/>} />
         <Route path='/login' element={<Login />} />
         <Route path='/signup' element={<Signup />} />
-        <Route path='/forgot-password' element={<ForgotPassword />} />
-        <Route path='/reset-password/:token' element={<ResetPassword />} />
+        <Route path='/forgotpassword' element={<ForgotPassword />} />
+        <Route path='/password/reset/:token' element={<ResetPassword />} />
 
         {/* Unified user routes */}
         <Route element={<ProtectedRoute />}>

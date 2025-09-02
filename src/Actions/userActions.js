@@ -247,9 +247,12 @@ export const resetPassword = (token, passwords) => async (dispatch) => {
 
     dispatch({ type: RESET_PASSWORD_SUCCESS, payload: data.success });
   } catch (error) {
+    if (typeof window !== 'undefined' && window.message) {
+      window.message.error(error.response?.data?.message || 'Password reset failed');
+    }
     dispatch({
       type: RESET_PASSWORD_FAIL,
-      payload: error.response.data.message,
+      payload: error.response?.data?.message || 'Password reset failed',
     });
   }
 };

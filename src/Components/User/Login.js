@@ -571,8 +571,9 @@ const Login = () => {
               <Link
                 to="/forgotpassword"
                 className="text-sm text-blue-600 hover:underline"
+                onClick={() => navigate("/forgotpassword")}
               >
-                Forgot password?
+                Forgot password ?
               </Link>
             </div>
 

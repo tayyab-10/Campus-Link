@@ -9,7 +9,6 @@ import { message } from "antd";
 const ForgotPassword = () => {
   const dispatch = useDispatch();
 
-
   const { error, message: BackendMessage, loading } = useSelector(
     (state) => state.forgotpassword
   );
@@ -42,37 +41,48 @@ const ForgotPassword = () => {
       ) : (
         <>
           <MetaData title="Forgot Password" />
-          <div className="flex items-center justify-center w-screen h-screen bg-gradient-to-br from-blue-200 via-gray-100 to-purple-200 fixed top-0 left-0">
-            <div className="bg-white w-full max-w-sm p-8 rounded-xl shadow-lg">
-              <h2 className="text-center text-gray-700 text-2xl font-bold mb-6 border-b pb-2 border-gray-300">
-                Forgot Password
-              </h2>
+          <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
+            <div className="bg-white w-full max-w-md p-8 rounded-lg shadow-sm border border-gray-100">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-semibold text-gray-800">
+                  Forgot Password
+                </h2>
+                <p className="text-gray-500 mt-2 text-sm">
+                  Enter your email to receive a password reset link
+                </p>
+              </div>
 
-              <form
-                className="flex flex-col items-center space-y-6"
-                onSubmit={forgotPasswordSubmit}
-              >
+              <form onSubmit={forgotPasswordSubmit} className="space-y-6">
                 {/* Email Input */}
-                <div className="relative w-full flex items-center">
-                  <MailOutlineOutlined className="absolute left-3 text-gray-400 text-lg" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <MailOutlineOutlined className="text-gray-400" />
+                  </div>
                   <input
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder="Email address"
                     required
                     name="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300 focus:border-blue-400 transition"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                   />
                 </div>
 
                 {/* Submit Button */}
-                <input
+                <button
                   type="submit"
-                  value="Send Reset Link"
-                  className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold py-3 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1"
-                />
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  Send Reset Link
+                </button>
               </form>
+
+              <div className="text-center mt-6">
+                <p className="text-xs text-gray-500">
+                  You'll receive an email with instructions to reset your password
+                </p>
+              </div>
             </div>
           </div>
         </>
