@@ -96,7 +96,7 @@ const Signup = () => {
       return;
     }
     const formData = new FormData();
-    formData.append("university", selectedUniversity);
+    formData.append("university", selectedUniversity.value);
     localStorage.setItem("fromSignup", "true");
     dispatch(googleSignIn(formData));
     setShowUniversityModal(false);
