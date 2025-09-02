@@ -42,6 +42,14 @@ const Login = () => {
   }, [dispatch]);
 
   useEffect(() => {
+  if (!isAuthenticated) {
+    setLoginTriggered(false);
+    setNavigated(false);
+  }
+}, [isAuthenticated]);
+
+
+  useEffect(() => {
     if (error) {
       message.error(error || "Some error has occurred");
       dispatch(clearError());
@@ -103,33 +111,56 @@ const Login = () => {
   }, [user, societies, societiesLoading, isAuthenticated, navigate, navigated, loginTriggered]);
 
   // 1) Email/Password login
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const result = await dispatch(LoginUser(email, password));
-      if (result && result.isMFAEnabled) {
-        setPendingUserId(result.userId);
-        setIsOtpModalVisible(true);
-        message.success(result.message || "OTP sent to your email");
-      } else if (result && result.success === false && result.error) {
-        // Error already handled by Redux, do nothing
-      } else {
-        await dispatch(LoadUser());
-        // Now load societies for the user
-        const updatedUser = store.getState().User.user;
-        if (updatedUser?._id) {
-          await dispatch(getUserSocieties(updatedUser._id));
-        }
-        setLoginTriggered(true); 
-      }
-    } catch (err) {
-      console.error("Login error:", err);
-      message.error(err.message || "Login failed. Try again with valid credentials.");
-    } finally {
-      setLoading(false);
+// 1) Email/Password login
+const handleLogin = async (e) => {
+  e.preventDefault();
+
+  // 🚫 Make sure previous success can't leak into this attempt
+  setLoginTriggered(false);
+  setNavigated(false);
+
+  setLoading(true);
+
+  // Optionally clear stale auth state
+  await dispatch({ type: 'LOGOUT_USER' });
+
+  try {
+    const result = await dispatch(LoginUser(email, password));
+
+    if (result?.isMFAEnabled) {
+      setPendingUserId(result.userId);
+      setIsOtpModalVisible(true);
+      message.success(result.message || "OTP sent to your email");
+      return;
     }
-  };
+
+    if (result?.success) {
+      await dispatch(LoadUser());
+
+      const updatedUser = store.getState().User.user;
+      if (updatedUser?._id) {
+        await dispatch(getUserSocieties(updatedUser._id));
+      }
+
+      // ✅ Only now allow navigation to run
+      setLoginTriggered(true);
+      return;
+    }
+
+    // Explicit fail path
+    setLoginTriggered(false);
+    await dispatch({ type: 'LOGOUT_USER' });
+    message.error(result?.error || "Invalid credentials");
+  } catch (err) {
+    // Explicit fail path
+    setLoginTriggered(false);
+    await dispatch({ type: 'LOGOUT_USER' });
+    console.error("Login error:", err);
+    message.error(err?.message || "Login failed. Try again with valid credentials.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   // 2) Verify OTP
   const handleOtpVerify = async () => {
@@ -157,24 +188,32 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    try {
-      setGoogleLoading(true);
-      await dispatch(googleSignIn());
-      const updatedUser = store.getState().User.user;
-      if (updatedUser?._id) {
-        await dispatch(getUserSocieties(updatedUser._id));
-        setLoginTriggered(true); // Ensure navigation useEffect runs after Google sign-in
-      } else {
-        message.error("User not loaded after Google sign-in");
-      }
-    } catch (error) {
-      console.error("Google Sign-In error:", error);
-      message.error("Google Sign-In failed");
-    } finally {
-      setGoogleLoading(false);
+const handleGoogleSignIn = async () => {
+  setGoogleLoading(true);
+  // Reset gates at the start
+  setLoginTriggered(false);
+  setNavigated(false);
+
+  try {
+    await dispatch(googleSignIn());
+    const updatedUser = store.getState().User.user;
+    if (updatedUser?._id) {
+      await dispatch(getUserSocieties(updatedUser._id));
+      setLoginTriggered(true); // allow navigation now
+    } else {
+      await dispatch({ type: 'LOGOUT_USER' });
+      message.error("User not loaded after Google sign-in");
     }
-  };
+  } catch (error) {
+    setLoginTriggered(false);
+    await dispatch({ type: 'LOGOUT_USER' });
+    console.error("Google Sign-In error:", error);
+    message.error("Google Sign-In failed");
+  } finally {
+    setGoogleLoading(false);
+  }
+};
+
 
   // Cancel OTP
   const handleModalCancel = () => {
