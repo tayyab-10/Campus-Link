@@ -672,7 +672,7 @@ const Home = () => {
           <div className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm space-y-2">
             <p className="text-gray-700 mb-1">
               <span className="font-medium">Email your payment proof to:</span>
-              <a href="mailto:payments@digilawyer.org" className="text-blue-600 hover:underline ml-1">support@campus-link.app</a>
+              <a href="mailto:support@campus-link.app" className="text-blue-600 hover:underline ml-1">support@campus-link.app</a>
             </p>
             <p className="font-medium text-gray-700 mb-2">Include these details:</p>
             <ul className="list-disc list-inside text-gray-700 space-y-1 pl-6 text-left">
@@ -820,7 +820,7 @@ const Home = () => {
                     type="text"
                     id="name"
                     className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    placeholder="John Doe"
+                    placeholder="Muhammad Tayyab"
                   />
                 </div>
                 <div>
@@ -829,7 +829,7 @@ const Home = () => {
                     type="email"
                     id="email"
                     className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    placeholder="john@example.com"
+                    placeholder="mu.tayyab001@gmail.com"
                   />
                 </div>
                 <div>
