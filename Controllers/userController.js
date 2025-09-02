@@ -322,18 +322,20 @@ exports.resetPassword = catchAsyncError(async (req, res, next) => {
   });
 
   if (!user) {
-    return next(
-      new ErrorHandler(
-        "Reset Password Token is invalid or has been expired",
-        400
-      )
-    );
+    return res.status(400).json({
+      success: false,
+      message: "Reset Password Token is invalid or has been expired"
+    });
   }
 
   if (req.body.password !== req.body.confirmPassword) {
-    return next(new ErrorHandler("Passwords do not match", 400));
+    return res.status(400).json({
+      success: false,
+      message: "Passwords do not match"
+    });
   }
 
+  // Set new password (will be hashed by userModel pre-save hook)
   user.password = req.body.password;
   user.resetPasswordToken = undefined;
   user.resetPasswordExpire = undefined;
@@ -341,6 +343,13 @@ exports.resetPassword = catchAsyncError(async (req, res, next) => {
   await user.save();
 
   sendToken(user, 200, res);
+
+  // Also return a message in the response
+  res.status(200).json({
+    success: true,
+    message: "Password has been reset successfully",
+    user
+  });
 });
 
 // Fetch All Users
