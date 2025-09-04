@@ -122,7 +122,7 @@ const FormComponent = () => {
       <div className="max-w-3xl mx-auto p-6 bg-white shadow-lg rounded-lg">
         <div className="flex flex-col items-center text-center mb-8">
           <img
-            src={form?.societybanner}
+            src={form?.societybanner?.url}
             alt="Form"
             className="w-24 h-24 rounded-full mb-4"
           />
