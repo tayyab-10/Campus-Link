@@ -79,9 +79,6 @@ exports.createPost = catchAsyncErrors(async (req, res, next) => {
 
 // Get all posts for a society
 exports.getSocietyPosts = catchAsyncErrors(async (req, res, next) => {
-  if (!checkRole(req.user)) {
-    return next(new ErrorHandler("Not authorized", 403));
-  }
   const { societyId } = req.params;
   const posts = await Post.find({ societyId })
     .populate("userId", "name email avatar role")
@@ -95,9 +92,7 @@ exports.getSocietyPosts = catchAsyncErrors(async (req, res, next) => {
 
 // Like or unlike a post
 exports.toggleLike = catchAsyncErrors(async (req, res, next) => {
-  if (!checkRole(req.user)) {
-    return next(new ErrorHandler("Not authorized", 403));
-  }
+ 
   const { postId } = req.params;
   const userId = req.user._id;
   const userName = req.user.name;
@@ -159,9 +154,7 @@ exports.deletePost = catchAsyncErrors(async (req, res, next) => {
 
 // Add a comment to a post
 exports.addComment = catchAsyncErrors(async (req, res, next) => {
-  if (!checkRole(req.user)) {
-    return next(new ErrorHandler("Not authorized", 403));
-  }
+
   const { postId } = req.params;
   const { text } = req.body;
   const userId = req.user._id;
@@ -191,9 +184,7 @@ exports.addComment = catchAsyncErrors(async (req, res, next) => {
 
 // Delete a comment from a post
 exports.deleteComment = catchAsyncErrors(async (req, res, next) => {
-  if (!checkRole(req.user)) {
-    return next(new ErrorHandler("Not authorized", 403));
-  }
+
   const { postId, commentId } = req.params;
   const userId = req.user._id;
 
@@ -219,9 +210,7 @@ exports.deleteComment = catchAsyncErrors(async (req, res, next) => {
 
 // Share a post
 exports.sharePost = catchAsyncErrors(async (req, res, next) => {
-  if (!checkRole(req.user)) {
-    return next(new ErrorHandler("Not authorized", 403));
-  }
+
   const { postId } = req.params;
   const userId = req.user._id;
 
