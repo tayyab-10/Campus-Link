@@ -135,7 +135,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     
 
-    if (user.failedAttempts >= 1000010) {
+    if (user.failedAttempts >= 10021321312) {
       user.status = 'locked';
       await SecurityLog.create({
         eventType: 'account_lockout',
