@@ -10,6 +10,7 @@ import { getUserSocieties } from "../../Actions/societyactions";
 import { store } from "../../Store/store"; // adjust path as needed
 import { setSelectedSociety } from "../../Utils/societyStorage";
 import { motion, AnimatePresence } from "framer-motion";
+import MetaData from "../Layout/MetaData";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -339,8 +340,10 @@ const handleGoogleSignIn = async () => {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      {renderOtpModal()}
+    <>
+      <MetaData title={"Login - Campus Link"} />
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+        {renderOtpModal()}
 
       {/* Main Container - Full Width and Height */}
       <div className="flex w-full h-full">
@@ -660,7 +663,9 @@ const handleGoogleSignIn = async () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
+
 
 export default Login;

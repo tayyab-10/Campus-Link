@@ -42,10 +42,10 @@ const ChatbotWidget = () => {
     const lowerCaseQuestion = question.toLowerCase();
 
     if (lowerCaseQuestion.includes('creator') || lowerCaseQuestion.includes('tayyab')) {
-      return "The creator of this app is Muhammad Tayyab with contributions from Salman Nawaz. Tayyab is an undergraduate Computer Science student at UET Lahore.";
+      return "The creator of this app is Muhammad Tayyab. Tayyab is a final year Computer Science student at UET Lahore.";
     }
     if (lowerCaseQuestion.includes('idea') && lowerCaseQuestion.includes('societies')) {
-      return "The innovative idea to link societies was conceived by the talented team at ONEDEV Software House.";
+      return "The innovative idea to link societies was conceived by the Muhammad Tayyab. Tayyab is passionate about enhancing campus life through technology.";
     }
     if (lowerCaseQuestion.includes('who made') || lowerCaseQuestion.includes('developed by') || lowerCaseQuestion.includes('onedev')) {
       return "This app is proudly developed by ONEDEV Software House, a team dedicated to creating innovative solutions for campus life.";
@@ -77,8 +77,31 @@ const ChatbotWidget = () => {
   ];
 
   const handleQuickQuestion = (question) => {
-    setUserInput(question);
-    setTimeout(() => handleSendMessage(), 100);
+    // Show user message
+    setMessages((prev) => [...prev, { sender: 'user', text: question }]);
+    setLoading(true);
+    // Provide instant answer for each quick question
+    let answer = '';
+    switch (question) {
+      case 'What can you do?':
+        answer = "I can help you with information about societies, events, joining activities, and general campus guidance. Just ask me anything!";
+        break;
+      case 'Tell me about societies':
+        answer = "Campus Link helps you discover and join various societies and clubs. You can browse societies, see their events, and connect with members!";
+        break;
+      case 'How to join events?':
+        answer = "You can explore upcoming events in the Events section. Societies post their activities there for everyone to join! 🎉";
+        break;
+      case 'Who created this app?':
+        answer = "The creator of this app is Muhammad Tayyab. Tayyab is a final year Computer Science student at UET Lahore.";
+        break;
+      default:
+        answer = "I'm here to help!";
+    }
+    setTimeout(() => {
+      setMessages((prev) => [...prev, { sender: 'bot', text: answer }]);
+      setLoading(false);
+    }, 600);
   };
 
   const handleSendMessage = async () => {

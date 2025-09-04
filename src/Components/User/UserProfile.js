@@ -19,6 +19,7 @@ import { getSelectedSociety } from "../../Utils/societyStorage";
 import UserOptions from "./SpeedDial";
 import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
 import { UserSidebarItems } from "../../Constants/UserConstants";
+import MetaData from "../Layout/MetaData";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
@@ -254,6 +255,8 @@ const UserProfile = () => {
 
 
   return (
+    <>
+    <MetaData title={`${user?.name}'s Profile`} />
     <div className="flex flex-col sm:flex-row bg-gray-100 min-h-screen">
       <UserOptions />
       <div className="w-full sm:w-64 sm:h-max">
@@ -376,6 +379,7 @@ const UserProfile = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
 

@@ -1,6 +1,9 @@
 import axios from "axios";
 import {
   CLEAR_ERRORS,
+  CONTACT_SUPPORT_FAIL,
+  CONTACT_SUPPORT_REQUEST,
+  CONTACT_SUPPORT_SUCCESS,
   FORGOT_PASSWORD_FAIL,
   FORGOT_PASSWORD_REQUEST,
   FORGOT_PASSWORD_SUCCESS,
@@ -332,4 +335,24 @@ export const updateNotificationPreference = (isEnabled) => async (dispatch) => {
   }
 };
 
+export const contactSupport =(formdata) => async (dispatch) => {
+  try {
+     dispatch({ type: CONTACT_SUPPORT_REQUEST });
+    const config = { headers: { "Content-Type": "multipart/form-data" } };
 
+    const { data } = await axios.post(
+      `${BASE_URL}/api/auth/contactSupport`,
+      formdata,
+      config
+    );
+
+    if (data.success) {
+      dispatch({ type: CONTACT_SUPPORT_SUCCESS, payload: data.message });
+    }
+  } catch (error) {
+    dispatch({
+      type: CONTACT_SUPPORT_FAIL,
+      payload: error.response?.data?.error || error.response?.data?.message || error.message || "Contact support failed.",
+    });
+  }
+};

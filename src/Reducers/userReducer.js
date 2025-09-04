@@ -29,6 +29,9 @@ import {
   GOOGLE_SIGNIN_FAIL,
   UPDATE_NOTIFICATION_PREF_SUCCESS,
   GET_NOTIFICATION_PREF_SUCCESS,
+  CONTACT_SUPPORT_REQUEST,
+  CONTACT_SUPPORT_FAIL,
+  CONTACT_SUPPORT_SUCCESS,
 } from "../Constants/UserConstants";
 
 const initialState = {
@@ -207,6 +210,7 @@ export const forgotPasswordReducer = (state = {}, action) => {
 export const UpdateProfileReducer = (state = {}, action) => {
   switch (action.type) {
     case UPDATE_PROFILE_REQUEST:
+      case CONTACT_SUPPORT_REQUEST:
       return {
         ...state,
         loading: true,
@@ -219,6 +223,12 @@ export const UpdateProfileReducer = (state = {}, action) => {
         isUpdated: action.payload,
       };
 
+    case CONTACT_SUPPORT_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: action.payload,
+      };
     case UPDATE_PASSWORD_RESET:
       return {
         ...state,
@@ -226,6 +236,7 @@ export const UpdateProfileReducer = (state = {}, action) => {
       };
 
     case UPDATE_PROFILE_FAIL:
+      case CONTACT_SUPPORT_FAIL:
       return {
         ...state,
         loading: false,

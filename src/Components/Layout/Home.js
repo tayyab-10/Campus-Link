@@ -7,6 +7,7 @@ import { UploadOutlined, TeamOutlined, GlobalOutlined, RocketOutlined } from "@a
 import SocietyCard from "../Societies/Societycard";
 import { RegisterSocietyRequest } from "../../Actions/RegisterSocietyAction";
 import { useLocation } from "react-router-dom";
+import MetaData from "./MetaData";
 
 const LandingPage = () => {
   const dispatch = useDispatch();
@@ -102,6 +103,7 @@ const LandingPage = () => {
 
   return (
     <>
+    <MetaData title={"Explore Societies - Campus Link"} />
       {message && (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-4">
           <div className="bg-white border border-blue-200 text-gray-800 px-8 py-6 rounded-xl shadow-lg max-w-xl text-center animate-fade-in-up">

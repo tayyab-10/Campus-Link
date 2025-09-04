@@ -11,6 +11,7 @@ import WelcomeScreen from "./welcomeScreen";
 import Loader from "../Loader/Loader";
 import { universities } from '../../Constants/UserConstants';
 import { customSelectStyles, CustomOption, CustomSingleValue, CustomDropdownIndicator } from './DropdownStyles';
+import MetaData from '../Layout/MetaData';
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -123,6 +124,7 @@ const Signup = () => {
   };
   return (
     <>
+    <MetaData title={"Signup - Campus Link"} />
       {showWelcomeScreen ? (
         <WelcomeScreen  />
       ) : loading ? (

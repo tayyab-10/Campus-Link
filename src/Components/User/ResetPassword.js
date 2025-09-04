@@ -45,6 +45,7 @@ const ResetPassword = () => {
 
   return (
     <>
+      <MetaData title={"Reset Password"} />
       {loading ? (
         <Loader />
       ) : (

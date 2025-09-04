@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, useAnimation } from "framer-motion";
 import Navbar from "./navbar";
+import { message } from "antd";
 
 const Home = () => {
   const [activePlan, setActivePlan] = useState('monthly');
@@ -25,6 +26,10 @@ const Home = () => {
       y: 0,
       transition: { duration: 0.6, ease: "easeOut" },
     },
+  };
+
+  const handleSendMessage = () => {
+    message.success("Message sent! We'll get back to you soon.");
   };
 
   // Floating cursor effect
@@ -68,7 +73,7 @@ const Home = () => {
           animate="visible"
           variants={containerVariants}
         >
-          <div className="max-w-6xl mx-auto text-center space-y-8 mt-16">
+          <div className="max-w-6xl mx-auto text-center space-y-8 md:mt-16">
             <motion.h1
           className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-white"
           variants={itemVariants}
@@ -360,8 +365,8 @@ const Home = () => {
               },
               {
                 quote: "The best platform for student networking! We've grown our society membership by 150%.",
-                author: "Ghous Ali., Society President",
-                role: "ICE Society UET Lahore"
+                author: "Fatima Safdar., Society President",
+                role: "ACM Society UET Lahore"
               },
             ].map((testimonial, index) => (
               <motion.div
@@ -437,12 +442,12 @@ const Home = () => {
               onMouseEnter={() => setIsHovering(true)}
               onMouseLeave={() => setIsHovering(false)}
             >
-              <Link
-                to="/contact"
+              <a
+                href="#contact"
                 className="inline-block border-2 border-white text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-white/10 transition-all duration-300"
               >
                 Request Demo
-              </Link>
+              </a>
             </motion.div>
           </motion.div>
         </div>
@@ -859,6 +864,7 @@ const Home = () => {
                   className="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-600 transition-all duration-300 shadow-md hover:shadow-lg"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
+                  onClick={() => handleSendMessage()}
                 >
                   Send Message
                 </motion.button>
