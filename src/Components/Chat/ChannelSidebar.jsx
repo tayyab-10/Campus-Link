@@ -35,14 +35,19 @@ const ChannelSidebar = ({
   }, [searchQuery, channels]);
 
   const handleCreateChannel = async (values) => {
-  const result = await addChannel(values);
-  if (result.success) {
-    setOpenModal(false); // ✅ Close the modal on success
-    message.success("Channel created successfully");
-  } else {
-    message.error("Failed to create channel");
-  }
-};
+    const result = await addChannel(values);
+    if (result.success) {
+      // Add the new channel to the filteredChannels list for immediate UI update
+      setFilteredChannels((prev) => [
+        ...prev,
+        { ...result.channel, channelName: values.channelName, ...values },
+      ]);
+      setOpenModal(false);
+      message.success("Channel created successfully");
+    } else {
+      message.error("Failed to create channel");
+    }
+  };
 
 
   const canCreateChannel = () => {

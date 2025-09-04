@@ -303,291 +303,338 @@ const handleSave = async() => {
             </div>
           </div>
           <div></div>
-            {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
-              <div className="flex gap-4 items-center">
-                {/* Hide on mobile screens */}
-                <Button
-                  type="primary"
-                  size="large"
-                  className="bg-blue-600 hover:bg-blue-700 px-6 py-3 h-auto font-semibold hidden sm:inline-flex"
-                  onClick={() => handleRegisterEvent(event)}
-                  icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
-                  >
-                  {event.paid ? "Register (Paid)" : "Register Now"}
-                  </Button>
-                  {(isAdminOrLead && (!event.date || new Date(event.date) > new Date())) && (
-                  <div className="flex gap-2">
-                    {!isEditing ? (
-                    <Button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full" onClick={handleEdit}>
-                      <Edit />
-                    </Button>
-                    ) : (
-                    <>
-                      <Button className="px-4 py-2 bg-blue-600 text-white rounded-lg mr-2" onClick={handleSave}>Save</Button>
-                      <Button className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg" onClick={handleCancel}>Cancel</Button>
-                    </>
-                    )}
-                    <Button className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full" onClick={() => handleDelete(event)}>
-                    <Delete />
-                    </Button>
-                  </div>
-                  )}
-                </div>
+            {/* Register + Admin controls */}
+<div className="flex gap-4 items-center">
+  {/* Register button: only when NOT editing and event is upcoming */}
+  {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
+    <Button
+      type="primary"
+      size="large"
+      className="bg-blue-600 hover:bg-blue-700 px-6 py-3 h-auto font-semibold hidden sm:inline-flex"
+      onClick={() => handleRegisterEvent(event)}
+      icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
+    >
+      {event.paid ? "Register (Paid)" : "Register Now"}
+    </Button>
+  )}
+
+  {/* Admin/Lead controls: always rendered for admins/leads (so Save/Cancel can appear) */}
+  {isAdminOrLead && (!event.date || new Date(event.date) > new Date()) && (
+    <div className="flex gap-2 items-center">
+      {!isEditing ? (
+        <Button
+          className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full"
+          onClick={handleEdit}
+        >
+          <Edit />
+        </Button>
+      ) : (
+        <>
+          <Button
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg mr-2"
+            onClick={handleSave}
+          >
+            Save
+          </Button>
+          <Button
+            className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg"
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+        </>
+      )}
+
+      <Button
+        className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full"
+        onClick={() => handleDelete(event)}
+      >
+        <Delete />
+      </Button>
+    </div>
+  )}
+</div>
+
+              </div>
+        
+        {/* Main content area with two columns */}
+        <div className="flex flex-col lg:flex-row gap-6 sm:gap-8">
+          {/* Left column - Event details, speakers, guests */}
+          <div className="flex-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 mb-6 sm:mb-8">
+              {/* Date & Time */}
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium text-gray-500 mb-1">DATE & TIME</h3>
+                {isEditing ? (
+                  <>
+                    <input
+                      type="date"
+                      className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
+                      value={editData.date?.slice(0, 10) || ""}
+                      onChange={e => handleChange("date", e.target.value)} />
+                    <input
+                      type="time"
+                      className="text-gray-600 border-b border-gray-200 focus:outline-none px-2 py-1"
+                      value={editData.time}
+                      onChange={e => handleChange("time", e.target.value)} />
+                  </>
+                ) : (
+                  <>
+                    <p className="text-gray-900 font-semibold">{formattedDate}</p>
+                    <p className="text-gray-600">{formattedTime}</p>
+                  </>
                 )}
               </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
-          {/* Date & Time */}
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">DATE & TIME</h3>
-            {isEditing ? (
-              <>
-                <input
-                  type="date"
-                  className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
-                  value={editData.date?.slice(0, 10) || ""}
-                  onChange={e => handleChange("date", e.target.value)} />
-                <input
-                  type="time"
-                  className="text-gray-600 border-b border-gray-200 focus:outline-none px-2 py-1"
-                  value={editData.time}
-                  onChange={e => handleChange("time", e.target.value)} />
-              </>
-            ) : (
-              <>
-                <p className="text-gray-900 font-semibold">{formattedDate}</p>
-                <p className="text-gray-600">{formattedTime}</p>
-              </>
-            )}
-          </div>
-          {/* Location */}
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">LOCATION</h3>
-            {isEditing ? (
+              {/* Location */}
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium text-gray-500 mb-1">LOCATION</h3>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
+                    value={editData.location}
+                    onChange={e => handleChange("location", e.target.value)} />
+                ) : (
+                  <p className="text-gray-900 font-semibold">{event.location || "To be announced"}</p>
+                )}
+              </div>
+              {/* Attendees */}
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
+                <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
+              </div>
+              {/* Register Button for mobile */}
+              <div className="lg:hidden flex items-center justify-center">
+                {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
+                  <Button
+                    type="primary"
+                    size="large"
+                    className="bg-blue-600 hover:bg-blue-700 w-full py-3 font-semibold"
+                    onClick={() => handleRegisterEvent(event)}
+                    icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
+                  >
+                    {event.paid ? "Register (Paid)" : "Register Now"}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+           {/* Speakers & Guests row */}
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12">
+  {/* Speakers */}
+  <div>
+    <h3 className="text-sm font-medium text-gray-500 mb-2">SPEAKERS</h3>
+    {isEditing ? (
+      <div className="flex flex-col gap-4">
+        {(editData.speakers.length === 0) && (
+          <div className="text-gray-400">No speakers added yet.</div>
+        )}
+        {editData.speakers.map((speaker, idx) => (
+          <div key={idx} className="flex flex-col gap-3 bg-gray-50 rounded-lg p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <input
                 type="text"
-                className="text-gray-900 font-semibold border-b border-gray-200 focus:outline-none px-2 py-1"
-                value={editData.location}
-                onChange={e => handleChange("location", e.target.value)} />
-            ) : (
-              <p className="text-gray-900 font-semibold">{event.location || "To be announced"}</p>
-            )}
+                placeholder="Name"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={speaker.name}
+                onChange={e => handleSpeakerChange(idx, "name", e.target.value)} />
+              <input
+                type="text"
+                placeholder="Email"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={speaker.email}
+                onChange={e => handleSpeakerChange(idx, "email", e.target.value)} />
+              <input
+                type="text"
+                placeholder="Company"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={speaker.company}
+                onChange={e => handleSpeakerChange(idx, "company", e.target.value)} />
+              <input
+                type="text"
+                placeholder="Designation"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={speaker.designation}
+                onChange={e => handleSpeakerChange(idx, "designation", e.target.value)} />
+            </div>
+            <div className="flex flex-col items-start gap-2">
+              <label className="text-sm font-medium text-gray-700">Profile Picture</label>
+              <input
+                type="file"
+                accept="image/*"
+                className="w-full text-sm"
+                onChange={e => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    if (file.size > 2 * 1024 * 1024) {
+                      message.error('Speaker picture must be less than 2MB');
+                      return;
+                    }
+                    // For preview
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                      handleSpeakerChange(idx, "picture", reader.result);
+                      handleSpeakerChange(idx, "pictureFile", file);
+                    };
+                    reader.readAsDataURL(file);
+                  } else {
+                    handleSpeakerChange(idx, "picture", "");
+                    handleSpeakerChange(idx, "pictureFile", null);
+                  }
+                }} />
+              {speaker.picture && (
+                <img src={speaker.picture} alt="Preview" className="w-16 h-16 rounded-full object-cover border mt-2" />
+              )}
+            </div>
+            <button className="text-red-500 text-sm font-medium mt-2" onClick={() => handleRemoveSpeaker(idx)}>
+              Remove Speaker
+            </button>
           </div>
-          {/* Attendees */}
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
-            <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
+        ))}
+        <button className="mt-2 px-4 py-2 bg-blue-100 text-blue-700 rounded font-medium" onClick={handleAddSpeaker}>
+          Add Speaker
+        </button>
+      </div>
+    ) : (
+      event.speakers?.length > 0 ? (
+        <ul className="divide-y divide-gray-200 bg-white rounded-lg shadow">
+          {event.speakers.map((speaker, index) => (
+            <li key={index} className="flex items-center gap-4 px-4 py-3">
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold text-gray-900 text-base break-words">{speaker.name}</div>
+                <div className="text-xs text-gray-600 break-words mt-0.5">{speaker.email}</div>
+                <div className="text-xs text-gray-600 break-words mt-0.5">{speaker.company}</div>
+                {speaker.designation && (
+                  <div className="text-xs text-gray-400 break-words mt-0.5">{speaker.designation}</div>
+                )}
+              </div>
+              <img
+                src={speaker.picture?.url || '/default-avatar.png'}
+                alt={speaker.name}
+                className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="text-gray-400">No speakers added yet.</div>
+      )
+    )}
+  </div>
+  {/* Guests */}
+  <div>
+    <h3 className="text-sm font-medium text-gray-500 mb-2">SPECIAL GUESTS</h3>
+    {isEditing ? (
+      <div className="flex flex-col gap-4">
+        {(editData.guests.length === 0) && (
+          <div className="text-gray-400">No guests added yet.</div>
+        )}
+        {editData.guests.map((guest, idx) => (
+          <div key={idx} className="flex flex-col gap-3 bg-gray-50 rounded-lg p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input
+                type="text"
+                placeholder="Name"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={guest.name}
+                onChange={e => handleGuestChange(idx, "name", e.target.value)} />
+              <input
+                type="text"
+                placeholder="Email"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={guest.email}
+                onChange={e => handleGuestChange(idx, "email", e.target.value)} />
+              <input
+                type="text"
+                placeholder="Company"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={guest.company}
+                onChange={e => handleGuestChange(idx, "company", e.target.value)} />
+              <input
+                type="text"
+                placeholder="Designation"
+                className="border-b border-gray-200 px-2 py-1 w-full"
+                value={guest.designation}
+                onChange={e => handleGuestChange(idx, "designation", e.target.value)} />
+            </div>
+            <div className="flex flex-col items-start gap-2">
+              <label className="text-sm font-medium text-gray-700">Profile Picture</label>
+              <input
+                type="file"
+                accept="image/*"
+                className="w-full text-sm"
+                onChange={e => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    if (file.size > 2 * 1024 * 1024) {
+                      message.error('Guest picture must be less than 2MB');
+                      return;
+                    }
+                    // For preview
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                      handleGuestChange(idx, "picture", reader.result);
+                      handleGuestChange(idx, "pictureFile", file);
+                    };
+                    reader.readAsDataURL(file);
+                  } else {
+                    handleGuestChange(idx, "picture", "");
+                    handleGuestChange(idx, "pictureFile", null);
+                  }
+                }} />
+              {guest.picture && (
+                <img src={guest.picture} alt="Preview" className="w-16 h-16 rounded-full object-cover border mt-2" />
+              )}
+            </div>
+            <button className="text-red-500 text-sm font-medium mt-2" onClick={() => handleRemoveGuest(idx)}>
+              Remove Guest
+            </button>
           </div>
-           {/* Register Button for mobile */}
-          <div className="lg:hidden flex items-center justify-center">
-            {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
-              <Button
-                type="primary"
-                size="large"
-                className="bg-blue-600 hover:bg-blue-700 w-full py-3 font-semibold"
-                onClick={() => handleRegisterEvent(event)}
-                icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
-              >
-                {event.paid ? "Register (Paid)" : "Register Now"}
-              </Button>
-            )}
+        ))}
+        <button className="mt-2 px-4 py-2 bg-blue-100 text-blue-700 rounded font-medium" onClick={handleAddGuest}>
+          Add Guest
+        </button>
+      </div>
+    ) : (
+      event.guests?.length > 0 ? (
+        <ul className="divide-y divide-gray-200 bg-white rounded-lg shadow">
+          {event.guests.map((guest, index) => (
+            <li key={index} className="flex items-center gap-4 px-4 py-3">
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold text-gray-900 text-base break-words">{guest.name}</div>
+                <div className="text-xs text-gray-600 break-words mt-0.5">{guest.email}</div>
+                <div className="text-xs text-gray-600 break-words mt-0.5">{guest.company}</div>
+                {guest.designation && (
+                  <div className="text-xs text-gray-400 break-words mt-0.5">{guest.designation}</div>
+                )}
+              </div>
+              <img
+                src={guest.picture?.url || '/default-avatar.png'}
+                alt={guest.name}
+                className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="text-gray-400">No guests added yet.</div>
+      )
+    )}
+  </div>
+</div>
           </div>
-          {/* Description */}
-          <div className="flex flex-col gap-2 lg:col-span-1">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">DESCRIPTION</h3>
-            {isEditing ? (
-              <textarea
-                className="text-gray-800 whitespace-pre-line border-b border-gray-200 focus:outline-none px-2 py-1 w-full"
-                value={editData.description}
-                onChange={e => handleChange("description", e.target.value)} />
-            ) : (
-              <p className="text-gray-800 whitespace-pre-line">{event.description || "No description provided."}</p>
-            )}
-          </div>
-        </div>
 
-        {/* Speakers & Guests row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12">
-          {/* Speakers */}
-          <div>
-            <h3 className="text-sm font-medium text-gray-500 mb-2">SPEAKERS</h3>
-            {isEditing ? (
-              <div className="flex flex-col gap-4">
-                {(editData.speakers.length === 0) && (
-                  <div className="text-gray-400">No speakers added yet.</div>
-                )}
-                {editData.speakers.map((speaker, idx) => (
-                  <div key={idx} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 items-center bg-gray-50 rounded-lg px-3 py-2">
-                    <input
-                      type="text"
-                      placeholder="Name"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={speaker.name}
-                      onChange={e => handleSpeakerChange(idx, "name", e.target.value)} />
-                    <input
-                      type="text"
-                      placeholder="Email"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={speaker.email}
-                      onChange={e => handleSpeakerChange(idx, "email", e.target.value)} />
-                    <input
-                      type="text"
-                      placeholder="Company"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={speaker.company}
-                      onChange={e => handleSpeakerChange(idx, "company", e.target.value)} />
-                    <input
-                      type="text"
-                      placeholder="Designation"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={speaker.designation}
-                      onChange={e => handleSpeakerChange(idx, "designation", e.target.value)} />
-                    <div className="flex flex-col items-center lg:pl-4">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={e => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            if (file.size > 2 * 1024 * 1024) {
-                              message.error('Speaker picture must be less than 2MB');
-                              return;
-                            }
-                            // For preview
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              handleSpeakerChange(idx, "picture", reader.result);
-                              handleSpeakerChange(idx, "pictureFile", file);
-                            };
-                            reader.readAsDataURL(file);
-                          } else {
-                            handleSpeakerChange(idx, "picture", "");
-                            handleSpeakerChange(idx, "pictureFile", null);
-                          }
-                        } } />
-                      {speaker.picture && (
-                        <img src={speaker.picture} alt="Preview" className="w-10 h-10 rounded-full mt-1 object-cover border" />
-                      )}
-                    </div>
-                    <button className="text-red-500 col-span-full" onClick={() => handleRemoveSpeaker(idx)}>Remove</button>
-                  </div>
-                ))}
-                <button className="mt-2 px-3 py-1 bg-blue-100 text-blue-700 rounded" onClick={handleAddSpeaker}>Add Speaker</button>
-              </div>
-            ) : (
-              event.speakers?.length > 0 ? (
-                <ul className="divide-y divide-gray-200 bg-white rounded-lg shadow">
-                  {event.speakers.map((speaker, index) => (
-                    <li key={index} className="flex items-center gap-4 px-4 py-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-gray-900 text-base break-words">{speaker.name}</div>
-                        <div className="text-xs text-gray-600 break-words mt-0.5">{speaker.email}</div>
-                        <div className="text-xs text-gray-600 break-words mt-0.5">{speaker.company}</div>
-                        {speaker.designation && (
-                          <div className="text-xs text-gray-400 break-words mt-0.5">{speaker.designation}</div>
-                        )}
-                      </div>
-                      <img
-                        src={speaker.picture.url || '/default-avatar.png'}
-                        alt={speaker.name}
-                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2" />
-                    </li>
-                  ))}
-                </ul>
+          {/* Right column - Description */}
+          <div className="lg:w-1/3">
+            <div className="flex flex-col gap-2 bg-gray-50 p-4 rounded-lg">
+              <h3 className="text-sm font-medium text-gray-500 mb-1">DESCRIPTION</h3>
+              {isEditing ? (
+                <textarea
+                  className="text-gray-800 whitespace-pre-line border border-gray-200 focus:outline-none px-3 py-2 w-full rounded min-h-[200px]"
+                  value={editData.description}
+                  onChange={e => handleChange("description", e.target.value)} />
               ) : (
-                <div className="text-gray-400">No speakers added yet.</div>
-              )
-            )}
-          </div>
-          {/* Guests */}
-          <div>
-            <h3 className="text-sm font-medium text-gray-500 mb-2">SPECIAL GUESTS</h3>
-            {isEditing ? (
-              <div className="flex flex-col gap-4">
-                {(editData.guests.length === 0) && (
-                  <div className="text-gray-400">No guests added yet.</div>
-                )}
-                {editData.guests.map((guest, idx) => (
-                  <div key={idx} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 items-center bg-gray-50 rounded-lg px-3 py-2">
-                    <input
-                      type="text"
-                      placeholder="Name"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={guest.name}
-                      onChange={e => handleGuestChange(idx, "name", e.target.value)} />
-                    <input
-                      type="text"
-                      placeholder="Email"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={guest.email}
-                      onChange={e => handleGuestChange(idx, "email", e.target.value)} />
-                    <input
-                      type="text"
-                      placeholder="Company"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={guest.company}
-                      onChange={e => handleGuestChange(idx, "company", e.target.value)} />
-                    <input
-                      type="text"
-                      placeholder="Designation"
-                      className="border-b border-gray-200 px-2 py-1"
-                      value={guest.designation}
-                      onChange={e => handleGuestChange(idx, "designation", e.target.value)} />
-                    <div className="flex flex-col items-center lg:pl-4">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={e => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            if (file.size > 2 * 1024 * 1024) {
-                              message.error('Guest picture must be less than 2MB');
-                              return;
-                            }
-                            // For preview
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              handleGuestChange(idx, "picture", reader.result);
-                              handleGuestChange(idx, "pictureFile", file);
-                            };
-                            reader.readAsDataURL(file);
-                          } else {
-                            handleGuestChange(idx, "picture", "");
-                            handleGuestChange(idx, "pictureFile", null);
-                          }
-                        } } />
-                      {guest.picture && (
-                        <img src={guest.picture} alt="Preview" className="w-10 h-10 rounded-full mt-1 object-cover border" />
-                      )}
-                    </div>
-                    <button className="text-red-500 col-span-full" onClick={() => handleRemoveGuest(idx)}>Remove</button>
-                  </div>
-                ))}
-                <button className="mt-2 px-3 py-1 bg-blue-100 text-blue-700 rounded" onClick={handleAddGuest}>Add Guest</button>
-              </div>
-            ) : (
-              event.guests?.length > 0 ? (
-                <ul className="divide-y divide-gray-200 bg-white rounded-lg shadow">
-                  {event.guests.map((guest, index) => (
-                    <li key={index} className="flex items-center gap-4 px-4 py-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-gray-900 text-base break-words">{guest.name}</div>
-                        <div className="text-xs text-gray-600 break-words mt-0.5">{guest.email}</div>
-                        <div className="text-xs text-gray-600 break-words mt-0.5">{guest.company}</div>
-                        {guest.designation && (
-                          <div className="text-xs text-gray-400 break-words mt-0.5">{guest.designation}</div>
-                        )}
-                      </div>
-                      <img
-                        src={guest.picture?.url || '/default-avatar.png'}
-                        alt={guest.name}
-                        className="w-12 h-12 rounded-full object-cover border border-gray-200 ml-2" />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="text-gray-400">No guests added yet.</div>
-              )
-            )}
+                <p className="text-gray-800 whitespace-pre-line">{event.description || "No description provided."}</p>
+              )}
+            </div>
           </div>
         </div>
 
