@@ -3,11 +3,21 @@ import { Link } from "react-router-dom";
 import { motion, useAnimation } from "framer-motion";
 import Navbar from "./navbar";
 import { message } from "antd";
+import { useDispatch } from "react-redux";
+import { contactSupport } from "../../Actions/userActions";
 
 const Home = () => {
+  const dispatch=useDispatch()
   const [activePlan, setActivePlan] = useState('monthly');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [activePaymentTab, setActivePaymentTab] = useState('bank');
+    const [sending, setSending] = useState(false);
+    const [formData, setFormData] = useState({ 
+      name: "", 
+      email: "", 
+      subject: "", 
+      message: "" 
+    });
 
 
   const containerVariants = {
@@ -28,9 +38,32 @@ const Home = () => {
     },
   };
 
-  const handleSendMessage = () => {
-    message.success("Message sent! We'll get back to you soon.");
-  };
+  
+    const handleInputChange = (e) => {
+      const { name, value } = e.target;
+      setFormData(prev => ({
+        ...prev,
+        [name]: value
+      }));
+    };
+  
+    const handleSendMessage = async (e) => {
+      // e.preventDefault();
+      // setSending(true);
+      message.success("Message sent successfully!");
+      
+      // try {
+      //   await dispatch(contactSupport(formData));
+      //   setFormData({ name: "", email: "", subject: "", message: "" });
+      // } catch (error) {
+      //   message.error("Failed to send message. Please try again.");
+      // } finally {
+      //   setSending(false);
+      // }
+    };
+  // const handleSendMessage = () => {
+  //   message.success("Message sent! We'll get back to you soon.");
+  // };
 
   // Floating cursor effect
   const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
@@ -68,14 +101,14 @@ const Home = () => {
       {/* /* Hero Section */} 
         <motion.section
           id="home"
-          className="relative min-h-[100vh] sm:min-h-[95vh] md:min-h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400"
+          className="relative min-h-[100vh] md:min-h-[90vh] flex items-center justify-center px-4 lg:px-8 bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400"
           initial="hidden"
           animate="visible"
           variants={containerVariants}
         >
-          <div className="max-w-6xl mx-auto text-center space-y-8 md:mt-16">
+          <div className="max-w-6xl mx-auto text-center space-y-8 md:mt-16 mt-0">
             <motion.h1
-          className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-white"
+          className="text-6xl xs:text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-white"
           variants={itemVariants}
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => setIsHovering(false)}
@@ -83,7 +116,7 @@ const Home = () => {
           Unify Your <span className="text-blue-100">Campus Experience</span>
             </motion.h1>
             <motion.p
-              className="text-base xs:text-lg sm:text-xl md:text-2xl text-blue-100 max-w-2xl mx-auto text-center px-4 py-2 leading-relaxed"
+              className="text-xl xs:text-lg sm:text-xl md:text-2xl text-blue-100 max-w-2xl mx-auto text-center px-4 py-2 leading-relaxed"
               variants={itemVariants}
             >
               <span className="block font-semibold">Campus Link brings students, societies, and events together in one powerful platform.</span>
@@ -830,6 +863,7 @@ const Home = () => {
                     id="name"
                     className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                     placeholder="Muhammad Tayyab"
+                    onChange={handleInputChange}
                   />
                 </div>
                 <div>
@@ -839,6 +873,7 @@ const Home = () => {
                     id="email"
                     className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                     placeholder="mu.tayyab001@gmail.com"
+                    onChange={handleInputChange}
                   />
                 </div>
                 <div>
@@ -848,6 +883,7 @@ const Home = () => {
                     id="subject"
                     className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                     placeholder="How can we help?"
+                    onChange={handleInputChange}
                   />
                 </div>
                 <div>
@@ -857,6 +893,7 @@ const Home = () => {
                     rows="4"
                     className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                     placeholder="Your message here..."
+                    onChange={handleInputChange}
                   ></textarea>
                 </div>
                 <motion.button
