@@ -119,8 +119,8 @@ const Home = () => {
               className="text-xl xs:text-lg sm:text-xl md:text-2xl text-blue-100 max-w-2xl mx-auto text-center px-4 py-2 leading-relaxed"
               variants={itemVariants}
             >
-              <span className="block font-semibold">Campus Link brings students, societies, and events together in one powerful platform.</span>
-              <span className="block mt-2 font-medium">Collaborate, organize, and connect like never before.</span>
+              <span className="block font-normal">Campus Link brings students, societies, and events together in one powerful platform.</span>
+              <span className="block mt-2 font-normal">Collaborate, organize, and connect like never before.</span>
             </motion.p>
             <motion.div className="flex flex-col sm:flex-row justify-center gap-4" variants={itemVariants}>
           <motion.div 
