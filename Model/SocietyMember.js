@@ -29,6 +29,11 @@ const societyMemberSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  date : { type: Date },
+  time : { type: String },
+  mode : { type: String, enum: ['in-person', 'online'] },
+  location : { type: String }, // For offline interviews
+  meetingLink : { type: String }, // For online interviews
 },
 status: {
   type: String,
