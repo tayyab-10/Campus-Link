@@ -84,9 +84,29 @@ const eventSchema = new mongoose.Schema(
           type: mongoose.Schema.Types.ObjectId,
           ref: "User", // Reference to the User model
         },
+        name: {
+          type: String,
+        },
+        email: {
+          type: String,
+        },
+        picture: { 
+          public_id: {
+              type: String,      
+            },
+            url: {
+              type: String,
+            },
+        },
+        university: {
+          type: String,
+        },
         registerationDate: {
           type: Date,
           default: Date.now(),
+        },
+        transactionId: {
+          type: String,
         },
         status: {
           type: String,
@@ -119,16 +139,17 @@ const eventSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    paymentDetails: {
-      transactionId: {
-        type: String,
-      },
-      amount: {
-        type: Number,
-      },
-      paymentDate: {
-        type: Date,
-      },
+    ticketPrice: {
+      type: Number,
+      default: 0,
+    },
+    totalSeats: {
+      type: Number,
+      required: true,
+    },
+    availableSeats: {
+      type: Number,
+      required: true,
     },
     bankDetails: {
       bankName: {

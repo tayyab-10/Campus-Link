@@ -17,7 +17,9 @@ exports.createEvent = async (req, res) => {
       location,
       description,
       paid,
-      paymentDetails,
+      ticketPrice,
+      totalSeats,
+      availableSeats,
       bankDetails,
       guests,
       speakers
@@ -32,7 +34,9 @@ exports.createEvent = async (req, res) => {
       location,
       description,
       paid: paid || false,
-      paymentDetails: paid ? paymentDetails : undefined,
+      ticketPrice: paid ? ticketPrice : 0,
+      totalSeats,
+      availableSeats,
       bankDetails: paid ? bankDetails : undefined,
       guests,
       speakers
@@ -234,33 +238,29 @@ exports.registerEvent = catchAsyncErrors(async (req, res, next) => {
   const eventDoc = await Event.findById(eventId);
   if (!eventDoc) return next(new ErrorHandler("Event not found", 404));
 
-  let attendeeData = { 
-    userId, 
-    registeredAt: new Date() 
+
+  // Check for available seats
+  if (eventDoc.availableSeats <= 0) {
+    return next(new ErrorHandler("No seats available for this event", 400));
+  }
+
+  let attendeeData = {
+    userId,
+    name: req.user.name,
+    email: req.user.email,
+    picture: req.user.avatar,
+    university: req.user.university,
+    registerationDate: new Date(),
+    status: "registered"
   };
 
   // Handle paid events
   if (eventDoc.paid) {
-    const { transactionId, paymentDate } = req.body;
-    
-    // Validate payment details
-    if (!transactionId || !paymentDate) {
-      return next(new ErrorHandler("Transaction ID and payment date are required for paid events", 400));
+    const { transactionId } = req.body;
+    if (!transactionId) {
+      return next(new ErrorHandler("Transaction ID is required for paid events", 400));
     }
-
-    // Validate payment date format
-    if (isNaN(new Date(paymentDate).getTime())) {
-      return next(new ErrorHandler("Invalid payment date format", 400));
-    }
-
-    // Add payment details to attendee data
-    attendeeData.paymentDetails = {
-      transactionId: transactionId.trim(),
-      paymentDate: new Date(paymentDate),
-      amount: eventDoc.paymentDetails?.amount || 0,
-      currency: eventDoc.paymentDetails?.currency || 'PKR',
-      status: 'pending_verification' // Initial status
-    };
+    attendeeData.transactionId = transactionId.trim();
   }
 
   // Check if user is already registered
@@ -272,10 +272,14 @@ exports.registerEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("You are already registered for this event", 400));
   }
 
-  // Register for the event
-  const event = await Event.findByIdAndUpdate(
-    eventId,
-    { $push: { attendees: attendeeData } },
+
+  // Register for the event and decrement availableSeats
+  const event = await Event.findOneAndUpdate(
+    { _id: eventId, availableSeats: { $gt: 0 } },
+    {
+      $push: { attendees: attendeeData },
+      $inc: { availableSeats: -1 }
+    },
     { new: true, runValidators: true }
   ).populate("attendees.userId", "name email");
 
@@ -287,21 +291,22 @@ exports.registerEvent = catchAsyncErrors(async (req, res, next) => {
       societyId: event.societyId, 
       role: { $in: ["admin", "lead"] } 
     });
-    
     const userIds = members.map(m => m.userId);
-    
     if (userIds.length > 0) {
+      const notificationData = {
+        eventId: event._id,
+        registrationType: event.paid ? 'paid' : 'free'
+      };
+      if (event.paid && attendeeData.transactionId) {
+        notificationData.transactionId = attendeeData.transactionId;
+      }
       await sendNotificationToUsers({
         userIds,
         societyId: event.societyId,
         type: 'registration',
         title: 'Event Registration',
         message: `${req.user.name} has registered for the event "${event.name}".`,
-        data: { 
-          eventId: event._id,
-          registrationType: event.paid ? 'paid' : 'free',
-          transactionId: event.paid ? attendeeData.paymentDetails.transactionId : null
-        }
+        data: notificationData
       });
     }
   }

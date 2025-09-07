@@ -101,7 +101,7 @@ exports.updateSociety = async (req, res) => {
   try {
     const { societyId } = req.params;
     let updates = { ...req.body };
-    console.log('Incoming updates:', updates);
+
 
   const socialLinks = [];
 Object.keys(updates).forEach(key => {
@@ -119,7 +119,6 @@ if (socialLinks.length > 0) {
   updates.social_links = socialLinks.filter(link => link.name && link.url);
 }
 
-console.log('Parsed social_links:', updates.social_links);
 
     if (req.filesUploaded && req.filesUploaded.picture) {
       updates.picture = req.filesUploaded.picture; 
@@ -232,12 +231,29 @@ exports.getAllSocietiesAdmin = async (req, res) => {
   }
 };
 
-// ADD a new member to society and save form response
+// ADD a new member to society
 exports.addMemberToSociety = async (req, res) => {
   try {
-    const { societyId, userId,teamId} = req.params;
-    const { role,status} = req.body;
+    const { societyId, userId } = req.params;
+    const { teamId } = req.query; // Get teamId from query parameter
+    const { role, status } = req.body;
 
+    // Validate required parameters
+    if (!societyId || !userId) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Society ID and User ID are required" 
+      });
+    }
+
+    if (!role || !status) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Role and status are required in request body" 
+      });
+    }
+
+    // Check if user is already a member of this society
     const existingMember = await SocietyMember.findOne({
       societyId,
       userId,
@@ -245,38 +261,58 @@ exports.addMemberToSociety = async (req, res) => {
 
     if (existingMember) {
       return res.status(200).json({
+        success: true,
         message: "User is already a member of this society",
         member: existingMember,
       });
     }
-    const newMember = new SocietyMember({
+
+    // Create member data object
+    const memberData = {
       societyId,
       userId,
-      teamId,
       role,
       status,
       dateOfJoining: Date.now(),
-    });
-     const updatedUser = await User.findByIdAndUpdate(
+    };
+
+    // Only add teamId if it's provided and not empty
+    if (teamId && teamId.trim() !== "" && teamId !== "null" && teamId !== "undefined") {
+      memberData.teamId = teamId;
+    }
+
+    const newMember = new SocietyMember(memberData);
+
+    // Update user's role
+    const updatedUser = await User.findByIdAndUpdate(
       userId,
       { role },
       { new: true, runValidators: true }
     );
 
     if (!updatedUser) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(404).json({ 
+        success: false,
+        message: "User not found" 
+      });
     }
 
     await newMember.save();
+    
     res.status(201).json({
-      message: "Member added to society successfully and form response saved",
-      newMember,
+      success: true,
+      message: "Member added to society successfully",
+      member: newMember,
     });
   } catch (error) {
-    res.status(500).json({ message: "Error adding member to society", error });
+  
+    res.status(500).json({ 
+      success: false,
+      message: "Error adding member to society", 
+      error: error.message 
+    });
   }
 };
-
 // GET members of a society
 exports.getMembersOfSociety = async (req, res) => {
   try {

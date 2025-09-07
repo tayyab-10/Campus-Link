@@ -47,6 +47,7 @@ exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
   const { userId, formId } = req.params;
   const { status } = req.body;
   const form = await FormResponses.findOne({ userId, formId });
+  console.log("Processing form:", form);
 
   if (!form) {
     console.error("Form not found for userId:", userId, "and formId:", formId);
@@ -54,6 +55,8 @@ exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
   }
 
   form.status = status;
+  console.log("Updated form status to:", status);
+  console.log("Saving form:", form);
 
   try {
     await form.save();

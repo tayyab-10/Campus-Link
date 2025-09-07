@@ -11,6 +11,8 @@ const {
   updateUser,
   getNotificationPreference,
   updateNotificationPreference,
+  contactSupport,
+  updateUserUniversity,
 } = require("../Controllers/userController");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 const { isAuthenticatedUser } = require("../Middleware/auth");
@@ -40,10 +42,14 @@ router.route("/fetchUsers").get(getAllUsers);
 router.route("/password/forgot").post(forgotPassword);
 router.route("/password/reset/:token").put(resetPassword);
 
+router.route("/updateUniversity").patch(isAuthenticatedUser("user"), updateUserUniversity);
+
 // Get current preference
 router.get('/notifications', isAuthenticatedUser("user"), getNotificationPreference);
 
 // Update preference
 router.patch('/notifications', isAuthenticatedUser("user"),updateNotificationPreference);
+
+router.route("/contactSupport").post(contactSupport);
 
 module.exports = router;

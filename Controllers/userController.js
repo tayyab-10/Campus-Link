@@ -435,4 +435,57 @@ exports.updateNotificationPreference = async (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to update notification preference' });
   }
 };
+exports.contactSupport = catchAsyncError(async (req, res, next) => {
+  const { name, email, subject, message } = req.body;
 
+  // Validate required fields
+  if (!name || !email || !subject || !message) {
+    return next(new ErrorHandler("All fields are required", 400));
+  }
+
+  // Format the HTML message with sender information
+  const formattedMessage = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+      <h2 style="color: #2563eb;">New Support Request</h2>
+      <p><strong>Name:</strong> ${name}</p>
+      <p><strong>Email:</strong> ${email}</p>
+      <p><strong>Subject:</strong> ${subject}</p>
+      <p><strong>Message:</strong></p>
+      <div style="background-color: #f9fafb; padding: 15px; border-radius: 5px; margin-top: 10px;">
+        ${message.replace(/\n/g, '<br>')}
+      </div>
+    </div>
+  `;
+
+  // Send email to support
+  await sendEmail({
+    email: "tu.haider138@gmail.com", // Support email address
+    subject: `Support Request: ${subject}`,
+    html: formattedMessage,
+    message: `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\nMessage:\n${message}` // Plain text fallback
+  });
+
+  // Send success response
+  res.status(200).json({
+    success: true,
+    message: "Your message has been sent to our support team. We'll get back to you soon."
+  });
+});
+
+exports.updateUserUniversity = catchAsyncError(async (req, res, next) => {
+  const { university } = req.body;
+  if (!university) {
+    return next(new ErrorHandler("University name is required", 400));
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, { university }, { new: true });
+
+  if (!user) {
+    return next(new ErrorHandler("User not found", 404));
+  }
+
+  res.status(200).json({
+    success: true,
+    user,
+  });
+});

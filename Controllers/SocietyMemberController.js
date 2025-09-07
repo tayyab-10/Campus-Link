@@ -20,9 +20,39 @@ exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
         if (!updatedMember) {
           return res.status(404).json({ message: 'Member not found' });
         }
-    
+
         res.status(200).json({ success: true, member: updatedMember });  
 })
+
+exports.updateSocietyMemberByUserId = catchAsyncErrors(async (req, res, next) => {
+  const { societyId, userId } = req.params;
+  const { role, status } = req.body;
+  
+  // Find member by societyId and userId
+  const updateData = {};
+  if (role) updateData.role = role;
+  if (status) updateData.status = status;
+  updateData['interview.accepted'] = true;
+
+  const updatedMember = await Member.findOneAndUpdate(
+    { societyId, userId },
+    { $set: updateData },
+    { new: true, runValidators: true }
+  );
+
+  if (!updatedMember) {
+    return res.status(404).json({ 
+      success: false, 
+      message: 'Member not found' 
+    });
+  }
+
+  res.status(200).json({ 
+    success: true, 
+    message: 'Member updated successfully',
+    member: updatedMember 
+  });  
+});
 
 exports.GetLeadsoftheSociety = catchAsyncErrors(async (req, res, next) => {
     const { societyId } = req.params;
@@ -192,11 +222,15 @@ exports.sendInterviewInvite = async (req, res) => {
     if (!user || !lead || !society) {
       return res.status(404).json({ success: false, message: "User, lead, or society not found." });
     }
-
+  const BASE_URL =
+  process.env.NODE_ENV === "development"
+    ? process.env.REACT_APP_LOCAL_CLIENT_URL
+    : process.env.REACT_APP_PROD_CLIENT_URL;
+    
     const societyName = society.Societyname;
     const leadName = lead.name;
 
-    const acceptInterviewLink = `${process.env.CLIENT_URL}/accept-interview/${societyId}/${userId}`;
+    const acceptInterviewLink = `${BASE_URL}/accept-interview/${societyId}/${userId}`;
 
     await sendEmail({
       email: user.email,
@@ -259,11 +293,11 @@ exports.sendInterviewInvite = async (req, res) => {
       `
     });
 
-    await Member.create({
+     await Member.create({
       societyId,
       userId,
       role: 'member',
-      status: 'interview',
+      status: 'pending',
       interview: {
         invitedBy: leadId,
         emailSent: true,

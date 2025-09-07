@@ -7,13 +7,13 @@ const sendEmail = async (options) => {
       port: 465,         // SSL
       secure: true,
       auth: {
-        user: process.env.SMPT_MAIL,       // no-reply@campus-link.app
-        pass: process.env.SMPT_PASSWORD,
+        user: process.env.SMPT_MAIL,
+        pass: process.env.SMPT_PASSWORD ,
       },
     });
 
     const mailOptions = {
-      from: `CampusLink <${process.env.SMPT_MAIL}>`, // ❌ remove emojis from FROM
+      from: `CampusLink <${process.env.SMPT_MAIL}>`, 
       to: options.email,
       subject: options.subject,
       html: options.html || `<p>${options.message}</p>`,
