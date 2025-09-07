@@ -75,7 +75,7 @@ const EventList = ({ events, societies }) => {
                 </p>
                 <div className="flex flex-wrap gap-x-3 mt-1">
                   <p className="text-xs text-gray-500">Type: {event.eventType}</p>
-                  <p className="text-xs text-gray-500">Society: {societyName}</p>
+                  
                 </div>
               </div>
             </div>

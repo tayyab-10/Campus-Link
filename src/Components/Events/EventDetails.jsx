@@ -1,15 +1,245 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Input, DatePicker, Button } from "antd";
+import { Modal, Input, DatePicker, Button, Tag, Table } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { deleteEvent, getAllSocietyEvents, getEventbyId, RegisterEvent, updateEvent } from "../../Actions/EventAction";
 import Loader from "../Loader/Loader";
-import { Edit, Delete } from "@material-ui/icons";
+import { Edit, Delete, People, SearchOutlined } from "@material-ui/icons";
 import { format } from "date-fns";
 import { message } from "antd";
 import { CheckCircleOutlined, CreditCardOutlined } from "@material-ui/icons";
-import { BankOutlined, CalendarOutlined, DollarOutlined, ExclamationCircleOutlined, IdcardOutlined, InfoCircleOutlined, SafetyCertificateOutlined } from "@ant-design/icons";
+import { BankOutlined, CalendarOutlined, DollarOutlined, ExclamationCircleOutlined, EyeInvisibleOutlined, EyeOutlined, FilePdfOutlined, IdcardOutlined, InfoCircleOutlined, SafetyCertificateOutlined, UserOutlined } from "@ant-design/icons";
 import { getSelectedSociety } from "../../Utils/societyStorage";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
+
+// Enhanced Attendees Section Component
+const EnhancedAttendeesSection = ({ attendees, event, isPaid }) => {
+  const [searchText, setSearchText] = useState("");
+  const [filteredAttendees, setFilteredAttendees] = useState(attendees || []);
+  const [exportLoading, setExportLoading] = useState(false);
+
+  useEffect(() => {
+    if (attendees) {
+      setFilteredAttendees(attendees);
+    }
+  }, [attendees]);
+
+  const handleSearch = (value) => {
+    setSearchText(value);
+    if (!value.trim()) {
+      setFilteredAttendees(attendees);
+      return;
+    }
+
+    const filtered = attendees.filter(attendee => 
+      attendee.name.toLowerCase().includes(value.toLowerCase()) ||
+      attendee.email.toLowerCase().includes(value.toLowerCase()) ||
+      (attendee.university && attendee.university.toLowerCase().includes(value.toLowerCase())) ||
+      (attendee.transactionId && attendee.transactionId.toLowerCase().includes(value.toLowerCase()))
+    );
+    setFilteredAttendees(filtered);
+  };
+
+  const exportToPDF = () => {
+    setExportLoading(true);
+    
+    try {
+      const doc = new jsPDF();
+      const currentDate = new Date().toLocaleDateString();
+      
+      // Add title
+      doc.setFontSize(18);
+      doc.text(`Attendees List - ${event.name}`, 14, 15);
+      
+      // Add event details
+      doc.setFontSize(11);
+      doc.setTextColor(100);
+      doc.text(`Generated on: ${currentDate} | Total Attendees: ${attendees.length}`, 14, 22);
+      
+      if (isPaid) {
+        const paidCount = attendees.filter(a => a.transactionId).length;
+        doc.text(`Paid Registrations: ${paidCount}`, 14, 28);
+      }
+      
+      // Prepare data for the table
+      const tableData = filteredAttendees.map(attendee => [
+        attendee.name,
+        attendee.email,
+        attendee.university || '-',
+        formatRegistrationDate(attendee.registerationDate),
+        attendee.status,
+        attendee.transactionId || '-'
+      ]);
+      
+      // Add table
+      autoTable(doc, {
+        head: [['Name', 'Email', 'University', 'Registration Date', 'Status', 'Transaction ID']],
+        body: tableData,
+        startY: 35,
+        theme: 'grid',
+        headStyles: {
+          fillColor: [41, 128, 185],
+          textColor: 255,
+          fontStyle: 'bold'
+        },
+        alternateRowStyles: {
+          fillColor: [240, 240, 240]
+        }
+      });
+      
+      // Save the PDF
+      doc.save(`attendees-${event.name}-${currentDate}.pdf`);
+      message.success("Attendees list exported successfully!");
+    } catch (error) {
+      console.error("Error exporting to PDF:", error);
+      message.error("Failed to export attendees list.");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const formatRegistrationDate = (dateString) => {
+    return format(new Date(dateString), "MMM dd, yyyy 'at' h:mm a");
+  };
+
+  const columns = [
+    {
+      title: 'Attendee',
+      dataIndex: 'name',
+      key: 'name',
+      render: (text, record) => (
+        <div className="flex items-center">
+          <div className="flex-shrink-0 h-10 w-10">
+            {record.picture ? (
+              <img
+                src={record.picture}
+                alt={record.name}
+                className="h-10 w-10 rounded-full object-cover"
+              />
+            ) : (
+              <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <UserOutlined className="text-blue-600" />
+              </div>
+            )}
+          </div>
+          <div className="ml-4">
+            <div className="text-sm font-medium text-gray-900">
+              {record.name}
+            </div>
+            <div className="text-sm text-gray-500">
+              {record.email}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: 'University',
+      dataIndex: 'university',
+      key: 'university',
+      responsive: ['md'],
+      render: (text) => text || '-'
+    },
+    {
+      title: 'Registered On',
+      dataIndex: 'registerationDate',
+      key: 'registerationDate',
+      responsive: ['lg'],
+      render: (date) => formatRegistrationDate(date)
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status) => (
+        <Tag color={
+          status === 'registered' ? 'green' : 
+          status === 'pending' ? 'gold' : 'blue'
+        }>
+          {status.toUpperCase()}
+        </Tag>
+      )
+    },
+    {
+      title: 'Transaction ID',
+      dataIndex: 'transactionId',
+      key: 'transactionId',
+      render: (id) => id ? (
+        <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">
+          {id.slice(0, 8)}...
+        </span>
+      ) : '-'
+    }
+  ];
+
+  if (!attendees || attendees.length === 0) {
+    return (
+      <div className="bg-white rounded-lg shadow p-6 text-center">
+        <div className="text-gray-400 mb-4">
+          <People style={{ fontSize: '48px' }} />
+        </div>
+        <h3 className="text-lg font-medium text-gray-600 mb-2">No attendees yet</h3>
+        <p className="text-gray-500">Be the first to register for this event!</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-lg shadow overflow-hidden mt-8">
+      <div className="p-4 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h3 className="text-lg font-semibold text-blue-800 flex items-center">
+            <People className="mr-2" />
+            Registered Attendees ({filteredAttendees.length} of {attendees.length})
+          </h3>
+          {isPaid && (
+            <p className="text-sm text-blue-600 mt-1">
+              Paid registrations: {attendees.filter(a => a.transactionId).length}
+            </p>
+          )}
+        </div>
+        
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Input
+            placeholder="Search attendees..."
+            prefix={<SearchOutlined />}
+            value={searchText}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="w-full sm:w-56"
+            allowClear
+          />
+          
+          <Button 
+            icon={<FilePdfOutlined />} 
+            onClick={exportToPDF}
+            loading={exportLoading}
+            className="flex items-center justify-center"
+          >
+            Export PDF
+          </Button>
+        </div>
+      </div>
+      
+      <div className="overflow-x-auto">
+        <Table
+          columns={columns} 
+          dataSource={filteredAttendees} 
+          pagination={{ 
+            pageSize: 10, 
+            showSizeChanger: true,
+            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} attendees`
+          }}
+          rowKey={(record, index) => `${record.email}-${index}`}
+          scroll={{ x: 800 }}
+          className="custom-attendees-table"
+        />
+      </div>
+    </div>
+  );
+};
+
 
 const EventDetails = () => {
   const { eventId } = useParams();
@@ -23,6 +253,7 @@ const EventDetails = () => {
     const [selectedPaidEvent, setSelectedPaidEvent] = useState(null);
     const [transactionId, setTransactionId] = useState("");
     const [paymentDate, setPaymentDate] = useState(null);
+     const [showAttendees, setShowAttendees] = useState(false);
 
   useEffect(() => {
     if (eventId) {
@@ -33,6 +264,178 @@ const EventDetails = () => {
   // Inline edit state
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(null);
+
+  // Attendees section component
+  const renderAttendeesSection = () => {
+  if (!event.attendees || event.attendees.length === 0) {
+    return (
+      <div className="bg-white rounded-lg shadow p-6 text-center">
+        <div className="text-gray-400 mb-4">
+          <People style={{ fontSize: '48px' }} />
+        </div>
+        <h3 className="text-lg font-medium text-gray-600 mb-2">No attendees yet</h3>
+        <p className="text-gray-500">Be the first to register for this event!</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="p-4 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200">
+        <h3 className="text-lg font-semibold text-blue-800 flex items-center">
+          <People className="mr-2" />
+          Registered Attendees ({event.attendees.length})
+        </h3>
+      </div>
+      
+      <div className="max-h-96 overflow-y-auto">
+        <table className="w-full">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Attendee
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
+                University
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                Registered
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {event.attendees.map((attendee, index) => (
+              <tr key={index} className="hover:bg-blue-50 transition-colors duration-150">
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 h-10 w-10">
+                      {attendee.picture ? (
+                        <img
+                          src={attendee.picture}
+                          alt={attendee.name}
+                          className="h-10 w-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                          <UserOutlined className="text-blue-600" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="ml-4">
+                      <div className="text-sm font-medium text-gray-900">
+                        {attendee.name}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {attendee.email}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4 py-3 text-sm text-gray-500 hidden md:table-cell">
+                  {attendee.university || '-'}
+                </td>
+                <td className="px-4 py-3 text-sm text-gray-500 hidden lg:table-cell">
+                  {formatRegistrationDate(attendee.registerationDate)}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    attendee.status === 'registered' 
+                      ? 'bg-green-100 text-green-800' 
+                      : attendee.status === 'pending'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-blue-100 text-blue-800'
+                  }`}>
+                    {attendee.status}
+                  </span>
+                  {attendee.transactionId && (
+                    <div className="text-xs text-gray-500 mt-1 truncate max-w-xs">
+                      Txn: {attendee.transactionId}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        
+        {/* Mobile view for smaller screens */}
+        <div className="md:hidden">
+          {event.attendees.map((attendee, index) => (
+            <div key={index} className="p-4 border-b border-gray-200">
+              <div className="flex items-center mb-2">
+                <div className="flex-shrink-0 h-8 w-8">
+                  {attendee.picture ? (
+                    <img
+                      src={attendee.picture}
+                      alt={attendee.name}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                      <UserOutlined className="text-blue-600 text-sm" />
+                    </div>
+                  )}
+                </div>
+                <div className="ml-3">
+                  <div className="text-sm font-medium text-gray-900">
+                    {attendee.name}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {attendee.email}
+                  </div>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
+                {attendee.university && (
+                  <div>
+                    <span className="font-medium">University:</span> {attendee.university}
+                  </div>
+                )}
+                <div>
+                  <span className="font-medium">Registered:</span> {formatRegistrationDate(attendee.registerationDate).split(' at ')[0]}
+                </div>
+              </div>
+              
+              <div className="mt-2 flex items-center justify-between">
+                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                  attendee.status === 'registered' 
+                    ? 'bg-green-100 text-green-800' 
+                    : attendee.status === 'pending'
+                    ? 'bg-yellow-100 text-yellow-800'
+                    : 'bg-blue-100 text-blue-800'
+                }`}>
+                  {attendee.status}
+                </span>
+                {attendee.transactionId && (
+                  <span className="text-xs text-gray-500 truncate max-w-[120px]">
+                    Txn: {attendee.transactionId.slice(0, 8)}...
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      {/* Summary footer */}
+      <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
+        <div className="flex items-center justify-between text-sm text-gray-600">
+          <span>Total attendees: {event.attendees.length}</span>
+          {event.paid && (
+            <span>
+              Paid registrations: {event.attendees.filter(a => a.transactionId).length}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 
   const SocietyId=getSelectedSociety();
   // Start editing: copy event data
@@ -249,6 +652,10 @@ const handleSave = async() => {
 
   // Check if user has admin/lead privileges
   const isAdminOrLead = user?.role === "admin" || user?.role === "lead";
+    const formatRegistrationDate = (dateString) => {
+    return format(new Date(dateString), "MMM dd, yyyy 'at' h:mm a");
+  };
+  
   return (
     <><div className="min-h-screen bg-white py-6 px-2 sm:px-6">
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl border border-blue-100 p-4 sm:p-8 flex flex-col gap-6 sm:gap-8">
@@ -307,15 +714,19 @@ const handleSave = async() => {
 <div className="flex gap-4 items-center">
   {/* Register button: only when NOT editing and event is upcoming */}
   {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
-    <Button
-      type="primary"
-      size="large"
-      className="bg-blue-600 hover:bg-blue-700 px-6 py-3 h-auto font-semibold hidden sm:inline-flex"
-      onClick={() => handleRegisterEvent(event)}
-      icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
-    >
-      {event.paid ? "Register (Paid)" : "Register Now"}
-    </Button>
+    event.attendees && user && event.attendees.some(a => a.email === user.email) ? (
+      <span className="px-6 py-3 h-auto font-semibold text-green-600 bg-green-50 rounded-lg hidden sm:inline-flex items-center justify-center">Registered</span>
+    ) : (
+      <Button
+        type="primary"
+        size="large"
+        className="bg-blue-600 hover:bg-blue-700 px-6 py-3 h-auto font-semibold hidden sm:inline-flex"
+        onClick={() => handleRegisterEvent(event)}
+        icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
+      >
+        {event.paid ? "Register (Paid)" : "Register Now"}
+      </Button>
+    )
   )}
 
   {/* Admin/Lead controls: always rendered for admins/leads (so Save/Cancel can appear) */}
@@ -398,26 +809,52 @@ const handleSave = async() => {
                   <p className="text-gray-900 font-semibold">{event.location || "To be announced"}</p>
                 )}
               </div>
-              {/* Attendees */}
-              <div className="flex flex-col gap-2">
-                <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
-                <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
-              </div>
+             {/* Attendees */}
+             <div className="flex flex-col gap-2">
+  <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
+  <div className="flex items-center gap-2">
+    <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
+    {event.attendees?.length > 0 && (
+      <Button
+        type="text"
+        size="small"
+        onClick={() => setShowAttendees(!showAttendees)}
+        className="text-blue-600 hover:text-blue-800 flex items-center"
+        icon={showAttendees ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+      >
+        {showAttendees ? 'Hide List' : 'View List'}
+      </Button>
+    )}
+  </div>
+</div>
               {/* Register Button for mobile */}
               <div className="lg:hidden flex items-center justify-center">
                 {(!isEditing && (!event.date || new Date(event.date) > new Date())) && (
-                  <Button
-                    type="primary"
-                    size="large"
-                    className="bg-blue-600 hover:bg-blue-700 w-full py-3 font-semibold"
-                    onClick={() => handleRegisterEvent(event)}
-                    icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
-                  >
-                    {event.paid ? "Register (Paid)" : "Register Now"}
-                  </Button>
+                  event.attendees && user && event.attendees.some(a => a.email === user.email) ? (
+                    <span className="w-full text-center py-3 font-semibold text-green-600 bg-green-50 rounded-lg">Registered</span>
+                  ) : (
+                    <Button
+                      type="primary"
+                      size="large"
+                      className="bg-blue-600 hover:bg-blue-700 w-full py-3 font-semibold"
+                      onClick={() => handleRegisterEvent(event)}
+                      icon={event.paid ? <CreditCardOutlined /> : <CheckCircleOutlined />}
+                    >
+                      {event.paid ? "Register (Paid)" : "Register Now"}
+                    </Button>
+                  )
                 )}
               </div>
             </div>
+
+             {/* Attendees Section */}
+            {showAttendees && (
+              <EnhancedAttendeesSection 
+                attendees={event.attendees} 
+                event={event}
+                isPaid={event.paid}
+              />
+            )}
 
            {/* Speakers & Guests row */}
 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12">

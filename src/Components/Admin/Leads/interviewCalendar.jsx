@@ -49,11 +49,12 @@ const InterviewCalendar = () => {
         const filteredCandidates = members.filter(
           (member) =>
             member.status === "interview" &&
+            member.interview.accepted === true &&
             member.interview?.invitedBy === leadMemberId
         );
         setCandidates(filteredCandidates);
       }
-
+      console.log("The filtered candidates are: ", candidates);
       setLoading(false);
     }
   }, [members, userId]);

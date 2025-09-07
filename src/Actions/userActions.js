@@ -28,6 +28,9 @@ import {
   UPDATE_PROFILE_FAIL,
   UPDATE_PROFILE_REQUEST,
   UPDATE_PROFILE_SUCCESS,
+  UPDATE_UNIVERSITY_FAIL,
+  UPDATE_UNIVERSITY_REQUEST,
+  UPDATE_UNIVERSITY_SUCCESS,
   VERIFY_OTP_FAIL,
   VERIFY_OTP_REQUEST,
   VERIFY_OTP_SUCCESS,
@@ -353,6 +356,29 @@ export const contactSupport =(formdata) => async (dispatch) => {
     dispatch({
       type: CONTACT_SUPPORT_FAIL,
       payload: error.response?.data?.error || error.response?.data?.message || error.message || "Contact support failed.",
+    });
+  }
+};
+
+export const updateUserUniversity = (university) => async (dispatch) => {
+  try {
+      dispatch({ type: UPDATE_UNIVERSITY_REQUEST });
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+      credentials: "include",
+    };
+    await axios.patch(
+      `${BASE_URL}/api/auth/update-university`,
+      { university },
+      config
+    );
+    dispatch({ type: UPDATE_UNIVERSITY_SUCCESS, payload: university });
+  } catch (error) {
+    console.error("Failed to update university:", error);
+    dispatch({
+      type: UPDATE_UNIVERSITY_FAIL,
+      payload: error.response?.data?.error || error.response?.data?.message || error.message || "University update failed.",
     });
   }
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -8,69 +8,101 @@ import { UpdateUserResponseStatus } from "../../Actions/FormResponse";
 import { fetchFormBySocietyId } from "../../Actions/formActions";
 
 import Loader from "../Loader/Loader";
+import { updateMemberRole, updateMemberRolebyuserId } from "../../Actions/MemberAction";
 
 const InviteConfirm = () => {
   const { societyId, userId, teamId } = useParams();
   const [status, setStatus] = useState("loading");
-  const [stepDone, setStepDone] = useState(false); 
+  const [stepDone, setStepDone] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
   const { form } = useSelector((state) => state.GetForm);
 
+  // Determine invite type: if teamId exists, it's a member invite; else, lead invite
+  const isMemberInvite = Boolean(teamId);
 
-  useEffect(() => {
-    const processInvitation = async () => {
-      try {
-        await dispatch(AddMemberTosociety(societyId, userId, teamId, "lead","approved"));
+  // Process the initial invitation (step 1)
+  const processInvitation = useCallback(async () => {
+    try {
+      if (isMemberInvite) {
+        // President inviting member: add to society, add to team, fetch form
+        await dispatch(AddMemberTosociety(societyId, userId, teamId, "lead", "approved"));
         await dispatch(AddMembertoTeam(teamId, userId, "lead"));
         await dispatch(fetchFormBySocietyId(societyId));
-        setStepDone(true);
-      } catch (error) {
-        console.error("Step 1 failed:", error);
-        setStatus("error");
+      } else {
+        // Lead inviting: add to society only, fetch form
+        await dispatch(updateMemberRolebyuserId(societyId, userId, "member","interview"));
+        await dispatch(fetchFormBySocietyId(societyId));
       }
-    };
+      setStepDone(true);
+    } catch (error) {
+      console.error("Step 1 failed:", error);
+      setStatus("error");
+    }
+  }, [dispatch, societyId, userId, teamId, isMemberInvite]);
 
-    processInvitation();
-  }, [dispatch, societyId, userId, teamId]);
+  // Finalize the invitation (step 2)
+  const finalizeInvitation = useCallback(async () => {
+    try {
+      if (form && form._id) {
+        const statusToUpdate = isMemberInvite ? "approved" : "interview";
+        await dispatch(UpdateUserResponseStatus(userId, form._id, statusToUpdate));
+        setStatus("success");
+        setTimeout(() => navigate("/login"), 3000);
+      }
+    } catch (err) {
+      console.error("Step 2 failed:", err);
+      setStatus("error");
+    }
+  }, [form, dispatch, userId, navigate, isMemberInvite]);
 
+  // Effect for step 1
   useEffect(() => {
-    const finalizeInvitation = async () => {
-      try {
-        if (stepDone && form && form._id) {
-          await dispatch(UpdateUserResponseStatus(userId, form._id, "approved"));
-          setStatus("success");
-          setTimeout(() => navigate("/login"), 3000);
-        }
-      } catch (err) {
-        console.error("Step 2 failed:", err);
-        setStatus("error");
-      }
-    };
+    processInvitation();
+  }, [processInvitation]);
 
-    finalizeInvitation();
-  }, [stepDone, form, dispatch, userId, navigate]);
+  // Effect for step 2
+  useEffect(() => {
+    if (stepDone && form) {
+      finalizeInvitation();
+    }
+  }, [stepDone, form, finalizeInvitation]);
 
-  // UI
+  // Render UI based on status
+  const renderContent = () => {
+    switch (status) {
+      case "loading":
+        return (
+          <div className="text-center space-y-2">
+            <Loader />
+            <p className="text-gray-600">Confirming your invitation...</p>
+          </div>
+        );
+      case "success":
+        return (
+          <div className="text-center text-green-600 text-xl">
+            ✅ Invitation confirmed! Redirecting...
+          </div>
+        );
+      case "error":
+        return (
+          <div className="text-center text-red-600 text-xl">
+            ❌ Something went wrong. Please contact support.
+          </div>
+        );
+      default:
+        return (
+          <div className="text-center space-y-2">
+            <Loader />
+            <p className="text-gray-600">Processing...</p>
+          </div>
+        );
+    }
+  };
+
   return (
     <div className="flex items-center justify-center h-screen">
-      {status === "loading" && (
-        <div className="text-center space-y-2">
-          <Loader />
-          <p className="text-gray-600">Confirming your invitation...</p>
-        </div>
-      )}
-      {status === "success" && (
-        <div className="text-center text-green-600 text-xl">
-          ✅ Invitation confirmed! Redirecting...
-        </div>
-      )}
-      {status === "error" && (
-        <div className="text-center text-red-600 text-xl">
-          ❌ Something went wrong. Please contact support.
-        </div>
-      )}
+      {renderContent()}
     </div>
   );
 };

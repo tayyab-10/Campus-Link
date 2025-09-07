@@ -3,24 +3,23 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { clearError, getUserSocieties } from "../../../Actions/societyactions";
 import { createEvent } from "../../../Actions/EventAction";
-import UserOptions from "./SpeedDial";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
+import { CalendarOutlined, EnvironmentOutlined, InfoCircleOutlined, DollarOutlined, BankOutlined, UserOutlined, TeamOutlined } from "@ant-design/icons";
+import { CreditCardOutlined } from "@material-ui/icons";
 
 const CreateEvent = () => {
   const dispatch = useDispatch();
 
   const { error, loading, newEvent } = useSelector((state) => state.SocietyEvents);
   const { societies } = useSelector((state) => state.GetSocieties);
-  const {user}=useSelector((state)=>state.User)
-  const societyId=getSelectedSociety()
+  const { user } = useSelector((state) => state.User);
+  const societyId = getSelectedSociety();
 
   useEffect(() => {
     if (error) {
-      // If error is an object, try to extract a readable message
       let errorMsg = typeof error === 'string'
         ? error
         : error.message || error._message || JSON.stringify(error);
-
       message["error"](errorMsg);
       dispatch(clearError());
     }
@@ -29,7 +28,6 @@ const CreateEvent = () => {
     }
   }, [dispatch, user, error]);
 
-  
   const [formData, setFormData] = useState({
     name: "",
     eventType: "social",
@@ -37,6 +35,8 @@ const CreateEvent = () => {
     time: "",
     location: "",
     description: "",
+    totalSeats: "",
+    availableSeats: "",
     paid: false,
     amount: "",
     bankDetails: {
@@ -68,8 +68,14 @@ const CreateEvent = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (societyId) {
+      // Convert seat numbers to integers
+      const totalSeats = parseInt(formData.totalSeats) || 0;
+      const availableSeats = parseInt(formData.availableSeats) || totalSeats;
+      
       const payload = {
         ...formData,
+        totalSeats: totalSeats,
+        availableSeats: availableSeats,
         eventType: formData.eventType,
         paid: formData.paid,
         paymentDetails: formData.paid
@@ -83,6 +89,7 @@ const CreateEvent = () => {
             }
           : {},
       };
+      
       dispatch(createEvent(societyId, payload));
       message.success("Event created successfully!");
       setFormData({
@@ -92,6 +99,8 @@ const CreateEvent = () => {
         time: "",
         location: "",
         description: "",
+        totalSeats: "",
+        availableSeats: "",
         paid: false,
         amount: "",
         bankDetails: {
@@ -105,184 +114,309 @@ const CreateEvent = () => {
     }
   };
 
+  // Update available seats when total seats changes
+  useEffect(() => {
+    if (formData.totalSeats && !formData.availableSeats) {
+      setFormData(prev => ({
+        ...prev,
+        availableSeats: prev.totalSeats
+      }));
+    }
+  }, [formData.totalSeats]);
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-lg">
-        <h2 className="text-xl font-bold text-gray-800 mb-6 text-center">
-          Schedule an Event
-        </h2>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Event Title
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-              placeholder="Enter event title"
-              required
-            />
-          </div>
-          <div className="mb-4">
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    Event Type
-  </label>
-  <select
-    name="eventType"
-    value={formData.eventType}
-    onChange={handleChange}
-    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-    required
-  >
-    <option value="social">Social</option>
-    <option value="workshop">Workshop</option>
-    <option value="seminar">Seminar</option>
-    <option value="conference">Conference</option>
-    <option value="webinar">Webinar</option>
-    <option value="networking">Networking</option>
-    <option value="hackathon">Hackathon</option>
-    <option value="fundraiser">Fundraiser</option>
-    <option value="competition">Competition</option>
-    <option value="other">Other</option>
-    {/* Add other event types as needed */}
-  </select>
-</div>
+    <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl border border-blue-100 p-6 sm:p-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-blue-800 mb-2">Create New Event</h1>
+          <p className="text-gray-600">Schedule an event for your society members</p>
+        </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Date
-              </label>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Event Title */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Event Title *
+            </label>
+            <div className="relative">
               <input
-                type="date"
-                name="date"
-                value={formData.date}
+                type="text"
+                name="name"
+                value={formData.name}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
+                className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                placeholder="Enter event title"
                 required
               />
+              <InfoCircleOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+            </div>
+          </div>
+
+          {/* Event Type */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Event Type *
+            </label>
+            <select
+              name="eventType"
+              value={formData.eventType}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+              required
+            >
+              <option value="social">Social Gathering</option>
+              <option value="workshop">Workshop</option>
+              <option value="seminar">Seminar</option>
+              <option value="conference">Conference</option>
+              <option value="webinar">Webinar</option>
+              <option value="networking">Networking</option>
+              <option value="hackathon">Hackathon</option>
+              <option value="fundraiser">Fundraiser</option>
+              <option value="competition">Competition</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          {/* Date and Time */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Date *
+              </label>
+              <div className="relative">
+                <input
+                  type="date"
+                  name="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  required
+                />
+                <CalendarOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Time
+                Time *
               </label>
               <input
                 type="time"
                 name="time"
                 value={formData.time}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 required
               />
             </div>
           </div>
-          <div className="mb-4">
+
+          {/* Location */}
+          <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Location
+              Location *
             </label>
-            <input
-              type="text"
-              name="location"
-              value={formData.location}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-              placeholder="Enter event location"
-              required
-            />
+            <div className="relative">
+              <input
+                type="text"
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                placeholder="Enter event location"
+                required
+              />
+              <EnvironmentOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+            </div>
           </div>
-          <div className="mb-4">
+
+          {/* Seating Capacity */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Total Seats *
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  name="totalSeats"
+                  value={formData.totalSeats}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  placeholder="Total capacity"
+                  min="1"
+                  required
+                />
+                <TeamOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Available Seats *
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  name="availableSeats"
+                  value={formData.availableSeats}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  placeholder="Available seats"
+                  min="0"
+                  max={formData.totalSeats || undefined}
+                  required
+                />
+                <TeamOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+              </div>
+            </div>
+          </div>
+
+          {/* Description */}
+          <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Description
+              Description *
             </label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
               rows="4"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-              placeholder="Enter event description"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none"
+              placeholder="Describe your event in detail..."
               required
             ></textarea>
           </div>
-          {/* Paid Event Section */}
-          <div className="mb-4 flex items-center">
-            <input
-              type="checkbox"
-              name="paid"
-              checked={formData.paid}
-              onChange={handleChange}
-              className="mr-2 h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-              id="paid-event"
-            />
-            <label htmlFor="paid-event" className="text-sm font-medium text-gray-700">
-              This event requires a ticket (Paid Event)
-            </label>
+
+          {/* Paid Event Toggle */}
+          <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+            <div className="flex items-center mb-4">
+              <input
+                type="checkbox"
+                name="paid"
+                checked={formData.paid}
+                onChange={handleChange}
+                className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                id="paid-event"
+              />
+              <label htmlFor="paid-event" className="ml-3 text-lg font-medium text-gray-900">
+                This is a paid event
+              </label>
+            </div>
+
+            {formData.paid && (
+              <div className="space-y-4 pl-8 border-l-2 border-blue-300 ml-2">
+                {/* Ticket Price */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Ticket Price (Rs.) *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      name="amount"
+                      value={formData.amount}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      placeholder="0.00"
+                      min="0"
+                      step="0.01"
+                      required
+                    />
+                    <DollarOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+                  </div>
+                </div>
+
+                {/* Bank Details */}
+                <div className="bg-white p-4 rounded-lg border border-gray-200">
+                  <h4 className="font-semibold text-gray-800 mb-3 flex items-center">
+                    <BankOutlined className="mr-2 text-blue-600" />
+                    Bank Transfer Details
+                  </h4>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Bank Name *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          name="bankName"
+                          value={formData.bankDetails.bankName}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                          placeholder="Enter bank name"
+                          required
+                        />
+                        <BankOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Account Number *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          name="accountNumber"
+                          value={formData.bankDetails.accountNumber}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                          placeholder="Enter account number"
+                          required
+                        />
+                        <CreditCardOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Account Holder Name *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          name="accountHolderName"
+                          value={formData.bankDetails.accountHolderName}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                          placeholder="Enter account holder name"
+                          required
+                        />
+                        <UserOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-          {formData.paid && (
-            <>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Ticket Price (Amount)</label>
-                <input
-                  type="number"
-                  name="amount"
-                  value={formData.amount}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-                  placeholder="Enter ticket price"
-                  min="0"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Bank Name</label>
-                <input
-                  type="text"
-                  name="bankName"
-                  value={formData.bankDetails.bankName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-                  placeholder="Enter bank name"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Account Number</label>
-                <input
-                  type="text"
-                  name="accountNumber"
-                  value={formData.bankDetails.accountNumber}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-                  placeholder="Enter account number"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Account Holder Name</label>
-                <input
-                  type="text"
-                  name="accountHolderName"
-                  value={formData.bankDetails.accountHolderName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:outline-none"
-                  placeholder="Enter account holder name"
-                  required
-                />
-              </div>
-            </>
-          )}
+
+          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:ring focus:ring-indigo-200"
-            onClick={handleSubmit}
+            disabled={loading}
+            className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold text-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 focus:outline-none transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Submit Event
+            {loading ? (
+              <div className="flex items-center justify-center">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                Creating Event...
+              </div>
+            ) : (
+              "Create Event"
+            )}
           </button>
         </form>
+
+        {/* Footer Note */}
+        <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <p className="text-sm text-gray-600 text-center">
+            <InfoCircleOutlined className="mr-2 text-blue-500" />
+            All fields marked with * are required. Paid event details will be visible to attendees during registration.
+          </p>
+        </div>
       </div>
     </div>
   );

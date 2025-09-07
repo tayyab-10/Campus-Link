@@ -1,4 +1,4 @@
-import { GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, GET_USER_STATUS_FAIL } from "../Constants/MemberConstants";
+import { GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, GET_USER_STATUS_FAIL, UPDATE_MEMBER_ROLE_REQUEST_BY_USERID, UPDATE_MEMBER_ROLE_SUCCESS_BY_USERID, UPDATE_MEMBER_ROLE_FAIL_BY_USERID } from "../Constants/MemberConstants";
 
 import axios from "axios";
 import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
@@ -36,6 +36,32 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
     }
   };
 
+
+  export const updateMemberRolebyuserId = (societyId, userId, newRole,status) => async (dispatch) => {
+    try {
+        dispatch({type: UPDATE_MEMBER_ROLE_REQUEST_BY_USERID})
+        const config = {
+            headers: { "Content-Type": "application/json" },
+            withCredentials: true,
+            credentials: "include",
+          };
+      const { data } = await axios.put(`${BASE_URL}/api/member/updateMember/${societyId}/${userId}`, 
+        {role: newRole,status},
+        config
+      );
+      
+  
+      dispatch({
+        type: UPDATE_MEMBER_ROLE_SUCCESS_BY_USERID,
+        payload: data.member,
+      });
+    } catch (error) {
+      dispatch({
+        type: UPDATE_MEMBER_ROLE_FAIL_BY_USERID,
+        payload: error.response.data.message || error.message || error.response.data.error || 'Failed to update role',
+      });
+    }
+  };
   export const updateLeadWithTeamId = (memberId, teamId) => async (dispatch) => {
     try {
       dispatch({ type: UPDATE_LEAD_ROLE_REQUEST });

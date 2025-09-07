@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button, message, Modal } from "antd";
+import Select from "react-select";
 import axios from "axios";
-import { clearError, googleSignIn, LoadUser, LoginUser } from "../../Actions/userActions";
+import { clearError, googleSignIn, LoadUser, LoginUser, updateUserUniversity } from "../../Actions/userActions";
+import { universities } from '../../Constants/UserConstants';
+import { customSelectStyles, CustomOption, CustomSingleValue, CustomDropdownIndicator } from './DropdownStyles';
 import { useDispatch, useSelector } from "react-redux";
 import { GoogleOutlined } from "@ant-design/icons";
 import loginImage from "../../Assets/Images/login updated.png";
@@ -35,6 +38,12 @@ const Login = () => {
   const { societies, loading: societiesLoading } = useSelector(
     (state) => state.GetSocieties
   );
+
+  // University selection for Google login (if missing)
+  const [showUniversityModal, setShowUniversityModal] = useState(false);
+  const [selectedUniversity, setSelectedUniversity] = useState(null);
+  const [updatingUniversity, setUpdatingUniversity] = useState(false);
+  const universityOptions = universities.map(u => ({ value: u, label: u }));
 
     // Reset auth state on mount to avoid stale user data
 
@@ -189,18 +198,22 @@ const handleLogin = async (e) => {
     }
   };
 
+
 const handleGoogleSignIn = async () => {
   setGoogleLoading(true);
-  // Reset gates at the start
   setLoginTriggered(false);
   setNavigated(false);
-
   try {
     await dispatch(googleSignIn());
     const updatedUser = store.getState().User.user;
     if (updatedUser?._id) {
-      await dispatch(getUserSocieties(updatedUser._id));
-      setLoginTriggered(true); // allow navigation now
+      // If university is missing, prompt for it
+      if (!updatedUser.university) {
+        setShowUniversityModal(true);
+      } else {
+        await dispatch(getUserSocieties(updatedUser._id));
+        setLoginTriggered(true);
+      }
     } else {
       await dispatch({ type: 'LOGOUT_USER' });
       message.error("User not loaded after Google sign-in");
@@ -212,6 +225,31 @@ const handleGoogleSignIn = async () => {
     message.error("Google Sign-In failed");
   } finally {
     setGoogleLoading(false);
+  }
+};
+
+// Update university for user after Google login
+const handleUniversitySubmit = async () => {
+  if (!selectedUniversity) {
+    message.error("Please select your university.");
+    return;
+  }
+  setUpdatingUniversity(true);
+
+  try {
+    await dispatch(updateUserUniversity(selectedUniversity.value));
+    await dispatch(LoadUser()); // <-- await here
+    const updatedUser = store.getState().User.user;
+    if (updatedUser?._id) {
+      await dispatch(getUserSocieties(updatedUser._id));
+      setShowUniversityModal(false);
+      setLoginTriggered(true);
+      message.success("University updated successfully!");
+    }
+  } catch (err) {
+    message.error("Failed to update university. Please try again.");
+  } finally {
+    setUpdatingUniversity(false);
   }
 };
 
@@ -342,11 +380,75 @@ const handleGoogleSignIn = async () => {
   return (
     <>
       <MetaData title={"Login - Campus Link"} />
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="min-h-screen h-screen flex items-center justify-center bg-gray-100">
         {renderOtpModal()}
-
+        {/* University Modal for Google login if missing */}
+        <AnimatePresence>
+          {showUniversityModal && (
+            <motion.div
+              className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <motion.div
+                className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden"
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-semibold text-gray-800">Select Your University</h2>
+                    <button
+                      onClick={() => setShowUniversityModal(false)}
+                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    To continue, please select your university.
+                  </p>
+                  <Select
+                    options={universityOptions}
+                    value={selectedUniversity}
+                    onChange={setSelectedUniversity}
+                    placeholder="Select your university..."
+                    isClearable
+                    isSearchable
+                    classNamePrefix="react-select"
+                    styles={customSelectStyles}
+                    components={{
+                      Option: CustomOption,
+                      SingleValue: CustomSingleValue,
+                      DropdownIndicator: CustomDropdownIndicator,
+                    }}
+                  />
+                </div>
+                <div className="flex justify-end p-6 bg-gray-50">
+                  <button
+                    onClick={() => setShowUniversityModal(false)}
+                    className="px-5 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-all mr-3 font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleUniversitySubmit}
+                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                    disabled={!selectedUniversity || updatingUniversity}
+                  >
+                    {updatingUniversity ? 'Saving...' : 'Continue'}
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       {/* Main Container - Full Width and Height */}
-      <div className="flex w-full h-full">
+      <div className="flex flex-col lg:flex-row w-full h-full min-h-screen">
         <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-700 to-blue-900 text-white p-10 flex-col relative overflow-hidden">
   <div>
     <motion.h2 
@@ -473,7 +575,7 @@ const handleGoogleSignIn = async () => {
 
 
         {/* Right Section: Login Form */}
-        <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-10 rounded-xl shadow-md">
+  <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-4 sm:p-8 rounded-none lg:rounded-xl shadow-md h-full min-h-screen lg:min-h-0">
           <form
             onSubmit={handleLogin}
             autoComplete="on"

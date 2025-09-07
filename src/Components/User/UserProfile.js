@@ -71,20 +71,6 @@ const UserProfile = () => {
     }
   }, [dispatch, user, error]);
 
-  const handleRegisterEvent = async (event) => {
-    try {
-      const result = await dispatch(RegisterEvent(event._id));
-      if (result?.success) {
-        message.success("Successfully registered for the event!");
-        dispatch(getuserRegisteredEvent(user._id));
-      } else {
-        message.error(result?.message || "Failed to register for the event.");
-      }
-    } catch (err) {
-      message.error("An error occurred while registering for the event.");
-    }
-  };
-
   const handleUploadSubmit = async () => {
   if (!attachments.length) return message.warning("Please select a file to upload.");
 
@@ -188,20 +174,6 @@ const UserProfile = () => {
                     onEventClick={(e) => console.log("Event clicked:", e)}
                   />
                 </div>
-
-                {/* Register Button or Registered Text */}
-                {UserRegisteredEvents?.some((e) => e._id === event._id) ? (
-                  <span className="mt-2 sm:mt-0 px-3 py-1 text-sm font-medium text-green-700 bg-green-100 rounded-full border border-green-500 shadow-md">
-                    ✔ Registered
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => handleRegisterEvent(event)}
-                    className="mt-2 sm:mt-0 px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-200 ease-in-out text-sm sm:text-base"
-                  >
-                    Register Event
-                  </button>
-                )}
               </div>
             ))}
           </div>

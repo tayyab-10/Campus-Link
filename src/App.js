@@ -113,6 +113,7 @@ function App() {
         <Route path='/select-society' element={<SocietySelector/>}/>
         <Route path='/card-details' element={<CardDetails/>}/>
         <Route path='/accept-invite/:societyId/:userId/:teamId' element={<InviteConfirm/>}/>
+        <Route path='/accept-interview/:societyId/:userId' element={<InviteConfirm/>}/>
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:formId' element={<FormComponent />} />

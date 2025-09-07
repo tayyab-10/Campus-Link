@@ -317,9 +317,8 @@ export const getSocietyMembers = (societyId, role) => async (dispatch) => {
     });
   }
 };
-
 export const AddMemberTosociety =
-  (societyId, userId, teamId, role) => async (dispatch) => {
+  (societyId, userId, teamId, role,status) => async (dispatch) => {
     try {
       dispatch({ type: ADD_SOCIETY_MEMBER_REQUEST });
 
@@ -329,9 +328,17 @@ export const AddMemberTosociety =
         credentials: "include",
       };
 
+      // Build base URL without teamId in path
+      let url = `${BASE_URL}/api/societies/addMemberToSociety/${societyId}/${userId}`;
+      
+      // Add teamId as query parameter only if provided and not empty
+      if (teamId && teamId.trim() !== "") {
+        url += `?teamId=${encodeURIComponent(teamId)}`;
+      }
+
       const { data } = await axios.post(
-        `${BASE_URL}/api/societies/addMemberToSociety/${societyId}/${userId}/${teamId}`,
-        { role },
+        url,
+        { role, status },
         config
       );
 
@@ -339,14 +346,20 @@ export const AddMemberTosociety =
         type: ADD_SOCIETY_MEMBER_SUCCESS,
         payload: data,
       });
+      
+      return data; // Return data for potential chaining
     } catch (error) {
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          error.message || 
+                          "Failed to add member to society.";
+      
       dispatch({
         type: ADD_SOCIETY_MEMBER_FAIL,
-        payload:
-          error.response && error.response.data
-            ? error.response.data.error
-            : error.message || "Failed to add member to society."
+        payload: errorMessage
       });
+      
+      throw new Error(errorMessage); // Re-throw for error handling in components
     }
   };
 
