@@ -73,7 +73,9 @@ const Login = () => {
     if (navigated || !loginTriggered) return;
     if (!isAuthenticated) return;
     if (user && user._id && !societiesLoading) {
-      if ((!societies || societies.length === 0) && user.role !== "creator") {
+    // Navigate if: no societies, or all societies are pending
+    const allPending = societies && societies.length > 0 && societies.every(soc => soc.status === "pending");
+    if (((!societies || societies.length === 0) || allPending) && user.role !== "creator") {
         if (user.role === "user") {
           setNavigated(true);
           setLoginTriggered(false);
@@ -103,7 +105,6 @@ const Login = () => {
         if (user.role === "admin") path = `/president/profile`;
         else if (user.role === "lead") path = `/lead/profile`;
         else if (user.role === "user") path = `/Profile`;
-        console.log('[Login Debug] Navigating to single society profile:', path, '| societyId:', societyId);
         navigate(path, {
           state: { societyId },
           replace: true,

@@ -102,17 +102,27 @@ const ChannelMenu = ({
     setRequestsModalVisible(true);
   };
 
+  // You must have an action to fetch channels, e.g., getChannels(societyId)
+  // Replace 'getChannels' and 'societyId' with your actual action/prop
   const handleApproveRequest = async (requestId) => {
     dispatch(approveJoinRequest(requestId)).then(() => {
-      // Refresh the requests list after approval
       dispatch(getChannelJoinRequests(selectedChannelRequests._id));
+      // Refresh channels to update badge
+      if (typeof window.getChannels === 'function') {
+        window.getChannels(); // If you have a global or context fetch
+      }
+      // Or dispatch(getChannels(societyId)) if you have it in props/context
     });
   };
 
   const handleRejectRequest = async (requestId) => {
     dispatch(rejectJoinRequest(requestId)).then(() => {
-      // Refresh the requests list after rejection
       dispatch(getChannelJoinRequests(selectedChannelRequests._id));
+      // Refresh channels to update badge
+      if (typeof window.getChannels === 'function') {
+        window.getChannels();
+      }
+      // Or dispatch(getChannels(societyId)) if you have it in props/context
     });
   };
 
