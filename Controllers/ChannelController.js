@@ -2,6 +2,7 @@ const Channel = require("../Model/ChannelModel");
 const ChannelMember = require("../Model/ChannelMemberModel");
 const catchAsyncError = require("../Middleware/catchAsyncErrors");
 const mongoose = require("mongoose");
+const JoinRequest = require("../Model/ChannelJoinRequest");
 
 exports.createChannel = catchAsyncError(async (req, res, next) => {
   const { channelName, description, channelType, isPrivate } = req.body;
@@ -63,21 +64,31 @@ exports.getAllChannels = catchAsyncError(async (req, res, next) => {
     path: "members",
     select: "name email avatar university",
   });
-  
+
   const channelMembers = await ChannelMember.find({
     channelId: { $in: channels.map((c) => c._id) },
   });
 
-  // 3. Map channels and attach extra membership data if needed
+  // Get pending join request counts for all channels in parallel
+  const joinRequestCounts = await JoinRequest.aggregate([
+    { $match: { channel: { $in: channels.map(c => c._id) }, status: "pending" } },
+    { $group: { _id: "$channel", count: { $sum: 1 } } }
+  ]);
+  const joinRequestCountMap = {};
+  joinRequestCounts.forEach(jr => {
+    joinRequestCountMap[jr._id.toString()] = jr.count;
+  });
+
+  // Map channels and attach extra membership data and joinRequestCount
   const enrichedChannels = channels.map((channel) => ({
-    ...channel.toObject(), // Convert Mongoose doc to plain object
+    ...channel.toObject(),
     members: channelMembers
       .filter(
         (member) => member.channelId.toString() === channel._id.toString()
       )
-      .map((member) => member.userId), // Attach only userId of members
+      .map((member) => member.userId),
+    joinRequestCount: joinRequestCountMap[channel._id.toString()] || 0
   }));
-  console.log("Enriched Channels:", enrichedChannels);
   res.status(200).json({
     success: true,
     data: enrichedChannels,

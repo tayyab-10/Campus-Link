@@ -7,11 +7,11 @@ const { isAuthenticatedUser } = require("../Middleware/auth");
 
 router.post("/:channelId", isAuthenticatedUser("user"), sendChannelJoinRequest);
 
-router.get("/:channelId", isAuthenticatedUser("user"), getChannelJoinRequests);
+router.get("/:channelId", isAuthenticatedUser(["lead","admin"]), getChannelJoinRequests);
 
-router.put("/:requestId", isAuthenticatedUser("user"),approveJoinRequest);
+router.put("/:requestId", isAuthenticatedUser(["lead","admin"]),approveJoinRequest);
 
-router.delete("/requestId",isAuthenticatedUser("user"),rejectJoinRequest)
+router.delete("/:requestId",isAuthenticatedUser(["lead","admin"]),rejectJoinRequest)
 
 
 module.exports = router;

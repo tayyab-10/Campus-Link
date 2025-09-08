@@ -91,3 +91,15 @@ exports.leaveChannel = catchAsyncError(async (req, res, next) => {
     session.endSession(); // End the session whether successful or failed
   }
 });
+
+exports.getuserStatusInChannel = catchAsyncError(async (req, res, next) => {
+  const { channelId, userId } = req.params;
+
+  const member = await ChannelMember.findOne({ channelId, userId });
+
+  if (!member) {
+    return res.status(404).json({ success: false, message: "User is not a member of this channel" });
+  }
+
+  res.status(200).json({ success: true, data: member});
+});

@@ -26,7 +26,7 @@ exports.sendChannelJoinRequest = async (req, res) => {
 
     // Check if already a member
     if (channel.members.includes(userId)) {
-      return res.status(400).json({ message: "Already a member" });
+      return res.status(400).json({ message: "You are already a member of this channel" });
     }
 
     // If public, add directly
