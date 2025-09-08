@@ -21,6 +21,9 @@ import {
   REJECT_JOIN_REQUEST_REQUEST,
   REJECT_JOIN_REQUEST_SUCCESS,
   REJECT_JOIN_REQUEST_FAIL,
+  GET_USER_STATUS_IN_CHANNEL_REQUEST,
+  GET_USER_STATUS_IN_CHANNEL_SUCCESS,
+  GET_USER_STATUS_IN_CHANNEL_FAIL,
 } from "../Constants/ChannelMemberConstants";
 
 const BASE_URL =
@@ -98,27 +101,18 @@ export const approveJoinRequest = (requestId) => async (dispatch) => {
   try {
     dispatch({ type: APPROVE_JOIN_REQUEST_REQUEST });
 
-    const config = {
-      headers: { "Content-Type": "application/json" },
-    };
-
     const { data } = await axios.put(
-      `${BASE_URL}/api/channelJoinReq/${requestId}`,
-      {}, // assuming no body required
-      config
+      `${BASE_URL}/api/channelJoinReq/${requestId}` // Changed to match backend
     );
 
     dispatch({
       type: APPROVE_JOIN_REQUEST_SUCCESS,
-      payload: data.data, // return updated request
+      payload: data.data, // Backend returns { message: "Join request approved", data: request }
     });
   } catch (error) {
     dispatch({
       type: APPROVE_JOIN_REQUEST_FAIL,
-      payload:
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : error.message || "Failed to approve join request",
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to approve join request",
     });
   }
 };
@@ -191,6 +185,30 @@ export const leaveChannel = (channelId, userId) => async (dispatch) => {
     dispatch({
       type: LEAVE_CHANNEL_FAIL,
       payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to leave channel",
+    });
+  }
+};
+
+export const getUserStatusInChannel = (channelId, userId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_USER_STATUS_IN_CHANNEL_REQUEST });
+    const config = {
+      headers: { "Content-Type": "application/json" },
+      withCredentials: true,
+    };
+    const { data } = await axios.get(
+      `${BASE_URL}/api/channelMember/${channelId}/${userId}`,
+      config
+    );
+
+    dispatch({
+      type: GET_USER_STATUS_IN_CHANNEL_SUCCESS,
+      payload: data.data,
+    });
+  } catch (error) {
+    dispatch({
+      type: GET_USER_STATUS_IN_CHANNEL_FAIL,
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to get user status",
     });
   }
 };

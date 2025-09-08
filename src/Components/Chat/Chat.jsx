@@ -41,6 +41,8 @@ const Chatroom = () => {
       userId: user?._id,
     });
 
+    console.log("The user status in the society is ", status);
+
   useEffect(() => {
     if (selectedChannel) {
       getMessages();

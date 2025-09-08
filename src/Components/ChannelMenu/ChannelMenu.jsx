@@ -1,12 +1,24 @@
+  
 // ChannelMenu.js
 import React, { useEffect, useState } from "react";
-import { Menu, Badge, Modal } from "antd";
+import { Menu, Badge, Modal, List, Button, Space } from "antd";
 import {
   NotificationOutlined,
   LockOutlined,
   UnlockOutlined,
+  UserAddOutlined,
+  CloseOutlined,
+  CheckOutlined,
 } from "@ant-design/icons";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { 
+  approveJoinRequest, 
+  getChannelJoinRequests, 
+  getUserStatusInChannel, 
+  joinChannel, 
+  rejectJoinRequest, 
+  sendChannelJoinRequest,
+} from "../../Actions/ChannelMemberActions";
 
 const ChannelMenu = ({
   channels,
@@ -17,7 +29,38 @@ const ChannelMenu = ({
   const [groupedChannels, setGroupedChannels] = useState({});
   const [selectedChannel, setSelectedChannel] = useState(null);
   const [joinModalVisible, setJoinModalVisible] = useState(false);
-  const { loading: joining } = useSelector((state) => state.channelJoin);
+  const [requestsModalVisible, setRequestsModalVisible] = useState(false);
+  const [selectedChannelRequests, setSelectedChannelRequests] = useState(null);
+  const dispatch = useDispatch();
+  
+  const { loading: joining, error: joinError, channel } = useSelector((state) => state.channelJoin);
+  const { channelMember } = useSelector((state) => state.getChannelMember);
+  const { loading: joinReqLoading, error: joinReqError, joinRequests } = useSelector((state) => state.channelJoinRequest || {});
+
+
+  // Track admin status for each channel: { [channelId]: true/false }
+  const [adminStatusMap, setAdminStatusMap] = useState({});
+
+
+  useEffect(() => {
+    if (channels?.length > 0 && user?._id) {
+      channels.forEach(channel => {
+        dispatch(getUserStatusInChannel(channel._id, user._id));
+      });
+    }
+  }, [channels, user?._id, dispatch]);
+
+  // When channelMember updates, update adminStatusMap
+  useEffect(() => {
+    if (channelMember && channelMember.channelId) {
+      setAdminStatusMap(prev => ({
+        ...prev,
+        [channelMember.channelId]: channelMember.memberType === 'admin'
+      }));
+    }
+  }, [channelMember]);
+
+
 
   useEffect(() => {
     const newGroupedChannels = channels?.reduce((groups, channel) => {
@@ -42,10 +85,44 @@ const ChannelMenu = ({
     }
   };
 
-  const handleJoinConfirm = () => {
+  const handleJoinConfirm = async () => {
+    if (!selectedChannel) return;
+    if (selectedChannel.isPrivate) {
+      dispatch(sendChannelJoinRequest(selectedChannel._id, user._id));
+    } else {
+      dispatch(joinChannel(selectedChannel._id, user._id));
+    }
     setJoinModalVisible(false);
-    onChannelSelect(selectedChannel, false);
   };
+
+  const handleRequestsClick = async (channel, e) => {
+    e.stopPropagation();
+    setSelectedChannelRequests(channel);
+    dispatch(getChannelJoinRequests(channel._id));
+    setRequestsModalVisible(true);
+  };
+
+  const handleApproveRequest = async (requestId) => {
+    dispatch(approveJoinRequest(requestId)).then(() => {
+      // Refresh the requests list after approval
+      dispatch(getChannelJoinRequests(selectedChannelRequests._id));
+    });
+  };
+
+  const handleRejectRequest = async (requestId) => {
+    dispatch(rejectJoinRequest(requestId)).then(() => {
+      // Refresh the requests list after rejection
+      dispatch(getChannelJoinRequests(selectedChannelRequests._id));
+    });
+  };
+
+  // Use joinRequestCount from backend (now included in each channel)
+
+  useEffect(() => {
+    if (channel && selectedChannel && channel._id === selectedChannel._id) {
+      onChannelSelect(selectedChannel, true);
+    }
+  }, [channel, selectedChannel, onChannelSelect]);
 
   return (
     <div>
@@ -65,20 +142,30 @@ const ChannelMenu = ({
             children: groupedChannels[groupType].map((channel) => ({
               key: channel._id,
               label: (
-                <>
-                  {channel.isPrivate ? (
-                    <LockOutlined style={{ marginRight: 8 }} />
-                  ) : (
-                    <UnlockOutlined style={{ marginRight: 8 }} />
-                  )}
-                  <span>{channel.channelName}</span>
-                  {channel.unreadCount > 0 && (
-                    <Badge
-                      count={channel.unreadCount}
-                      style={{ backgroundColor: '#1890ff', marginLeft: 8 }}
-                    />
-                  )}
-                </>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+                  <div style={{ display: "flex", alignItems: "center", flex: 1 }}>
+                    {channel.isPrivate ? (
+                      <LockOutlined style={{ marginRight: 8 }} />
+                    ) : (
+                      <UnlockOutlined style={{ marginRight: 8 }} />
+                    )}
+                    <span style={{ flex: 1 }}>{channel.channelName}</span>
+                  </div>
+                  
+                  <Space>
+                    {/* Only show badge if user is admin of this channel (from channelMember/adminStatusMap) */}
+                    {(channel.joinRequestCount > 0 && adminStatusMap[channel._id]) && (
+                      <Badge
+                        count={channel.joinRequestCount}
+                        style={{ backgroundColor: '#ff4d4f', cursor: 'pointer' }}
+                        onClick={(e) => handleRequestsClick(channel, e)}
+                        title="Join Requests"
+                      >
+                        <UserAddOutlined style={{ color: '#ff4d4f', marginLeft: 4 }} />
+                      </Badge>
+                    )}
+                  </Space>
+                </div>
               ),
             })),
           }))
@@ -91,16 +178,66 @@ const ChannelMenu = ({
 
       <Modal
         title={selectedChannel?.isPrivate ? "Request to Join" : "Join Channel"}
-        visible={joinModalVisible}
+        open={joinModalVisible}
         onOk={handleJoinConfirm}
         onCancel={() => setJoinModalVisible(false)}
-        confirmLoading={joining}
+        confirmLoading={selectedChannel?.isPrivate ? joinReqLoading : joining}
       >
         {selectedChannel?.isPrivate ? (
-          <p>Request to join private channel: {selectedChannel.channelName}</p>
+          <>
+            <p>Request to join private channel: {selectedChannel.channelName}</p>
+            {joinReqError && <p style={{ color: 'red' }}>{joinReqError}</p>}
+          </>
         ) : (
-          <p>Are you sure you want to join {selectedChannel?.channelName}?</p>
+          <>
+            <p>Are you sure you want to join {selectedChannel?.channelName}?</p>
+            {joinError && <p style={{ color: 'red' }}>{joinError}</p>}
+          </>
         )}
+      </Modal>
+
+      {/* Join Requests Modal */}
+      <Modal
+        title={`Join Requests - ${selectedChannelRequests?.channelName}`}
+        open={requestsModalVisible}
+        onCancel={() => setRequestsModalVisible(false)}
+        footer={null}
+        width={500}
+      >
+        <List
+          loading={joinReqLoading}
+          dataSource={joinRequests?.filter(request => request.channel === selectedChannelRequests?._id) || []}
+          renderItem={(request) => (
+            <List.Item
+              actions={[
+                <Button
+                  icon={<CheckOutlined />}
+                  type="primary"
+                  size="small"
+                  onClick={() => handleApproveRequest(request._id)}
+                  loading={joinReqLoading}
+                >
+                  Approve
+                </Button>,
+                <Button
+                  icon={<CloseOutlined />}
+                  danger
+                  size="small"
+                  onClick={() => handleRejectRequest(request._id)}
+                  loading={joinReqLoading}
+                >
+                  Reject
+                </Button>
+              ]}
+            >
+              <List.Item.Meta
+                title={request.user?.name || request.user?.email || 'Unknown User'}
+                description={`Requested on ${new Date(request.createdAt).toLocaleDateString()}`}
+              />
+            </List.Item>
+          )}
+          locale={{ emptyText: "No pending join requests" }}
+        />
       </Modal>
     </div>
   );

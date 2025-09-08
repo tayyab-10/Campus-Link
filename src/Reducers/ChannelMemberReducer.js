@@ -20,6 +20,9 @@ import {
   REJECT_JOIN_REQUEST_REQUEST,
   REJECT_JOIN_REQUEST_SUCCESS,
   REJECT_JOIN_REQUEST_FAIL,
+  GET_USER_STATUS_IN_CHANNEL_REQUEST,
+  GET_USER_STATUS_IN_CHANNEL_SUCCESS,
+  GET_USER_STATUS_IN_CHANNEL_FAIL,
 } from "../Constants/ChannelMemberConstants";
 
 export const channelJoinReducer = (state = {}, action) => {
@@ -38,10 +41,14 @@ export const channelJoinReducer = (state = {}, action) => {
 export const channelMembersReducer = (state = { members: [] }, action) => {
   switch (action.type) {
     case GET_CHANNEL_MEMBERS_REQUEST:
+      case GET_USER_STATUS_IN_CHANNEL_REQUEST:
       return { loading: true };
     case GET_CHANNEL_MEMBERS_SUCCESS:
       return { loading: false, members: action.payload };
+    case GET_USER_STATUS_IN_CHANNEL_SUCCESS:
+      return { loading: false, channelMember: action.payload };
     case GET_CHANNEL_MEMBERS_FAIL:
+      case GET_USER_STATUS_IN_CHANNEL_FAIL:
       return { loading: false, error: action.payload };
     default:
       return state;
