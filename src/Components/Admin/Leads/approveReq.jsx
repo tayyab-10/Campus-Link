@@ -11,6 +11,7 @@ import {
 } from "../../../Actions/societyactions";
 import { GetAllSocietyTeams } from "../../../Actions/TeamActions";
 import {
+  inductionRejection,
   inviteLeadToSociety,
   sendInterviewInvite,
 } from "../../../Actions/MemberAction";
@@ -72,8 +73,17 @@ const LeadInductionResponses = () => {
         );
       }
 
+      // Prepare interview details object with all fields
+      const interviewData = {
+        date: details.date,
+        time: details.time,
+        mode: details.mode || "in-person",
+        location: details.location || "",
+        meetingLink: details.meetingLink || ""
+      };
+
       dispatch(
-        sendInterviewInvite(SocietyId, memberId, details.date, details.time)
+        sendInterviewInvite(SocietyId, memberId, interviewData)
       );
       dispatch(UpdateUserResponseStatus(memberId, form?._id, "interview"))
         .then(() => message.success("Interview invite sent to member."))
@@ -85,8 +95,8 @@ const LeadInductionResponses = () => {
   // Reject
   const handleRejectClick = (memberId,formId) => {
 
-    console.log("Rejecting member:", memberId, "for form:", formId);
     dispatch(UpdateUserResponseStatus(memberId, formId, "rejected"));
+    dispatch(inductionRejection(SocietyId, memberId));
     if (!error) {
       message.success("Response Rejected Successfully");
       setFilteredForms((prev) =>
@@ -95,7 +105,7 @@ const LeadInductionResponses = () => {
     }
   };
 
-  // Handle date/time input
+  // Handle interview details input
   const handleInterviewChange = (userId, field, value) => {
     setInterviewDetails((prev) => ({
       ...prev,
@@ -243,6 +253,53 @@ const LeadInductionResponses = () => {
                                 interviewDetails[form.userId]?.time || ""
                               }
                             />
+                            <select
+                              className="border px-2 py-1 rounded-md text-sm"
+                              value={interviewDetails[form.userId]?.mode || "in-person"}
+                              onChange={(e) =>
+                                handleInterviewChange(
+                                  form.userId,
+                                  "mode",
+                                  e.target.value
+                                )
+                              }
+                            >
+                              <option value="in-person">In-Person</option>
+                              <option value="online">Online</option>
+                            </select>
+                            {interviewDetails[form.userId]?.mode === "in-person" ? (
+                              <input
+                                type="text"
+                                placeholder="Location"
+                                className="border px-2 py-1 rounded-md text-sm"
+                                onChange={(e) =>
+                                  handleInterviewChange(
+                                    form.userId,
+                                    "location",
+                                    e.target.value
+                                  )
+                                }
+                                value={
+                                  interviewDetails[form.userId]?.location || ""
+                                }
+                              />
+                            ) : (
+                              <input
+                                type="url"
+                                placeholder="Meeting Link"
+                                className="border px-2 py-1 rounded-md text-sm"
+                                onChange={(e) =>
+                                  handleInterviewChange(
+                                    form.userId,
+                                    "meetingLink",
+                                    e.target.value
+                                  )
+                                }
+                                value={
+                                  interviewDetails[form.userId]?.meetingLink || ""
+                                }
+                              />
+                            )}
                           </div>
                         )}
                         <div className="flex flex-wrap gap-2">
@@ -336,6 +393,49 @@ const LeadInductionResponses = () => {
                         }
                         value={interviewDetails[form.userId]?.time || ""}
                       />
+                      <select
+                        className="border px-2 py-1 rounded-md text-sm w-full"
+                        value={interviewDetails[form.userId]?.mode || "in-person"}
+                        onChange={(e) =>
+                          handleInterviewChange(
+                            form.userId,
+                            "mode",
+                            e.target.value
+                          )
+                        }
+                      >
+                        <option value="in-person">In-Person</option>
+                        <option value="online">Online</option>
+                      </select>
+                      {interviewDetails[form.userId]?.mode === "in-person" ? (
+                        <input
+                          type="text"
+                          placeholder="Location"
+                          className="border px-2 py-1 rounded-md text-sm w-full"
+                          onChange={(e) =>
+                            handleInterviewChange(
+                              form.userId,
+                              "location",
+                              e.target.value
+                            )
+                          }
+                          value={interviewDetails[form.userId]?.location || ""}
+                        />
+                      ) : (
+                        <input
+                          type="url"
+                          placeholder="Meeting Link"
+                          className="border px-2 py-1 rounded-md text-sm w-full"
+                          onChange={(e) =>
+                            handleInterviewChange(
+                              form.userId,
+                              "meetingLink",
+                              e.target.value
+                            )
+                          }
+                          value={interviewDetails[form.userId]?.meetingLink || ""}
+                        />
+                      )}
                     </div>
                   )}
 

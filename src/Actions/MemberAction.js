@@ -1,4 +1,4 @@
-import { GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, GET_USER_STATUS_FAIL, UPDATE_MEMBER_ROLE_REQUEST_BY_USERID, UPDATE_MEMBER_ROLE_SUCCESS_BY_USERID, UPDATE_MEMBER_ROLE_FAIL_BY_USERID } from "../Constants/MemberConstants";
+import { GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, GET_USER_STATUS_FAIL, UPDATE_MEMBER_ROLE_REQUEST_BY_USERID, UPDATE_MEMBER_ROLE_SUCCESS_BY_USERID, UPDATE_MEMBER_ROLE_FAIL_BY_USERID, INDUCTION_REJECTION_REQUEST, INDUCTION_REJECTION_SUCCESS, INDUCTION_REJECTION_FAIL, CANDIDATE_ACCEPT_REQUEST, CANDIDATE_ACCEPT_SUCCESS, CANDIDATE_ACCEPT_FAIL, INTERVIEW_REJECTION_REQUEST, INTERVIEW_REJECTION_SUCCESS, INTERVIEW_REJECTION_FAIL } from "../Constants/MemberConstants";
 
 import axios from "axios";
 import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
@@ -173,11 +173,13 @@ export const inviteLeadToSociety = (societyId, userId, teamId) => async (dispatc
 };
 
 // Send Interview Invite to a Member
-export const sendInterviewInvite = (societyId, userId) => async (dispatch) => {
+export const sendInterviewInvite = (societyId, userId, interviewDetails) => async (dispatch) => {
   try {
     dispatch({ type: SEND_INTERVIEW_REQUEST });
 
-    const { data } = await axios.post(`${BASE_URL}/api/member/send-interview-request/${societyId}/${userId}`);
+    const { data } = await axios.post(`${BASE_URL}/api/member/send-interview-request/${societyId}/${userId}`
+      , { interviewDetails },
+    );
 
     dispatch({
       type: SEND_INTERVIEW_SUCCESS,
@@ -187,6 +189,59 @@ export const sendInterviewInvite = (societyId, userId) => async (dispatch) => {
     dispatch({
       type: SEND_INTERVIEW_FAIL,
       payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to send interview invite.",
+    });
+  }
+};
+
+export const inductionRejection= (societyId, userId) => async (dispatch) => {
+  try {
+    dispatch({ type: INDUCTION_REJECTION_REQUEST });
+
+    await axios.post(`${BASE_URL}/api/member/inductionRejection/${societyId}/${userId}`);
+
+    dispatch({
+      type: INDUCTION_REJECTION_SUCCESS,
+      payload: "Induction request rejected successfully.",
+    });
+  } catch (error) {
+    dispatch({
+      type: INDUCTION_REJECTION_FAIL,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to reject induction request.",
+    });
+  }
+};
+
+export const candidateAccept= (societyId, userId) => async (dispatch) => {
+  try {
+    dispatch({ type: CANDIDATE_ACCEPT_REQUEST });
+    await axios.post(`${BASE_URL}/api/member/selected/${societyId}/${userId}`);
+
+    dispatch({
+      type: CANDIDATE_ACCEPT_SUCCESS,
+      payload: "Candidate accepted successfully.",
+    });
+  } catch (error) {
+    dispatch({
+      type: CANDIDATE_ACCEPT_FAIL,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to accept candidate.",
+    });
+  }
+};
+
+export const InterviewRejection= (societyId, userId) => async (dispatch) => {
+  try {
+    dispatch({ type: INTERVIEW_REJECTION_REQUEST });
+    await axios.post(`${BASE_URL}/api/member/interviewRejection/${societyId}/${userId}`);
+
+    dispatch({
+      type: INTERVIEW_REJECTION_SUCCESS,
+      payload: "Interview request rejected successfully.",
+    });
+  }
+  catch (error) {
+    dispatch({
+      type: INTERVIEW_REJECTION_FAIL,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to reject interview request.",
     });
   }
 };

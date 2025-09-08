@@ -2,17 +2,18 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { DeleteMemberFromSociety, getSocietyMembers } from "../../../Actions/societyactions";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, MapPin, Video, Clock, Monitor } from "lucide-react";
 import { GetAllForms, UpdateUserResponseStatus } from "../../../Actions/FormResponse";
 import { fetchFormBySocietyId } from "../../../Actions/formActions";
 import { message, Modal } from "antd";
-import { updateMemberRole } from "../../../Actions/MemberAction";
+import { candidateAccept, InterviewRejection, updateMemberRole } from "../../../Actions/MemberAction";
 import { AddMembertoTeam } from "../../../Actions/TeamActions";
 
 const InterviewCalendar = () => {
   const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [userResponseFormId, setUserResponseFormId] = useState(null);
+  const [expandedCandidate, setExpandedCandidate] = useState(null);
 
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.User);
@@ -54,7 +55,6 @@ const InterviewCalendar = () => {
         );
         setCandidates(filteredCandidates);
       }
-      console.log("The filtered candidates are: ", candidates);
       setLoading(false);
     }
   }, [members, userId]);
@@ -69,8 +69,8 @@ const InterviewCalendar = () => {
         okButtonProps: { danger: true },
         onOk: async () => {
           try {
-            await dispatch(DeleteMemberFromSociety(SocietyId, candidateUserId));
-
+            dispatch(InterviewRejection(SocietyId, candidateUserId));
+            
             if (userResponseFormId) {
               await dispatch(UpdateUserResponseStatus(candidateUserId, userResponseFormId, "rejected"));
             }
@@ -95,6 +95,7 @@ const InterviewCalendar = () => {
           if (leadTeamId) {
             await dispatch(AddMembertoTeam(leadTeamId, candidateUserId, "member"));
           }
+          await dispatch(candidateAccept(SocietyId, candidateUserId));
         }
 
         message.success("Candidate has been successfully added to the society.");
@@ -104,6 +105,33 @@ const InterviewCalendar = () => {
       }
     }
   };
+
+  const toggleCandidateDetails = (candidateId) => {
+    setExpandedCandidate(expandedCandidate === candidateId ? null : candidateId);
+  };
+
+  const formatInterviewTime = (dateString, timeString) => {
+  if (!dateString || !timeString) return "Not scheduled";
+  
+  try {
+    // Combine date from the ISO string with the separate time
+    const datePart = dateString.split('T')[0]; // Get YYYY-MM-DD part
+    const combinedDateTime = `${datePart}T${timeString}`;
+    const interviewDate = new Date(combinedDateTime);
+    
+    return interviewDate.toLocaleString('en-US', {
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  } catch (error) {
+    return "Invalid date/time";
+  }
+};
 
   if (loading || membersLoading) {
     return (
@@ -132,51 +160,114 @@ const InterviewCalendar = () => {
             <tr>
               <th className="p-4 text-sm font-semibold text-gray-600">Candidate</th>
               <th className="p-4 text-sm font-semibold text-gray-600">Email</th>
-              <th className="p-4 text-sm font-semibold text-gray-600">Invited On</th>
-              <th className="p-4 text-sm font-semibold text-gray-600">Interview Status</th>
+              <th className="p-4 text-sm font-semibold text-gray-600">Interview Mode</th>
+              <th className="p-4 text-sm font-semibold text-gray-600">Scheduled Time</th>
+              <th className="p-4 text-sm font-semibold text-gray-600">Status</th>
               <th className="p-4 text-sm font-semibold text-gray-600">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {candidates.map((candidate) => (
-              <tr key={candidate._id} className="hover:bg-gray-50">
-                <td className="p-4 flex items-center gap-3">
-                  <img
-                    src={candidate.userId?.avatar?.url}
-                    alt={candidate.userId?.name}
-                    className="w-10 h-10 rounded-full object-cover border"
-                  />
-                  <span className="font-medium text-gray-800">{candidate.userId?.name}</span>
-                </td>
-                <td className="p-4 text-sm text-gray-600">{candidate.userId?.email}</td>
-                <td className="p-4 text-sm text-gray-600">
-                  <div className="flex items-center gap-1">
-                    <CalendarDays className="w-4 h-4 text-gray-500" />
-                    {new Date(candidate.createdAt).toLocaleDateString()}
-                  </div>
-                </td>
-                <td className="p-4 text-sm">
-                  {candidate.interview?.scheduled ? (
-                    <span className="text-green-600 font-semibold">Scheduled</span>
-                  ) : (
-                    <span className="text-yellow-600 font-semibold">Not Scheduled</span>
-                  )}
-                </td>
-                <td className="p-4 space-x-2">
-                  <button
-                    onClick={() => handleAction(candidate._id,"approved", candidate.userId._id)}
-                    className="px-3 py-1 bg-green-100 text-green-700 text-sm rounded hover:bg-green-200"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    onClick={() => handleAction(candidate._id,"rejected", candidate.userId._id)}
-                    className="px-3 py-1 bg-red-100 text-red-700 text-sm rounded hover:bg-red-200"
-                  >
-                    Reject
-                  </button>
-                </td>
-              </tr>
+              <React.Fragment key={candidate._id}>
+                <tr className="hover:bg-gray-50 cursor-pointer" onClick={() => toggleCandidateDetails(candidate._id)}>
+                  <td className="p-4 flex items-center gap-3">
+                    <img
+                      src={candidate.userId?.avatar?.url}
+                      alt={candidate.userId?.name}
+                      className="w-10 h-10 rounded-full object-cover border"
+                    />
+                    <span className="font-medium text-gray-800">{candidate.userId?.name}</span>
+                  </td>
+                  <td className="p-4 text-sm text-gray-600">{candidate.userId?.email}</td>
+                  <td className="p-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-1">
+                      {candidate.interview?.mode === 'online' ? (
+                        <Video className="w-4 h-4 text-blue-500" />
+                      ) : (
+                        <MapPin className="w-4 h-4 text-green-500" />
+                      )}
+                      <span className="capitalize">{candidate.interview?.mode || 'Not specified'}</span>
+                    </div>
+                  </td>
+                  <td className="p-4 text-sm text-gray-600">
+                    {formatInterviewTime(candidate.interview?.date, candidate.interview?.time)}
+                  </td>
+                  <td className="p-4 text-sm">
+                    {candidate.interview?.scheduled ? (
+                      <span className="text-green-600 font-semibold">Scheduled</span>
+                    ) : (
+                      <span className="text-yellow-600 font-semibold">Not Scheduled</span>
+                    )}
+                  </td>
+                  <td className="p-4 space-x-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAction(candidate._id, "approved", candidate.userId._id);
+                      }}
+                      className="px-3 py-1 bg-green-100 text-green-700 text-sm rounded hover:bg-green-200"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAction(candidate._id, "rejected", candidate.userId._id);
+                      }}
+                      className="px-3 py-1 bg-red-100 text-red-700 text-sm rounded hover:bg-red-200"
+                    >
+                      Reject
+                    </button>
+                  </td>
+                </tr>
+                {expandedCandidate === candidate._id && (
+                  <tr className="bg-gray-50">
+                    <td colSpan="6" className="p-4">
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <strong className="text-gray-700">Interview Details:</strong>
+                          <div className="mt-2 space-y-2">
+                            <div className="flex items-center gap-2">
+                              <Clock className="w-4 h-4 text-gray-500" />
+                              <span>{formatInterviewTime(candidate.interview?.date, candidate.interview?.time)}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Monitor className="w-4 h-4 text-gray-500" />
+                              <span className="capitalize">{candidate.interview?.mode || 'Not specified'}</span>
+                            </div>
+                            {candidate.interview?.mode === 'online' ? (
+                              <div className="flex items-center gap-2">
+                                <Video className="w-4 h-4 text-gray-500" />
+                                <a 
+                                  href={candidate.interview?.meetingLink} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:underline"
+                                >
+                                  Join Meeting
+                                </a>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <MapPin className="w-4 h-4 text-gray-500" />
+                                <span>{candidate.interview?.location || 'Location not specified'}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <strong className="text-gray-700">Candidate Information:</strong>
+                          <div className="mt-2 space-y-1">
+                            <div>Email: {candidate.userId?.email}</div>
+                            <div>Invited on: {new Date(candidate.createdAt).toLocaleDateString()}</div>
+                            <div>Status: {candidate.interview?.accepted ? 'Accepted' : 'Pending'}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
             ))}
           </tbody>
         </table>
@@ -185,14 +276,18 @@ const InterviewCalendar = () => {
       {/* Mobile Card View */}
       <div className="md:hidden space-y-4">
         {candidates.map((candidate) => (
-          <div key={candidate._id} className="bg-white rounded-lg shadow border p-4">
+          <div 
+            key={candidate._id} 
+            className="bg-white rounded-lg shadow border p-4 cursor-pointer"
+            onClick={() => toggleCandidateDetails(candidate._id)}
+          >
             <div className="flex items-center gap-3 mb-3">
               <img
                 src={candidate.userId?.avatar?.url}
                 alt={candidate.userId?.name}
                 className="w-12 h-12 rounded-full object-cover border"
               />
-              <div>
+              <div className="flex-1">
                 <h3 className="font-medium text-gray-800">{candidate.userId?.name}</h3>
                 <p className="text-sm text-gray-600">{candidate.userId?.email}</p>
               </div>
@@ -200,10 +295,14 @@ const InterviewCalendar = () => {
             
             <div className="grid grid-cols-2 gap-2 mb-3">
               <div className="flex items-center gap-1 text-sm text-gray-600">
-                <CalendarDays className="w-4 h-4 text-gray-500" />
-                <span>{new Date(candidate.createdAt).toLocaleDateString()}</span>
+                {candidate.interview?.mode === 'online' ? (
+                  <Video className="w-4 h-4 text-blue-500" />
+                ) : (
+                  <MapPin className="w-4 h-4 text-green-500" />
+                )}
+                <span className="capitalize">{candidate.interview?.mode || 'N/A'}</span>
               </div>
-              <div className="text-sm">
+              <div className="text-sm text-gray-600">
                 {candidate.interview?.scheduled ? (
                   <span className="text-green-600 font-semibold">Scheduled</span>
                 ) : (
@@ -211,16 +310,51 @@ const InterviewCalendar = () => {
                 )}
               </div>
             </div>
+
+            {expandedCandidate === candidate._id && (
+              <div className="mt-4 p-3 bg-gray-50 rounded-lg">
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-gray-500" />
+                    <span>{formatInterviewTime(candidate.interview?.date, candidate.interview?.time)}</span>
+                  </div>
+                  {candidate.interview?.mode === 'online' ? (
+                    <div className="flex items-center gap-2">
+                      <Video className="w-4 h-4 text-gray-500" />
+                      <a 
+                        href={candidate.interview?.meetingLink} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        Join Meeting
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-gray-500" />
+                      <span>{candidate.interview?.location || 'Location not specified'}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             
-            <div className="flex space-x-2">
+            <div className="flex space-x-2 mt-3">
               <button
-                onClick={() => handleAction(candidate._id,"approved", candidate.userId._id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAction(candidate._id, "approved", candidate.userId._id);
+                }}
                 className="flex-1 px-3 py-2 bg-green-100 text-green-700 text-sm rounded hover:bg-green-200"
               >
                 Approve
               </button>
               <button
-                onClick={() => handleAction(candidate._id,"rejected", candidate.userId._id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAction(candidate._id, "rejected", candidate.userId._id);
+                }}
                 className="flex-1 px-3 py-2 bg-red-100 text-red-700 text-sm rounded hover:bg-red-200"
               >
                 Reject
