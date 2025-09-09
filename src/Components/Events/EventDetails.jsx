@@ -814,7 +814,7 @@ const handleSave = async() => {
   <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
   <div className="flex items-center gap-2">
     <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
-    {event.attendees?.length > 0 && (
+    {event.attendees?.length > 0 && user.role !== "user" && (
       <Button
         type="text"
         size="small"
