@@ -34,7 +34,7 @@ const Login = () => {
   const [navigated, setNavigated] = useState(false);
   const [loginTriggered, setLoginTriggered] = useState(false);
 
-  const { error, isAuthenticated, user } = useSelector((state) => state.User);
+  const { error: loginError , isAuthenticated, user } = useSelector((state) => state.User);
   const { societies, loading: societiesLoading } = useSelector(
     (state) => state.GetSocieties
   );
@@ -60,11 +60,11 @@ const Login = () => {
 
 
   useEffect(() => {
-    if (error) {
-      message.error(error || "Some error has occurred");
+    if (loginError) {
+      message.error(loginError || "Some error has occurred");
       dispatch(clearError());
     }
-  }, [error, dispatch]);
+  }, [loginError, dispatch]);
 
   // Navigate user after login and societies are loaded
   // Only run navigation if user is authenticated and token exists
@@ -161,12 +161,11 @@ const handleLogin = async (e) => {
     // Explicit fail path
     setLoginTriggered(false);
     await dispatch({ type: 'LOGOUT_USER' });
-    message.error(result?.error || "Invalid credentials");
+    message.error(loginError || "Login failed.");
   } catch (err) {
     // Explicit fail path
     setLoginTriggered(false);
     await dispatch({ type: 'LOGOUT_USER' });
-    console.error("Login error:", err);
     message.error(err?.message || "Login failed. Try again with valid credentials.");
   } finally {
     setLoading(false);

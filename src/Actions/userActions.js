@@ -89,7 +89,7 @@ export const LoginUser = (email, password) => async (dispatch) => {
     return data;
   } catch (error) {
     // Try to get error from backend response, fallback to generic
-    const backendError = error.response?.data?.error || error.response?.data?.message || error.message || "Login failed. Please try again.";
+    const backendError = error.response?.data?.message || "Login failed. Please try again.";
     dispatch({
       type: LOGIN_FAIL,
       payload: backendError,

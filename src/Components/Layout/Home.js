@@ -262,7 +262,7 @@ const LandingPage = () => {
         width={600}
         className="modern-modal"
       >
-        <Form form={form} layout="vertical" onFinish={handleSubmit} className="px-1">
+        <Form form={form} layout="vertical" onFinish={handleSubmit} initialValues={{ societybanner: [], presidentialProof: [] }} className="px-1" >
           <div className="grid md:grid-cols-2 gap-4 mb-4">
             <Form.Item name="societyName" label="Society Name" rules={[{ required: true }]}>
               <Input placeholder="Enter society name" size="large" />
@@ -298,9 +298,15 @@ const LandingPage = () => {
           </Form.Item>
 
           <div className="grid md:grid-cols-2 gap-4 mb-4">
-            <Form.Item name="societybanner" label="Society Banner" rules={[{ required: true }]}>
+            <Form.Item
+            name="societybanner"
+            label="Society Banner"
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e.fileList}
+            rules={[{ required: true, message: "Please upload a society banner" }]}
+          >
               <Upload
-                listType="picture-card"
+                listType="picture"
                 beforeUpload={(file) => handleUpload(file, setFileListBanner)}
                 onRemove={() => setFileListBanner([])}
                 fileList={fileListBanner}
@@ -313,7 +319,13 @@ const LandingPage = () => {
               </Upload>
             </Form.Item>
 
-            <Form.Item name="presidentialProof" label="Proof Document" rules={[{ required: true }]}>
+           <Form.Item
+            name="presidentialProof"
+            label="Presidential Proof (Any)"
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e.fileList}
+            rules={[{ required: true, message: "Please upload a university ID card" }]}
+          >
               <Upload
                 listType="picture-card"
                 beforeUpload={(file) => handleUpload(file, setFileListCard)}

@@ -30,25 +30,37 @@ const SocietyForm = () => {
       name: "name",
       placeholder: "Society Name",
       type: "text",
+      required: true,
     },
     {
       name: "email",
       placeholder: "Email",
       type: "email",
+      required: true,
     },
     {
       name: "description",
       placeholder: "Description",
       type: "text",
+      required: true,
     },
     {
       name: "social_links",
       placeholder: "Social Links (JSON format)",
       type: "text",
+      required: false,
     },
     {
       name: "picture",
       type: "upload",
+      required: true,
+      placeholder: "Society Picture",
+    },
+    {
+      name: "banner",
+      type: "upload",
+      required: true,
+      placeholder: "Society Banner",
     },
   ];
 
