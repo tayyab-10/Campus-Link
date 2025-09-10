@@ -29,9 +29,9 @@ const errorMiddleware=(err,req,res,next)=>{
     }
     console.log(err.stack);
     res.status(err.statusCode).json({
-        success:false,
-        error:err.message,
-    })
+        success: false,
+        message: err.message,
+    });
 }
 
 module.exports=errorMiddleware;

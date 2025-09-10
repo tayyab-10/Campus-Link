@@ -73,13 +73,46 @@ exports.approveSocietyRequest = async (req, res, next) => {
     if (!presidentUser) {
       await sendEmail({
         email: request.contactEmail,
-        subject: `Action Required: Society Request Not Approved`,
+        subject: `Action Required: Complete Your CampusLink Registration`,
         html: `
-          <p>Hello,</p>
-          <p>We received your request to create the society <strong>${request.societyName}</strong> at ${request.university}, but we could not approve it because there is no registered user on CampusLink with your email address: <strong>${request.contactEmail}</strong>.</p>
-          <p>Please register an account on CampusLink using this email and submit the request again.</p>
-          <br/>
-          <p>Thank you,<br/>CampusLink Admin Team</p>
+          <div style="font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 20px;">
+              <h2 style="color: #ff4d4f; margin-bottom: 10px;">Registration Required</h2>
+              <p style="color: #666;">Complete your account to proceed with society creation</p>
+            </div>
+
+            <p>Dear ${request.contactName || 'Future Society President'},</p>
+
+            <p>We received your request to create <strong>${request.societyName}</strong> at ${request.university} through CampusLink.</p>
+
+            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <p><strong>⚠️ Action Required:</strong> We couldn't find a CampusLink account associated with your email address:</p>
+              <p style="text-align: center; font-weight: bold; color: #1890ff;">${request.contactEmail}</p>
+            </div>
+
+            <p><strong>To proceed with your society creation:</strong></p>
+            <ol style="margin-left: 20px; color: #555;">
+              <li>Create a CampusLink account using the email address above</li>
+              <li>Submit your society creation request again</li>
+              <li>Once registered, your request will be processed promptly</li>
+            </ol>
+
+            <div style="text-align: center; margin: 25px 0;">
+              <a href="${process.env.CLIENT_URL}/register" 
+                 style="display: inline-block; padding: 14px 28px; background-color: #1890ff; color: white; 
+                 text-decoration: none; border-radius: 6px; font-weight: bold;">
+                 Create Your Account
+              </a>
+            </div>
+
+            <p>If you already have an account with a different email address, please contact support for assistance.</p>
+
+            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+            <p style="font-size: 0.8em; color: #777;">
+              This is an automated message from CampusLink. For assistance, please contact 
+              <a href="mailto:support@campuslink.com" style="color: #777;">support@campuslink.com</a>.
+            </p>
+          </div>
         `,
       });
       return res.status(404).json({
@@ -113,21 +146,57 @@ exports.approveSocietyRequest = async (req, res, next) => {
     await SocietyMember.create({
       userId: presidentUser._id,
       societyId: society._id,
-      teamId: null, // Set teamId if needed, or handle it later
+      teamId: null,
       role: "admin",
     });
 
-      await sendEmail({
+    await sendEmail({
       email: presidentUser.email,
-      subject: `Your Society "${request.societyName}" Has Been Approved`,
+      subject: `🎉 Congratulations! ${request.societyName} Has Been Approved on CampusLink`,
       html: `
-        <p>Dear ${request.contactName || 'User'},</p>
-        <p>Congratulations! Your society request for <strong>${request.societyName}</strong> has been approved and the society has been successfully created on CampusLink.</p>
-        <p>You have been assigned as the <strong>President (Admin)</strong> of this society.</p>
-        <br/>
-        <p>Start engaging with your members and organizing events through your society dashboard.</p>
-        <br/>
-        <p>Best wishes,<br/>CampusLink Team</p>
+        <div style="font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #52c41a; margin-bottom: 10px;">Society Approved!</h2>
+            <p style="color: #666;">Your society is now live on CampusLink</p>
+          </div>
+
+          <p>Dear <strong>${request.contactName || 'President'}</strong>,</p>
+
+          <p>We are delighted to inform you that your society <strong>${request.societyName}</strong> has been officially approved and is now active on CampusLink!</p>
+
+          <div style="background-color: #f6ffed; border: 1px solid #b7eb8f; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: #52c41a; margin-bottom: 15px;">What's Next?</h3>
+            <ul style="margin-left: 20px; color: #555;">
+              <li>You have been appointed as the <strong>President (Admin)</strong> of your society</li>
+              <li>Your society dashboard is now accessible</li>
+              <li>You can start creating teams, channels, and events</li>
+              <li>Begin inviting members to join your society</li>
+            </ul>
+          </div>
+
+          <div style="text-align: center; margin: 25px 0;">
+            <a href="${process.env.CLIENT_URL}/society/${society._id}" 
+               style="display: inline-block; padding: 14px 28px; background-color: #52c41a; color: white; 
+               text-decoration: none; border-radius: 6px; font-weight: bold;">
+               Access Society Dashboard
+            </a>
+          </div>
+
+          <p><strong>Getting Started Tips:</strong></p>
+          <ul style="margin-left: 20px; color: #555;">
+            <li>Set up your society's teams and organizational structure</li>
+            <li>Create channels for different types of communication</li>
+            <li>Plan and announce your first society event</li>
+            <li>Customize your society settings and preferences</li>
+          </ul>
+
+          <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+          <p style="font-size: 0.8em; color: #777;">
+            Welcome to CampusLink! For guidance on managing your society, visit our 
+            <a href="${process.env.CLIENT_URL}/help" style="color: #777;">help center</a> or contact 
+            <a href="mailto:support@campuslink.com" style="color: #777;">support@campuslink.com</a>.
+          </p>
+        </div>
       `,
     });
 
@@ -158,16 +227,50 @@ exports.rejectSocietyRequest = async (req, res, next) => {
     request.status = "rejected";
     await request.save();
 
-      // Send rejection email
     await sendEmail({
       email: request.contactEmail,
-      subject: `Your Society Request "${request.societyName}" Was Not Approved`,
+      subject: `Update on Your Society Request: ${request.societyName}`,
       html: `
-        <p>Hello ${request.contactName || 'User'},</p>
-        <p>We regret to inform you that your request to create the society <strong>${request.societyName}</strong> has been rejected.</p>
-        <p>This decision may be due to policy or eligibility criteria not being met. You may reach out to CampusLink support for more information if needed.</p>
-        <br/>
-        <p>Regards,<br/>CampusLink Team</p>
+        <div style="font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #ff4d4f; margin-bottom: 10px;">Society Request Update</h2>
+            <p style="color: #666;">Regarding your society creation request</p>
+          </div>
+
+          <p>Dear ${request.contactName || 'Applicant'},</p>
+
+          <p>Thank you for your interest in creating <strong>${request.societyName}</strong> on CampusLink.</p>
+
+          <div style="background-color: #fff2f0; border: 1px solid #ffccc7; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p>After careful review, we regret to inform you that your society creation request <strong>could not be approved</strong> at this time.</p>
+          </div>
+
+          <p><strong>Possible reasons may include:</strong></p>
+          <ul style="margin-left: 20px; color: #555;">
+            <li>Duplicate or similar society already exists</li>
+            <li>Incomplete or insufficient information provided</li>
+            <li>Does not meet platform guidelines or policies</li>
+            <li>University verification requirements not met</li>
+          </ul>
+
+          <p>If you believe this decision was made in error or would like more specific feedback, please don't hesitate to reach out to our support team.</p>
+
+          <div style="text-align: center; margin: 25px 0;">
+            <a href="mailto:support@campuslink.com" 
+               style="display: inline-block; padding: 14px 28px; background-color: #1890ff; color: white; 
+               text-decoration: none; border-radius: 6px; font-weight: bold;">
+               Contact Support
+            </a>
+          </div>
+
+          <p>We encourage you to review our society creation guidelines and consider submitting a new request in the future.</p>
+
+          <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+          <p style="font-size: 0.8em; color: #777;">
+            This is an automated message from CampusLink. For further assistance, please contact 
+            <a href="mailto:support@campuslink.com" style="color: #777;">support@campuslink.com</a>.
+          </p>
+        </div>
       `,
     });
 

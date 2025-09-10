@@ -8,8 +8,6 @@ const crypto = require("crypto");
 const generateOTP = require("../utiles/generateOTP"); 
 const SecurityLog = require('../Model/SecurityLog');
 const geoip = require('geoip-lite');
-const {extractTextFromImage } = require("../utiles/ocr");
-const { extractUniversityName } = require("../utiles/universityExtractor");
 
 
 exports.registerUser = catchAsyncError(async (req, res, next) => {
@@ -135,7 +133,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     
 
-    if (user.failedAttempts >= 10021321312) {
+    if (user.failedAttempts >= 10) {
       user.status = 'locked';
       await SecurityLog.create({
         eventType: 'account_lockout',
@@ -151,6 +149,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
           lockDuration: '30 minutes'
         }
       });
+      return next(new ErrorHandler("Account locked due to multiple failed attempts. Try again later.", 403));
     }
     
     await user.save({ validateBeforeSave: false });
