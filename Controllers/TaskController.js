@@ -14,36 +14,40 @@ async function notifyUsers(userIds, notification) {
 }
 
 // Create a task for a team
+const withTransaction = require("../utiles/withTransaction");
 exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
-  const { teamId, userId } = req.params;
+  await withTransaction(async (session) => {
+    const { teamId, userId } = req.params;
 
-  if (!teamId) {
-    return next(new ErrorHandler("Please provide team Id", 400));
-  }
+    if (!teamId) {
+      return next(new ErrorHandler("Please provide team Id", 400));
+    }
 
-  const data = {
-    ...req.body,
-    teamId,
-    attachments: req?.filesUploaded?.[0]?.url,
-    assignedBy: userId,
-  };
+    const data = {
+      ...req.body,
+      teamId,
+      attachments: req?.filesUploaded?.[0]?.url,
+      assignedBy: userId,
+    };
 
-  const teamTask = await TeamTask.create(data);
+    const teamTaskArr = await TeamTask.create([data], { session });
+    const teamTask = teamTaskArr[0];
 
-  // Notify assigned members
-  if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
-    await notifyUsers(teamTask.assignedMembers, {
-      type: "task",
-      title: "New Task Assigned",
-      message: `You have been assigned a new task: ${teamTask.title || teamTask._id}`,
-      data: { taskId: teamTask._id, teamId },
+    // Notify assigned members
+    if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
+      await notifyUsers(teamTask.assignedMembers, {
+        type: "task",
+        title: "New Task Assigned",
+        message: `You have been assigned a new task: ${teamTask.title || teamTask._id}`,
+        data: { taskId: teamTask._id, teamId },
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      teamTask,
+      message: "Team Task created successfully",
     });
-  }
-
-  res.status(201).json({
-    success: true,
-    teamTask,
-    message: "Team Task created successfully",
   });
 });
 
@@ -51,46 +55,49 @@ exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
 // Update task for a team
 
 exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
-  const { taskId } = req.params;
+  await withTransaction(async (session) => {
+    const { taskId } = req.params;
 
-  if (!taskId.match(/^[0-9a-fA-F]{24}$/)) {
-    return next(new ErrorHandler("Invalid Task ID", 400));
-  }
+    if (!taskId.match(/^[0-9a-fA-F]{24}$/)) {
+      return next(new ErrorHandler("Invalid Task ID", 400));
+    }
 
-  const updateData = {
-    ...req.body,
-  };
+    const updateData = {
+      ...req.body,
+    };
 
-  if (req?.filesUploaded?.[0]?.url) {
-    updateData.attachments = req.filesUploaded.url;
-  }
+    if (req?.filesUploaded?.[0]?.url) {
+      updateData.attachments = req.filesUploaded.url;
+    }
 
-  const teamTask = await TeamTask.findByIdAndUpdate(taskId, updateData, {
-    new: true,
-    runValidators: true,
-  }).populate({
-    path: "assignedMembers",
-    model: "User",
-  });
-
-  if (!teamTask) {
-    return next(new ErrorHandler("Task not found", 404));
-  }
-
-  // Notify assigned members about update
-  if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
-    await notifyUsers(teamTask.assignedMembers, {
-      type: "task",
-      title: "Task Updated",
-      message: `A task assigned to you has been updated: ${teamTask.title || teamTask._id}`,
-      data: { taskId: teamTask._id },
+    const teamTask = await TeamTask.findByIdAndUpdate(taskId, updateData, {
+      new: true,
+      runValidators: true,
+      session
+    }).populate({
+      path: "assignedMembers",
+      model: "User",
     });
-  }
 
-  res.status(200).json({
-    success: true,
-    teamTask,
-    message: "Team Task updated successfully",
+    if (!teamTask) {
+      return next(new ErrorHandler("Task not found", 404));
+    }
+
+    // Notify assigned members about update
+    if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
+      await notifyUsers(teamTask.assignedMembers, {
+        type: "task",
+        title: "Task Updated",
+        message: `A task assigned to you has been updated: ${teamTask.title || teamTask._id}`,
+        data: { taskId: teamTask._id },
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      teamTask,
+      message: "Team Task updated successfully",
+    });
   });
 });
 
@@ -148,37 +155,39 @@ exports.getUserTasks = catchAsyncErrors(async (req, res, next) => {
 });
 
 exports.changeTaskStatus = catchAsyncErrors(async (req, res, next) => {
-  const { taskId } = req.params;
-  const { status } = req.body;
+  await withTransaction(async (session) => {
+    const { taskId } = req.params;
+    const { status } = req.body;
 
-  if (!status) {
-    return next(new ErrorHandler("Please provide a status value", 400));
-  }
+    if (!status) {
+      return next(new ErrorHandler("Please provide a status value", 400));
+    }
 
-  const updatedTask = await TeamTask.findByIdAndUpdate(
-    taskId,
-    { status },
-    { new: true, runValidators: true }
-  ).populate({ path: "assignedMembers", model: "User" });
+    const updatedTask = await TeamTask.findByIdAndUpdate(
+      taskId,
+      { status },
+      { new: true, runValidators: true, session }
+    ).populate({ path: "assignedMembers", model: "User" });
 
-  if (!updatedTask) {
-    return next(new ErrorHandler("Task not found", 404));
-  }
+    if (!updatedTask) {
+      return next(new ErrorHandler("Task not found", 404));
+    }
 
-  // Notify assigned members about status change
-  if (updatedTask.assignedMembers && updatedTask.assignedMembers.length > 0) {
-    await notifyUsers(updatedTask.assignedMembers, {
-      type: "task",
-      title: "Task Status Changed",
-      message: `The status of a task assigned to you has changed to: ${status}`,
-      data: { taskId: updatedTask._id, status },
+    // Notify assigned members about status change
+    if (updatedTask.assignedMembers && updatedTask.assignedMembers.length > 0) {
+      await notifyUsers(updatedTask.assignedMembers, {
+        type: "task",
+        title: "Task Status Changed",
+        message: `The status of a task assigned to you has changed to: ${status}`,
+        data: { taskId: updatedTask._id, status },
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      teamTask: updatedTask,
+      message: "Task status updated successfully",
     });
-  }
-
-  res.status(200).json({
-    success: true,
-    teamTask: updatedTask,
-    message: "Task status updated successfully",
   });
 });
 

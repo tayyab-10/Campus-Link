@@ -70,15 +70,17 @@ exports.getTeamById = catchAsyncErrors(async (req, res, next) => {
 // Delete a team
 
 exports.deleteTeam = catchAsyncErrors(async (req, res, next) => {
-  const { teamId } = req.params;
-  const team = await Team.findByIdAndDelete(teamId);
-  if (!team) {
-    return next(new ErrorHandler("Team not found", 404));
-  }
+  await withTransaction(async (session) => {
+    const { teamId } = req.params;
+    const team = await Team.findByIdAndDelete(teamId).session(session);
+    if (!team) {
+      return next(new ErrorHandler("Team not found", 404));
+    }
   res.status(200).json({
     success: true,
     message: "Team deleted successfully",
   });
+});
 });
 
 // Create a new team member

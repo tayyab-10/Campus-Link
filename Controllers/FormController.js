@@ -3,36 +3,39 @@ const Form = require("../Model/FormModel");
 const ErrorHandler = require("../utiles/Errorhandler");
 
 // Create a form
+const withTransaction = require("../utiles/withTransaction");
 exports.createForm = catchAsyncErrors(async (req, res, next) => {
-  const {
-    societyId,
-    societyType,
-    societyName,
-    universityName,
-    societybanner,
-    socialLinks,
-    description,
-    fields,
-    sessionOptions,
-  } = req.body;
+  await withTransaction(async (session) => {
+    const {
+      societyId,
+      societyType,
+      societyName,
+      universityName,
+      societybanner,
+      socialLinks,
+      description,
+      fields,
+      sessionOptions,
+    } = req.body;
 
-  const form = new Form({
-    societyId,
-    societyType,
-    societyName,
-    universityName,
-    description,
-    societybanner,
-    socialLinks,
-    fields,
-    sessionOptions,
-  });
+    const form = new Form({
+      societyId,
+      societyType,
+      societyName,
+      universityName,
+      description,
+      societybanner,
+      socialLinks,
+      fields,
+      sessionOptions,
+    });
 
-  const savedForm = await form.save();
+    const savedForm = await form.save({ session });
 
-  res.status(201).json({
-    success: true,
-    formId: savedForm._id,
+    res.status(201).json({
+      success: true,
+      formId: savedForm._id,
+    });
   });
 });
 
@@ -63,38 +66,43 @@ exports.getFormBySocietyId = catchAsyncErrors(async (req, res, next) => {
 
 // Update form by ID
 exports.updateFormById = catchAsyncErrors(async (req, res, next) => {
-  const formId = req.params.id;
+  await withTransaction(async (session) => {
+    const formId = req.params.id;
 
-  let form = await Form.findById(formId);
-  if (!form) {
-    return next(new ErrorHandler("Form not found", 404));
-  }
+    let form = await Form.findById(formId).session(session);
+    if (!form) {
+      return next(new ErrorHandler("Form not found", 404));
+    }
 
-  form = await Form.findByIdAndUpdate(formId, req.body, {
-    new: true,
-    runValidators: true,
-    useFindAndModify: false,
-  });
+    form = await Form.findByIdAndUpdate(formId, req.body, {
+      new: true,
+      runValidators: true,
+      useFindAndModify: false,
+      session
+    });
 
-  res.status(200).json({
-    success: true,
-    message: "Form updated successfully",
-    form,
+    res.status(200).json({
+      success: true,
+      message: "Form updated successfully",
+      form,
+    });
   });
 });
 
 // Delete form by ID
 exports.deleteFormById = catchAsyncErrors(async (req, res, next) => {
-  const form = await Form.findById(req.params.id);
-  if (!form) {
-    return next(new ErrorHandler("Form not found", 404));
-  }
+  await withTransaction(async (session) => {
+    const form = await Form.findById(req.params.id).session(session);
+    if (!form) {
+      return next(new ErrorHandler("Form not found", 404));
+    }
 
-  await form.deleteOne();
+    await form.deleteOne({ session });
 
-  res.status(200).json({
-    success: true,
-    message: "Form deleted successfully",
+    res.status(200).json({
+      success: true,
+      message: "Form deleted successfully",
+    });
   });
 });
 

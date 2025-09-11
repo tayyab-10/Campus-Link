@@ -1,0 +1,27 @@
+{
+  "default_branch": "main",
+  "branches": [
+    "Tranasaction-Fixes",
+    "backend",
+    "fixes-backend-chat-module",
+    "fixes-frontend-chat-module",
+    "main",
+    "origin"
+  ],
+  "parent": {
+    "Tranasaction-Fixes": "main",
+    "backend": "main",
+    "fixes-backend-chat-module": "main",
+    "fixes-frontend-chat-module": "main",
+    "main": null,
+    "origin": "main"
+  },
+  "order": [
+    "main",
+    "Tranasaction-Fixes",
+    "backend",
+    "fixes-backend-chat-module",
+    "fixes-frontend-chat-module",
+    "origin"
+  ]
+}
