@@ -29,8 +29,30 @@ exports.createTeam = catchAsyncErrors(async (req, res, next) => {
 exports.updateTeam = catchAsyncErrors(async (req, res, next) => {
   const { teamId } = req.params;
   if (!teamId) return next(new ErrorHandler("Please provide team Id", 400));
-  const data = { ...req.body, picture: req?.filesUploaded?.[0]?.url };
-  let team = await Team.findByIdAndUpdate(teamId, data, { new: true });
+  let data = { ...req.body };
+
+  // Parse stringified fields if present
+  ["achievements", "tags", "socialLinks", "meetingSchedule"].forEach(field => {
+    if (typeof data[field] === "string") {
+      try {
+        data[field] = JSON.parse(data[field]);
+      } catch (e) {
+        return next(new ErrorHandler(`Invalid ${field} format`, 400));
+      }
+    }
+  });
+
+  // Handle picture upload (if using a file upload middleware)
+  if (req?.filesUploaded?.picture?.url) {
+    data.picture = req.filesUploaded.picture.url;
+  }
+
+  // Ensure societyId is a string or ObjectId
+  if (data.societyId && typeof data.societyId === "object" && data.societyId._id) {
+    data.societyId = data.societyId._id;
+  }
+
+  let team = await Team.findOneAndUpdate({ _id: teamId }, data, { new: true });
   if (!team) return next(new ErrorHandler("Team not found", 404));
   res.status(200).json({
     success: true,
