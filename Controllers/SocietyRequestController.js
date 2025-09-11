@@ -3,9 +3,17 @@ const Society = require("../Model/SocietyModel");
 const User = require("../Model/userModel"); 
 const SocietyMember=require("../Model/SocietyMember");
 const sendEmail = require("../utiles/email");
+const mongoose = require("mongoose");
+const withTransaction = require("../utiles/withTransaction");
+
+const BASE_URL =
+  process.env.NODE_ENV === "development"
+    ? process.env.REACT_APP_LOCAL_CLIENT_URL
+    : process.env.REACT_APP_PROD_CLIENT_URL;
+
 
 exports.createSocietyRequest = async (req, res, next) => {
-  try {
+  await withTransaction(async (session) => {
     const { societyName, category, description, contactEmail } = req.body;
     const university=req.user?.university;
     const contactName=req.user?.name;
@@ -20,25 +28,25 @@ exports.createSocietyRequest = async (req, res, next) => {
       });
     }
 
-    const request = await SocietyRequest.create({
-      societyName,
-      category,
-      description,
-      contactEmail,
-      contactName,
-      university,
-      societybanner: { url: req.filesUploaded.societybanner.url },
-      presidentialProof: { url: req.filesUploaded.presidentialProof.url }
-    });
+    const request = await SocietyRequest.create([
+      {
+        societyName,
+        category,
+        description,
+        contactEmail,
+        contactName,
+        university,
+        societybanner: { url: req.filesUploaded.societybanner.url },
+        presidentialProof: { url: req.filesUploaded.presidentialProof.url }
+      }
+    ], { session });
 
     res.status(201).json({
       success: true,
       message: "Society request submitted successfully.",
-      request,
+      request: request[0],
     });
-  } catch (error) {
-    next(error);
-  }
+  });
 };
 
 // 2️⃣ Get all pending society requests (for creator/admin)
@@ -56,21 +64,28 @@ exports.getAllPendingRequests = async (req, res, next) => {
 
 // 3️⃣ Approve a society request (admin action)
 exports.approveSocietyRequest = async (req, res, next) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
   try {
     const requestId = req.params.id;
-    const request = await SocietyRequest.findById(requestId);
+    const request = await SocietyRequest.findById(requestId).session(session);
 
     if (!request) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(404).json({ success: false, message: "Request not found" });
     }
 
     if (request.status === "approved") {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(400).json({ success: false, message: "Request already approved" });
     }
 
-    // Step 1: Find the user and assign role/admin
-    const presidentUser = await User.findOne({ email: request.contactEmail });
+    const presidentUser = await User.findOne({ email: request.contactEmail }).session(session);
     if (!presidentUser) {
+      await session.abortTransaction();
+      session.endSession();
       await sendEmail({
         email: request.contactEmail,
         subject: `Action Required: Complete Your CampusLink Registration`,
@@ -98,7 +113,7 @@ exports.approveSocietyRequest = async (req, res, next) => {
             </ol>
 
             <div style="text-align: center; margin: 25px 0;">
-              <a href="${process.env.CLIENT_URL}/register" 
+              <a href="${BASE_URL}/register" 
                  style="display: inline-block; padding: 14px 28px; background-color: #1890ff; color: white; 
                  text-decoration: none; border-radius: 6px; font-weight: bold;">
                  Create Your Account
@@ -121,35 +136,39 @@ exports.approveSocietyRequest = async (req, res, next) => {
       });
     }
 
-    // Step 2: Create the Society
-    const society = await Society.create({
-      Societyname: request.societyName,
-      university: request.university,
-      category: request.category,
-      description: request.description,
-      PresidentName: request.contactName || "President",
-      email: request.contactEmail,
-      picture: {
-        url: request.societybanner.url,
-        public_id: request.societybanner.public_id || "default",
-      },
-    });
+    const societyArr = await Society.create([
+      {
+        Societyname: request.societyName,
+        university: request.university,
+        category: request.category,
+        description: request.description,
+        PresidentName: request.contactName || "President",
+        email: request.contactEmail,
+        picture: {
+          url: request.societybanner.url,
+          public_id: request.societybanner.public_id || "default",
+        },
+      }
+    ], { session });
+    const society = societyArr[0];
 
-    // Step 3: Update request status
     request.status = "approved";
-    await request.save();
+    await request.save({ session });
 
     presidentUser.role = "admin";
-    await presidentUser.save();
+    await presidentUser.save({ session });
 
-    // Step 4: Create society member record for admin
-    await SocietyMember.create({
-      userId: presidentUser._id,
-      societyId: society._id,
-      teamId: null,
-      role: "admin",
-    });
+    await SocietyMember.create([
+      {
+        userId: presidentUser._id,
+        societyId: society._id,
+        teamId: null,
+        role: "admin",
+        status: "approved"
+      }
+    ], { session });
 
+    // Only send email after DB changes, but before commit
     await sendEmail({
       email: presidentUser.email,
       subject: `🎉 Congratulations! ${request.societyName} Has Been Approved on CampusLink`,
@@ -175,10 +194,10 @@ exports.approveSocietyRequest = async (req, res, next) => {
           </div>
 
           <div style="text-align: center; margin: 25px 0;">
-            <a href="${process.env.CLIENT_URL}/society/${society._id}" 
+            <a href="${BASE_URL}/login" 
                style="display: inline-block; padding: 14px 28px; background-color: #52c41a; color: white; 
                text-decoration: none; border-radius: 6px; font-weight: bold;">
-               Access Society Dashboard
+               Log in to your Society Dashboard
             </a>
           </div>
 
@@ -200,21 +219,27 @@ exports.approveSocietyRequest = async (req, res, next) => {
       `,
     });
 
+    await session.commitTransaction();
+    session.endSession();
+
     res.status(200).json({
       success: true,
       message: "Society request approved and society created successfully.",
       society,
     });
   } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
     next(error);
   }
 };
 
 // 4️⃣ Reject society request
+
 exports.rejectSocietyRequest = async (req, res, next) => {
-  try {
+  await withTransaction(async (session) => {
     const requestId = req.params.id;
-    const request = await SocietyRequest.findById(requestId);
+    const request = await SocietyRequest.findById(requestId).session(session);
 
     if (!request) {
       return res.status(404).json({ success: false, message: "Request not found" });
@@ -225,7 +250,7 @@ exports.rejectSocietyRequest = async (req, res, next) => {
     }
 
     request.status = "rejected";
-    await request.save();
+    await request.save({ session });
 
     await sendEmail({
       email: request.contactEmail,
@@ -236,15 +261,11 @@ exports.rejectSocietyRequest = async (req, res, next) => {
             <h2 style="color: #ff4d4f; margin-bottom: 10px;">Society Request Update</h2>
             <p style="color: #666;">Regarding your society creation request</p>
           </div>
-
           <p>Dear ${request.contactName || 'Applicant'},</p>
-
           <p>Thank you for your interest in creating <strong>${request.societyName}</strong> on CampusLink.</p>
-
           <div style="background-color: #fff2f0; border: 1px solid #ffccc7; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <p>After careful review, we regret to inform you that your society creation request <strong>could not be approved</strong> at this time.</p>
           </div>
-
           <p><strong>Possible reasons may include:</strong></p>
           <ul style="margin-left: 20px; color: #555;">
             <li>Duplicate or similar society already exists</li>
@@ -252,9 +273,7 @@ exports.rejectSocietyRequest = async (req, res, next) => {
             <li>Does not meet platform guidelines or policies</li>
             <li>University verification requirements not met</li>
           </ul>
-
           <p>If you believe this decision was made in error or would like more specific feedback, please don't hesitate to reach out to our support team.</p>
-
           <div style="text-align: center; margin: 25px 0;">
             <a href="mailto:support@campuslink.com" 
                style="display: inline-block; padding: 14px 28px; background-color: #1890ff; color: white; 
@@ -262,9 +281,7 @@ exports.rejectSocietyRequest = async (req, res, next) => {
                Contact Support
             </a>
           </div>
-
           <p>We encourage you to review our society creation guidelines and consider submitting a new request in the future.</p>
-
           <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
           <p style="font-size: 0.8em; color: #777;">
             This is an automated message from CampusLink. For further assistance, please contact 
@@ -278,22 +295,19 @@ exports.rejectSocietyRequest = async (req, res, next) => {
       success: true,
       message: "Society request has been rejected.",
     });
-  } catch (error) {
-    next(error);
-  }
+  });
 };
 
 // 5️⃣ (Optional) Delete a request
+
 exports.deleteSocietyRequest = async (req, res, next) => {
-  try {
+  await withTransaction(async (session) => {
     const requestId = req.params.id;
-    await SocietyRequest.findByIdAndDelete(requestId);
+    await SocietyRequest.findByIdAndDelete(requestId).session(session);
 
     res.status(200).json({
       success: true,
       message: "Society request deleted successfully.",
     });
-  } catch (error) {
-    next(error);
-  }
+  });
 };

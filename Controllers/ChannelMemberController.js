@@ -1,16 +1,13 @@
 const catchAsyncError = require("../Middleware/catchAsyncErrors");
-const mongoose = require("mongoose");
 const ChannelMember = require("../Model/ChannelMemberModel");
 const { getSocket } = require("../socket");
 const Channel = require("../Model/ChannelModel");
+const withTransaction = require("../utiles/withTransaction");
 
 exports.joinChannel = catchAsyncError(async (req, res, next) => {
   const { channelId, userId } = req.body;
-  const session = await mongoose.startSession();
 
-  try {
-    session.startTransaction();
-
+  await withTransaction(async (session) => {
     const findMember = await ChannelMember.findOne({ channelId, userId });
 
     if (findMember) {
@@ -36,19 +33,12 @@ exports.joinChannel = catchAsyncError(async (req, res, next) => {
     const io = getSocket();
     io.to(channelId.toString()).emit("joinChannel", { userId, channelId });
 
-    await session.commitTransaction();
-
     res.status(200).json({
       success: true,
       data: channelMember,
       message: "User joined the channel successfully!",
     });
-  } catch (error) {
-    await session.abortTransaction();
-    next(error);
-  } finally {
-    session.endSession();
-  }
+  });
 });
 
 

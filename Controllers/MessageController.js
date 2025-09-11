@@ -170,25 +170,28 @@ exports.getMessages = catchAsyncError(async (req, res, next) => {
   });
 });
 
+const withTransaction = require("../utiles/withTransaction");
 exports.deleteMessage = catchAsyncError(async (req, res, next) => {
-  const { messageId } = req.params;
-  const message = await Message.findById(messageId);
+  await withTransaction(async (session) => {
+    const { messageId } = req.params;
+    const message = await Message.findById(messageId).session(session);
 
-  if (!message) {
-    return res.status(404).json({
-      success: false,
-      message: "Message not found",
+    if (!message) {
+      return res.status(404).json({
+        success: false,
+        message: "Message not found",
+      });
+    }
+
+    const io = getSocket();
+    io.to(message.channelId.toString()).emit("messageDeleted", { messageId });
+
+    await Message.deleteOne({ _id: messageId }).session(session);
+
+    res.status(200).json({
+      success: true,
+      message: "Message deleted successfully",
     });
-  }
-
-  const io = getSocket();
-  io.to(message.channelId.toString()).emit("messageDeleted", { messageId });
-
-  await Message.deleteOne({ _id: messageId });
-
-  res.status(200).json({
-    success: true,
-    message: "Message deleted successfully",
   });
 });
 
@@ -215,7 +218,49 @@ exports.updateMessage = catchAsyncError(async (req, res, next) => {
     }));
   }
 
-  await message.save();
+  await withTransaction(async (session) => {
+    const { messageId } = req.params;
+    const message = await Message.findById(messageId).session(session);
+
+    if (!message) {
+      return res.status(404).json({
+        success: false,
+        message: "Message not found",
+      });
+    }
+
+    message.text = req.body.text || message.text;
+
+    // Handle attachments update with type information
+    if (req.filesUploaded?.attachments) {
+      message.attachments = req.filesUploaded.attachments.map((file) => ({
+        public_id: file.public_id,
+        url: file.url,
+        name: file.originalname || file.name || "file",
+        type: determineFileType(file),
+      }));
+    }
+
+    await message.save({ session });
+
+    // Emit updated message with complete data
+    const io = getSocket();
+    io.to(message.channelId.toString()).emit("messageUpdated", {
+      message: {
+        ...message.toObject(),
+        attachments: message.attachments.map((attachment) => ({
+          ...attachment.toObject(),
+          type: attachment.type || determineFileType(attachment),
+        })),
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Message updated successfully",
+      updatedMessage: message,
+    });
+  });
 
   // Emit updated message with complete data
   const io = getSocket();

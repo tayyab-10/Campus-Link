@@ -1,13 +1,13 @@
+
 const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
 const Event = require("../Model/EventModel");
-const SocietyMember = require("../Model/SocietyMember"); // Import SocietyMember model to check user's memberships
+const SocietyMember = require("../Model/SocietyMember");
 const ErrorHandler = require("../utiles/Errorhandler");
-const mongoose=require("mongoose")
-// CREATE a new event in a society
 const { sendNotificationToUsers } = require('../utiles/notification');
+const withTransaction = require("../utiles/withTransaction");
 
-exports.createEvent = async (req, res) => {
-  try {
+exports.createEvent = catchAsyncErrors(async (req, res) => {
+  await withTransaction(async (session) => {
     const societyId = req.params.societyId;
     const {
       name,
@@ -24,48 +24,43 @@ exports.createEvent = async (req, res) => {
       guests,
       speakers
     } = req.body;
-    console.log("The request body is ", req.body)
-    const newEvent = new Event({
-      societyId,
-      name,
-      eventType,
-      date,
-      time,
-      location,
-      description,
-      paid: paid || false,
-      ticketPrice: paid ? ticketPrice : 0,
-      totalSeats,
-      availableSeats,
-      bankDetails: paid ? bankDetails : undefined,
-      guests,
-      speakers
-    });
-    console.log("New Event Created:", newEvent);
-
-    await newEvent.save();
-
+    const newEvent = await Event.create([
+      {
+        societyId,
+        name,
+        eventType,
+        date,
+        time,
+        location,
+        description,
+        paid: paid || false,
+        ticketPrice: paid ? ticketPrice : 0,
+        totalSeats,
+        availableSeats,
+        bankDetails: paid ? bankDetails : undefined,
+        guests,
+        speakers
+      }
+    ], { session });
+    const event = newEvent[0];
     // Notify all users except admins of the society
-    if (newEvent && newEvent.societyId) {
-      const members = await SocietyMember.find({ societyId: newEvent.societyId });
+    if (event && event.societyId) {
+      const members = await SocietyMember.find({ societyId: event.societyId }).session(session);
       const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
       if (userIds.length > 0) {
         await sendNotificationToUsers({
           userIds,
-          societyId: newEvent.societyId,
+          societyId: event.societyId,
           type: 'event',
           title: 'New Event Created',
-          message: `A new event "${newEvent.name}" has been created in your society!`,
-          data: { eventId: newEvent._id }
+          message: `A new event "${event.name}" has been created in your society!`,
+          data: { eventId: event._id }
         });
       }
     }
-
-    res.status(201).json({ message: "Event created successfully", newEvent });
-  } catch (error) {
-    res.status(500).json({ message: "Error creating event", error });
-  }
-};
+    res.status(201).json({ message: "Event created successfully", newEvent: event });
+  });
+});
 
 // GET all events for a society
 exports.getEventsForSociety = async (req, res) => {
@@ -131,8 +126,8 @@ exports.getEventbyId = async (req, res) => {
 };
 
 // UPDATE an event
-exports.updateEvent = async (req, res) => {
-  try {
+exports.updateEvent = catchAsyncErrors(async (req, res) => {
+  await withTransaction(async (session) => {
     const eventId = req.params.eventId;
     let updates = { ...req.body };
 
@@ -144,13 +139,8 @@ exports.updateEvent = async (req, res) => {
       try { updates.speakers = JSON.parse(updates.speakers); } catch {}
     }
 
-    console.log("FilesUploaded:", req.filesUploaded);
-    console.log("Files:", req.files);
-
-    // Handle single file upload for speakers[0] and guests[0]
     const filesUploaded = req.filesUploaded || req.files;
     if (filesUploaded) {
-      // For guest image
       if (filesUploaded['guestFiles[0]']) {
         updates.guests = updates.guests || [{}];
         updates.guests[0].picture = {
@@ -159,7 +149,6 @@ exports.updateEvent = async (req, res) => {
           name: filesUploaded['guestFiles[0]'].name,
         };
       }
-      // For speaker image
       if (filesUploaded['speakerFiles[0]']) {
         updates.speakers = updates.speakers || [{}];
         updates.speakers[0].picture = {
@@ -169,195 +158,190 @@ exports.updateEvent = async (req, res) => {
         };
       }
     }
-    
+
     const updatedEvent = await Event.findByIdAndUpdate(eventId, updates, {
       new: true,
+      session
     });
-    
-    // Notify all users of the society
-   if (updatedEvent && updatedEvent.societyId) {
-     const members = await SocietyMember.find({ societyId: updatedEvent.societyId });
-    const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
-     await sendNotificationToUsers({
-       userIds,
-       societyId: updatedEvent.societyId,
-       type: 'event',
-       title: 'Event Updated',
-       message: `The event "${updatedEvent.name}" has been updated in your society with the following changes: ${JSON.stringify(updates)}`,
-       data: { eventId: updatedEvent._id }
-     });
-   }
-   
+
+    if (updatedEvent && updatedEvent.societyId) {
+      const members = await SocietyMember.find({ societyId: updatedEvent.societyId }).session(session);
+      const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
+      await sendNotificationToUsers({
+        userIds,
+        societyId: updatedEvent.societyId,
+        type: 'event',
+        title: 'Event Updated',
+        message: `The event "${updatedEvent.name}" has been updated in your society with the following changes: ${JSON.stringify(updates)}`,
+        data: { eventId: updatedEvent._id }
+      });
+    }
+
     if (!updatedEvent) {
       return res.status(404).json({ message: "Event not found" });
     }
 
     return res.status(200).json({ message: "Event updated successfully", updatedEvent });
-  } catch (error) {
-    console.error("Error updating event:", error);
-    return res.status(500).json({ message: "Error updating event", error });
-  }
-};
+  });
+});
 
 
 
 // DELETE an event
-exports.deleteEvent = async (req, res) => {
-  try {
+exports.deleteEvent = catchAsyncErrors(async (req, res) => {
+  await withTransaction(async (session) => {
     const eventId = req.params.eventId;
-    const event = await Event.findByIdAndDelete(eventId);
+    const event = await Event.findByIdAndDelete(eventId, { session });
 
     if (!event) {
       return res.status(404).json({ message: "Event not found" });
     }
 
     if (event && event.societyId) {
-     const members = await SocietyMember.find({ societyId: event.societyId });
-     const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
-     await sendNotificationToUsers({
-       userIds,
-       societyId: event.societyId,
-       type: 'event',
-       title: 'Event Deleted',
-       message: `The event "${event.name}" has been deleted from your society.`,
-       data: { eventId: event._id }
-     });
-   }
-    res.status(200).json({ message: "Event deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Error deleting event", error });
-  }
-};
-
-// Register for an event
-exports.registerEvent = catchAsyncErrors(async (req, res, next) => {
-  const userId = req.user.id;
-  const { eventId } = req.params;
-  
-  // Find the event
-  const eventDoc = await Event.findById(eventId);
-  if (!eventDoc) return next(new ErrorHandler("Event not found", 404));
-
-
-  // Check for available seats
-  if (eventDoc.availableSeats <= 0) {
-    return next(new ErrorHandler("No seats available for this event", 400));
-  }
-
-  let attendeeData = {
-    userId,
-    name: req.user.name,
-    email: req.user.email,
-    picture: req.user.avatar,
-    university: req.user.university,
-    registerationDate: new Date(),
-    status: "registered"
-  };
-
-  // Handle paid events
-  if (eventDoc.paid) {
-    const { transactionId } = req.body;
-    if (!transactionId) {
-      return next(new ErrorHandler("Transaction ID is required for paid events", 400));
-    }
-    attendeeData.transactionId = transactionId.trim();
-  }
-
-  // Check if user is already registered
-  const alreadyRegistered = eventDoc.attendees.some(
-    attendee => attendee.userId.toString() === userId.toString()
-  );
-
-  if (alreadyRegistered) {
-    return next(new ErrorHandler("You are already registered for this event", 400));
-  }
-
-
-  // Register for the event and decrement availableSeats
-  const event = await Event.findOneAndUpdate(
-    { _id: eventId, availableSeats: { $gt: 0 } },
-    {
-      $push: { attendees: attendeeData },
-      $inc: { availableSeats: -1 }
-    },
-    { new: true, runValidators: true }
-  ).populate("attendees.userId", "name email");
-
-  if (!event) return next(new ErrorHandler("Event not found", 404));
-
-  // Send notifications to society admins/leads
-  if (event && event.societyId) {
-    const members = await SocietyMember.find({ 
-      societyId: event.societyId, 
-      role: { $in: ["admin", "lead"] } 
-    });
-    const userIds = members.map(m => m.userId);
-    if (userIds.length > 0) {
-      const notificationData = {
-        eventId: event._id,
-        registrationType: event.paid ? 'paid' : 'free'
-      };
-      if (event.paid && attendeeData.transactionId) {
-        notificationData.transactionId = attendeeData.transactionId;
-      }
+      const members = await SocietyMember.find({ societyId: event.societyId }).session(session);
+      const userIds = members.filter(m => m.role !== 'admin').map(m => m.userId);
       await sendNotificationToUsers({
         userIds,
         societyId: event.societyId,
-        type: 'registration',
-        title: 'Event Registration',
-        message: `${req.user.name} has registered for the event "${event.name}".`,
-        data: notificationData
+        type: 'event',
+        title: 'Event Deleted',
+        message: `The event "${event.name}" has been deleted from your society.`,
+        data: { eventId: event._id }
       });
     }
-  }
+    res.status(200).json({ message: "Event deleted successfully" });
+  });
+});
 
-  res.status(200).json({
-    success: true,
-    message: event.paid 
-      ? "Registered for paid event successfully. Payment verification pending." 
-      : "Registered for event successfully",
-    event: {
-      _id: event._id,
-      name: event.name,
-      paid: event.paid,
-      registrationStatus: event.paid ? 'payment_verification_pending' : 'confirmed'
-    },
-    paymentDetails: event.paid ? attendeeData.paymentDetails : undefined
+// Register for an event
+exports.registerEvent = catchAsyncErrors(async (req, res, next) => {
+  await withTransaction(async (session) => {
+    const userId = req.user.id;
+    const { eventId } = req.params;
+    // Find the event
+    const eventDoc = await Event.findById(eventId).session(session);
+    if (!eventDoc) return next(new ErrorHandler("Event not found", 404));
+
+    // Check for available seats
+    if (eventDoc.availableSeats <= 0) {
+      return next(new ErrorHandler("No seats available for this event", 400));
+    }
+
+    let attendeeData = {
+      userId,
+      name: req.user.name,
+      email: req.user.email,
+      picture: req.user.avatar,
+      university: req.user.university,
+      registerationDate: new Date(),
+      status: "registered"
+    };
+
+    // Handle paid events
+    if (eventDoc.paid) {
+      const { transactionId } = req.body;
+      if (!transactionId) {
+        return next(new ErrorHandler("Transaction ID is required for paid events", 400));
+      }
+      attendeeData.transactionId = transactionId.trim();
+    }
+
+    // Check if user is already registered
+    const alreadyRegistered = eventDoc.attendees.some(
+      attendee => attendee.userId.toString() === userId.toString()
+    );
+
+    if (alreadyRegistered) {
+      return next(new ErrorHandler("You are already registered for this event", 400));
+    }
+
+    // Register for the event and decrement availableSeats
+    const event = await Event.findOneAndUpdate(
+      { _id: eventId, availableSeats: { $gt: 0 } },
+      {
+        $push: { attendees: attendeeData },
+        $inc: { availableSeats: -1 }
+      },
+      { new: true, runValidators: true, session }
+    ).populate("attendees.userId", "name email");
+
+    if (!event) return next(new ErrorHandler("Event not found", 404));
+
+    // Send notifications to society admins/leads
+    if (event && event.societyId) {
+      const members = await SocietyMember.find({ 
+        societyId: event.societyId, 
+        role: { $in: ["admin", "lead"] } 
+      }).session(session);
+      const userIds = members.map(m => m.userId);
+      if (userIds.length > 0) {
+        const notificationData = {
+          eventId: event._id,
+          registrationType: event.paid ? 'paid' : 'free'
+        };
+        if (event.paid && attendeeData.transactionId) {
+          notificationData.transactionId = attendeeData.transactionId;
+        }
+        await sendNotificationToUsers({
+          userIds,
+          societyId: event.societyId,
+          type: 'registration',
+          title: 'Event Registration',
+          message: `${req.user.name} has registered for the event "${event.name}".`,
+          data: notificationData
+        });
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      message: event.paid 
+        ? "Registered for paid event successfully. Payment verification pending." 
+        : "Registered for event successfully",
+      event: {
+        _id: event._id,
+        name: event.name,
+        paid: event.paid,
+        registrationStatus: event.paid ? 'payment_verification_pending' : 'confirmed'
+      },
+      paymentDetails: event.paid ? attendeeData.paymentDetails : undefined
+    });
   });
 });
 // Cancel registration for an event
 
 exports.cancelRegistration = catchAsyncErrors(async (req, res) => {
-  const userId = req.user.id;
-
-  const { eventId } = req.params;
-  const event = await Event.findByIdAndUpdate(
-    eventId,
-    { $pull: { attendees: { userId } } },
-    { new: true }
-  );
-  if (!event) return next(new ErrorHandler("Event not found", 404));
-  res.status(200).json({
-    success: true,
-    message: "Registration cancelled successfully",
-    event,
+  await withTransaction(async (session) => {
+    const userId = req.user.id;
+    const { eventId } = req.params;
+    const event = await Event.findByIdAndUpdate(
+      eventId,
+      { $pull: { attendees: { userId } } },
+      { new: true, session }
+    );
+    if (!event) return next(new ErrorHandler("Event not found", 404));
+    res.status(200).json({
+      success: true,
+      message: "Registration cancelled successfully",
+      event,
+    });
   });
 });
 
 // Give feedback for an event
 exports.giveFeedback = catchAsyncErrors(async (req, res) => {
-  const userId = req.user.id;
-  const { eventId } = req.params;
-  const event = await Event.findByIdAndUpdate(
-    eventId,
-    { $push: { feedback: { userId, ...req.body } } },
-    { new: true }
-  )
-    .populate("feedback.userId")
-    .exec();
-  if (event && event.societyId) {
-      // Only notify society admins and leads
-      const members = await SocietyMember.find({ societyId: event.societyId, role: { $in: ["admin", "lead"] } });
+  await withTransaction(async (session) => {
+    const userId = req.user.id;
+    const { eventId } = req.params;
+    const event = await Event.findByIdAndUpdate(
+      eventId,
+      { $push: { feedback: { userId, ...req.body } } },
+      { new: true, session }
+    )
+      .populate("feedback.userId")
+      .exec();
+    if (event && event.societyId) {
+      const members = await SocietyMember.find({ societyId: event.societyId, role: { $in: ["admin", "lead"] } }).session(session);
       const userIds = members.map(m => m.userId);
       if (userIds.length > 0) {
         await sendNotificationToUsers({
@@ -370,11 +354,12 @@ exports.giveFeedback = catchAsyncErrors(async (req, res) => {
         });
       }
     }
-  if (!event) return next(new ErrorHandler("Event not found", 404));
-  res.status(200).json({
-    success: true,
-    message: "Feedback submitted successfully",
-    event,
+    if (!event) return next(new ErrorHandler("Event not found", 404));
+    res.status(200).json({
+      success: true,
+      message: "Feedback submitted successfully",
+      event,
+    });
   });
 });
 
