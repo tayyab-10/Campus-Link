@@ -313,6 +313,7 @@ exports.addMemberToSociety = async (req, res) => {
     });
   }
 };
+
 // GET members of a society
 exports.getMembersOfSociety = async (req, res) => {
   try {

@@ -49,7 +49,7 @@ status: {
   role: {
     type: String,
     default: 'member', // Default role would be member
-    enum: ['member', 'lead', 'admin'], // Possible roles
+    enum: ['member', 'lead', 'admin','vice-president'], // Possible roles
   },
   dateOfJoining: {
     type: Date,
