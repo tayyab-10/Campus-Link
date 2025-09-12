@@ -44,10 +44,10 @@ exports.fetchUserResponse = catchAsyncErrors(async (req, res, next) => {
 // Approve/Reject a user response
 
 exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
-  const { userId, formId } = req.params;
-  const { status } = req.body;
-  const form = await FormResponses.findOne({ userId, formId });
-  console.log("Processing form:", form);
+  await withTransaction(async (session) => {
+    const { userId, formId } = req.params;
+    const { status } = req.body;
+    const form = await FormResponses.findOne({ userId, formId }).session(session);
 
   if (!form) {
     console.error("Form not found for userId:", userId, "and formId:", formId);
@@ -68,6 +68,7 @@ exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
     console.error("Error saving form:", error);
     return next(new ErrorHandler("Failed to save form status", 500));
   }
+});
 });
 
 

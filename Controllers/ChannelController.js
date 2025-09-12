@@ -1,17 +1,15 @@
+
 const Channel = require("../Model/ChannelModel");
 const ChannelMember = require("../Model/ChannelMemberModel");
 const catchAsyncError = require("../Middleware/catchAsyncErrors");
-const mongoose = require("mongoose");
 const JoinRequest = require("../Model/ChannelJoinRequest");
+const withTransaction = require("../utiles/withTransaction");
 
 exports.createChannel = catchAsyncError(async (req, res, next) => {
   const { channelName, description, channelType, isPrivate } = req.body;
   const { societyId } = req.params;
-  const session = await mongoose.startSession();
 
-  try {
-    session.startTransaction();
-
+  await withTransaction(async (session) => {
     const [channel] = await Channel.create(
       [
         {
@@ -37,8 +35,6 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
       { session }
     );
 
-    await session.commitTransaction();
-
     res.status(200).json({
       success: true,
       data: {
@@ -47,15 +43,7 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
       },
       message: "Channel created successfully!!!",
     });
-  } catch (error) {
-    // Abort only if the transaction is not yet committed
-    if (session.inTransaction()) {
-      await session.abortTransaction();
-    }
-    next(error);
-  } finally {
-    session.endSession();
-  }
+  });
 });
 
 exports.getAllChannels = catchAsyncError(async (req, res, next) => {
