@@ -123,79 +123,80 @@ exports.getUserStatusInSociety = catchAsyncErrors(async (req, res, next) => {
 
 
 exports.inviteLead = async (req, res) => {
-  await withTransaction(async (session) => {
-    const { societyId, userId } = req.params;
-    const { teamId } = req.body;
-    const presidentId = req.user._id;
+  try {
+    await withTransaction(async (session) => {
+      const { societyId, userId } = req.params;
+      const { teamId } = req.body;
+      const presidentId = req.user._id;
 
-    const user = await User.findById(userId).session(session);
-    const society = await Society.findById(societyId).session(session);
-    const president = await User.findById(presidentId).session(session);
-    const team = await Team.findById(teamId).session(session);
+      const user = await User.findById(userId).session(session);
+      const society = await Society.findById(societyId).session(session);
+      const president = await User.findById(presidentId).session(session);
+      const team = await Team.findById(teamId).session(session);
 
-    if (!user || !society || !president || !team) {
-      return res.status(404).json({ success: false, message: 'Required data missing' });
-    }
+      if (!user || !society || !president || !team) {
+        return res.status(404).json({ success: false, message: 'Required data missing' });
+      }
 
-    const inviteLink = `${BASE_URL}/accept-invite/${societyId}/${userId}/${teamId}`;
-    const societyName = society.Societyname;
-    const presidentName = president.name;
-    const teamName = team.name;
-    const role = "Lead";
+      const inviteLink = `${BASE_URL}/accept-invite/${societyId}/${userId}/${teamId}`;
+      const societyName = society.Societyname;
+      const presidentName = president.name;
+      const teamName = team.name;
+      const role = "Lead";
 
-    await sendEmail({
-      email: user.email,
-      subject: `You're Invited to Join ${societyName} as a Team Lead on CampusLink`,
-      html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.7; color: #333;">
-          <h2 style="color: #007bff;">Leadership Invitation to ${societyName}</h2>
-          <p>Dear <strong>${user.name}</strong>,</p>
-          <p>We are excited to extend to you an official invitation to join 
-            <strong>${societyName}</strong> on <strong>CampusLink</strong> as a 
-            <strong>Team Lead</strong>.
-          </p>
-          <p>After careful review of your application and background, we believe that you would be a 
-            perfect fit to lead the <strong>${teamName}</strong> team. This role offers a unique opportunity 
-            to demonstrate your leadership, organize impactful initiatives, and collaborate with like-minded individuals.
-          </p>
-          <p><strong>What to Expect:</strong><br/>
-            • You'll be responsible for guiding your team members<br/>
-            • You'll help shape the goals and events of the society<br/>
-            • You'll work closely with the President and other leads
-          </p>
-          <p style="margin: 20px 0;">
-            To confirm your participation and get started, please click the button below:
-          </p>
-          <a href="${inviteLink}" target="_blank"
-             style="display: inline-block; padding: 12px 24px; background-color: #007bff; color: white; 
-             text-decoration: none; border-radius: 5px; font-weight: bold;">
-             Accept Invitation
-          </a>
-          <p style="margin-top: 16px;">
-            If the button doesn’t work, you can copy and paste this link into your browser:<br/>
-            <a href="${inviteLink}" style="color: #007bff;">${inviteLink}</a>
-          </p>
-          <hr style="margin: 24px 0;" />
-          <p>We look forward to working with you and seeing the incredible impact you'll make on the <strong>${teamName}</strong> team.</p>
-          <p>Warm regards,<br/>
-            <strong>${presidentName}</strong><br/>
-            President, ${societyName}
-          </p>
-          <p style="font-size: 0.9em; color: gray; margin-top: 20px;">
-            This message was sent via CampusLink. If you have questions or need assistance, please contact support@campuslink.com.
-          </p>
-        </div>
-      `,
+      await sendEmail({
+        email: user.email,
+        subject: `You're Invited to Join ${societyName} as a Team Lead on CampusLink`,
+        html: `
+          <div style="font-family: Arial, sans-serif; line-height: 1.7; color: #333;">
+            <h2 style="color: #007bff;">Leadership Invitation to ${societyName}</h2>
+            <p>Dear <strong>${user.name}</strong>,</p>
+            <p>We are excited to extend to you an official invitation to join 
+              <strong>${societyName}</strong> on <strong>CampusLink</strong> as a 
+              <strong>Team Lead</strong>.
+            </p>
+            <p>After careful review of your application and background, we believe that you would be a 
+              perfect fit to lead the <strong>${teamName}</strong> team. This role offers a unique opportunity 
+              to demonstrate your leadership, organize impactful initiatives, and collaborate with like-minded individuals.
+            </p>
+            <p><strong>What to Expect:</strong><br/>
+              • You'll be responsible for guiding your team members<br/>
+              • You'll help shape the goals and events of the society<br/>
+              • You'll work closely with the President and other leads
+            </p>
+            <p style="margin: 20px 0;">
+              To confirm your participation and get started, please click the button below:
+            </p>
+            <a href="${inviteLink}" target="_blank"
+               style="display: inline-block; padding: 12px 24px; background-color: #007bff; color: white; 
+               text-decoration: none; border-radius: 5px; font-weight: bold;">
+               Accept Invitation
+            </a>
+            <p style="margin-top: 16px;">
+              If the button doesn’t work, you can copy and paste this link into your browser:<br/>
+              <a href="${inviteLink}" style="color: #007bff;">${inviteLink}</a>
+            </p>
+            <hr style="margin: 24px 0;" />
+            <p>We look forward to working with you and seeing the incredible impact you'll make on the <strong>${teamName}</strong> team.</p>
+            <p>Warm regards,<br/>
+              <strong>${presidentName}</strong><br/>
+              President, ${societyName}
+            </p>
+            <p style="font-size: 0.9em; color: gray; margin-top: 20px;">
+              This message was sent via CampusLink. If you have questions or need assistance, please contact support@campuslink.com.
+            </p>
+          </div>
+        `,
+      });
+
+      await Member.findOneAndUpdate(
+        { userId: userId, societyId: societyId },
+        { status: 'accepted', teamId: teamId },
+        { session }
+      );
+
+      return res.status(200).json({ success: true, message: 'Invite sent with team assignment.' });
     });
-
-    await Member.findOneAndUpdate(
-      { userId: userId, societyId: societyId },
-      { status: 'accepted', teamId: teamId },
-      { session }
-    );
-
-    return res.status(200).json({ success: true, message: 'Invite sent with team assignment.' });
-
   } catch (err) {
     console.error("Invite error:", err);
     return res.status(500).json({ success: false, message: 'Server error while sending invite.' });
