@@ -3,14 +3,12 @@ const Society = require("../Model/SocietyModel");
 const SocietyMember = require("../Model/SocietyMember");
 const User = require("../Model/userModel")
 // CREATE a new Society
-const withTransaction = require("../utiles/withTransaction");
-
-
 exports.createSociety = async (req, res) => {
-  await withTransaction(async (session) => {
-    const { PresidentName, Societyname, email, description, social_links, university } = req.body;
+
+  try {
+    const { PresidentName,Societyname, email, description, social_links,university} = req.body;
     const parsedSocialLinks = JSON.parse(social_links);
-    const foundSociety = await Society.findOne({ email }).session(session);
+    const foundSociety = await Society.findOne({ email });
     if (foundSociety) {
       return res
         .status(400)
@@ -25,13 +23,17 @@ exports.createSociety = async (req, res) => {
       social_links: parsedSocialLinks,
       university,
     });
-    await newSociety.save({ session });
+
+    await newSociety.save();
     res
       .status(201)
       .json({ message: "Society created successfully", newSociety });
-  });
+  } catch (error) {
+    res.status(500).json({ message: "Error creating society", error });
+  }
 };
 
+// GET Society by ID (fetch society data)
 // GET Society by ID (fetch society data)
 exports.getSocietyById = async (req, res) => {
   try {
@@ -56,7 +58,8 @@ exports.getSocietyById = async (req, res) => {
   }
 };
 
-// ...existing code...
+
+
 //get Society by form iD
 exports.getSocietyByformId = async (req, res) => {
   const { formId } = req.params;
@@ -95,25 +98,27 @@ exports.getSocietyByUserId = async (req, res) => {
 };
 // UPDATE Society Information
 exports.updateSociety = async (req, res) => {
-  await withTransaction(async (session) => {
+  try {
     const { societyId } = req.params;
     let updates = { ...req.body };
 
-    const socialLinks = [];
-    Object.keys(updates).forEach(key => {
-      const match = key.match(/^social_links\[(\d+)\]\[(name|url)\]$/);
-      if (match) {
-        const idx = parseInt(match[1], 10);
-        const field = match[2];
-        socialLinks[idx] = socialLinks[idx] || {};
-        socialLinks[idx][field] = updates[key];
-        // Remove the flat key from updates
-        delete updates[key];
-      }
-    });
-    if (socialLinks.length > 0) {
-      updates.social_links = socialLinks.filter(link => link.name && link.url);
-    }
+
+  const socialLinks = [];
+Object.keys(updates).forEach(key => {
+  const match = key.match(/^social_links\[(\d+)\]\[(name|url)\]$/);
+  if (match) {
+    const idx = parseInt(match[1], 10);
+    const field = match[2];
+    socialLinks[idx] = socialLinks[idx] || {};
+    socialLinks[idx][field] = updates[key];
+    // Remove the flat key from updates
+    delete updates[key];
+  }
+});
+if (socialLinks.length > 0) {
+  updates.social_links = socialLinks.filter(link => link.name && link.url);
+}
+
 
     if (req.filesUploaded && req.filesUploaded.picture) {
       updates.picture = req.filesUploaded.picture; 
@@ -122,7 +127,6 @@ exports.updateSociety = async (req, res) => {
     const updatedSociety = await Society.findByIdAndUpdate(societyId, updates, {
       new: true,
       runValidators: true,
-      session
     });
 
     if (!updatedSociety) {
@@ -133,8 +137,13 @@ exports.updateSociety = async (req, res) => {
       message: "Society updated successfully",
       updatedSociety,
     });
-  });
-}
+  } catch (error) {
+    res.status(500).json({ message: "Error updating society", error });
+  }
+};
+
+
+
 
 // DELETE Society
 exports.deleteSociety = async (req, res) => {
@@ -278,7 +287,7 @@ exports.addMemberToSociety = async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { role },
-      { new: true, runValidators: true, session }
+      { new: true, runValidators: true }
     );
 
     if (!updatedUser) {

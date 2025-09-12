@@ -6,6 +6,7 @@ const Society = require("../Model/SocietyModel")
 const sendEmail = require("../utiles/email")
 const Team = require("../Model/TeamModel")
 const mongoose = require("mongoose");
+const withTransaction = require("../utiles/withTransaction");
 
 exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
         const { memberId } = req.params;
@@ -115,7 +116,6 @@ exports.getUserStatusInSociety = catchAsyncErrors(async (req, res, next) => {
 
 
 
-const withTransaction = require("../utiles/withTransaction");
 exports.inviteLead = async (req, res) => {
   await withTransaction(async (session) => {
     const { societyId, userId } = req.params;
