@@ -11,8 +11,22 @@ const CreateEvent = () => {
   const dispatch = useDispatch();
 
   const { error, loading, newEvent } = useSelector((state) => state.SocietyEvents);
-  const { societies } = useSelector((state) => state.GetSocieties);
-  const { user } = useSelector((state) => state.User);
+  const { societies, error: societiesError } = useSelector((state) => state.GetSocieties);
+  const { user, error: userError } = useSelector((state) => state.User);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (societiesError) {
+      const errorMessage = typeof societiesError === "string" ? societiesError : societiesError.message || "Something went wrong (societies)";
+      message.error(errorMessage);
+    }
+  }, [societiesError]);
+
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      message.error(errorMessage);
+    }
+  }, [userError]);
   const societyId = getSelectedSociety();
 
   useEffect(() => {

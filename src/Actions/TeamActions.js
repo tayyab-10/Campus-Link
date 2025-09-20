@@ -1,5 +1,5 @@
 import axios from "axios";
-import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, ALL_TEAM_MEMBER_FAIL, ALL_TEAM_MEMBER_REQUEST, ALL_TEAM_MEMBER_SUCCESS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_MEMBER_BY_ID_FAIL, GET_MEMBER_BY_ID_REQUEST, GET_MEMBER_BY_ID_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS, GET_TEAM_BY_ID_FAIL, GET_TEAM_BY_ID_REQUEST, GET_TEAM_BY_ID_SUCCESS, GET_USER_TEAMS_FAIL, GET_USER_TEAMS_REQUEST, GET_USER_TEAMS_SUCCESS } from "../Constants/TeamConstants";
+import { ADD_MEMBER_TO_TEAM_FAIL, ADD_MEMBER_TO_TEAM_REQUEST, ADD_MEMBER_TO_TEAM_SUCCESS, ALL_TEAM_MEMBER_FAIL, ALL_TEAM_MEMBER_REQUEST, ALL_TEAM_MEMBER_SUCCESS, CREATE_TEAM_FAIL, CREATE_TEAM_REQUEST, CREATE_TEAM_SUCCESS, GET_ALL_TEAMS_FAIL, GET_ALL_TEAMS_REQUEST, GET_ALL_TEAMS_SUCCESS, GET_MEMBER_BY_ID_FAIL, GET_MEMBER_BY_ID_REQUEST, GET_MEMBER_BY_ID_SUCCESS, GET_SINGLE_TEAMS_FAIL, GET_SINGLE_TEAMS_REQUEST, GET_SINGLE_TEAMS_SUCCESS, GET_TEAM_BY_ID_FAIL, GET_TEAM_BY_ID_REQUEST, GET_TEAM_BY_ID_SUCCESS, GET_USER_TEAMS_FAIL, GET_USER_TEAMS_REQUEST, GET_USER_TEAMS_SUCCESS, UPDATE_TEAM_FAIL, UPDATE_TEAM_REQUEST, UPDATE_TEAM_SUCCESS } from "../Constants/TeamConstants";
 
 const BASE_URL =
   process.env.REACT_APP_DEVELOPMENT === "development"
@@ -239,3 +239,29 @@ export const getTotalTeamMembers = () => async (dispatch) => {
   }
 };
 
+export const updateTeam = (teamId, updatedData) => async (dispatch) => {
+  try {
+    dispatch({ type: UPDATE_TEAM_REQUEST });
+    const config = {
+      headers: { "Content-Type": "multipart/form-data" },
+      withCredentials: true,
+      credentials: "include",
+    };
+
+    const { data } = await axios.put(
+      `${BASE_URL}/api/teams/updateTeam/${teamId}`,
+      updatedData,
+      config
+    );
+
+    dispatch({
+      type: UPDATE_TEAM_SUCCESS,
+      payload: data,
+    });
+  } catch (error) {
+    dispatch({
+      type: UPDATE_TEAM_FAIL,
+      payload: error.response?.data?.message || error.message || "Failed to update team.",
+    });
+  }
+};

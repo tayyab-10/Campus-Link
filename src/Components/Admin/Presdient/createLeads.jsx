@@ -20,7 +20,7 @@ const SocietyMember = () => {
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState(null);
 
-  const { user } = useSelector((state) => state.User);
+  const { user, error: userError } = useSelector((state) => state.User);
   const { societies, error: societyError, loading: societyLoading } = useSelector(
     (state) => state.GetSocieties
   );
@@ -30,9 +30,21 @@ const SocietyMember = () => {
     loading: membersLoading,
     error: membersError,
   } = useSelector((state) => state.GetSocietyMembers);
-  const { teams, loading: teamsLoading } = useSelector(
-    (state) => state.CreateTeams
-  );
+  const { teams, loading: teamsLoading, error: teamsError } = useSelector((state) => state.CreateTeams);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      message.error(errorMessage);
+    }
+  }, [userError]);
+
+  useEffect(() => {
+    if (teamsError) {
+      const errorMessage = typeof teamsError === "string" ? teamsError : teamsError.message || "Something went wrong (teams)";
+      message.error(errorMessage);
+    }
+  }, [teamsError]);
 
   const [members, setMembers] = useState([]);
   const [leads, setLeads] = useState([]);

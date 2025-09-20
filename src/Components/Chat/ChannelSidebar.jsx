@@ -22,17 +22,20 @@ const ChannelSidebar = ({
   const [filteredChannels, setFilteredChannels] = useState(channels);
 
 
-  useEffect(() => {
-    if (searchQuery.trim() === "") {
-      setFilteredChannels(channels);
-    } else {
-      setFilteredChannels(
-        channels.filter((channel) =>
-          channel.channelName.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-      );
-    }
-  }, [searchQuery, channels]);
+useEffect(() => {
+  if (searchQuery.trim() === "") {
+    setFilteredChannels(channels);
+  } else {
+    setFilteredChannels(
+      channels.filter((channel) =>
+        channel.channelName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        // Also include channels by type if they're announcement channels
+        (channel.channelType?.toLowerCase().includes("announcements") && 
+         "announcements".includes(searchQuery.toLowerCase()))
+      )
+    );
+  }
+}, [searchQuery, channels]);
 
   const handleCreateChannel = async (values) => {
     const result = await addChannel(values);

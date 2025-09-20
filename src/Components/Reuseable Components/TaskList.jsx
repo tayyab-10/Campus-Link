@@ -90,8 +90,11 @@ const TaskList = ({ title, tasks: initialTasks, onTaskClick }) => {
             </li>
           ))
         ) : (
-          <li className="text-gray-500 text-sm sm:text-lg">No tasks available.</li>
-        )}
+            <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+              <span className="material-icons text-gray-400">event_busy</span>
+              <span>No tasks have been assigned to you yet.</span>
+            </p>
+          )}
       </ul>
     </div>
   );

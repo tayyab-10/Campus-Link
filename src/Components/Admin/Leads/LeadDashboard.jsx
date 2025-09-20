@@ -20,13 +20,63 @@ import { getAllSocietyEvents } from '../../../Actions/EventAction';
 const LeadDashboard = () => {
   const dispatch=useDispatch()
 
-  const { events,loading} = useSelector((state) => state.getuserEvents);
-  const {tasksCompletedPerMonth}=useSelector((state)=>state.TaskCompletedPerMonth)
-  const {tasksByMember,pendingtasks}=useSelector((state)=>state.TasksCompletedPerMember)
-  const { teams: userTeams } = useSelector((state) => state.CreateTeams);
-  const {user} = useSelector((state) => state.User);
-  const { societies } = useSelector((state) => state.GetSocieties);
-  const {members} = useSelector((state) => state.getTeamMembers);
+  const { events, loading, error: eventsError } = useSelector((state) => state.getuserEvents);
+  const { tasksCompletedPerMonth, error: completedTasksError } = useSelector((state) => state.TaskCompletedPerMonth);
+  const { tasksByMember, pendingtasks, error: tasksByMemberError } = useSelector((state) => state.TasksCompletedPerMember);
+  const { teams: userTeams, error: teamsError } = useSelector((state) => state.CreateTeams);
+  const { user, error: userError } = useSelector((state) => state.User);
+  const { societies, error: societiesError } = useSelector((state) => state.GetSocieties);
+  const { members, error: teamMembersError } = useSelector((state) => state.getTeamMembers);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (eventsError) {
+      const errorMessage = typeof eventsError === "string" ? eventsError : eventsError.message || "Something went wrong (events)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+      // dispatch({ type: "CLEAR_ERRORS" });
+    }
+  }, [eventsError]);
+
+  useEffect(() => {
+    if (completedTasksError) {
+      const errorMessage = typeof completedTasksError === "string" ? completedTasksError : completedTasksError.message || "Something went wrong (completed tasks)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [completedTasksError]);
+
+  useEffect(() => {
+    if (tasksByMemberError) {
+      const errorMessage = typeof tasksByMemberError === "string" ? tasksByMemberError : tasksByMemberError.message || "Something went wrong (tasks by member)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [tasksByMemberError]);
+
+  useEffect(() => {
+    if (teamsError) {
+      const errorMessage = typeof teamsError === "string" ? teamsError : teamsError.message || "Something went wrong (teams)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [teamsError]);
+
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [userError]);
+
+  useEffect(() => {
+    if (societiesError) {
+      const errorMessage = typeof societiesError === "string" ? societiesError : societiesError.message || "Something went wrong (societies)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [societiesError]);
+
+  useEffect(() => {
+    if (teamMembersError) {
+      const errorMessage = typeof teamMembersError === "string" ? teamMembersError : teamMembersError.message || "Something went wrong (team members)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [teamMembersError]);
   const upcomingEvents = events ? events.length : 0;
   const pendingtask = pendingtasks ? pendingtasks.length : 0;
  

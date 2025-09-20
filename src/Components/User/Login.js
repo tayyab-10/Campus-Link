@@ -103,6 +103,7 @@ const Login = () => {
         setSelectedSociety(societyId);
         let path = "/";
         if (user.role === "admin") path = `/president/profile`;
+        if (user.role === "vice-president") path = `/vice-president/profile`;
         else if (user.role === "lead") path = `/lead/profile`;
         else if (user.role === "user") path = `/Profile`;
         navigate(path, {

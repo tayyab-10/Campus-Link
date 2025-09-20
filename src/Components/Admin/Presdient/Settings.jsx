@@ -16,14 +16,14 @@ import { FiMenu, FiX } from "react-icons/fi";
 const AdminSettings = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { societies } = useSelector((state) => state.GetSocieties);
-  const { events } = useSelector((state) => state.getuserEvents);
-  const { user,isNotificationsEnabled} = useSelector((state) => state.User);
-  const { error,loading, isUpdated } = useSelector((state) => state.UpdateUserProfile);
-  const { members,filteredMembers } = useSelector(
+  const { societies, error: societiesError } = useSelector((state) => state.GetSocieties);
+  const { events, error: userEventsError } = useSelector((state) => state.getuserEvents);
+  const { user, isNotificationsEnabled, error: userError } = useSelector((state) => state.User);
+  const { error, loading, isUpdated } = useSelector((state) => state.UpdateUserProfile);
+  const { members, filteredMembers, error: societyMembersError } = useSelector(
     (state) => state.GetSocietyMembers
   );
-  const {society}=useSelector((state) => state.SingleSocietyReducer)
+  const { society, error: singleSocietyError } = useSelector((state) => state.SingleSocietyReducer);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -85,7 +85,27 @@ const AdminSettings = () => {
       message.error(error);
       dispatch(clearError());
     }
-  }, [error, dispatch]);
+    if (societiesError) {
+      message.error(societiesError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userEventsError) {
+      message.error(userEventsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userError) {
+      message.error(userError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (societyMembersError) {
+      message.error(societyMembersError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (singleSocietyError) {
+      message.error(singleSocietyError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [error, societiesError, userEventsError, userError, societyMembersError, singleSocietyError, dispatch]);
 
   // Handle profile update
   useEffect(() => {

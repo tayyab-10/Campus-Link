@@ -19,14 +19,10 @@ import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
 const UserSettings = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user,isNotificationsEnabled} = useSelector((state) => state.User);
-  const { societies } = useSelector((state) => state.GetSocieties);
-  const { error, loading, isUpdated } = useSelector(
-    (state) => state.UpdateUserProfile
-  );
-  const { events: UserRegisteredEvents } = useSelector(
-    (state) => state.GetuserREgisterEvents
-  );
+  const { user, isNotificationsEnabled, error: userError } = useSelector((state) => state.User);
+  const { societies, error: societiesError } = useSelector((state) => state.GetSocieties);
+  const { error, loading, isUpdated } = useSelector((state) => state.UpdateUserProfile);
+  const { events: UserRegisteredEvents, error: userRegisteredEventsError } = useSelector((state) => state.GetuserREgisterEvents);
 
   const [selectedTab, setSelectedTab] = useState("profile");
   const [name, setName] = useState("");
@@ -41,8 +37,23 @@ const UserSettings = () => {
   const [mobileDrawerVisible, setMobileDrawerVisible] = useState(false);
 
   useEffect(() => {
-  dispatch(getNotificationPreference());
-}, [dispatch]);
+    dispatch(getNotificationPreference());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (userError) {
+      message.error(userError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (societiesError) {
+      message.error(societiesError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userRegisteredEventsError) {
+      message.error(userRegisteredEventsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [userError, societiesError, userRegisteredEventsError, dispatch]);
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();

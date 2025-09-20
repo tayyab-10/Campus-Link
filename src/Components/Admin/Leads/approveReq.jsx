@@ -13,19 +13,58 @@ import { GetAllSocietyTeams } from "../../../Actions/TeamActions";
 import {
   inductionRejection,
   inviteLeadToSociety,
+  inviteVPToSociety,
   sendInterviewInvite,
 } from "../../../Actions/MemberAction";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
 
 const LeadInductionResponses = () => {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.User);
-  const { society } = useSelector((state) => state.SingleSocietyReducer);
-  const { error, forms } = useSelector(
-    (state) => state.GetSingleSocietyUserResponses
-  );
-  const { form } = useSelector((state) => state.GetForm);
-  const { totalteams : teams } = useSelector((state) => state.CreateTeams);
+  const { user, error: userError } = useSelector((state) => state.User);
+  const { society, error: societyError } = useSelector((state) => state.SingleSocietyReducer);
+  const { error, forms } = useSelector((state) => state.GetSingleSocietyUserResponses);
+  const { form, error: formError } = useSelector((state) => state.GetForm);
+  const { totalteams : teams, error: teamsError } = useSelector((state) => state.CreateTeams);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (error) {
+      const errorMessage = typeof error === "string" ? error : error.message || "Something went wrong (responses)";
+      message.error(errorMessage);
+      dispatch({ type: "CLEAR_ERRORS" });
+    }
+  }, [error, dispatch]);
+
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      message.error(errorMessage);
+      dispatch({ type: "CLEAR_ERRORS" });
+    }
+  }, [userError, dispatch]);
+
+  useEffect(() => {
+    if (societyError) {
+      const errorMessage = typeof societyError === "string" ? societyError : societyError.message || "Something went wrong (society)";
+      message.error(errorMessage);
+      dispatch({ type: "CLEAR_ERRORS" });
+    }
+  }, [societyError, dispatch]);
+
+  useEffect(() => {
+    if (formError) {
+      const errorMessage = typeof formError === "string" ? formError : formError.message || "Something went wrong (form)";
+      message.error(errorMessage);
+      dispatch({ type: "CLEAR_ERRORS" });
+    }
+  }, [formError, dispatch]);
+
+  useEffect(() => {
+    if (teamsError) {
+      const errorMessage = typeof teamsError === "string" ? teamsError : teamsError.message || "Something went wrong (teams)";
+      message.error(errorMessage);
+      dispatch({ type: "CLEAR_ERRORS" });
+    }
+  }, [teamsError, dispatch]);
 
   const [filteredForms, setFilteredForms] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -33,6 +72,7 @@ const LeadInductionResponses = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [selectedRole, setSelectedRole] = useState("lead");
 
   const SocietyId = getSelectedSociety();
 
@@ -63,6 +103,7 @@ const LeadInductionResponses = () => {
   const handleAcceptClick = (memberId) => {
     if (user?.role === "admin") {
       setSelectedUserId(memberId);
+      setSelectedRole("lead");
       dispatch(GetAllSocietyTeams(SocietyId));
       setIsModalOpen(true);
     } else if (user?.role === "lead") {
@@ -118,20 +159,33 @@ const LeadInductionResponses = () => {
 
   // Assign team
   const handleTeamAssignment = () => {
-    if (!selectedTeamId) {
-      return message.warning("Please select a team first.");
+    if (selectedRole === "lead" && !selectedTeamId) {
+      return message.warning("Please select a team for the lead.");
     }
-
-    dispatch(inviteLeadToSociety(SocietyId, selectedUserId, selectedTeamId))
-      .then(() => {
-        message.success("Lead invited and assigned to team.");
-        setIsModalOpen(false);
-        setSelectedTeamId("");
-        setSelectedUserId(null);
-      })
-      .catch(() => {
-        message.error("Failed to send invite.");
-      });
+    if (selectedRole === "lead") {
+      dispatch(inviteLeadToSociety(SocietyId, selectedUserId, selectedTeamId))
+        .then(() => {
+          message.success("Lead invited and assigned to team.");
+          setIsModalOpen(false);
+          setSelectedTeamId("");
+          setSelectedUserId(null);
+        })
+        .catch(() => {
+          message.error("Failed to send invite.");
+        });
+    } else if (selectedRole === "vice-president") {
+      // For vice-president, no team assignment needed
+      dispatch(inviteVPToSociety(SocietyId, selectedUserId, null, "vice-president"))
+        .then(() => {
+          message.success("Vice President invited successfully.");
+          setIsModalOpen(false);
+          setSelectedTeamId("");
+          setSelectedUserId(null);
+        })
+        .catch(() => {
+          message.error("Failed to send invite.");
+        });
+    }
   };
 
   // Search filter
@@ -471,20 +525,33 @@ const LeadInductionResponses = () => {
         <div className="fixed inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center">
           <div className="bg-white p-6 rounded-lg shadow-lg w-96">
             <h2 className="text-xl font-semibold mb-4 text-gray-800">
-              Assign Team to Lead
+              Assign Role
             </h2>
-            <select
-              className="w-full border px-3 py-2 rounded mb-4"
-              value={selectedTeamId}
-              onChange={(e) => setSelectedTeamId(e.target.value)}
-            >
-              <option value="">Select a team</option>
-              {teams?.map((team) => (
-                <option key={team._id} value={team._id}>
-                  {team.name}
-                </option>
-              ))}
-            </select>
+            <div className="mb-4">
+              <label className="block mb-1 font-medium">Select Role</label>
+              <select
+                className="w-full border px-3 py-2 rounded"
+                value={selectedRole}
+                onChange={e => setSelectedRole(e.target.value)}
+              >
+                <option value="lead">Lead</option>
+                <option value="vice-president">Vice President</option>
+              </select>
+            </div>
+            {selectedRole === "lead" && (
+              <select
+                className="w-full border px-3 py-2 rounded mb-4"
+                value={selectedTeamId}
+                onChange={(e) => setSelectedTeamId(e.target.value)}
+              >
+                <option value="">Select a team</option>
+                {teams?.map((team) => (
+                  <option key={team._id} value={team._id}>
+                    {team.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <div className="flex justify-end space-x-3">
               <button
                 className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"

@@ -9,8 +9,15 @@ import { getUserSocieties } from "../../../Actions/societyactions";
 
 const CreateTeam = ({ societyId }) => {
   const dispatch = useDispatch();
-  const { societies,error } = useSelector((state) => state.GetSocieties);
-  const {user}=useSelector((state)=>state.User)
+  const { societies, error } = useSelector((state) => state.GetSocieties);
+  const { user, error: userError } = useSelector((state) => state.User);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      message.error(errorMessage);
+    }
+  }, [userError]);
 
   useEffect(() => {
     if (error) {

@@ -21,19 +21,89 @@ const AdminDashboard = () => {
    const dispatch=useDispatch()
    const navigate = useNavigate();
    const [filteredForms, setFilteredForms] = useState([]);
-  const { events,loading} = useSelector((state) => state.getuserEvents);
-  const {members,filteredMembers: Leads } = useSelector(
+  const { events,loading, error: userEventsError } = useSelector((state) => state.getuserEvents);
+  const {members,filteredMembers: Leads, error: societyMembersError } = useSelector(
     (state) => state.GetSocietyMembers
   );
-  const { user } = useSelector((state) => state.User);
-  const {societies } = useSelector((state) => state.GetSocieties);
-  const { error, forms } = useSelector((state) => state.GetSingleSocietyUserResponses);
-  const {eventsbyyear}=useSelector((state)=>state.SocietyEvents)
-  const {groupedTasks}=useSelector((state)=>state.GetTeamTasks)
-  const {tasksCompletedPerMonth}=useSelector((state)=>state.TaskCompletedPerMonth)
-  const { teams: userTeams, totalteams } = useSelector((state) => state.CreateTeams);
+  const { user, error: userError } = useSelector((state) => state.User);
+  const {societies, error: societiesError } = useSelector((state) => state.GetSocieties);
+  const { error: singleSocietyUserResponsesError, forms } = useSelector((state) => state.GetSingleSocietyUserResponses);
+  const {eventsbyyear, error: societyEventsError}=useSelector((state)=>state.SocietyEvents)
+  const {groupedTasks, error: teamTasksError}=useSelector((state)=>state.GetTeamTasks)
+  const {tasksCompletedPerMonth, error: tasksCompletedPerMonthError}=useSelector((state)=>state.TaskCompletedPerMonth)
+  const { teams: userTeams, totalteams, error: createTeamsError } = useSelector((state) => state.CreateTeams);
 
-  const {form}=useSelector((state)=>state.GetForm)
+  const {form, error: getFormError}=useSelector((state)=>state.GetForm)
+  // Robust error handling for all relevant slices
+  useEffect(() => {
+    if (userEventsError) {
+      message.error(userEventsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [userEventsError, dispatch]);
+
+  useEffect(() => {
+    if (societyMembersError) {
+      message.error(societyMembersError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [societyMembersError, dispatch]);
+
+  useEffect(() => {
+    if (userError) {
+      message.error(userError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [userError, dispatch]);
+
+  useEffect(() => {
+    if (societiesError) {
+      message.error(societiesError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [societiesError, dispatch]);
+
+  useEffect(() => {
+    if (singleSocietyUserResponsesError) {
+      message.error(singleSocietyUserResponsesError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [singleSocietyUserResponsesError, dispatch]);
+
+  useEffect(() => {
+    if (societyEventsError) {
+      message.error(societyEventsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [societyEventsError, dispatch]);
+
+  useEffect(() => {
+    if (teamTasksError) {
+      message.error(teamTasksError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [teamTasksError, dispatch]);
+
+  useEffect(() => {
+    if (tasksCompletedPerMonthError) {
+      message.error(tasksCompletedPerMonthError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [tasksCompletedPerMonthError, dispatch]);
+
+  useEffect(() => {
+    if (createTeamsError) {
+      message.error(createTeamsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [createTeamsError, dispatch]);
+
+  useEffect(() => {
+    if (getFormError) {
+      message.error(getFormError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [getFormError, dispatch]);
   const now = new Date();
 
   const upcomingEvents = events?.filter(event => {

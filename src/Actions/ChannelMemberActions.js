@@ -153,7 +153,7 @@ export const getChannelMembers = (channelId) => async (dispatch) => {
     dispatch({ type: GET_CHANNEL_MEMBERS_REQUEST });
 
     const { data } = await axios.get(
-      `${BASE_URL}/api/channel/members/${channelId}`,
+      `${BASE_URL}/api/channelMember/${channelId}`,
     );
 
     dispatch({
@@ -173,7 +173,7 @@ export const leaveChannel = (channelId, userId) => async (dispatch) => {
     dispatch({ type: LEAVE_CHANNEL_REQUEST });
 
     const { data } = await axios.post(
-      `${BASE_URL}/api/channel/leave`,
+      `${BASE_URL}/api/channelMember/leave`,
       { channelId, userId }
     );
 
@@ -185,6 +185,27 @@ export const leaveChannel = (channelId, userId) => async (dispatch) => {
     dispatch({
       type: LEAVE_CHANNEL_FAIL,
       payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to leave channel",
+    });
+  }
+};
+
+export const removeMemberFromChannel= (channelId, userId) => async (dispatch) => {
+  try {
+    dispatch({ type: LEAVE_CHANNEL_REQUEST });
+
+    const { data } = await axios.delete(
+      `${BASE_URL}/api/channelMember/removeMember`,
+      { data: { channelId, userId } } 
+    );
+
+    dispatch({
+      type: LEAVE_CHANNEL_SUCCESS,
+      payload: data.message,
+    });
+  } catch (error) {
+    dispatch({
+      type: LEAVE_CHANNEL_FAIL,
+      payload: error.response?.data?.message || error.response?.data?.error || error.message || "Failed to remove member from channel",
     });
   }
 };

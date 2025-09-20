@@ -9,9 +9,7 @@ import { message } from "antd";
 const ForgotPassword = () => {
   const dispatch = useDispatch();
 
-  const { error, message: BackendMessage, loading } = useSelector(
-    (state) => state.forgotpassword
-  );
+  const { error, message: BackendMessage, loading } = useSelector((state) => state.forgotpassword);
 
   const [email, setEmail] = useState("");
 
@@ -28,11 +26,10 @@ const ForgotPassword = () => {
       message.error(error);
       dispatch(clearError());
     }
-
     if (BackendMessage) {
       message.success(BackendMessage);
     }
-  }, [dispatch, error, alert, BackendMessage]);
+  }, [dispatch, error, BackendMessage]);
 
   return (
     <>

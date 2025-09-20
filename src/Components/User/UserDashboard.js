@@ -27,36 +27,81 @@ const Dashboard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { societies, error, loading } = useSelector(
-    (state) => state.GetSocieties
-  );
+  const { societies, error, loading } = useSelector((state) => state.GetSocieties);
+  const { events, error: eventsError } = useSelector((state) => state.getuserEvents);
+  const { userTasks, error: tasksError } = useSelector((state) => state.GetUserTask);
+  const { teams: userTeams, error: teamsError } = useSelector((state) => state.CreateTeams);
+  const { societies: eventsperSociety, error: registeredEventsError } = useSelector((state) => state.GetuserREgisterEvents);
+  const { user, error: userError } = useSelector((state) => state.User);
   const societiesJoined = societies ? societies.length : 0;
 
-  const { events } = useSelector((state) => state.getuserEvents);
-  const upcomingEvents = events ? events.length : 0;
 
-  const { user } = useSelector((state) => state.User);
-  const { teams: userTeams } = useSelector((state) => state.CreateTeams);
-  const { userTasks } = useSelector((state) => state.GetUserTask);
+  const upcomingEvents = events ? events.length : 0;
+  
   const { tasks } = useSelector((state) => state.TasksCompletedPerMember);
-  const { societies: eventsperSociety } = useSelector(
-    (state) => state.GetuserREgisterEvents
-  );
+ 
   // State variables for tracking tasks
   const [tasksCompleted, setTasksCompleted] = useState(0);
   const [pendingTasks, setPendingTasks] = useState(0);
 
+
+  // Societies error
   useEffect(() => {
     if (error) {
-      const errorMessage =
-        typeof error === "string"
-          ? error
-          : error.message || "Something went wrong";
+      const errorMessage = typeof error === "string" ? error : error.message || "Something went wrong";
       message.error(errorMessage);
       dispatch(clearError());
     }
-    dispatch(getUserSocieties(user?._id));
   }, [error, dispatch]);
+
+  // Events error
+  useEffect(() => {
+    if (eventsError) {
+      const errorMessage = typeof eventsError === "string" ? eventsError : eventsError.message || "Something went wrong (events)";
+      message.error(errorMessage);
+      dispatch(clearError());
+    }
+  }, [eventsError, dispatch]);
+
+  // Tasks error
+  useEffect(() => {
+    if (tasksError) {
+      const errorMessage = typeof tasksError === "string" ? tasksError : tasksError.message || "Something went wrong (tasks)";
+      message.error(errorMessage);
+      dispatch(clearError());
+    }
+  }, [tasksError, dispatch]);
+
+  // Teams error
+  useEffect(() => {
+    if (teamsError) {
+      const errorMessage = typeof teamsError === "string" ? teamsError : teamsError.message || "Something went wrong (teams)";
+      message.error(errorMessage);
+      dispatch(clearError());
+    }
+  }, [teamsError, dispatch]);
+
+  // Registered Events error
+  useEffect(() => {
+    if (registeredEventsError) {
+      const errorMessage = typeof registeredEventsError === "string" ? registeredEventsError : registeredEventsError.message || "Something went wrong (registered events)";
+      message.error(errorMessage);
+      dispatch(clearError());
+    }
+  }, [registeredEventsError, dispatch]);
+
+  // User error
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      message.error(errorMessage);
+      dispatch(clearError());
+    }
+  }, [userError, dispatch]);
+
+  useEffect(() => {
+    dispatch(getUserSocieties(user?._id));
+  }, [dispatch, user?._id]);
 
   useEffect(() => {
     if (user) {

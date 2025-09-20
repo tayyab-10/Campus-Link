@@ -30,16 +30,12 @@ const UserProfile = () => {
 
 
 
-  const { error, loading, societies } = useSelector(
-    (state) => state.GetSocieties
-  );
-  const { members,loading:membersLoading } = useSelector((state) => state.getTeamMembers);
-  const { user } = useSelector((state) => state.User);
-  const { events } = useSelector((state) => state.getuserEvents);
-  const { events: UserRegisteredEvents } = useSelector(
-    (state) => state.GetuserREgisterEvents
-  );
-  const { userTasks } = useSelector((state) => state.GetUserTask);
+  const { error, loading, societies } = useSelector((state) => state.GetSocieties);
+  const { members, loading: membersLoading, error: teamMembersError } = useSelector((state) => state.getTeamMembers);
+  const { user, error: userError } = useSelector((state) => state.User);
+  const { events, error: userEventsError } = useSelector((state) => state.getuserEvents);
+  const { events: UserRegisteredEvents, error: userRegisteredEventsError } = useSelector((state) => state.GetuserREgisterEvents);
+  const { userTasks, error: userTasksError } = useSelector((state) => state.GetUserTask);
 
   const societyId=getSelectedSociety()
   useEffect(() => {
@@ -47,11 +43,31 @@ const UserProfile = () => {
       message.error(error);
       dispatch(clearError());
     }
+    if (teamMembersError) {
+      message.error(teamMembersError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userError) {
+      message.error(userError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userEventsError) {
+      message.error(userEventsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userRegisteredEventsError) {
+      message.error(userRegisteredEventsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userTasksError) {
+      message.error(userTasksError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
     if (user) {
       dispatch(getUserSocieties(user._id));
       dispatch(getUserConnectedTeams(user._id));
     }
-  }, [dispatch, user, error]);
+  }, [dispatch, user, error, teamMembersError, userError, userEventsError, userRegisteredEventsError, userTasksError]);
   
   useEffect(() => {
     if (user?._id) {
@@ -234,8 +250,8 @@ const UserProfile = () => {
       <div className="w-full sm:w-64 sm:h-max">
         <ReusableSidebar
   items={UserSidebarItems}
-  profilePath="/:user/user/profile"
-  settingsPath="/:user/user/Settings"
+  profilePath="/Profile"
+  settingsPath="/settings"
 />
       </div>
       <div className="flex-1 p-4 sm:p-6">

@@ -27,9 +27,30 @@ const TeamPerformance = () => {
   const [selectedMember, setSelectedMember] = useState(null);
   const dispatch = useDispatch();
 
-  const { teamMembers, loading } = useSelector((state) => state.getTeamMembers);
-  const { teamTasks } = useSelector((state) => state.GetTeamTasks);
-  const { user } = useSelector((state) => state.User);
+  const { teamMembers, loading, error: teamMembersError } = useSelector((state) => state.getTeamMembers);
+  const { teamTasks, error: teamTasksError } = useSelector((state) => state.GetTeamTasks);
+  const { user, error: userError } = useSelector((state) => state.User);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (teamMembersError) {
+      const errorMessage = typeof teamMembersError === "string" ? teamMembersError : teamMembersError.message || "Something went wrong (team members)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [teamMembersError]);
+
+  useEffect(() => {
+    if (teamTasksError) {
+      const errorMessage = typeof teamTasksError === "string" ? teamTasksError : teamTasksError.message || "Something went wrong (team tasks)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [teamTasksError]);
+
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+    }
+  }, [userError]);
   const teamId = getAvailableTeamId();
   const screens = useBreakpoint();
   const isMobile = !screens.md;

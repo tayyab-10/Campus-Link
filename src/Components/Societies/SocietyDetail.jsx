@@ -205,7 +205,7 @@ const SocietyDetail = () => {
                   const teamMembers = members?.filter(m => m.teamId && m.teamId._id === team._id) || [];
                   const teamLead = teamMembers.find(m => m.role === 'lead');
                   return (
-                    <Card key={team._id} size="small" className="shadow-sm hover:shadow-md transition-shadow">
+                    <Card key={team._id} onClick={() => navigate(`/team/${team._id}`)} size="small" className="shadow-sm hover:shadow-md transition-shadow">
                       <Meta
                         title={team.name}
                         description={

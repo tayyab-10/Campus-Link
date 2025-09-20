@@ -28,13 +28,46 @@ const AdminProfile = () => {
   const [paymentDate, setPaymentDate] = useState(null);
   const dispatch = useDispatch();
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
-  const { user } = useSelector((state) => state.User);
-  const { events } = useSelector((state) => state.getuserEvents);
-  const { members,leadTeamId,loading:membersLoading} = useSelector((state) => state.getTeamMembers);
-  const { events: UserRegisteredEvents } = useSelector(
-    (state) => state.GetuserREgisterEvents
-  );
-  const { userTasks } = useSelector((state) => state.GetUserTask);
+  const { user, error: userError } = useSelector((state) => state.User);
+  const { events, error: eventsError } = useSelector((state) => state.getuserEvents);
+  const { members, leadTeamId, loading: membersLoading, error: teamMembersError } = useSelector((state) => state.getTeamMembers);
+  const { events: UserRegisteredEvents, error: registeredEventsError } = useSelector((state) => state.GetuserREgisterEvents);
+  const { userTasks, error: userTasksError } = useSelector((state) => state.GetUserTask);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      message.error(errorMessage);
+    }
+  }, [userError]);
+
+  useEffect(() => {
+    if (eventsError) {
+      const errorMessage = typeof eventsError === "string" ? eventsError : eventsError.message || "Something went wrong (events)";
+      message.error(errorMessage);
+    }
+  }, [eventsError]);
+
+  useEffect(() => {
+    if (teamMembersError) {
+      const errorMessage = typeof teamMembersError === "string" ? teamMembersError : teamMembersError.message || "Something went wrong (team members)";
+      message.error(errorMessage);
+    }
+  }, [teamMembersError]);
+
+  useEffect(() => {
+    if (registeredEventsError) {
+      const errorMessage = typeof registeredEventsError === "string" ? registeredEventsError : registeredEventsError.message || "Something went wrong (registered events)";
+      message.error(errorMessage);
+    }
+  }, [registeredEventsError]);
+
+  useEffect(() => {
+    if (userTasksError) {
+      const errorMessage = typeof userTasksError === "string" ? userTasksError : userTasksError.message || "Something went wrong (user tasks)";
+      message.error(errorMessage);
+    }
+  }, [userTasksError]);
 
   setAvailableTeamId(leadTeamId|| null);
   const SocietyId=getSelectedSociety()
@@ -199,20 +232,6 @@ const AdminProfile = () => {
                       societies={societies}
                     />
                   </div>
-
-                  {/* Register Button or Registered Text */}
-                  {event.attendees.some((attendee) => attendee.userId === user._id) ? (
-                    <span className="mt-2 sm:mt-0 px-3 py-1 text-sm font-medium text-green-700 bg-green-100 rounded-full border border-green-500 shadow-md">
-                      ✔ Registered
-                    </span>
-                  ) : (
-                    <button
-                      onClick={() => handleRegisterEvent(event)}
-                      className="mt-2 sm:mt-0 px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-200 ease-in-out text-sm sm:text-base"
-                    >
-                      Register Event
-                    </button>
-                  )}
                 </div>
               ))}
             </div>

@@ -1,4 +1,4 @@
-import { CLEAR_ERRORS, CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, GET_COMPLETED_TASKS_FAIL, GET_COMPLETED_TASKS_REQUEST, GET_COMPLETED_TASKS_SUCCESS, GET_TASKS_COMPLETED_MONTHLY_FAIL, GET_TASKS_COMPLETED_MONTHLY_REQUEST, GET_TASKS_COMPLETED_MONTHLY_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, TASKS_COMPLETED_PER_MEMBER_FAIL, TASKS_COMPLETED_PER_MEMBER_REQUEST, TASKS_COMPLETED_PER_MEMBER_SUCCESS, TASKS_PENDING_PER_MEMBER_FAIL, TASKS_PENDING_PER_MEMBER_REQUEST, TASKS_PENDING_PER_MEMBER_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS, USER_TASKS_PER_SOCIETY_FAIL, USER_TASKS_PER_SOCIETY_REQUEST, USER_TASKS_PER_SOCIETY_SUCCESS } from "../Constants/TaskConstant";
+import { CLEAR_ERRORS, CREATE_TEAM_TASK_FAIL, CREATE_TEAM_TASK_REQUEST, CREATE_TEAM_TASK_SUCCESS, CREATE_VP_TASK_FAIL, CREATE_VP_TASK_REQUEST, CREATE_VP_TASK_SUCCESS, GET_ALL_SOCIETY_TASKS_FAIL, GET_ALL_SOCIETY_TASKS_REQUEST, GET_ALL_SOCIETY_TASKS_SUCCESS, GET_COMPLETED_TASKS_FAIL, GET_COMPLETED_TASKS_REQUEST, GET_COMPLETED_TASKS_SUCCESS, GET_TASKS_COMPLETED_MONTHLY_FAIL, GET_TASKS_COMPLETED_MONTHLY_REQUEST, GET_TASKS_COMPLETED_MONTHLY_SUCCESS, GET_TEAM_TASKS_FAIL, GET_TEAM_TASKS_REQUEST, GET_TEAM_TASKS_SUCCESS, GET_USER_TASKS_FAIL, GET_USER_TASKS_REQUEST, GET_USER_TASKS_SUCCESS, TASKS_COMPLETED_PER_MEMBER_FAIL, TASKS_COMPLETED_PER_MEMBER_REQUEST, TASKS_COMPLETED_PER_MEMBER_SUCCESS, TASKS_PENDING_PER_MEMBER_FAIL, TASKS_PENDING_PER_MEMBER_REQUEST, TASKS_PENDING_PER_MEMBER_SUCCESS, UPDATE_USER_TASK_STATUS_FAIL, UPDATE_USER_TASK_STATUS_REQUEST, UPDATE_USER_TASK_STATUS_SUCCESS, UPLOAD_TASK_FILE_FAIL, UPLOAD_TASK_FILE_REQUEST, UPLOAD_TASK_FILE_SUCCESS, USER_TASKS_PER_SOCIETY_FAIL, USER_TASKS_PER_SOCIETY_REQUEST, USER_TASKS_PER_SOCIETY_SUCCESS } from "../Constants/TaskConstant";
 
 const initialState = {
     error: null,
@@ -19,6 +19,7 @@ const initialteamTaskState={
 export const CreateTaskReducer=(state=initialState,action)=>{
     switch (action.type) {
         case CREATE_TEAM_TASK_REQUEST:
+          case CREATE_VP_TASK_REQUEST:
             case UPDATE_USER_TASK_STATUS_REQUEST:
             return {
                 ...state,
@@ -31,10 +32,18 @@ export const CreateTaskReducer=(state=initialState,action)=>{
                 loading:false,
                 teamTask: action.payload
             }
-    
+         
+        case CREATE_VP_TASK_SUCCESS:{
+            return{
+                ...state,
+                loading:false,
+                vpTask: action.payload
+            }
+        }
 
         case CREATE_TEAM_TASK_FAIL:
             case UPDATE_USER_TASK_STATUS_FAIL:
+              case CREATE_VP_TASK_FAIL:
             return {
                 ...state,
                 loading: false,
@@ -93,6 +102,37 @@ export const GetUserTaskReducer=(state=initialTaskState,action)=>{
     }
 }
 
+
+  export const GetAllSocietyTasksReducer = (state =[], action) => {
+    switch (action.type) {
+      case GET_ALL_SOCIETY_TASKS_REQUEST:
+        return {
+          ...state,
+          loading: true,
+        };
+      case GET_ALL_SOCIETY_TASKS_SUCCESS:
+        console.log("Action payload in reducer:", action.payload); // Debugging line
+        return {
+          ...state,
+          loading: false,
+          tasks: action.payload,
+
+        };
+      case GET_ALL_SOCIETY_TASKS_FAIL:
+        return {
+          ...state,
+          loading: false,
+          error: action.payload,
+        };
+      case CLEAR_ERRORS:
+        return {
+          ...state,
+          error: null,
+        };
+      default:
+        return state;
+    }
+};
 
 export const GetTeamTaskReducer=(state=initialteamTaskState,action)=>{
     switch (action.type) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { clearError, getSocieties, getSocietyMembers } from "../../Actions/societyactions";
+import { clearError, clearSocietyMembers, getSocieties, getSocietyMembers } from "../../Actions/societyactions";
 import Loader from "../Loader/Loader";
 import { Modal, Form, Input, Upload, Button, Select, message as antdMessage, Card } from "antd";
 import { UploadOutlined, TeamOutlined, GlobalOutlined, RocketOutlined } from "@ant-design/icons";
@@ -24,6 +24,14 @@ const LandingPage = () => {
   const { loading, error, societies = [] } = useSelector((state) => state.GetSocieties);
   const { filteredMembers: allLeads } = useSelector((state) => state.GetSocietyMembers);
 
+
+ useEffect(() => {
+  return () => {
+    // Clear society members when component unmounts
+    dispatch(clearSocietyMembers());
+  };
+}, [dispatch]);
+
   useEffect(() => {
     if (message) {
       const timer = setTimeout(() => {
@@ -46,12 +54,16 @@ const LandingPage = () => {
   }, [dispatch, user?.university, error]);
     console.log("User University is ", user?.university);
   useEffect(() => {
-    if (societies.length > 0) {
-      societies.forEach((society) => {
-        dispatch(getSocietyMembers(society._id, "lead"));
-      });
-    }
-  }, [dispatch, societies]);
+  if (societies.length > 0) {
+    // Fetch leads for each society sequentially instead of all at once
+    const fetchLeadsSequentially = async () => {
+      for (const society of societies) {
+        await dispatch(getSocietyMembers(society._id, "lead"));
+      }
+    };
+    fetchLeadsSequentially();
+  }
+}, [dispatch, societies]);
 
   const leadsBySociety = React.useMemo(() => {
     const groupedLeads = {};

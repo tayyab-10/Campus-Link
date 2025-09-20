@@ -1,33 +1,58 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchFormBySocietyId } from "../../Actions/formActions";
 import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
+import { clearSocietyMembers } from "../../Actions/societyactions";
 
 const SocietyCard = ({ society, fetchedLeads }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [societyForm, setSocietyForm] = useState(null);
   const { form } = useSelector((state) => state.GetForm);
 
+
   useEffect(() => {
-    dispatch(fetchFormBySocietyId(society?._id));
-  }, [dispatch, society?._id]);
+    return () => {
+      // Clear society members when component unmounts
+      dispatch(clearSocietyMembers());
+    };
+  }, [dispatch]);
+  // Fetch form when component mounts or society changes
+  useEffect(() => {
+    const fetchForm = async () => {
+      await dispatch(fetchFormBySocietyId(society._id));
+      if (form?._id && form.societyId === society._id) {
+        setSocietyForm(form);
+      }
+    };
+    
+    fetchForm();
+  }, [society._id, dispatch]);
 
   // Navigate to detailed society page
   const handleCardClick = () => {
     navigate(`/society/${society._id}`);
   };
-  const handleJoinButton = (e) => {
+  
+  const handleJoinButton = async (e) => {
     e.stopPropagation(); // Prevent card click
-    if (form?._id) {
-      navigate(`/${form._id}`);
+    
+    if (societyForm?._id) {
+      navigate(`/${societyForm._id}`);
     } else {
-      message.error("Induction form not available for this society.");
+      // Try to fetch form if not already available
+      await dispatch(fetchFormBySocietyId(society._id));
+      if (form?._id && form.societyId === society._id) {
+        navigate(`/${form._id}`);
+      } else {
+        message.error("Induction form not available for this society.");
+      }
     }
   };
 
   return (
-  <div className="relative bg-gray-50 p-4 cursor-pointer" onClick={handleCardClick}>
+    <div className="relative bg-gray-50 p-4 cursor-pointer" onClick={handleCardClick}>
       {/* Decorative Elements */}
       <div className="absolute top-10 left-5 w-20 h-20 bg-blue-200 rounded-full opacity-30 animate-float"></div>
       <div className="absolute bottom-10 right-5 w-24 h-24 bg-purple-200 rounded-full opacity-30 animate-float delay-2000"></div>
@@ -224,7 +249,7 @@ const SocietyCard = ({ society, fetchedLeads }) => {
           </div>
         </div>
 
-    {/* Join Button at Bottom (Desktop) */}
+        {/* Join Button at Bottom (Desktop) */}
         <button
           className="hidden md:block absolute left-1/2 transform -translate-x-1/2 bottom-4 bg-blue-600 hover:bg-blue-700 text-white px-4 md:px-6 py-2 rounded-lg transition-all duration-300 group-hover:scale-105 text-xs md:text-sm shadow-md"
           onClick={handleJoinButton}

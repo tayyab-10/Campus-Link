@@ -39,20 +39,18 @@ const Signup = () => {
   const universityOptions = universities.map(u => ({ value: u, label: u }));
 
     useEffect(() => {
-    if (error) {
-      message.error(error);
-      dispatch(clearError());
-    }
-
-    const justSignedUp = localStorage.getItem("fromSignup") === "true";
-
-    if (isAuthenticated && justSignedUp && !hasSignedUp.current) {
-      hasSignedUp.current = true;
-      localStorage.removeItem("fromSignup");
-      message.success("Signup Successful");
-      setShowWelcomeScreen(true);
-    }
-  }, [dispatch, error, message, isAuthenticated, user]);
+      if (error) {
+        message.error(error);
+        dispatch(clearError());
+      }
+      const justSignedUp = localStorage.getItem("fromSignup") === "true";
+      if (isAuthenticated && justSignedUp && !hasSignedUp.current) {
+        hasSignedUp.current = true;
+        localStorage.removeItem("fromSignup");
+        message.success("Signup Successful");
+        setShowWelcomeScreen(true);
+      }
+    }, [dispatch, error, isAuthenticated, user]);
 
   const handleAvatarChange = (e) => {
     const reader = new FileReader();

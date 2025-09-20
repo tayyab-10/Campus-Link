@@ -81,19 +81,24 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path='/president/dashboard' element={<AdminDashboard/>}/>
           <Route path='/president/profile' element={<AdminProfile/>}/>
-          <Route path='/president/leads' element={<SocietyMembers/>}/>
-          <Route path='/president/induction-form' element={<InductionForm/>} />
-          <Route path='/president/events' element={<CreateEvent/>}/>
-          <Route path='/president/teams' element={<CreateTeam/>}/>
+          <Route path='/vice-president/profile' element={<AdminProfile/>}/>
+          <Route path='/vice-president/leads' element={<SocietyMembers/>}/>
+          <Route path='/vice-president/induction-form' element={<InductionForm/>} />
+          <Route path='/vice-president/events' element={<CreateEvent/>}/>
+          <Route path='/vice-president/teams' element={<CreateTeam/>}/>
           <Route path='/president/settings' element={<AdminSettings/>}/>
           <Route path='/president/induction-responses' element={<ApproveRequest/>}/>
+          {/* Temp routes */}
+          <Route path='/vice-president/induction-responses' element={<ApproveRequest/>}/> 
+          <Route path='/president/assign-task' element={<TeamMemberTasks/>}/>
+          <Route path='/vice-president/assign-task' element={<TeamMemberTasks/>}/>
+          <Route path='/lead/assign-task' element={<TeamMemberTasks/>}/>
         </Route>
 
         {/* Lead routes */}
         <Route element={<ProtectedRoute />}>
           <Route path='/lead/dashboard' element={<LeadDashboard/>}/>
           <Route path='/lead/profile' element={<LeadProfile/>}/>
-          <Route path='/:role/assign-task' element={<TeamMemberTasks/>}/>
            <Route path='/lead/performance' element={<TeamPerformance/>}/>
           <Route path='/lead/induction-responses' element={<ApproveRequest/>}/>
           <Route path='/lead/interview-calendar' element={<InterviewCalendar/>}/>
@@ -114,6 +119,7 @@ function App() {
         <Route path='/card-details' element={<CardDetails/>}/>
         <Route path='/accept-invite/:societyId/:userId/:teamId' element={<InviteConfirm/>}/>
         <Route path='/accept-interview/:societyId/:userId' element={<InviteConfirm/>}/>
+        <Route path='/accept-invite/:societyId/:userId/:teamId' element={<InviteConfirm/>}/>
 
         <Route element={<ProtectedRoute />}>
         <Route path='/:formId' element={<FormComponent />} />

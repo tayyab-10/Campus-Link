@@ -14,9 +14,7 @@ const ResetPassword = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { error, success, loading } = useSelector(
-    (state) => state.forgotpassword
-  );
+  const { error, success, loading } = useSelector((state) => state.forgotpassword);
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -36,7 +34,6 @@ const ResetPassword = () => {
       message.error(error);
       dispatch(clearError());
     }
-
     if (success) {
       message.success("Password Updated Successfully");
       navigate("/login");

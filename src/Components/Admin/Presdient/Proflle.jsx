@@ -16,25 +16,37 @@ import { AdminSidebarItems } from "../../../Constants/UserConstants";
 const AdminProfile = () => {
   const dispatch=useDispatch()
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
-  const { user } = useSelector((state) => state.User);
-  const { events } = useSelector((state) => state.getuserEvents);
-  const {filteredMembers: Leads } = useSelector(
+  const { user, error: userError } = useSelector((state) => state.User);
+  const { events, error: userEventsError } = useSelector((state) => state.getuserEvents);
+  const {filteredMembers: Leads, error: societyMembersError } = useSelector(
     (state) => state.GetSocietyMembers
   );
   const societyId=getSelectedSociety()
   
   useEffect(() => {
     if (error) {
-      message["error"](error);
+      message.error(error);
       dispatch(clearError());
     }
-      if (societyId) {
-        dispatch(getSocietyMembers(societyId, "lead"));
-        dispatch(getAllSocietyEvents(societyId));
-      } else {
-        message.warning("Society ID is not available.");
-      }
-  }, [dispatch]);
+    if (userError) {
+      message.error(userError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (userEventsError) {
+      message.error(userEventsError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (societyMembersError) {
+      message.error(societyMembersError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+    if (societyId) {
+      dispatch(getSocietyMembers(societyId, "lead"));
+      dispatch(getAllSocietyEvents(societyId));
+    } else {
+      message.warning("Society ID is not available.");
+    }
+  }, [dispatch, error, userError, userEventsError, societyMembersError, societyId]);
   
 
   const TopBar = () => (

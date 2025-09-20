@@ -12,14 +12,18 @@ import { updateMemberRole, updateMemberRolebyuserId } from "../../Actions/Member
 
 const InviteConfirm = () => {
   const { societyId, userId, teamId } = useParams();
+  // If teamId is 'vice-president', treat as VP invite
   const [status, setStatus] = useState("loading");
   const [stepDone, setStepDone] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { form } = useSelector((state) => state.GetForm);
+  
+  // Determine invite type: if teamId exists and not VP, it's a member invite; else, lead or VP invite
+  const isMemberInvite = Boolean(teamId && teamId !== 'vice-president');
+  const isVicePresidentInvite = teamId === 'vice-president';
 
-  // Determine invite type: if teamId exists, it's a member invite; else, lead invite
-  const isMemberInvite = Boolean(teamId);
+  console.log("Invite params:", teamId );
 
   // Process the initial invitation (step 1)
   const processInvitation = useCallback(async () => {
@@ -28,6 +32,10 @@ const InviteConfirm = () => {
         // President inviting member: add to society, add to team, fetch form
         await dispatch(AddMemberTosociety(societyId, userId, teamId, "lead", "approved"));
         await dispatch(AddMembertoTeam(teamId, userId, "lead"));
+        await dispatch(fetchFormBySocietyId(societyId));
+      } else if (isVicePresidentInvite) {
+        // President inviting vice president: add to society, set role as vice-president, no team
+        await dispatch(AddMemberTosociety(societyId, userId, null, "vice-president", "approved"));
         await dispatch(fetchFormBySocietyId(societyId));
       } else {
         // Lead inviting: add to society only, fetch form
@@ -39,13 +47,15 @@ const InviteConfirm = () => {
       console.error("Step 1 failed:", error);
       setStatus("error");
     }
-  }, [dispatch, societyId, userId, teamId, isMemberInvite]);
+  }, [dispatch, societyId, userId, teamId, isMemberInvite, isVicePresidentInvite]);
 
   // Finalize the invitation (step 2)
   const finalizeInvitation = useCallback(async () => {
     try {
       if (form && form._id) {
-        const statusToUpdate = isMemberInvite ? "approved" : "interview";
+        let statusToUpdate = "interview";
+        if (isMemberInvite) statusToUpdate = "approved";
+        if (isVicePresidentInvite) statusToUpdate = "approved";
         await dispatch(UpdateUserResponseStatus(userId, form._id, statusToUpdate));
         setStatus("success");
         setTimeout(() => navigate("/login"), 3000);
@@ -54,7 +64,7 @@ const InviteConfirm = () => {
       console.error("Step 2 failed:", err);
       setStatus("error");
     }
-  }, [form, dispatch, userId, navigate, isMemberInvite]);
+  }, [form, dispatch, userId, navigate, isMemberInvite, isVicePresidentInvite]);
 
   // Effect for step 1
   useEffect(() => {

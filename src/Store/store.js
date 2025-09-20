@@ -20,11 +20,12 @@ import {
 } from "../Reducers/EventReducer";
 import { GetSocietyleadsReducer, updateLeadReducer, userRoleInSocietyReducer, userStatusInSocietyReducer } from "../Reducers/MemberReducer";
 import {
-  AddMemberTeamReducer, GetmemberofteamReducer, teamReducer
+  AddMemberTeamReducer, GetmemberofteamReducer, teamReducer,
+  updateTeamReducer
 } from "../Reducers/TeamReducers";
 import {
   completedTasksPerMonthReducer,
-  CreateTaskReducer, GetTeamTaskReducer, GetUserTaskReducer, tasksCompletedPerMemberReducer, uploadTaskFileReducer
+  CreateTaskReducer, GetAllSocietyTasksReducer, GetTeamTaskReducer, GetUserTaskReducer, tasksCompletedPerMemberReducer, uploadTaskFileReducer
 } from "../Reducers/TaskReducer";
 import { ChannelReducer, GetChannelReducer } from "../Reducers/ChannelReducers";
 import { RegisterSocietyReducer, societyReducer } from "../Reducers/RegisterSocietReducer";
@@ -32,6 +33,7 @@ import { notificationReducer } from "../Reducers/notificationReducer";
 import { reactionReducer } from "../Reducers/ReactionReducer";
 import { channelJoinReducer, channelJoinRequestReducer, channelLeaveReducer, channelMembersReducer } from "../Reducers/ChannelMemberReducer";
 import { PostReducer } from "../Reducers/PostReducers";
+
 
 // 1. Combine all reducers
 const appReducer = combineReducers({
@@ -76,7 +78,9 @@ const appReducer = combineReducers({
   channelLeave:channelLeaveReducer,
   channelJoinRequest:channelJoinRequestReducer,
   GetUserStatusInSociety:userStatusInSocietyReducer,
-  Post: PostReducer
+  Post: PostReducer,
+  updateTeam:updateTeamReducer,
+  SocietyTasks:GetAllSocietyTasksReducer
 });
 
 // Root reducer that resets all state on LOGOUT_USER

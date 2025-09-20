@@ -1,14 +1,16 @@
-  
 // ChannelMenu.js
 import React, { useEffect, useState } from "react";
-import { Menu, Badge, Modal, List, Button, Space } from "antd";
+import { Menu, Badge, Modal, List, Button, Space, Avatar, Typography, Tooltip } from "antd";
 import {
   NotificationOutlined,
   LockOutlined,
   UnlockOutlined,
+  CheckOutlined, 
+  CloseOutlined, 
+  UserOutlined,
   UserAddOutlined,
-  CloseOutlined,
-  CheckOutlined,
+  TeamOutlined,
+  DeleteOutlined
 } from "@ant-design/icons";
 import { useSelector, useDispatch } from "react-redux";
 import { 
@@ -18,6 +20,8 @@ import {
   joinChannel, 
   rejectJoinRequest, 
   sendChannelJoinRequest,
+  getChannelMembers,
+  removeMemberFromChannel
 } from "../../Actions/ChannelMemberActions";
 
 const ChannelMenu = ({
@@ -30,17 +34,19 @@ const ChannelMenu = ({
   const [selectedChannel, setSelectedChannel] = useState(null);
   const [joinModalVisible, setJoinModalVisible] = useState(false);
   const [requestsModalVisible, setRequestsModalVisible] = useState(false);
+  const [membersModalVisible, setMembersModalVisible] = useState(false);
   const [selectedChannelRequests, setSelectedChannelRequests] = useState(null);
+  const [selectedChannelMembers, setSelectedChannelMembers] = useState(null);
+  const [channelMembers, setChannelMembers] = useState([]);
   const dispatch = useDispatch();
   
   const { loading: joining, error: joinError, channel } = useSelector((state) => state.channelJoin);
   const { channelMember } = useSelector((state) => state.getChannelMember);
   const { loading: joinReqLoading, error: joinReqError, joinRequests } = useSelector((state) => state.channelJoinRequest || {});
-
+  const { loading: membersLoading, members } = useSelector((state) => state.getChannelMember || {});
 
   // Track admin status for each channel: { [channelId]: true/false }
   const [adminStatusMap, setAdminStatusMap] = useState({});
-
 
   useEffect(() => {
     if (channels?.length > 0 && user?._id) {
@@ -60,7 +66,12 @@ const ChannelMenu = ({
     }
   }, [channelMember]);
 
-
+  // When members are fetched, update local state
+  useEffect(() => {
+    if (members && selectedChannelMembers) {
+      setChannelMembers(members);
+    }
+  }, [members, selectedChannelMembers]);
 
   useEffect(() => {
     const newGroupedChannels = channels?.reduce((groups, channel) => {
@@ -75,13 +86,31 @@ const ChannelMenu = ({
   }, [channels]);
 
   const handleChannelClick = (channel) => {
+    const isAnnouncement =
+      channel.channelType?.toLowerCase().includes("announcements") ||
+      channel.channelName?.toLowerCase().includes("announcements");
+    
+    // Always allow selecting and viewing announcement channel
+    if (isAnnouncement) {
+      setSelectedChannel(channel);
+      if (typeof onChannelSelect === "function") {
+        onChannelSelect(channel, true);
+      }
+      return;
+    }
+    
     setSelectedChannel(channel);
     const isMember = channel.members?.includes(user._id);
-    
     if (isMember) {
-      onChannelSelect(channel, true);
-    } else {
-      setJoinModalVisible(true);
+      if (typeof onChannelSelect === "function") {
+        onChannelSelect(channel, true);
+      }
+    } else if (!isMember) {
+      if (user.role === "lead" && channel.isPrivate) {
+        return;
+      } else {
+        setJoinModalVisible(true);
+      }
     }
   };
 
@@ -102,31 +131,33 @@ const ChannelMenu = ({
     setRequestsModalVisible(true);
   };
 
-  // You must have an action to fetch channels, e.g., getChannels(societyId)
-  // Replace 'getChannels' and 'societyId' with your actual action/prop
+  const handleMembersClick = async (channel, e) => {
+    e.stopPropagation();
+    setSelectedChannelMembers(channel);
+    dispatch(getChannelMembers(channel._id));
+    setMembersModalVisible(true);
+  };
+
+  const handleRemoveMember = async (memberId) => {
+    if (selectedChannelMembers && window.confirm("Are you sure you want to remove this member?")) {
+      dispatch(removeMemberFromChannel(selectedChannelMembers._id, memberId)).then(() => {
+        // Refresh members list after removal
+        dispatch(getChannelMembers(selectedChannelMembers._id));
+      });
+    }
+  };
+
   const handleApproveRequest = async (requestId) => {
     dispatch(approveJoinRequest(requestId)).then(() => {
       dispatch(getChannelJoinRequests(selectedChannelRequests._id));
-      // Refresh channels to update badge
-      if (typeof window.getChannels === 'function') {
-        window.getChannels(); // If you have a global or context fetch
-      }
-      // Or dispatch(getChannels(societyId)) if you have it in props/context
     });
   };
 
   const handleRejectRequest = async (requestId) => {
     dispatch(rejectJoinRequest(requestId)).then(() => {
       dispatch(getChannelJoinRequests(selectedChannelRequests._id));
-      // Refresh channels to update badge
-      if (typeof window.getChannels === 'function') {
-        window.getChannels();
-      }
-      // Or dispatch(getChannels(societyId)) if you have it in props/context
     });
   };
-
-  // Use joinRequestCount from backend (now included in each channel)
 
   useEffect(() => {
     if (channel && selectedChannel && channel._id === selectedChannel._id) {
@@ -161,9 +192,18 @@ const ChannelMenu = ({
                     )}
                     <span style={{ flex: 1 }}>{channel.channelName}</span>
                   </div>
-                  
                   <Space>
-                    {/* Only show badge if user is admin of this channel (from channelMember/adminStatusMap) */}
+                    {/* Show members icon if user is admin of this channel */}
+                    {adminStatusMap[channel._id] && (
+                      <Tooltip title="Manage Members">
+                        <TeamOutlined 
+                          style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 4 }}
+                          onClick={(e) => handleMembersClick(channel, e)}
+                        />
+                      </Tooltip>
+                    )}
+                    
+                    {/* Show join requests badge if there are pending requests and user is admin */}
                     {(channel.joinRequestCount > 0 && adminStatusMap[channel._id]) && (
                       <Badge
                         count={channel.joinRequestCount}
@@ -182,7 +222,9 @@ const ChannelMenu = ({
         }
         onClick={({ key }) => {
           const channel = channels.find(c => c._id === key);
-          if (channel) handleChannelClick(channel);
+          if (channel) {
+            handleChannelClick(channel);
+          }
         }}
       />
 
@@ -241,12 +283,74 @@ const ChannelMenu = ({
               ]}
             >
               <List.Item.Meta
-                title={request.user?.name || request.user?.email || 'Unknown User'}
-                description={`Requested on ${new Date(request.createdAt).toLocaleDateString()}`}
+                avatar={
+                  <Avatar
+                    src={request.user?.avatar?.url}
+                    icon={!request.user?.avatar?.url && <UserOutlined />}
+                  />
+                }
+                title={
+                  <div>
+                    <div>{request.user?.name || 'Unknown User'}</div>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      {request.user?.email}
+                    </Typography.Text>
+                  </div>
+                }
+                description={`Requested on ${new Date(request.createdAt || request.RequestedAt).toLocaleDateString()}`}
               />
             </List.Item>
           )}
           locale={{ emptyText: "No pending join requests" }}
+        />
+      </Modal>
+
+      {/* Channel Members Modal */}
+      <Modal
+        title={`Channel Members - ${selectedChannelMembers?.channelName}`}
+        open={membersModalVisible}
+        onCancel={() => setMembersModalVisible(false)}
+        footer={null}
+        width={500}
+      >
+        <List
+          loading={membersLoading}
+          dataSource={channelMembers}
+          renderItem={(member) => (
+            <List.Item
+              actions={
+                adminStatusMap[selectedChannelMembers?._id] && member._id !== user._id ? [
+                  <Tooltip title="Remove Member">
+                    <Button
+                      icon={<DeleteOutlined />}
+                      danger
+                      size="small"
+                      onClick={() => handleRemoveMember(member.userId._id)}
+                    />
+                  </Tooltip>
+                ] : []
+              }
+            >
+              <List.Item.Meta
+                avatar={
+                  <Avatar
+                    src={member.userId.avatar?.url}
+                    icon={!member.userId.avatar?.url && <UserOutlined />}
+                  />
+                }
+                title={
+                  <div>
+                    <div>{member.userId.name || 'Unknown User'}</div>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      {member.userId.email}
+                    </Typography.Text>
+                  </div>
+                }
+                description={member.userId._id === user._id ? "You" : `Member since ${new Date(member.joinedAt || member.createdAt).toLocaleDateString()}`}
+              />
+            </List.Item>
+          )}
+          locale={{ emptyText: "No members found" }}
         />
       </Modal>
     </div>

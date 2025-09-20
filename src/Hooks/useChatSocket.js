@@ -1,6 +1,6 @@
 import axios from "axios";
-import { useEffect } from "react";
-import { useSocket } from "./useSocket"; // Import the new socket hook
+import { useEffect, useCallback } from "react";
+import { useSocket } from "./useSocket";
 
 export const useChatSocket = ({
   selectedChannel,
@@ -8,13 +8,13 @@ export const useChatSocket = ({
   messages,
   userId,
 }) => {
-  const socket = useSocket({ userId }); // Use the socket instance from the hook
-
+  const socket = useSocket({ userId });
   const BASE_URL =
-  process.env.REACT_APP_DEVELOPMENT === "development"
-    ? process.env.REACT_APP_LOCAL_DEV_URL
-    : process.env.REACT_APP_PROD_DEV_URL;
+    process.env.REACT_APP_DEVELOPMENT === "development"
+      ? process.env.REACT_APP_LOCAL_DEV_URL
+      : process.env.REACT_APP_PROD_DEV_URL;
 
+  // Socket effects
   useEffect(() => {
     if (selectedChannel?._id && socket?.current) {
       // Join the selected channel room
@@ -60,26 +60,19 @@ export const useChatSocket = ({
     } else {
       updateMessages([]);
     }
-  }, [selectedChannel, socket, updateMessages]);
+  }, [selectedChannel?._id, socket, updateMessages, userId]);
 
-  const sendMessage = async (formData) => {
-    // Accept FormData directly
+  // Use useCallback to memoize functions
+  const sendMessage = useCallback(async (formData) => {
     if (!selectedChannel?._id) {
       console.error("No channel selected");
       return;
     }
 
     try {
-      for (let [key, value] of formData.entries()) {
-        console.log(
-          key,
-          value instanceof File ? `${value.name} (File)` : value
-        );
-      }
-
       const res = await axios.post(
         `${BASE_URL}/api/messages/sendMessage/${selectedChannel._id}`,
-        formData, // Pass FormData directly
+        formData,
         {
           headers: {
             "Content-Type": "multipart/form-data",
@@ -94,24 +87,27 @@ export const useChatSocket = ({
         "Error Sending Message:",
         error.response?.data || error.message
       );
-      throw error; // Re-throw to handle in calling component
+      throw error;
     }
-  };
-  const getMessages = async () => {
+  }, [selectedChannel?._id, BASE_URL]);
+
+  const getMessages = useCallback(async () => {
+    if (!selectedChannel?._id) return;
+    
     try {
       const res = await axios.get(
-        `${BASE_URL}/api/messages/getMessages/${selectedChannel?._id}`
+        `${BASE_URL}/api/messages/getMessages/${selectedChannel._id}`
       );
 
       if (res.status === 200) {
-        updateMessages(res.data.data || []); // Ensure fallback is an empty array
+        updateMessages(res.data.data || []);
       }
     } catch (error) {
       console.error("Error Fetching Messages:", error);
     }
-  };
+  }, [selectedChannel?._id, BASE_URL, updateMessages]);
 
-  const deleteMessage = async (messageId) => {
+  const deleteMessage = useCallback(async (messageId) => {
     try {
       const res = await axios.delete(
         `${BASE_URL}/api/messages/deleteMessage/${messageId}`
@@ -123,9 +119,9 @@ export const useChatSocket = ({
     } catch (error) {
       console.error("Error Deleting Message:", error);
     }
-  };
+  }, [BASE_URL]);
 
-  const editMessage = async (messageId, message) => {
+  const editMessage = useCallback(async (messageId, message) => {
     try {
       const data = new FormData();
       data.append("text", message.text);
@@ -146,12 +142,12 @@ export const useChatSocket = ({
       );
 
       if (res.status === 200) {
-        getMessages(); // Refresh messages after edit
+        getMessages();
       }
     } catch (error) {
       console.error("Error Editing Message:", error);
     }
-  };
+  }, [BASE_URL, getMessages]);
 
   return { sendMessage, getMessages, deleteMessage, editMessage };
 };

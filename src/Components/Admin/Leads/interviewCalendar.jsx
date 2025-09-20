@@ -16,10 +16,38 @@ const InterviewCalendar = () => {
   const [expandedCandidate, setExpandedCandidate] = useState(null);
 
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.User);
-  const { members, loading: membersLoading } = useSelector((state) => state.GetSocietyMembers);
-  const { form } = useSelector((state) => state.GetForm);
-  const { forms } = useSelector((state) => state.GetUserReponses);
+  const { user, error: userError } = useSelector((state) => state.User);
+  const { members, loading: membersLoading, error: societyMembersError } = useSelector((state) => state.GetSocietyMembers);
+  const { form, error: formError } = useSelector((state) => state.GetForm);
+  const { forms, error: userResponsesError } = useSelector((state) => state.GetUserReponses);
+  // Error handling for all error slices
+  useEffect(() => {
+    if (userError) {
+      const errorMessage = typeof userError === "string" ? userError : userError.message || "Something went wrong (user)";
+      message.error(errorMessage);
+    }
+  }, [userError]);
+
+  useEffect(() => {
+    if (societyMembersError) {
+      const errorMessage = typeof societyMembersError === "string" ? societyMembersError : societyMembersError.message || "Something went wrong (society members)";
+      message.error(errorMessage);
+    }
+  }, [societyMembersError]);
+
+  useEffect(() => {
+    if (formError) {
+      const errorMessage = typeof formError === "string" ? formError : formError.message || "Something went wrong (form)";
+      message.error(errorMessage);
+    }
+  }, [formError]);
+
+  useEffect(() => {
+    if (userResponsesError) {
+      const errorMessage = typeof userResponsesError === "string" ? userResponsesError : userResponsesError.message || "Something went wrong (user responses)";
+      message.error(errorMessage);
+    }
+  }, [userResponsesError]);
 
   const SocietyId = getSelectedSociety();
   const userId = user._id;

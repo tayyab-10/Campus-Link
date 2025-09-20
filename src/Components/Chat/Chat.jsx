@@ -25,7 +25,7 @@ const Chatroom = () => {
   const { loading: loadingChannels } = useSelector(
     (state) => state.getChannels
   );
-  const [selectedChannel, setSelectedChannel] = useState({});
+  const [selectedChannel, setSelectedChannel] = useState(null);
   const [selectedSociety, setSelectedSociety] = useState({});
   const [fetchedChannels, setFetchedChannels] = useState({});
   const { user } = useSelector((state) => state.User);
@@ -33,21 +33,26 @@ const Chatroom = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { sendMessage, getMessages, deleteMessage, editMessage } =
-    useChatSocket({
-      selectedChannel,
-      updateMessages: setMessages,
-      messages,
-      userId: user?._id,
-    });
+ const { sendMessage, getMessages, deleteMessage, editMessage } = useChatSocket({
+  selectedChannel,
+  updateMessages: setMessages,
+  messages,
+  userId: user?._id,
+});
 
-    console.log("The user status in the society is ", status);
+    useEffect(() => {
+  return () => {
+    // Clean up messages when component unmounts
+    setMessages([]);
+  };
+}, []);
 
   useEffect(() => {
-    if (selectedChannel) {
-      getMessages();
-    }
-  }, [selectedChannel]);
+  if (selectedChannel && selectedChannel._id) {
+    console.log("getMessages called for channel:", selectedChannel);
+    getMessages();
+  }
+}, [selectedChannel?._id, getMessages]); // Only depend on channel ID and getMessages
 
   useEffect(() => {
     if (error) {
@@ -130,20 +135,43 @@ const Chatroom = () => {
   };
 
   const handleSelectedChannel = async (channel, isMember) => {
-    // channel can be a channel object or a menu event with .key
-    let channelId = channel?._id || channel?.key;
-    let findChannel = null;
-    if (channelId) {
-      findChannel = fetchedChannels?.[selectedSociety?._id]?.find(
-        (chan) => chan._id === channelId
-      );
-    }
-    // fallback: if channel is already the object
-    if (!findChannel && channel?._id) findChannel = channel;
-    if (!findChannel) return;
-    setSelectedChannel(findChannel);
-    navigate(`?channelId=${findChannel._id}`, { replace: true });
-  };
+  // For announcement channels, always allow selection regardless of membership
+  const isAnnouncement = 
+    channel.channelType?.toLowerCase().includes("announcements") ||
+    channel.channelName?.toLowerCase().includes("announcements");
+  
+  // If it's an announcement channel, bypass the normal channel lookup
+  if (isAnnouncement) {
+    console.log("Setting announcement channel:", channel);
+    setSelectedChannel(channel);
+    navigate(`?channelId=${channel._id}`, { replace: true });
+    return;
+  }
+  
+  // Normal channel selection logic for other channels
+  let channelId = channel?._id || channel?.key;
+  let findChannel = null;
+  
+  if (channelId) {
+    findChannel = fetchedChannels?.[selectedSociety?._id]?.find(
+      (chan) => chan._id === channelId
+    );
+  }
+  
+  if (!findChannel && channel?._id) {
+    console.log("Fallback: using passed channel object for selection:", channel);
+    findChannel = channel;
+  }
+  
+  if (!findChannel) {
+    console.log("No channel found for selection:", channelId, channel);
+    return;
+  }
+  
+  console.log("Setting selectedChannel:", findChannel);
+  setSelectedChannel({ ...findChannel });
+  navigate(`?channelId=${findChannel._id}`, { replace: true });
+};
 
    return (
     <Layout className="h-screen bg-gray-50">
@@ -214,7 +242,7 @@ const Chatroom = () => {
           {/* Messages Content */}
           <Content className="flex flex-col" style={{ overflow: "hidden" }}>
             <div className="flex-1 overflow-auto p-4">
-              {selectedChannel ? (
+              {selectedChannel && selectedChannel._id ? (
                 <UltimateChat
                   messages={messages}
                   currentUser={user}

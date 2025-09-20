@@ -1,4 +1,4 @@
-import { GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, GET_USER_STATUS_FAIL, UPDATE_MEMBER_ROLE_REQUEST_BY_USERID, UPDATE_MEMBER_ROLE_SUCCESS_BY_USERID, UPDATE_MEMBER_ROLE_FAIL_BY_USERID, INDUCTION_REJECTION_REQUEST, INDUCTION_REJECTION_SUCCESS, INDUCTION_REJECTION_FAIL, CANDIDATE_ACCEPT_REQUEST, CANDIDATE_ACCEPT_SUCCESS, CANDIDATE_ACCEPT_FAIL, INTERVIEW_REJECTION_REQUEST, INTERVIEW_REJECTION_SUCCESS, INTERVIEW_REJECTION_FAIL } from "../Constants/MemberConstants";
+import { GET_USER_STATUS_REQUEST, GET_USER_STATUS_SUCCESS, GET_USER_STATUS_FAIL, UPDATE_MEMBER_ROLE_REQUEST_BY_USERID, UPDATE_MEMBER_ROLE_SUCCESS_BY_USERID, UPDATE_MEMBER_ROLE_FAIL_BY_USERID, INDUCTION_REJECTION_REQUEST, INDUCTION_REJECTION_SUCCESS, INDUCTION_REJECTION_FAIL, CANDIDATE_ACCEPT_REQUEST, CANDIDATE_ACCEPT_SUCCESS, CANDIDATE_ACCEPT_FAIL, INTERVIEW_REJECTION_REQUEST, INTERVIEW_REJECTION_SUCCESS, INTERVIEW_REJECTION_FAIL, INVITE_VP_REQUEST, INVITE_VP_SUCCESS, INVITE_VP_FAIL } from "../Constants/MemberConstants";
 
 import axios from "axios";
 import { GET_LEADS_FAIL, GET_LEADS_REQUEST, GET_LEADS_SUCCESS, INVITE_LEAD_FAIL, INVITE_LEAD_REQUEST, INVITE_LEAD_SUCCESS, SEND_INTERVIEW_FAIL, SEND_INTERVIEW_REQUEST, SEND_INTERVIEW_SUCCESS, UPDATE_LEAD_ROLE_FAIL, UPDATE_LEAD_ROLE_REQUEST, UPDATE_LEAD_ROLE_SUCCESS, UPDATE_MEMBER_ROLE_FAIL, UPDATE_MEMBER_ROLE_REQUEST, UPDATE_MEMBER_ROLE_SUCCESS } from "../Constants/MemberConstants";
@@ -168,6 +168,31 @@ export const inviteLeadToSociety = (societyId, userId, teamId) => async (dispatc
     dispatch({
       type: INVITE_LEAD_FAIL,
       payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to invite lead.",
+    });
+  }
+};
+
+export const inviteVPToSociety = (societyId, userId, teamId) => async (dispatch) => {
+  try {
+    dispatch({ type: INVITE_VP_REQUEST });
+
+    const { data } = await axios.post(`${BASE_URL}/api/member/invite-vicePresident/${societyId}/${userId}`,
+      { teamId },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    dispatch({
+      type: INVITE_VP_SUCCESS,
+      payload: data.message,
+    });
+  } catch (error) {
+    dispatch({
+      type: INVITE_VP_FAIL,
+      payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to invite vice president.",
     });
   }
 };

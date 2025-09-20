@@ -33,9 +33,16 @@ export default function UserOptions() {
   const {members}=useSelector((state)=>state.GetSocietyMembers)
   const {totalteams:teams}=useSelector((state)=> state.CreateTeams)
 
+  const VicePresident = members.filter(member => member.role === 'vice-president');
   const leads = members.filter(member => member.role === 'lead');
-  const { notifications = [] } = useSelector((state) => state.Notification);
+  const { notifications = [], error: notificationError } = useSelector((state) => state.Notification);
   const SocietyId = getSelectedSociety();
+  React.useEffect(() => {
+    if (notificationError) {
+      message.error(notificationError);
+      dispatch({ type: 'CLEAR_ERRORS' });
+    }
+  }, [notificationError, dispatch]);
 
   const filteredNotifications = notifications.filter(
     (notification) =>
@@ -121,16 +128,25 @@ export default function UserOptions() {
             };
 
   const options = [
-    { icon: <Create />, name: 'Create Leads',func: CreateLeads},
-    { icon: <TeamOutlined/>, name: 'Create Teams',func: CreateTeams},
-    ...(SocietyId && leads?.length < teams?.length
+    // For vice-president: show "Create Leads" always
+    ...(user?.role === "vice-president"
+      ? [
+          { icon: <Create />, name: 'Create Leads', func: CreateLeadsVP },
+          // Show "Create Teams" if leads < teams
+          ...(leads?.length < teams?.length
+            ? [{ icon: <TeamOutlined />, name: 'Create Teams', func: CreateTeamsVP }]
+            : []),
+           { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasksVP },
+           { icon: <EventAvailable />, name: 'Create Events', func: CreateEventVP },
+           { icon: <Announcement />, name: 'Create Induction Form', func: CreateInductionFormVP },
+        ]
+      : []),
+    // For admin: show "Approve Request" if no vice-president exists
+    ...(user?.role === "admin" && SocietyId && VicePresident?.length === 0 || leads?.length < teams?.length
       ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
-      : []
-    ),
-    { icon: <AssignmentIndOutlined />, name: 'Assign Tasks',func: AssignTasks},
-    { icon: <EventAvailable />, name: 'Create Events',func: CreateEvent},
-    { icon: <Announcement />, name: 'Create Induction Form',func: CreateInductionForm },
-    { icon: <ProfileFilled />, name: 'Profile',func: Profile },
+      : []),
+    { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasks },
+    { icon: <ProfileFilled />, name: 'Profile', func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
   ];
 
@@ -139,24 +155,30 @@ export default function UserOptions() {
     message.success("Logout Successfully")
     navigate("/")
   }
-  function CreateLeads(){
-    navigate("/president/leads")
+  // Vice President navigation functions
+  function CreateLeadsVP(){
+    navigate("/vice-president/leads")
   }
+  function CreateTeamsVP(){
+    navigate("/vice-president/teams")
+  }
+  function AssignTasksVP(){
+    navigate("/vice-president/assign-task")
+  }
+  function CreateEventVP(){
+    navigate("/vice-president/events")
+  }
+  function CreateInductionFormVP(){
+    navigate("/vice-president/induction-form")
+  }
+  // Admin/President navigation functions
   function approveReq(){
     navigate("/president/induction-responses")
   }
   function Profile(){
     navigate(`/profile-details`)
   }
-  function CreateEvent(){
-    navigate("/president/events")
-  }
-  function CreateInductionForm(){
-    navigate("/president/induction-form")
-  }
-  function CreateTeams(){
-    navigate("/president/teams")
-  }
+ 
   function AssignTasks(){
     navigate("/president/assign-task")
   }

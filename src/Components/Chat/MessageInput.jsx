@@ -143,8 +143,9 @@ const UltimateChat = ({
       setShowEmojiPicker(false);
       inputRef.current?.focus();
     } catch (error) {
-      console.error('Send message error:', error);
-      message.error('Failed to send message');
+      // Show backend error message if available
+      const backendMsg = error?.response?.data?.message || error?.message || 'Failed to send message';
+      message.error(backendMsg);
     }
   };
 
