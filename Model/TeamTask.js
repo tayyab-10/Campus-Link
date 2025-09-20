@@ -5,7 +5,13 @@ const TeamTaskSchema = new mongoose.Schema(
     teamId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Team",
-      required: true,
+      required: function() {
+        // If this is a VP task, teamId is not required
+        // Convention: If assignedMembers contains only one member and that member is a VP, teamId is not required
+        // You may want to adjust this logic based on your VP identification
+        // For now, if assignedMembers is empty, require teamId
+        return !(this.isVPTask === true);
+      }
     },
     title: {
       type: String,
@@ -35,6 +41,10 @@ const TeamTaskSchema = new mongoose.Schema(
         required: true,
       },
     ],
+    isVPTask: {
+      type: Boolean,
+      default: false,
+    },
     assignedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

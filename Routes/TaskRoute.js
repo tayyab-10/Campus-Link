@@ -11,6 +11,8 @@ const {
   getCompletedTasksPerMember,
   getPendingTasksPerMember,
   getUserTasksPerSociety,
+  getSocietyTasks,
+  CreateVPTask
 } = require("../Controllers/TaskController");
 const {
   updateTeamTask,
@@ -59,6 +61,10 @@ router
   router.get("/get-tasks-per-Member/completed/:societyId", getCompletedTasksPerMember);
 
   router.get("/get-tasks-per-Member/pending/:societyId", getPendingTasksPerMember);
+
+  router.get("/:societyId", isAuthenticatedUser(["admin","vice-president"]), getSocietyTasks);
+
+  router.post("/VPTask/:userId", isAuthenticatedUser("admin"), CreateVPTask);
 
   router.get("/get-usertasks-per-Society",  isAuthenticatedUser("user"),getUserTasksPerSociety);
 

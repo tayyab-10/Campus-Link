@@ -3,6 +3,8 @@ const ChannelMember = require("../Model/ChannelMemberModel");
 const { getSocket } = require("../socket");
 const Channel = require("../Model/ChannelModel");
 const withTransaction = require("../utiles/withTransaction");
+const mongoose = require("mongoose");
+const ErrorHandler = require("../utiles/Errorhandler");
 
 exports.joinChannel = catchAsyncError(async (req, res, next) => {
   const { channelId, userId } = req.body;
@@ -44,7 +46,7 @@ exports.joinChannel = catchAsyncError(async (req, res, next) => {
 
 exports.getChannelMembers = catchAsyncError(async (req, res, next) => {
   const { channelId } = req.params;
-  const channel = await ChannelMember.findById(channelId).populate({
+  const channel = await ChannelMember.find({ channelId }).populate({
     path: "userId",
     select: "name email avatar university",
   });
@@ -58,6 +60,7 @@ exports.getChannelMembers = catchAsyncError(async (req, res, next) => {
 exports.leaveChannel = catchAsyncError(async (req, res, next) => {
   const { channelId, userId } = req.body;
   const session = await mongoose.startSession();
+  session.startTransaction();
   try {
     await ChannelMember.deleteOne(
       {
@@ -79,6 +82,55 @@ exports.leaveChannel = catchAsyncError(async (req, res, next) => {
     next(error); // Let `catchAsyncError` handle the error
   } finally {
     session.endSession(); // End the session whether successful or failed
+  }
+});
+
+exports.RemoveMemberfromChannel = catchAsyncError(async (req, res, next) => {
+  const { channelId, userId } = req.body;
+  console.log("Request to remove userId:", userId, "from channelId:", channelId);
+  if (!channelId || !userId) {
+    return next(new ErrorHandler("channelId and userId are required", 400));
+  }
+  try {
+    await withTransaction(async (session) => {
+      // Check if the member exists first
+      const memberExists = await ChannelMember.findOne({
+        channelId,
+        userId
+      }).session(session);
+      
+      if (!memberExists) {
+        throw new ErrorHandler("Member not found in this channel", 404);
+      }
+      
+      // Delete the member from ChannelMember collection
+      await ChannelMember.deleteOne(
+        {
+          channelId,
+          userId,
+        },
+        { session }
+      );
+      
+      // Also remove the user from the Channel model's members array
+      await Channel.findByIdAndUpdate(
+        channelId,
+        { $pull: { members: userId } },
+        { session }
+      );
+      
+      // Emit socket event
+      const io = getSocket();
+      io.to(channelId.toString()).emit("removeMember", { userId, channelId });
+    });
+    
+    res.status(200).json({
+      success: true,
+      message: "Member removed from channel successfully!!!",
+    });
+    
+  } catch (error) {
+    next(error);
   }
 });
 

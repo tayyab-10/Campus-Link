@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
 const FormResponses = require("../Model/FormResponses");
 const ErrorHandler = require("../utiles/Errorhandler");
+const withTransaction = require("../utiles/withTransaction");
 
 // Save a user response form
 
@@ -55,8 +56,6 @@ exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
   }
 
   form.status = status;
-  console.log("Updated form status to:", status);
-  console.log("Saving form:", form);
 
   try {
     await form.save();

@@ -121,17 +121,18 @@ const TeamSchema = new mongoose.Schema({
   toObject: { virtuals: true }
 });
 
-// Virtual for member count
+// Virtual for member count - FIXED
 TeamSchema.virtual('memberCount').get(function() {
-  return this.members.filter(member => member.isActive).length;
+  return this.members && Array.isArray(this.members) 
+    ? this.members.filter(member => member.isActive).length 
+    : 0;
 });
 
-// Virtual for active members
-TeamSchema.virtual('activeMembers', {
-  ref: 'User',
-  localField: 'members.userId',
-  foreignField: '_id',
-  match: { 'members.isActive': true }
+// Virtual for active members - FIXED
+TeamSchema.virtual('activeMembers').get(function() {
+  return this.members && Array.isArray(this.members)
+    ? this.members.filter(member => member.isActive)
+    : [];
 });
 
 // Pre-save middleware to generate slug

@@ -46,7 +46,7 @@ const securityLogSchema = new Schema({
   email: String,
   userRole: {
     type: String,
-    enum: ['user', 'admin', 'lead', 'creator', 'guest']
+    enum: ['user', 'admin', 'lead', 'creator', 'guest', 'vice-president']
   },
 
   // Request context

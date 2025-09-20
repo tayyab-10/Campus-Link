@@ -142,9 +142,6 @@ if (socialLinks.length > 0) {
   }
 };
 
-
-
-
 // DELETE Society
 exports.deleteSociety = async (req, res) => {
   try {

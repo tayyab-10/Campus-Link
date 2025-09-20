@@ -4,8 +4,12 @@ const ErrorHandler = require("../utiles/Errorhandler");
 const Team=require("../Model/TeamModel")
 const SocietyMember=require("../Model/SocietyMember")
 const mongoose=require("mongoose")
-
+const withTransaction = require("../utiles/withTransaction");
 const Notification = require("../Model/NotificationModel");
+
+const TeamMember = require("../Model/TeamMember");
+const User = require("../Model/userModel");
+const { assign } = require("nodemailer/lib/shared");
 
 // Helper to notify users
 async function notifyUsers(userIds, notification) {
@@ -14,7 +18,7 @@ async function notifyUsers(userIds, notification) {
 }
 
 // Create a task for a team
-const withTransaction = require("../utiles/withTransaction");
+
 exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
   await withTransaction(async (session) => {
     const { teamId, userId } = req.params;
@@ -23,19 +27,52 @@ exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
       return next(new ErrorHandler("Please provide team Id", 400));
     }
 
+    // Convert assignedMembers (userId array) to TeamMember _id array
+    let assignedMembers = req.body.assignedMembers;
+    if (Array.isArray(assignedMembers) && assignedMembers.length > 0) {
+      // Find TeamMember _ids for each userId
+      const teamMemberDocs = await Promise.all(
+        assignedMembers.map(async (userId) => {
+          // Use the correct field names based on your TeamMember model
+          const member = await TeamMember.findOne({ 
+            teamId: teamId, 
+            userId: userId // or whatever the field name is in TeamMember model
+          });
+          return member ? member._id : null;
+        })
+      );
+      
+      // Filter out null values and check if we found all members
+      assignedMembers = teamMemberDocs.filter(Boolean);
+      
+      if (assignedMembers.length === 0) {
+        return next(new ErrorHandler("No valid team members found for the assigned user IDs", 400));
+      }
+    }
+
     const data = {
       ...req.body,
       teamId,
       attachments: req?.filesUploaded?.[0]?.url,
       assignedBy: userId,
+      assignedMembers, // This should now be TeamMember IDs
     };
 
     const teamTaskArr = await TeamTask.create([data], { session });
     const teamTask = teamTaskArr[0];
 
-    // Notify assigned members
-    if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
-      await notifyUsers(teamTask.assignedMembers, {
+    // Populate the task to get member details for notification
+    const populatedTask = await TeamTask.findById(teamTask._id)
+      .populate('assignedMembers', 'userId') // Populate to get userId from TeamMember
+      .session(session);
+
+    // Notify assigned members - extract user IDs from TeamMember documents
+    if (populatedTask.assignedMembers && populatedTask.assignedMembers.length > 0) {
+      const userIdsToNotify = populatedTask.assignedMembers.map(member => 
+        member.userId // Assuming TeamMember has a userId field
+      );
+      
+      await notifyUsers(userIdsToNotify, {
         type: "task",
         title: "New Task Assigned",
         message: `You have been assigned a new task: ${teamTask.title || teamTask._id}`,
@@ -51,6 +88,32 @@ exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+exports.CreateVPTask = catchAsyncErrors(async (req, res, next) => {
+  await withTransaction(async (session) => {
+    const { userId } = req.params;
+    if (!userId) {
+      return next(new ErrorHandler("Please provide user Id", 400));
+    }
+
+    const data = {
+      ...req.body,
+      attachments: req?.filesUploaded?.[0]?.url,
+      assignedMembers: [userId],
+      assignedBy: req.user?._id,
+      isVPTask: true // Mark as VP task
+    };
+
+    const teamTaskArr = await TeamTask.create([data], { session });
+    const teamTask = teamTaskArr[0];
+
+
+    res.status(201).json({
+      success: true,
+      teamTask,
+      message: "VP Task created successfully",
+    });
+  });
+});
 
 // Update task for a team
 
@@ -74,18 +137,24 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
       new: true,
       runValidators: true,
       session
-    }).populate({
-      path: "assignedMembers",
-      model: "User",
     });
 
     if (!teamTask) {
       return next(new ErrorHandler("Task not found", 404));
     }
 
+    // Populate assignedMembers with user details
+    const members = await TeamMember.find({ _id: { $in: teamTask.assignedMembers } })
+      .populate('userId', 'name email avatar university');
+    const assignedMembers = members.map(member => ({
+      memberId: member._id,
+      role: member.role,
+      user: member.userId
+    }));
+
     // Notify assigned members about update
-    if (teamTask.assignedMembers && teamTask.assignedMembers.length > 0) {
-      await notifyUsers(teamTask.assignedMembers, {
+    if (assignedMembers.length > 0) {
+      await notifyUsers(assignedMembers.map(m => m.user._id), {
         type: "task",
         title: "Task Updated",
         message: `A task assigned to you has been updated: ${teamTask.title || teamTask._id}`,
@@ -95,12 +164,73 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      teamTask,
+      teamTask: { ...teamTask.toObject(), assignedMembers },
       message: "Team Task updated successfully",
     });
   });
 });
 
+exports.getSocietyTasks = async (req, res) => {
+  try {
+    const { societyId } = req.params;
+    const adminId = req.user?._id;
+
+    // Get all teams belonging to this society
+    const teams = await Team.find({ societyId }).select('_id');
+    const teamIds = teams.map(team => team._id);
+
+    // Get both regular team tasks and VP tasks
+    const allTasks = await TeamTask.find({
+      $or: [
+        { teamId: { $in: teamIds } }, // Regular team tasks
+        { isVPTask: true, assignedBy: adminId } // VP tasks assigned by this admin
+      ]
+    })
+      .populate('teamId', 'name')
+      .populate('assignedBy', 'name avatar')
+      .sort({ createdAt: -1 });
+
+    // Process each task to get assigned members details
+    const tasksWithUserDetails = await Promise.all(allTasks.map(async (task) => {
+      if (task.isVPTask) {
+        // VP tasks: assignedMembers contains User IDs
+        const userDocs = await User.find({ _id: { $in: task.assignedMembers } })
+          .select('name email avatar university');
+        
+        const assignedMembers = userDocs.map(user => ({ user }));
+        return {
+          ...task.toObject(),
+          assignedMembers
+        };
+      } else {
+        // Regular tasks: assignedMembers contains TeamMember IDs
+        const memberDocs = await TeamMember.find({ _id: { $in: task.assignedMembers } })
+          .populate('userId', 'name email avatar university');
+        
+        const assignedMembers = memberDocs.map(member => ({
+          memberId: member._id,
+          role: member.role,
+          user: member.userId
+        }));
+        return {
+          ...task.toObject(),
+          assignedMembers
+        };
+      }
+    }));
+
+    res.status(200).json({
+      success: true,
+      message: "Society tasks fetched successfully",
+      tasks: tasksWithUserDetails
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message || "Internal server error"
+    });
+  }
+};
 
 exports.getAllTeamTasks = catchAsyncErrors(async (req, res, next) => {
   const { teamId, status } = req.params;
@@ -112,18 +242,30 @@ exports.getAllTeamTasks = catchAsyncErrors(async (req, res, next) => {
   const query = { teamId };
   if (status) query.status = status;
 
-  const teamTasks = await TeamTask.find(query).populate({
-    path: "assignedMembers",
-    model: "User",
-  });
+  const teamTasks = await TeamTask.find(query);
 
   if (!teamTasks || teamTasks.length === 0) {
     return next(new ErrorHandler("No tasks found for this team", 404));
   }
 
+  // For each task, fetch assignedMembers' user details
+  const teamTasksWithDetails = await Promise.all(teamTasks.map(async (task) => {
+    const members = await TeamMember.find({ _id: { $in: task.assignedMembers } })
+      .populate('userId', 'name email avatar university');
+    const assignedMembers = members.map(member => ({
+      memberId: member._id,
+      role: member.role,
+      user: member.userId
+    }));
+    return {
+      ...task.toObject(),
+      assignedMembers
+    };
+  }));
+
   res.status(200).json({
     success: true,
-    teamTasks,
+    teamTasks: teamTasksWithDetails,
     message: "Team tasks fetched successfully",
   });
 });
@@ -135,21 +277,44 @@ exports.getUserTasks = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Please provide user ID", 400));
   }
 
-  const query = { assignedMembers: { $in: [userId] } };
+  // Find all TeamMember records for this user
+  const memberDocs = await TeamMember.find({ userId });
+  const memberIds = memberDocs.map(m => m._id);
+
+  if (memberIds.length === 0) {
+    return next(new ErrorHandler("No team member record found for this user", 404));
+  }
+
+  const query = { assignedMembers: { $in: memberIds } };
   if (status) query.status = status;
 
-  const userTasks = await TeamTask.find(query).populate({
-    path: "assignedMembers",
-    model: "User",
-  });
+  const userTasks = await TeamTask.find(query)
+    .populate('teamId', 'name')
+    .populate('assignedBy', 'name avatar')
+    .sort({ createdAt: -1 });
 
   if (!userTasks || userTasks.length === 0) {
     return next(new ErrorHandler("No tasks found for this user", 404));
   }
 
+  // For each task, fetch assignedMembers' user details
+  const userTasksWithDetails = await Promise.all(userTasks.map(async (task) => {
+    const members = await TeamMember.find({ _id: { $in: task.assignedMembers } })
+      .populate('userId', 'name email avatar university');
+    const assignedMembers = members.map(member => ({
+      memberId: member._id,
+      role: member.role,
+      user: member.userId
+    }));
+    return {
+      ...task.toObject(),
+      assignedMembers
+    };
+  }));
+
   res.status(200).json({
     success: true,
-    userTasks,
+    userTasks: userTasksWithDetails,
     message: "User tasks fetched successfully",
   });
 });
@@ -167,15 +332,24 @@ exports.changeTaskStatus = catchAsyncErrors(async (req, res, next) => {
       taskId,
       { status },
       { new: true, runValidators: true, session }
-    ).populate({ path: "assignedMembers", model: "User" });
+    );
 
     if (!updatedTask) {
       return next(new ErrorHandler("Task not found", 404));
     }
 
+    // Populate assignedMembers with user details
+    const members = await TeamMember.find({ _id: { $in: updatedTask.assignedMembers } })
+      .populate('userId', 'name email avatar university');
+    const assignedMembers = members.map(member => ({
+      memberId: member._id,
+      role: member.role,
+      user: member.userId
+    }));
+
     // Notify assigned members about status change
-    if (updatedTask.assignedMembers && updatedTask.assignedMembers.length > 0) {
-      await notifyUsers(updatedTask.assignedMembers, {
+    if (assignedMembers.length > 0) {
+      await notifyUsers(assignedMembers.map(m => m.user._id), {
         type: "task",
         title: "Task Status Changed",
         message: `The status of a task assigned to you has changed to: ${status}`,
@@ -185,7 +359,7 @@ exports.changeTaskStatus = catchAsyncErrors(async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      teamTask: updatedTask,
+      teamTask: { ...updatedTask.toObject(), assignedMembers },
       message: "Task status updated successfully",
     });
   });
