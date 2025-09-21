@@ -540,8 +540,8 @@ const AdminSettings = () => {
                     <div key={member._id} className="border rounded-lg p-4 bg-white shadow-sm">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-medium text-gray-800">{member.userId.name}</h4>
-                          <p className="text-sm text-gray-600">{member.userId.email}</p>
+                          <h4 className="font-medium text-gray-800">{member.userId?.name}</h4>
+                          <p className="text-sm text-gray-600">{member.userId?.email}</p>
                           <div className="flex flex-wrap gap-2 mt-2">
                             <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
                               {member.teamId ? member.teamId.name : "No team"}
