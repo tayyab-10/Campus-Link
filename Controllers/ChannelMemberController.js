@@ -87,7 +87,7 @@ exports.leaveChannel = catchAsyncError(async (req, res, next) => {
 
 exports.RemoveMemberfromChannel = catchAsyncError(async (req, res, next) => {
   const { channelId, userId } = req.body;
-  console.log("Request to remove userId:", userId, "from channelId:", channelId);
+  
   if (!channelId || !userId) {
     return next(new ErrorHandler("channelId and userId are required", 400));
   }

@@ -7,7 +7,9 @@ function initSocket(server) {
     cors: {
       origin: [
         "http://localhost:3000", // Local development
-        "https://campuslink-sn.netlify.app", // Production URL
+        "https://campus-link.app", // Production URL
+        "https://www.campus-link.app",
+        "https://campus-link-frontend.onrender.com", // Render.com deployment
       ],
       methods: ["GET", "POST", "DELETE"], // Allow GET and POST requests
       credentials: true, // Allow cookies and credentials
