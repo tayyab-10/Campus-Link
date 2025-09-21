@@ -111,9 +111,8 @@ const UserProfile = () => {
     />
   );
 
-
-  const MiddleComp = () => (
-    <div className="px-0 sm:px-6">
+ const MiddleComp = () => (
+    <>
       <div className="w-full mb-6">
         <div className="flex flex-col md:flex-row justify-between gap-4 sm:gap-6">
           <TaskList title="TO DO" tasks={userTasks} onTaskClick={setSelectedTask} />
@@ -158,7 +157,7 @@ const UserProfile = () => {
           </ul>
         </div>
       </div>
-    </div>
+    </>
   );
 
 
@@ -170,37 +169,32 @@ const UserProfile = () => {
   });
 
   const BottomComp = () => (
-    <div className="px-4 sm:px-6">
-      <div className="w-full bg-gray-100 rounded-lg p-4 sm:p-6 mb-6">
-        <h4 className="text-lg font-medium mb-4 text-gray-400">
-          Upcoming Events
-        </h4>
-        {upcomingEvents && upcomingEvents.length > 0 ? (
-          <div>
-            {upcomingEvents.map((event, index) => (
-              <div
-                key={index}
-                className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
-              >
-                {/* Event Card */}
-                <div className="flex-grow">
-                  <EventList
-                    events={[event]}
-                    societies={societies}
-                    onEventClick={(e) => console.log("Event clicked:", e)}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
-            <span className="material-icons text-gray-400">event_busy</span>
-            <span>No upcoming events available.</span>
-          </p>
-        )}
-      </div>
-    </div>
+    <div className="w-full bg-gray-100 rounded-lg p-4 mb-6">
+             <h4 className="text-lg font-medium mb-4 text-gray-400">Upcoming Events</h4>
+             {upcomingEvents && upcomingEvents.length > 0 ? (
+               <div>
+                 {upcomingEvents.map((event, index) => (
+                   <div
+                     key={index}
+                     className="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-4"
+                   >
+                     {/* Event Card */}
+                     <div className="flex-grow">
+                       <EventList
+                         events={[event]}
+                         societies={societies}
+                       />
+                     </div>
+                   </div>
+                 ))}
+               </div>
+             ) : (
+               <p className="text-gray-500 bg-gray-200 border border-gray-300 rounded-lg p-4 text-center shadow-sm flex items-center justify-center space-x-2">
+                 <span className="material-icons text-gray-400">event_busy</span>
+                 <span>No upcoming events available.</span>
+               </p>
+             )}
+           </div>
   );
 
   const TaskDetailsModal = ({ task, onClose }) => {
@@ -245,7 +239,7 @@ const UserProfile = () => {
   return (
     <>
     <MetaData title={`${user?.name}'s Profile`} />
-    <div className="flex flex-col sm:flex-row bg-gray-100 min-h-screen">
+    <div className="flex flex-col sm:flex-row bg-white min-h-screen">
       <UserOptions />
       <div className="w-full sm:w-64 sm:h-max">
         <ReusableSidebar
@@ -254,16 +248,13 @@ const UserProfile = () => {
   settingsPath="/settings"
 />
       </div>
-      <div className="flex-1 p-4 sm:p-6">
-        <div className="w-full bg-transparent sm:bg-white sm:rounded-2xl sm:shadow-lg sm:p-8 mb-6">
-          <ProfileHeader
-            name={user?.name}
-            department="University of Engineering and Technology, Lahore"
-            imageSrc={user?.avatar?.url}
-          />
-          <MiddleComp />
-          <BottomComp />
-        </div>
+         <div className="flex-1 p-4 sm:p-6">
+                   <ReusableProfile
+                     TopBar={TopBar}
+                     MiddleComp={MiddleComp}
+                     BottomComp={BottomComp}
+                   />
+                 </div>
         {selectedTask && (
           <div className="fixed inset-0 z-50 flex justify-end bg-black bg-opacity-40 backdrop-blur-sm">
             <div className="relative w-full sm:w-[450px] bg-white h-full shadow-2xl transform transition-transform duration-300 ease-in-out rounded-l-xl border-l">
@@ -365,7 +356,6 @@ const UserProfile = () => {
             </div>
           </div>
         )}
-      </div>
     </div>
     </>
   );
