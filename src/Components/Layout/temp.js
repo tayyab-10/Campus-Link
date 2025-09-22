@@ -48,22 +48,37 @@ const Home = () => {
     };
   
     const handleSendMessage = async (e) => {
-      // e.preventDefault();
-      // setSending(true);
-      message.success("Message sent successfully!");
-      
-      // try {
-      //   await dispatch(contactSupport(formData));
-      //   setFormData({ name: "", email: "", subject: "", message: "" });
-      // } catch (error) {
-      //   message.error("Failed to send message. Please try again.");
-      // } finally {
-      //   setSending(false);
-      // }
-    };
-  // const handleSendMessage = () => {
-  //   message.success("Message sent! We'll get back to you soon.");
-  // };
+  if (e && typeof e.preventDefault === "function") {
+    e.preventDefault();
+  }
+  
+  if (sending) return;
+
+  // Basic validation
+  if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+    message.error("Please fill in all fields");
+    return;
+  }
+
+  // Email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(formData.email)) {
+    message.error("Please enter a valid email address");
+    return;
+  }
+
+  setSending(true);
+  try {
+    await dispatch(contactSupport(formData));
+    message.success("Message sent successfully!");
+    setFormData({ name: "", email: "", subject: "", message: "" });
+  } catch (error) {
+    console.error("Send message error:", error);
+    message.error("Failed to send message. Please try again.");
+  } finally {
+    setSending(false);
+  }
+};
 
   // Floating cursor effect
   const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
@@ -293,11 +308,13 @@ const Home = () => {
             <ul className="space-y-6 text-gray-600">
               <div className="space-y-2 w-full">
                 {[
-                  "Unified platform for all campus activities",
                   "Real-time collaboration and chat tools",
                   "Advanced event management & analytics",
-                  "Role-based dashboards for Presidents, Leads, and Members",
+                  "Role-based dashboards for Presidents, Vice-Presidents, Leads, and Members",
                   "Mobile-friendly and accessible anywhere",
+                  "Secured with end-to-end encryption",
+                  "Customizable user roles and permissions",
+                  "Integrated notifications and reminders",      
                 ].map((item, index) => (
                   <motion.li
                     key={index}
@@ -388,7 +405,7 @@ const Home = () => {
             {[
               {
                 quote: "Organizing events has never been easier! Our society's productivity increased by 200%.",
-                author: "Khalil Ahmad, Student Leader",
+                author: "Ghous Ahmad., Student Leader",
                 role: "MLSA Club"
               },
               {
@@ -398,8 +415,8 @@ const Home = () => {
               },
               {
                 quote: "The best platform for student networking! We've grown our society membership by 150%.",
-                author: "Fatima Safdar., Society President",
-                role: "ACM Society UET Lahore"
+                author: "Hassan Nawaz., Society President",
+                role: "GDG Club"
               },
             ].map((testimonial, index) => (
               <motion.div
@@ -855,57 +872,72 @@ const Home = () => {
             </div>
             
             <div className="bg-gray-50 p-8 rounded-xl shadow-sm">
-              <form className="space-y-6">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
-                  <input
-                    type="text"
-                    id="name"
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    placeholder="Muhammad Tayyab"
-                    onChange={handleInputChange}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                  <input
-                    type="email"
-                    id="email"
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    placeholder="mu.tayyab001@gmail.com"
-                    onChange={handleInputChange}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
-                  <input
-                    type="text"
-                    id="subject"
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    placeholder="How can we help?"
-                    onChange={handleInputChange}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">Message</label>
-                  <textarea
-                    id="message"
-                    rows="4"
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    placeholder="Your message here..."
-                    onChange={handleInputChange}
-                  ></textarea>
-                </div>
-                <motion.button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-600 transition-all duration-300 shadow-md hover:shadow-lg"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => handleSendMessage()}
-                >
-                  Send Message
-                </motion.button>
-              </form>
+  <form className="space-y-6" onSubmit={handleSendMessage}>
+    <div>
+      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        value={formData.name}
+        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+        placeholder="Muhammad Tayyab"
+        onChange={handleInputChange}
+      />
+    </div>
+    <div>
+      <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        value={formData.email}
+        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+        placeholder="mu.tayyab001@gmail.com"
+        onChange={handleInputChange}
+      />
+    </div>
+    <div>
+      <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+      <input
+        type="text"
+        id="subject"
+        name="subject"
+        value={formData.subject}
+        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+        placeholder="How can we help?"
+        onChange={handleInputChange}
+      />
+    </div>
+    <div>
+      <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+      <textarea
+        id="message"
+        name="message"
+        rows="4"
+        value={formData.message}
+        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+        placeholder="Your message here..."
+        onChange={handleInputChange}
+      ></textarea>
+    </div>
+    <motion.button
+      type="submit"
+      disabled={sending}
+      className="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-600 transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+      whileHover={!sending ? { scale: 1.02 } : {}}
+      whileTap={!sending ? { scale: 0.98 } : {}}
+    >
+      {sending ? (
+        <>
+          <i className="fas fa-spinner fa-spin mr-2"></i>
+          Sending...
+        </>
+      ) : (
+        "Send Message"
+      )}
+    </motion.button>
+  </form>
             </div>
           </motion.div>
         </div>
@@ -942,16 +974,21 @@ const Home = () => {
             <div>
               <h3 className="text-lg font-semibold text-white mb-4">Product</h3>
               <ul className="space-y-3">
-                {[
-                  { text: "Features", link: "/features" },
-                  { text: "Pricing", link: "/pricing" },
+                {[{ text: "Features", link: "/features" },
+                  { text: "Pricing", href: "#pricing" },
                   { text: "Updates", link: "/updates" },
                   { text: "Roadmap", link: "/roadmap" }
                 ].map((item, i) => (
                   <li key={i}>
-                    <Link to={item.link} className="text-gray-400 hover:text-white transition">
-                      {item.text}
-                    </Link>
+                    {item.text === "Pricing" ? (
+                      <a href="#pricing" className="text-gray-400 hover:text-white transition">
+                        Pricing
+                      </a>
+                    ) : (
+                      <Link to={item.link} className="text-gray-400 hover:text-white transition">
+                        {item.text}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
