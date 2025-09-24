@@ -66,7 +66,7 @@ exports.getAllPendingRequests = async (req, res, next) => {
 exports.approveSocietyRequest = async (req, res, next) => {
   try {
     const requestId = req.params.id;
-    const request = await SocietyRequest.findById(requestId).session(session);
+    const request = await SocietyRequest.findById(requestId);
 
     if (!request) {
       return res.status(404).json({ success: false, message: "Request not found" });
