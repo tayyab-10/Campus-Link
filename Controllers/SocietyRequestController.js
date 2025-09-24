@@ -218,8 +218,8 @@ exports.approveSocietyRequest = async (req, res, next) => {
       society,
     });
   } catch (error) {
-    console.error("Society Approval Error:", err);
-    next(err);
+    console.error("Society Approval Error:", error);
+    next(error);
   }
 };
 
