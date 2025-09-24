@@ -225,84 +225,84 @@ exports.inviteVicePresident = async (req, res) => {
       email: user.email,
       subject: `🏆 Leadership Opportunity: Vice President of ${societyName} on CampusLink`,
       html: `
-        // <!DOCTYPE html>
-        // <html lang="en">
-        // <head>
-        //     <meta charset="UTF-8">
-        //     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        //     <title>Vice President Invitation</title>
-        // </head>
-        // <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f7f9fc;">
-        //     <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
-        //         <!-- Header -->
-        //         <div style="background: linear-gradient(135deg, #0066cc 0%, #003366 100%); padding: 30px; text-align: center;">
-        //             <h1 style="color: white; margin: 0; font-size: 28px;">CampusLink</h1>
-        //             <p style="color: rgba(255,255,255,0.8); margin: 10px 0 0; font-size: 16px;">Connecting Campus Communities</p>
-        //         </div>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Vice President Invitation</title>
+        </head>
+        <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f7f9fc;">
+            <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
+                <!-- Header -->
+                <div style="background: linear-gradient(135deg, #0066cc 0%, #003366 100%); padding: 30px; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px;">CampusLink</h1>
+                    <p style="color: rgba(255,255,255,0.8); margin: 10px 0 0; font-size: 16px;">Connecting Campus Communities</p>
+                </div>
                 
-        //         <!-- Main Content -->
-        //         <div style="padding: 30px;">
-        //             <div style="text-align: center; margin-bottom: 25px;">
-        //                 <h2 style="color: #0066cc; margin-bottom: 10px; font-size: 24px;">Leadership Invitation</h2>
-        //                 <div style="background-color: #f0f7ff; padding: 15px; border-radius: 8px; border-left: 4px solid #0066cc;">
-        //                     <p style="margin: 0; font-weight: bold; color: #0066cc;">${societyName}</p>
-        //                     <p style="margin: 5px 0 0; color: #004080;">Vice President Role</p>
-        //                 </div>
-        //             </div>
+                <!-- Main Content -->
+                <div style="padding: 30px;">
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <h2 style="color: #0066cc; margin-bottom: 10px; font-size: 24px;">Leadership Invitation</h2>
+                        <div style="background-color: #f0f7ff; padding: 15px; border-radius: 8px; border-left: 4px solid #0066cc;">
+                            <p style="margin: 0; font-weight: bold; color: #0066cc;">${societyName}</p>
+                            <p style="margin: 5px 0 0; color: #004080;">Vice President Role</p>
+                        </div>
+                    </div>
                     
-        //             <p>Dear <strong>${user.name}</strong>,</p>
+                    <p>Dear <strong>${user.name}</strong>,</p>
                     
-        //             <p>On behalf of <strong>${societyName}</strong>, I am delighted to extend this special invitation for you to join our leadership team as <strong>Vice President</strong> on CampusLink.</p>
+                    <p>On behalf of <strong>${societyName}</strong>, I am delighted to extend this special invitation for you to join our leadership team as <strong>Vice President</strong> on CampusLink.</p>
                     
-        //             <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
-        //                 <h3 style="color: #0066cc; margin-top: 0;">Your Role as Vice President:</h3>
-        //                 <ul style="margin-bottom: 0;">
-        //                     <li>Support the President in strategic planning and decision-making</li>
-        //                     <li>Oversee committee activities and project execution</li>
-        //                     <li>Represent the society in official functions and events</li>
-        //                     <li>Mentor and guide other society members</li>
-        //                     <li>Help shape the future direction of ${societyName}</li>
-        //                 </ul>
-        //             </div>
+                    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                        <h3 style="color: #0066cc; margin-top: 0;">Your Role as Vice President:</h3>
+                        <ul style="margin-bottom: 0;">
+                            <li>Support the President in strategic planning and decision-making</li>
+                            <li>Oversee committee activities and project execution</li>
+                            <li>Represent the society in official functions and events</li>
+                            <li>Mentor and guide other society members</li>
+                            <li>Help shape the future direction of ${societyName}</li>
+                        </ul>
+                    </div>
                     
-        //             <p>Your unique skills and previous contributions have stood out, making you the ideal candidate for this important position.</p>
+                    <p>Your unique skills and previous contributions have stood out, making you the ideal candidate for this important position.</p>
                     
-        //             <div style="text-align: center; margin: 30px 0;">
-        //                 <p style="margin-bottom: 15px; font-weight: bold;">Ready to accept this leadership opportunity?</p>
-        //                 <a href="${inviteLink}" target="_blank"
-        //                    style="display: inline-block; padding: 14px 35px; background: linear-gradient(135deg, #0066cc 0%, #004d99 100%); 
-        //                    color: white; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 16px; 
-        //                    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);">
-        //                    Accept Vice President Role
-        //                 </a>
-        //             </div>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <p style="margin-bottom: 15px; font-weight: bold;">Ready to accept this leadership opportunity?</p>
+                        <a href="${inviteLink}" target="_blank"
+                           style="display: inline-block; padding: 14px 35px; background: linear-gradient(135deg, #0066cc 0%, #004d99 100%); 
+                           color: white; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 16px; 
+                           box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);">
+                           Accept Vice President Role
+                        </a>
+                    </div>
                     
-        //             <div style="background-color: #fff8e6; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 25px 0;">
-        //                 <p style="margin: 0; color: #856404;"><strong>Note:</strong> This invitation will expire in 7 days. If you have questions, please contact ${presidentName} directly.</p>
-        //             </div>
+                    <div style="background-color: #fff8e6; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 25px 0;">
+                        <p style="margin: 0; color: #856404;"><strong>Note:</strong> This invitation will expire in 7 days. If you have questions, please contact ${presidentName} directly.</p>
+                    </div>
                     
-        //             <p>If the button doesn't work, copy and paste this URL into your browser:</p>
-        //             <p style="word-break: break-all; background-color: #f5f5f5; padding: 12px; border-radius: 4px;">
-        //                 <a href="${inviteLink}" style="color: #0066cc;">${inviteLink}</a>
-        //             </p>
+                    <p>If the button doesn't work, copy and paste this URL into your browser:</p>
+                    <p style="word-break: break-all; background-color: #f5f5f5; padding: 12px; border-radius: 4px;">
+                        <a href="${inviteLink}" style="color: #0066cc;">${inviteLink}</a>
+                    </p>
                     
-        //             <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
+                    <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
                     
-        //             <p>We're excited about the potential of working together to take ${societyName} to new heights.</p>
+                    <p>We're excited about the potential of working together to take ${societyName} to new heights.</p>
                     
-        //             <p>Warm regards,<br>
-        //             <strong>${presidentName}</strong><br>
-        //             President, ${societyName}<br>
-        //             <a href="mailto:${president.email}" style="color: #0066cc;">${president.email}</a></p>
+                    <p>Warm regards,<br>
+                    <strong>${presidentName}</strong><br>
+                    President, ${societyName}<br>
+                    <a href="mailto:${president.email}" style="color: #0066cc;">${president.email}</a></p>
                     
-        //             <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eaeaea; text-align: center;">
-        //                 <p style="font-size: 14px; color: #666;">This invitation was sent via CampusLink — the platform for campus organizations and communities.</p>
-        //                 <p style="font-size: 12px; color: #999;">© ${new Date().getFullYear()} CampusLink. All rights reserved.</p>
-        //             </div>
-        //         </div>
-        //     </div>
-        // </body>
-        // </html>
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eaeaea; text-align: center;">
+                        <p style="font-size: 14px; color: #666;">This invitation was sent via CampusLink — the platform for campus organizations and communities.</p>
+                        <p style="font-size: 12px; color: #999;">© ${new Date().getFullYear()} CampusLink. All rights reserved.</p>
+                    </div>
+                </div>
+            </div>
+        </body>
+        </html>
       `,
     });
 
