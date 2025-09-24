@@ -27,10 +27,10 @@ export default function UserOptions() {
      navigate("/login")
   }
   function SecurityLogs(){
-    navigate("SecurityLogs")
+    navigate("/SecurityLogs")
   }
   function Profile(){
-    navigate(`/${user.name}/lead/MyProfile`)
+    navigate(`/creator/profile`)
   }
  
 

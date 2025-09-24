@@ -84,6 +84,7 @@ function App() {
           <Route path='/vice-president/profile' element={<AdminProfile/>}/>
           <Route path='/vice-president/leads' element={<SocietyMembers/>}/>
           <Route path='/vice-president/induction-form' element={<InductionForm/>} />
+          <Route path='/induction-form' element={<InductionForm/>} />
           <Route path='/vice-president/events' element={<CreateEvent/>}/>
           <Route path='/vice-president/teams' element={<CreateTeam/>}/>
           <Route path='/president/settings' element={<AdminSettings/>}/>
@@ -107,7 +108,7 @@ function App() {
         {/* Creator routes */}
         <Route element={<ProtectedRoute />}>
           <Route path='/creator/profile' element={<CreatorProfile/>}/>
-          <Route path='/creator/security-logs' element={<SecurityLogs/>}/>
+          <Route path='/SecurityLogs' element={<SecurityLogs/>}/>
         </Route>
 
         {/* Event and team routes */}

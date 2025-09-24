@@ -146,6 +146,8 @@ export default function UserOptions() {
       ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
       : []),
     { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasks },
+
+    { icon: <Announcement />, name: 'Create Induction Form', func: CreateInductionFormAdmin },
     { icon: <ProfileFilled />, name: 'Profile', func: Profile },
     { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
   ];
@@ -171,6 +173,7 @@ export default function UserOptions() {
   function CreateInductionFormVP(){
     navigate("/vice-president/induction-form")
   }
+
   // Admin/President navigation functions
   function approveReq(){
     navigate("/president/induction-responses")
@@ -178,7 +181,9 @@ export default function UserOptions() {
   function Profile(){
     navigate(`/profile-details`)
   }
- 
+ function CreateInductionFormAdmin(){
+    navigate("/induction-form")
+  }
   function AssignTasks(){
     navigate("/president/assign-task")
   }
