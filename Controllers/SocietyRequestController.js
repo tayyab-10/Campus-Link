@@ -168,7 +168,7 @@ exports.approveSocietyRequest = async (req, res, next) => {
     await presidentUser.save();
 
     // 6️⃣ Send approval email (fire & forget)
-    sendEmail({
+    await sendEmail({
       email: presidentUser.email,
       subject: `🎉 Congratulations! ${request.societyName} Has Been Approved on CampusLink`,
       html: `
@@ -177,32 +177,35 @@ exports.approveSocietyRequest = async (req, res, next) => {
             <h2 style="color: #52c41a; margin-bottom: 10px;">Society Approved!</h2>
             <p style="color: #666;">Your society is now live on CampusLink</p>
           </div>
-
-          <p>Dear <strong>${request.contactName || "President"}</strong>,</p>
+          <p>Dear <strong>${request.contactName || 'President'}</strong>,</p>
           <p>We are delighted to inform you that your society <strong>${request.societyName}</strong> has been officially approved and is now active on CampusLink!</p>
-
           <div style="background-color: #f6ffed; border: 1px solid #b7eb8f; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #52c41a; margin-bottom: 15px;">What's Next?</h3>
             <ul style="margin-left: 20px; color: #555;">
-              <li>You have been appointed as the <strong>President (Admin)</strong></li>
+              <li>You have been appointed as the <strong>President (Admin)</strong> of your society</li>
               <li>Your society dashboard is now accessible</li>
               <li>You can start creating teams, channels, and events</li>
               <li>Begin inviting members to join your society</li>
             </ul>
           </div>
-
           <div style="text-align: center; margin: 25px 0;">
-            <a href="${BASE_URL}/login" 
-               style="display: inline-block; padding: 14px 28px; background-color: #52c41a; color: white; 
+            <a href="${BASE_URL}/login"
+               style="display: inline-block; padding: 14px 28px; background-color: #52c41a; color: white;
                text-decoration: none; border-radius: 6px; font-weight: bold;">
                Log in to your Society Dashboard
             </a>
           </div>
-
+          <p><strong>Getting Started Tips:</strong></p>
+          <ul style="margin-left: 20px; color: #555;">
+            <li>Set up your society's teams and organizational structure</li>
+            <li>Create channels for different types of communication</li>
+            <li>Plan and announce your first society event</li>
+            <li>Customize your society settings and preferences</li>
+          </ul>
           <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
           <p style="font-size: 0.8em; color: #777;">
-            Welcome to CampusLink! For guidance on managing your society, visit our 
-            <a href="${process.env.CLIENT_URL}/help" style="color: #777;">help center</a> or contact 
+            Welcome to CampusLink! For guidance on managing your society, visit our
+            <a href="${process.env.CLIENT_URL}/help" style="color: #777;">help center</a> or contact
             <a href="mailto:support@campuslink.com" style="color: #777;">support@campuslink.com</a>.
           </p>
         </div>
