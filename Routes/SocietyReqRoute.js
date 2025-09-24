@@ -12,12 +12,12 @@ router.route("/createSocietyRequest").post(
   );
   
 
-router.route("/getAllRequests").get(isAuthenticatedUser("admin"),getAllPendingRequests);
+router.route("/getAllRequests").get(isAuthenticatedUser("creator"),getAllPendingRequests);
 
-router.route("/approveSocietyRequset/:id").patch(isAuthenticatedUser("admin"),approveSocietyRequest);
+router.route("/approveSocietyRequset/:id").patch(isAuthenticatedUser("creator"),approveSocietyRequest);
 
-router.route("/rejectSocietyRequset/:id").delete(isAuthenticatedUser("admin"),rejectSocietyRequest);
+router.route("/rejectSocietyRequset/:id").delete(isAuthenticatedUser("creator"),rejectSocietyRequest);
 
-router.route("/deleteSocietyRequest/:id").delete(isAuthenticatedUser("admin"),deleteSocietyRequest);
+router.route("/deleteSocietyRequest/:id").delete(isAuthenticatedUser("creator"),deleteSocietyRequest);
 
 module.exports = router;
