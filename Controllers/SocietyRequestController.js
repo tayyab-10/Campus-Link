@@ -64,33 +64,27 @@ exports.getAllPendingRequests = async (req, res, next) => {
 
 // 3️⃣ Approve a society request (admin action)
 exports.approveSocietyRequest = async (req, res, next) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  
-  let request, presidentUser, society;
-  
   try {
     const requestId = req.params.id;
-    request = await SocietyRequest.findById(requestId).session(session);
 
+    // 1️⃣ Find the society creation request
+    const request = await SocietyRequest.findById(requestId);
     if (!request) {
-      await session.abortTransaction();
-      session.endSession();
-      return res.status(404).json({ success: false, message: "Request not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Request not found" });
     }
 
     if (request.status === "approved") {
-      await session.abortTransaction();
-      session.endSession();
-      return res.status(400).json({ success: false, message: "Request already approved" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Request already approved" });
     }
 
-    presidentUser = await User.findOne({ email: request.contactEmail }).session(session);
+    // 2️⃣ Find the president user
+    const presidentUser = await User.findOne({ email: request.contactEmail });
     if (!presidentUser) {
-      await session.abortTransaction();
-      session.endSession();
-      
-      // Send email after transaction is closed
+      // Send registration email if user not found
       try {
         await sendEmail({
           email: request.contactEmail,
@@ -102,12 +96,11 @@ exports.approveSocietyRequest = async (req, res, next) => {
                 <p style="color: #666;">Complete your account to proceed with society creation</p>
               </div>
 
-              <p>Dear ${request.contactName || 'Future Society President'},</p>
-
+              <p>Dear ${request.contactName || "Future Society President"},</p>
               <p>We received your request to create <strong>${request.societyName}</strong> at ${request.university} through CampusLink.</p>
 
               <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                <p><strong>⚠️ Action Required:</strong> We couldn't find a CampusLink account associated with your email address:</p>
+                <p><strong>⚠️ Action Required:</strong> We couldn't find a CampusLink account associated with your email:</p>
                 <p style="text-align: center; font-weight: bold; color: #1890ff;">${request.contactEmail}</p>
               </div>
 
@@ -126,8 +119,6 @@ exports.approveSocietyRequest = async (req, res, next) => {
                 </a>
               </div>
 
-              <p>If you already have an account with a different email address, please contact support for assistance.</p>
-
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
               <p style="font-size: 0.8em; color: #777;">
                 This is an automated message from CampusLink. For assistance, please contact 
@@ -136,126 +127,97 @@ exports.approveSocietyRequest = async (req, res, next) => {
             </div>
           `,
         });
-      } catch (emailError) {
-        console.error('Failed to send registration email:', emailError);
+      } catch (emailErr) {
+        console.error("Failed to send registration email:", emailErr);
       }
-      
+
       return res.status(404).json({
         success: false,
-        message: "User with the provided contact email not found. Society cannot be created.",
+        message:
+          "User with the provided contact email not found. Society cannot be created.",
       });
     }
 
-    const societyArr = await Society.create([
-      {
-        Societyname: request.societyName,
-        university: request.university,
-        category: request.category,
-        description: request.description,
-        PresidentName: request.contactName || "President",
-        email: request.contactEmail,
-        picture: {
-          url: request.societybanner.url,
-          public_id: request.societybanner.public_id || "default",
-        },
-      }
-    ], { session });
-    society = societyArr[0];
+    // 3️⃣ Create the society
+    const society = await Society.create({
+      Societyname: request.societyName,
+      university: request.university,
+      category: request.category,
+      description: request.description,
+      PresidentName: request.contactName || "President",
+      email: request.contactEmail,
+      picture: {
+        url: request.societybanner.url,
+        public_id: request.societybanner.public_id || "default",
+      },
+    });
 
+    // 4️⃣ Create the initial society member (president)
+    await SocietyMember.create({
+      userId: presidentUser._id,
+      societyId: society._id,
+      teamId: null,
+      role: "admin",
+      status: "approved",
+    });
+
+    // 5️⃣ Update request & user role
     request.status = "approved";
-    await request.save({ session });
-
+    await request.save();
     presidentUser.role = "admin";
-    await presidentUser.save({ session });
+    await presidentUser.save();
 
-    await SocietyMember.create([
-      {
-        userId: presidentUser._id,
-        societyId: society._id,
-        teamId: null,
-        role: "admin",
-        status: "approved"
-      }
-    ], { session });
-
-    // Commit transaction FIRST before sending email
-    await session.commitTransaction();
-    session.endSession();
-
-    // Send email AFTER transaction is committed (non-blocking)
-    try {
-      await sendEmail({
-        email: presidentUser.email,
-        subject: `🎉 Congratulations! ${request.societyName} Has Been Approved on CampusLink`,
-        html: `
-          <div style="font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
-            <div style="text-align: center; margin-bottom: 20px;">
-              <h2 style="color: #52c41a; margin-bottom: 10px;">Society Approved!</h2>
-              <p style="color: #666;">Your society is now live on CampusLink</p>
-            </div>
-
-            <p>Dear <strong>${request.contactName || 'President'}</strong>,</p>
-
-            <p>We are delighted to inform you that your society <strong>${request.societyName}</strong> has been officially approved and is now active on CampusLink!</p>
-
-            <div style="background-color: #f6ffed; border: 1px solid #b7eb8f; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="color: #52c41a; margin-bottom: 15px;">What's Next?</h3>
-              <ul style="margin-left: 20px; color: #555;">
-                <li>You have been appointed as the <strong>President (Admin)</strong> of your society</li>
-                <li>Your society dashboard is now accessible</li>
-                <li>You can start creating teams, channels, and events</li>
-                <li>Begin inviting members to join your society</li>
-              </ul>
-            </div>
-
-            <div style="text-align: center; margin: 25px 0;">
-              <a href="${BASE_URL}/login" 
-                 style="display: inline-block; padding: 14px 28px; background-color: #52c41a; color: white; 
-                 text-decoration: none; border-radius: 6px; font-weight: bold;">
-                 Log in to your Society Dashboard
-              </a>
-            </div>
-
-            <p><strong>Getting Started Tips:</strong></p>
-            <ul style="margin-left: 20px; color: #555;">
-              <li>Set up your society's teams and organizational structure</li>
-              <li>Create channels for different types of communication</li>
-              <li>Plan and announce your first society event</li>
-              <li>Customize your society settings and preferences</li>
-            </ul>
-
-            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-            <p style="font-size: 0.8em; color: #777;">
-              Welcome to CampusLink! For guidance on managing your society, visit our 
-              <a href="${process.env.CLIENT_URL}/help" style="color: #777;">help center</a> or contact 
-              <a href="mailto:support@campuslink.com" style="color: #777;">support@campuslink.com</a>.
-            </p>
+    // 6️⃣ Send approval email (fire & forget)
+    sendEmail({
+      email: presidentUser.email,
+      subject: `🎉 Congratulations! ${request.societyName} Has Been Approved on CampusLink`,
+      html: `
+        <div style="font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #52c41a; margin-bottom: 10px;">Society Approved!</h2>
+            <p style="color: #666;">Your society is now live on CampusLink</p>
           </div>
-        `,
-      });
-    } catch (emailError) {
-      console.error('Failed to send approval email:', emailError);
-      // Don't fail the request if email fails
-    }
 
-    res.status(200).json({
+          <p>Dear <strong>${request.contactName || "President"}</strong>,</p>
+          <p>We are delighted to inform you that your society <strong>${request.societyName}</strong> has been officially approved and is now active on CampusLink!</p>
+
+          <div style="background-color: #f6ffed; border: 1px solid #b7eb8f; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: #52c41a; margin-bottom: 15px;">What's Next?</h3>
+            <ul style="margin-left: 20px; color: #555;">
+              <li>You have been appointed as the <strong>President (Admin)</strong></li>
+              <li>Your society dashboard is now accessible</li>
+              <li>You can start creating teams, channels, and events</li>
+              <li>Begin inviting members to join your society</li>
+            </ul>
+          </div>
+
+          <div style="text-align: center; margin: 25px 0;">
+            <a href="${BASE_URL}/login" 
+               style="display: inline-block; padding: 14px 28px; background-color: #52c41a; color: white; 
+               text-decoration: none; border-radius: 6px; font-weight: bold;">
+               Log in to your Society Dashboard
+            </a>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+          <p style="font-size: 0.8em; color: #777;">
+            Welcome to CampusLink! For guidance on managing your society, visit our 
+            <a href="${process.env.CLIENT_URL}/help" style="color: #777;">help center</a> or contact 
+            <a href="mailto:support@campuslink.com" style="color: #777;">support@campuslink.com</a>.
+          </p>
+        </div>
+      `,
+    }).catch((err) => console.error("Failed to send approval email:", err));
+
+    // 7️⃣ Send response
+    return res.status(200).json({
       success: true,
       message: "Society request approved and society created successfully.",
       society,
     });
-
-  } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-    
-    console.error('Society Approval Error:', {
-      error: error.message,
-      stack: error.stack,
-      requestId: req.params.id,
-      timestamp: new Date().toISOString()
-    });
-    
-    next(error);
+  } catch (err) {
+    console.error("Society Approval Error:", err);
+    next(err);
   }
 };
 
