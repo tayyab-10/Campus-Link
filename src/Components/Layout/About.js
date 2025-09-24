@@ -55,22 +55,10 @@ const About = () => (
           {[
             {
               name: "Muhammad Tayyab",
-              role: "CEO & Founder",
+              role: "Founder & Lead Developer",
               bio: "Full Stack Engineer & Community Builder",
               img: ProfilePic
             },
-            {
-              name: "Salman Nawaz",
-              role: "CTO",
-              bio: "Full Stack Developer & Tech Enthusiast",
-              img: Profile
-            },
-            {
-              name: "Ethan Müller",
-              role: "Head of Product",
-              bio: "EdTech specialist with 8+ years experience",
-              img: Profile
-            }
           ].map((member, i) => (
             <div key={i} className="text-center">
               <img
