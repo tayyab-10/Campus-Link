@@ -1,58 +1,40 @@
-const nodemailer = require("nodemailer");
+// utils/sendEmail.js
+const sgMail = require("@sendgrid/mail");
 
-const queue = [];
-let isProcessing = false;
+// Set API key once at startup
+sgMail.setApiKey(process.env.SEND_GRID_API_KEY);
 
-const processQueue = async () => {
-  if (isProcessing) return;
-  isProcessing = true;
+/**
+ * Send an email using SendGrid
+ * @param {Object} options
+ * @param {string} options.email   - Recipient email
+ * @param {string} options.subject - Email subject
+ * @param {string} options.message - Plain text message
+ * @param {string} [options.html]  - Optional HTML message
+ * @returns {Promise<void>}
+ */
+const sendEmail = async (options) => {
+  const textContent =
+    options.message?.trim() || "CampusLink Notification";
+  const htmlContent =
+    options.html?.trim() || `<p>${textContent}</p>`;
 
-  while (queue.length > 0) {
-    const emailTask = queue.shift();
-    try {
-      await sendEmailDirect(emailTask.options);
-      console.log("Queued email sent successfully");
-    } catch (error) {
-      console.error("Failed to send queued email:", error);
-      // Optional: Requeue or log to database
-    }
-  }
-
-  isProcessing = false;
-};
-
-const sendEmail = (options) => {
-  queue.push({ options, timestamp: Date.now() });
-  processQueue(); // Start processing if not already
-};
-
-const sendEmailDirect = async (options) => {
-  const transporter = nodemailer.createTransport({
-    host: "smtp.zoho.com",
-    port: 465, // SSL
-    secure: true,
-    auth: {
-      user: process.env.SMPT_MAIL,
-      pass: process.env.SMPT_PASSWORD,
-    },
-  });
-
-  const mailOptions = {
-    from: `CampusLink <${process.env.SMPT_MAIL}>`,
+  const msg = {
     to: options.email,
+    from: "no-reply@campus-link.app", // ✅ must be a verified sender/domain
     subject: options.subject,
-    html: options.html || `<p>${options.message}</p>`,
-    text: options.message,
-    replyTo: process.env.SMPT_MAIL,
+    text: textContent,
+    html: htmlContent,
     headers: {
       "X-Mailer": "CampusLink Mailer",
-      "List-Unsubscribe": `<mailto:support@campus-link.app>`,
+      "List-Unsubscribe": "<mailto:support@campus-link.app>",
       "Precedence": "bulk",
       "Message-ID": `<${Date.now()}@campus-link.app>`,
     },
   };
 
-  await transporter.sendMail(mailOptions);
+  // Send email
+  await sgMail.send(msg);
 };
 
-module.exports =  sendEmail;
+module.exports = sendEmail;
