@@ -86,7 +86,7 @@ function App() {
           <Route path='/vice-president/induction-form' element={<InductionForm/>} />
           <Route path='/induction-form' element={<InductionForm/>} />
           <Route path='/vice-president/events' element={<CreateEvent/>}/>
-          <Route path='/vice-president/teams' element={<CreateTeam/>}/>
+          <Route path='/teams' element={<CreateTeam/>}/>
           <Route path='/president/settings' element={<AdminSettings/>}/>
           <Route path='/president/induction-responses' element={<ApproveRequest/>}/>
           {/* Temp routes */}

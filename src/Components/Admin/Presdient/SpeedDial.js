@@ -128,30 +128,34 @@ export default function UserOptions() {
             };
 
   const options = [
-    // For vice-president: show "Create Leads" always
-    ...(user?.role === "vice-president"
-      ? [
-          { icon: <Create />, name: 'Create Leads', func: CreateLeadsVP },
-          // Show "Create Teams" if leads < teams
-          ...(leads?.length < teams?.length
-            ? [{ icon: <TeamOutlined />, name: 'Create Teams', func: CreateTeamsVP }]
-            : []),
-           { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasksVP },
-           { icon: <EventAvailable />, name: 'Create Events', func: CreateEventVP },
-           { icon: <Announcement />, name: 'Create Induction Form', func: CreateInductionFormVP },
-        ]
-      : []),
-    // For admin: show "Approve Request" if no vice-president exists
-    ...(user?.role === "admin" && SocietyId && VicePresident?.length === 0 || leads?.length < teams?.length
-      ? [{ icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }]
-      : []),
+  // Common options for all roles
+  { icon: <ProfileFilled />, name: 'Profile', func: Profile },
+  
+  // Role-specific options
+  ...(user?.role === "vice-president" ? [
+     ...(SocietyId && leads?.length < teams?.length ? [
+      { icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }
+    ] : []),
+    { icon: <Create />, name: 'Create Leads', func: CreateLeadsVP },
+    { icon: <TeamOutlined />, name: 'Create Teams', func: CreateTeams },
+    { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasksVP },
+    { icon: <EventAvailable />, name: 'Create Events', func: CreateEventVP },
+    { icon: <Announcement />, name: 'Create Induction Form', func: CreateInductionFormVP },
+  ] : []),
+  
+  // Admin/President specific options
+  ...(user?.role === "admin" ? [
+    ...(SocietyId && (VicePresident?.length === 0 || leads?.length < teams?.length) ? [
+      { icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }
+    ] : []),
     { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasks },
-
+    { icon: <TeamOutlined />, name: 'Create Teams', func: CreateTeams },
     { icon: <Announcement />, name: 'Create Induction Form', func: CreateInductionFormAdmin },
-    { icon: <ProfileFilled />, name: 'Profile', func: Profile },
-    { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
-  ];
-
+  ] : []),
+  
+  // Common option for logout
+  { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
+].filter(option => option !== null && option !== undefined);
   function logout(){
     dispatch(LogoutUser())
     message.success("Logout Successfully")
@@ -161,8 +165,8 @@ export default function UserOptions() {
   function CreateLeadsVP(){
     navigate("/vice-president/leads")
   }
-  function CreateTeamsVP(){
-    navigate("/vice-president/teams")
+  function CreateTeams(){
+    navigate("/teams")
   }
   function AssignTasksVP(){
     navigate("/vice-president/assign-task")

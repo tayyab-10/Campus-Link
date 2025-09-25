@@ -7,6 +7,10 @@ import { clearError } from "../../../Actions/formActions";
 import { getUserSocieties } from "../../../Actions/societyactions";
 // import { createTeam } from "../../../Actions/teamActions";
 
+const CATEGORY_OPTIONS = [
+  "technical", "cultural", "sports", "academic", "social", "other"
+];
+
 const CreateTeam = ({ societyId }) => {
   const dispatch = useDispatch();
   const { societies, error } = useSelector((state) => state.GetSocieties);
@@ -33,6 +37,7 @@ const CreateTeam = ({ societyId }) => {
     name: "",
     picture: null,
     description: "",
+    category: "",
   });
 
   const handleInputChange = (e) => {
@@ -51,7 +56,7 @@ const CreateTeam = ({ societyId }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.description || !formData.picture) {
+    if (!formData.name || !formData.description || !formData.picture || !formData.category) {
       return message.error("All fields are required");
     }
 
@@ -59,18 +64,19 @@ const CreateTeam = ({ societyId }) => {
     teamData.append("name", formData.name);
     teamData.append("picture", formData.picture);
     teamData.append("description", formData.description);
+    teamData.append("category", formData.category);
     teamData.append("societyId", societyId);
 
     if (societies && societies.length > 0) {
-        const societyId = societies[0]?.societyId._id;
-        if (societyId) {
-          dispatch(createTeam(societyId,formData));
-          message.success("Team created successfully!");
-        } else {
-          message.warning("Society ID is not available.");
-        }
+      const societyId = societies[0]?.societyId._id;
+      if (societyId) {
+        dispatch(createTeam(societyId, teamData));
+        message.success("Team created successfully!");
+      } else {
+        message.warning("Society ID is not available.");
       }
-    setFormData({ name: "", picture: null, description: "" });
+    }
+    setFormData({ name: "", picture: null, description: "", category: "" });
   };
 
   return (
@@ -139,6 +145,28 @@ const CreateTeam = ({ societyId }) => {
               className="mt-1 p-3 w-full border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
               placeholder="Describe the purpose of this team"
             ></textarea>
+          </div>
+
+          {/* Category Dropdown */}
+          <div className="relative">
+            <label htmlFor="category" className="block text-sm font-medium text-gray-700">
+              Category
+            </label>
+            <select
+              id="category"
+              name="category"
+              value={formData.category}
+              onChange={handleInputChange}
+              className="mt-1 p-3 w-full border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              required
+            >
+              <option value="">Select category</option>
+              {CATEGORY_OPTIONS.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Submit Button */}

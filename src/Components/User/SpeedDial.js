@@ -49,7 +49,7 @@ export default function UserOptions() {
        navigate("/")
     }
   function Profile(){
-    navigate(`/${user.name}/${user.role}/ProfileDetails`)
+    navigate(`/profile-details`)
   }
 
   // Fetch notifications on mount

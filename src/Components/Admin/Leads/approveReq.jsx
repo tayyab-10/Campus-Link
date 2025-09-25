@@ -101,7 +101,7 @@ const LeadInductionResponses = () => {
 
   // Accept/Invite
   const handleAcceptClick = (memberId) => {
-    if (user?.role === "admin") {
+    if (user?.role === "admin" || user?.role === "vice-president") {
       setSelectedUserId(memberId);
       setSelectedRole("lead");
       dispatch(GetAllSocietyTeams(SocietyId));
