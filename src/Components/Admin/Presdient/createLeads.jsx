@@ -1,11 +1,19 @@
-import { message, Modal, Spin, Empty } from "antd";
+import { message, Modal, Spin, Empty, Button, Input, Select, Tag } from "antd";
 import React, { useEffect, useState } from "react";
-import { AiOutlineDelete, AiOutlineTeam, AiOutlineUser } from "react-icons/ai";
+import { 
+  AiOutlineDelete, 
+  AiOutlineTeam, 
+  AiOutlineUser, 
+  AiOutlinePlus,
+  AiOutlineMail,
+  AiOutlineUsergroupAdd
+} from "react-icons/ai";
 import { useDispatch, useSelector } from "react-redux";
 import {
   clearError,
   getSocietyMembers,
   getUserSocieties,
+  addBulkMembers,
 } from "../../../Actions/societyactions";
 import {
   updateLeadWithTeamId,
@@ -14,11 +22,21 @@ import {
 import { GetAllSocietyTeams } from "../../../Actions/TeamActions";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
 
+const { Option } = Select;
+const { TextArea } = Input;
+
 const SocietyMember = () => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
+  const [addMemberModalVisible, setAddMemberModalVisible] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState(null);
+
+  // Add member form state
+  const [emails, setEmails] = useState('');
+  const [role, setRole] = useState('member');
+  const [newMembers, setNewMembers] = useState([]);
+ 
 
   const { user, error: userError } = useSelector((state) => state.User);
   const { societies, error: societyError, loading: societyLoading } = useSelector(
@@ -30,7 +48,8 @@ const SocietyMember = () => {
     loading: membersLoading,
     error: membersError,
   } = useSelector((state) => state.GetSocietyMembers);
-  const { teams, loading: teamsLoading, error: teamsError } = useSelector((state) => state.CreateTeams);
+  const { teams, loading: teamsLoading, error: teamsError,totalteams} = useSelector((state) => state.CreateTeams);
+  
   // Error handling for all error slices
   useEffect(() => {
     if (userError) {
@@ -50,6 +69,7 @@ const SocietyMember = () => {
   const [leads, setLeads] = useState([]);
   const [allTeams, setAllTeams] = useState([]);
 
+
   const societyId = getSelectedSociety();
 
   // Handle errors
@@ -67,6 +87,7 @@ const SocietyMember = () => {
       dispatch(getUserSocieties(user._id));
     }
   }, [dispatch, user]);
+
 
   // Fetch society members, teams, and leads
   useEffect(() => {
@@ -94,10 +115,66 @@ const SocietyMember = () => {
   useEffect(() => {
     if (fetchedMembers) setMembers(fetchedMembers);
     if (fetchedLeads) setLeads(fetchedLeads);
-    if (teams) setAllTeams(teams);
-  }, [fetchedMembers, fetchedLeads, teams]);
+    if (totalteams) setAllTeams(totalteams);
+  }, [fetchedMembers, fetchedLeads, totalteams]);
 
-  // Handle assigning a team to a lead
+  // Add Member Functions
+  const isValidEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const handleAddMembers = () => {
+    const emailList = emails
+      .split(/[\n,;]/)
+      .map(email => email.trim())
+      .filter(email => email && isValidEmail(email));
+
+    if (emailList.length === 0) {
+      message.error('Please enter valid email addresses');
+      return;
+    }
+
+    const membersToAdd = emailList.map(email => ({
+      email,
+      role,
+      status: 'pending'
+    }));
+
+    setNewMembers([...newMembers, ...membersToAdd]);
+    setEmails('');
+    message.success(`${emailList.length} members added to list`);
+  };
+
+  const handleSubmitMembers = async () => {
+    if (newMembers.length === 0) {
+      message.warning('No members to add');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await dispatch(addBulkMembers(societyId, newMembers));
+      message.success(`${newMembers.length} members invited successfully!`);
+      setNewMembers([]);
+      setAddMemberModalVisible(false);
+      
+      // Refresh members list
+      if (societyId) {
+        await dispatch(getSocietyMembers(societyId));
+      }
+    } catch (error) {
+      message.error('Failed to add members. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeNewMember = (index) => {
+    setNewMembers(newMembers.filter((_, i) => i !== index));
+  };
+
+  // Existing functions (unchanged)
   const handleAssignTeam = async (leadId, teamId) => {
     if (!teamId) {
       message.warning("Please select a valid team.");
@@ -123,13 +200,20 @@ const SocietyMember = () => {
     }
   };
 
-  const handleRoleChange = async (id, newRole) => {
+  const [leadTeamSelection, setLeadTeamSelection] = useState({}); // { memberId: teamId }
+
+  const handleTeamSelect = (memberId, teamId) => {
+    setLeadTeamSelection((prev) => ({ ...prev, [memberId]: teamId }));
+  };
+
+  const handleRoleChange = async (id, newRole, teamId = null) => {
     try {
       setLoading(true);
-      await dispatch(updateMemberRole(id, newRole));
-        if (societyId) {
-          await dispatch(getSocietyMembers(societyId, "Lead"));
-        }
+      // Always send teamId if available
+      await dispatch(updateMemberRole(id, newRole, teamId, "active"));
+      if (societyId) {
+        await dispatch(getSocietyMembers(societyId, "Lead"));
+      }
       message.success("Role updated successfully!");
     } catch (error) {
       message.error("Failed to update role");
@@ -155,6 +239,13 @@ const SocietyMember = () => {
     setConfirmModalVisible(false);
   };
 
+  // Stats for the header
+  const totalMembers = members.length + leads.length;
+  const activeMembers = members.filter(m => m.status === 'active').length + 
+                       leads.filter(l => l.status === 'active').length;
+  const pendingMembers = members.filter(m => m.status === 'pending').length + 
+                        leads.filter(l => l.status === 'pending').length;
+
   const renderCardLayout = (data, type) => (
     <div className="grid gap-4 sm:hidden">
       {data.length === 0 ? (
@@ -163,92 +254,133 @@ const SocietyMember = () => {
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       ) : (
-        data.map((person) => (
-          <div
-            key={person._id}
-            className="bg-white p-4 rounded-xl shadow-sm border hover:shadow-md transition"
-          >
-            <div className="flex items-start space-x-3">
-              <div className="bg-blue-100 p-2 rounded-full">
-                {type === "leads" ? (
-                  <AiOutlineTeam className="text-blue-600" size={18} />
-                ) : (
-                  <AiOutlineUser className="text-gray-600" size={18} />
-                )}
-              </div>
-              <div className="flex-1">
-                <div className="font-semibold text-lg">{person.userId?.name}</div>
-                <div className="text-gray-500 text-sm">{person.userId?.email}</div>
+        data.map((person) => {
+          const displayRole = getDisplayRole(person.role || person.userId?.role);
+          const canEditRole = canChangeRole(user, person);
 
-                {type === "leads" ? (
-                  <div className="mt-3">
+          // Show team dropdown for both lead and member roles
+          const showTeamDropdown = canEditRole && (person.role === "lead" || person.role === "member");
+
+          return (
+            <div
+              key={person._id}
+              className="bg-white p-4 rounded-xl shadow-sm border hover:shadow-md transition"
+            >
+              <div className="flex items-start space-x-3">
+                <div className="bg-blue-100 p-2 rounded-full">
+                  {type === "leads" ? (
+                    <AiOutlineTeam className="text-blue-600" size={18} />
+                  ) : (
+                    <AiOutlineUser className="text-gray-600" size={18} />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <div className="font-semibold text-lg">{person.userId?.name}</div>
+                  <div className="text-gray-500 text-sm">{person.userId?.email}</div>
+                  <div className="mt-1">
+                    <Tag color={person.status === 'active' ? 'green' : person.status === 'pending' ? 'orange' : 'red'}>
+                      {person.status}
+                    </Tag>
+                  </div>
+                  <div className="mt-2 text-sm">
+                    <span className="font-medium">Team: </span>
                     {person.teamId ? (
-                      <div className="flex items-center">
-                        <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                          {person.teamId.name}
-                        </span>
-                      </div>
+                      <span className="text-blue-600">{person.teamId.name}</span>
                     ) : (
-                      <select
-                        onChange={(e) => handleAssignTeam(person._id, e.target.value)}
-                        className="w-full border rounded px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                        disabled={loading}
-                      >
-                        <option value="">Assign a Team</option>
-                        {allTeams.map((team) => (
-                          <option key={team._id} value={team._id}>
-                            {team.name}
-                          </option>
-                        ))}
-                      </select>
+                      "No team assigned"
                     )}
                   </div>
-                ) : (
-                  <>
-                    <div className="mt-3 text-sm">
-                      <span className="font-medium">Team: </span>
-                      {person.teamId ? (
-                        <span className="text-blue-600">{person.teamId.name}</span>
-                      ) : (
-                        "No team assigned"
-                      )}
-                    </div>
-                    <div className="mt-2">
-                      {person.role === "Lead" ? (
-                        <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                          Lead
-                        </span>
-                      ) : (
-                        <select
+                  <div className="mt-2">
+                    {/* Role display or dropdown */}
+                    {canEditRole ? (
+                      <>
+                        <Select
                           value={person.role}
-                          onChange={(e) => handleRoleChange(person._id, e.target.value)}
-                          className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          onChange={(newRole) => {
+                            handleRoleChange(person._id, newRole, leadTeamSelection[person._id]);
+                          }}
+                          className="w-full"
                           disabled={loading}
+                          size="small"
                         >
-                          <option value="Member">Member</option>
-                          <option value="Lead">Lead</option>
-                        </select>
-                      )}
-                    </div>
-                  </>
-                )}
+                          <Option value="member">Member</Option>
+                          <Option value="lead">Lead</Option>
+                          <Option value="vice-president">Vice President</Option>
+                          <Option value="admin">President</Option>
+                        </Select>
+                        {/* Team dropdown for lead and member */}
+                        {showTeamDropdown && (
+                          <Select
+                            value={leadTeamSelection[person._id] || ""}
+                            onChange={(teamId) => {
+                              handleTeamSelect(person._id, teamId);
+                              handleRoleChange(person._id, person.role, teamId);
+                            }}
+                            className="w-full mt-2"
+                            disabled={loading}
+                            size="small"
+                            placeholder="Assign Team"
+                          >
+                            <Option value="">Select Team</Option>
+                            {allTeams.map((team) => (
+                              <Option key={team._id} value={team._id}>
+                                {team.name}
+                              </Option>
+                            ))}
+                          </Select>
+                        )}
+                      </>
+                    ) : (
+                      <span className={
+                        displayRole === "President"
+                          ? "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800"
+                          : displayRole === "Vice President"
+                          ? "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800"
+                          : "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800"
+                      }>
+                        {displayRole}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end mt-3">
+                <button
+                  className="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50"
+                  onClick={() => showDeleteConfirm(person._id, type)}
+                  disabled={loading}
+                >
+                  <AiOutlineDelete size={18} />
+                </button>
               </div>
             </div>
-
-            <div className="flex justify-end mt-3">
-              <button
-                className="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50"
-                onClick={() => showDeleteConfirm(person._id, type)}
-                disabled={loading}
-              >
-                <AiOutlineDelete size={18} />
-              </button>
-            </div>
-          </div>
-        ))
+          );
+        })
       )}
     </div>
   );
+
+  // Helper to display role
+  const getDisplayRole = (role) => {
+    if (role === "admin") return "President";
+    if (role === "vice-president") return "Vice President";
+    if (role === "lead") return "Lead";
+    if (role === "member") return "Member";
+    return role?.charAt(0).toUpperCase() + role?.slice(1);
+  };
+
+  // Helper to check if current user can change a member's role
+  const canChangeRole = (currentUser, member) => {
+    // President (admin) can change all roles
+    if (currentUser?.role === "admin") return true;
+    // Vice President can change all except their own and president
+    if (currentUser?.role === "vice-president") {
+      if (member.userId?._id === currentUser._id) return false;
+      if (member.role === "admin" || member.userId?.role === "admin") return false;
+      return true;
+    }
+    return false;
+  };
 
   const renderTableLayout = (data, type) => (
     <div className="hidden sm:block overflow-x-auto">
@@ -262,13 +394,14 @@ const SocietyMember = () => {
               Email
             </th>
             <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Status
+            </th>
+            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Team
             </th>
-            {type === "members" && (
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Role
-              </th>
-            )}
+            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Role
+            </th>
             <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Actions
             </th>
@@ -277,7 +410,7 @@ const SocietyMember = () => {
         <tbody className="bg-white divide-y divide-gray-200">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={type === "members" ? 5 : 4} className="px-6 py-4 text-center">
+              <td colSpan={6} className="px-6 py-4 text-center">
                 <Empty
                   description={`No ${type} found`}
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -285,83 +418,106 @@ const SocietyMember = () => {
               </td>
             </tr>
           ) : (
-            data.map((person) => (
-              <tr key={person._id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
-                      {type === "leads" ? (
-                        <AiOutlineTeam className="text-blue-600" size={16} />
-                      ) : (
+            data.map((person) => {
+              const displayRole = getDisplayRole(person.role || person.userId?.role);
+              const canEditRole = canChangeRole(user, person);
+
+              // Show team dropdown for both lead and member roles
+              const showTeamDropdown = canEditRole && (person.role === "lead" || person.role === "member");
+
+              return (
+                <tr key={person._id} className="hover:bg-gray-50">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <div className="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
                         <AiOutlineUser className="text-gray-600" size={16} />
-                      )}
-                    </div>
-                    <div className="ml-4">
-                      <div className="text-sm font-medium text-gray-900">
-                        {person.userId?.name}
+                      </div>
+                      <div className="ml-4">
+                        <div className="text-sm font-medium text-gray-900">
+                          {person.userId?.name || 'Pending User'}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {person.userId?.email}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  {type === "leads" ? (
-                    person.teamId ? (
-                      <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                        {person.teamId.name}
-                      </span>
-                    ) : (
-                      <select
-                        onChange={(e) => handleAssignTeam(person._id, e.target.value)}
-                        className="border rounded px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                        disabled={loading}
-                      >
-                        <option value="">Assign a Team</option>
-                        {allTeams.map((team) => (
-                          <option key={team._id} value={team._id}>
-                            {team.name}
-                          </option>
-                        ))}
-                      </select>
-                    )
-                  ) : person.teamId ? (
-                    <span className="text-blue-600">{person.teamId.name}</span>
-                  ) : (
-                    "No team assigned"
-                  )}
-                </td>
-                {type === "members" && (
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {person.userId?.email}
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    {person.role === "Lead" ? (
-                      <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                        Lead
-                      </span>
+                    <Tag color={person.status === 'active' ? 'green' : person.status === 'pending' ? 'orange' : 'red'}>
+                      {person.status}
+                    </Tag>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    {person.teamId ? (
+                      <span className="text-blue-600">{person.teamId.name}</span>
                     ) : (
-                      <select
-                        value={person.role}
-                        onChange={(e) => handleRoleChange(person._id, e.target.value)}
-                        className="border rounded px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                        disabled={loading}
-                      >
-                        <option value="Member">Member</option>
-                        <option value="Lead">Lead</option>
-                      </select>
+                      "No team assigned"
                     )}
                   </td>
-                )}
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button
-                    className="text-red-600 hover:text-red-900 p-1 rounded-full hover:bg-red-50"
-                    onClick={() => showDeleteConfirm(person._id, type)}
-                    disabled={loading}
-                  >
-                    <AiOutlineDelete size={18} />
-                  </button>
-                </td>
-              </tr>
-            ))
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    {/* Show dropdown only if allowed, else show role */}
+                    {canEditRole ? (
+                      <>
+                        <Select
+                          value={person.role}
+                          onChange={(newRole) => {
+                            handleRoleChange(person._id, newRole, leadTeamSelection[person._id]);
+                          }}
+                          className="border rounded px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          disabled={loading}
+                          style={{ width: 120 }}
+                        >
+                          <Option value="member">Member</Option>
+                          <Option value="lead">Lead</Option>
+                          <Option value="vice-president">Vice President</Option>
+                          <Option value="admin">President</Option>
+                        </Select>
+                        {/* Team dropdown for lead and member */}
+                        {showTeamDropdown && (
+                          <Select
+                            value={leadTeamSelection[person._id] || ""}
+                            onChange={(teamId) => {
+                              handleTeamSelect(person._id, teamId);
+                              handleRoleChange(person._id, person.role, teamId);
+                            }}
+                            className="w-full mt-2"
+                            disabled={loading}
+                            size="small"
+                            placeholder="Assign Team"
+                          >
+                            <Option value="">Select Team</Option>
+                            {allTeams.map((team) => (
+                              <Option key={team._id} value={team._id}>
+                                {team.name}
+                              </Option>
+                            ))}
+                          </Select>
+                        )}
+                      </>
+                    ) : (
+                      <span className={
+                        displayRole === "President"
+                          ? "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800"
+                          : displayRole === "Vice President"
+                          ? "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800"
+                          : "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800"
+                    }>
+                      {displayRole}
+                    </span>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button
+                      className="text-red-600 hover:text-red-900 p-1 rounded-full hover:bg-red-50"
+                      onClick={() => showDeleteConfirm(person._id, type)}
+                      disabled={loading}
+                    >
+                      <AiOutlineDelete size={18} />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
@@ -372,13 +528,58 @@ const SocietyMember = () => {
     <div className="p-4 sm:p-8 bg-gray-50 min-h-screen font-sans">
       <Spin spinning={loading || societyLoading || membersLoading || teamsLoading}>
         <div className="max-w-7xl mx-auto">
+          {/* Enhanced Header with Stats */}
           <div className="bg-white shadow rounded-lg p-6 mb-8 border border-gray-200">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
-              Society Member Management
-            </h1>
-            <p className="text-gray-500 mt-2 text-sm sm:text-base">
-              Manage society members, assign leads, and organize teams efficiently.
-            </p>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
+                  Society Member Management
+                </h1>
+                <p className="text-gray-500 mt-2 text-sm sm:text-base">
+                  Manage society members, assign leads, and organize teams efficiently.
+                </p>
+              </div>
+              <Button
+                type="primary"
+                icon={<AiOutlineUsergroupAdd />}
+                size="large"
+                onClick={() => setAddMemberModalVisible(true)}
+                className="mt-4 sm:mt-0"
+              >
+                Add Members
+              </Button>
+            </div>
+            
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <div className="flex items-center">
+                  <AiOutlineUser className="text-blue-600 text-2xl mr-3" />
+                  <div>
+                    <div className="text-2xl font-bold text-blue-800">{totalMembers}</div>
+                    <div className="text-blue-600 text-sm">Total Members</div>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                <div className="flex items-center">
+                  <AiOutlineTeam className="text-green-600 text-2xl mr-3" />
+                  <div>
+                    <div className="text-2xl font-bold text-green-800">{activeMembers}</div>
+                    <div className="text-green-600 text-sm">Active Members</div>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                <div className="flex items-center">
+                  <AiOutlineMail className="text-orange-600 text-2xl mr-3" />
+                  <div>
+                    <div className="text-2xl font-bold text-orange-800">{pendingMembers}</div>
+                    <div className="text-orange-600 text-sm">Pending Invitations</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Leads Section */}
@@ -412,6 +613,104 @@ const SocietyMember = () => {
           </div>
         </div>
       </Spin>
+
+      {/* Add Member Modal */}
+      <Modal
+        title={
+          <div className="flex items-center">
+            <AiOutlineUsergroupAdd className="mr-2 text-blue-600" />
+            Add New Members
+          </div>
+        }
+        visible={addMemberModalVisible}
+        onCancel={() => {
+          setAddMemberModalVisible(false);
+          setNewMembers([]);
+          setEmails('');
+        }}
+        footer={[
+          <Button key="cancel" onClick={() => setAddMemberModalVisible(false)}>
+            Cancel
+          </Button>,
+          <Button 
+            key="submit" 
+            type="primary" 
+            loading={loading}
+            onClick={handleSubmitMembers}
+            disabled={newMembers.length === 0}
+          >
+            Add {newMembers.length} Members
+          </Button>,
+        ]}
+        width={600}
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email Addresses
+            </label>
+            <TextArea
+              rows={4}
+              placeholder="Enter email addresses separated by commas, semicolons, or new lines..."
+              value={emails}
+              onChange={(e) => setEmails(e.target.value)}
+            />
+            <p className="text-sm text-gray-500 mt-1">
+              {emails.split(/[\n,;]/).filter(e => e.trim()).length} emails detected
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Default Role
+            </label>
+            <Select
+              value={role}
+              onChange={setRole}
+              style={{ width: '100%' }}
+            >
+              <Option value="member">Member</Option>
+              <Option value="lead">Team Lead</Option>
+            </Select>
+          </div>
+
+          <Button
+            icon={<AiOutlinePlus />}
+            onClick={handleAddMembers}
+            disabled={!emails.trim()}
+            block
+          >
+            Add to Member List
+          </Button>
+
+          {newMembers.length > 0 && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Members to be Added ({newMembers.length})
+              </label>
+              <div className="border rounded-lg p-3 bg-gray-50 max-h-40 overflow-y-auto">
+                {newMembers.map((member, index) => (
+                  <div key={index} className="flex justify-between items-center py-1">
+                    <span>
+                      {member.email} 
+                      <Tag color="blue" className="ml-2">
+                        {member.role}
+                      </Tag>
+                    </span>
+                    <Button
+                      type="text"
+                      danger
+                      size="small"
+                      icon={<AiOutlineDelete />}
+                      onClick={() => removeNewMember(index)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Modal>
 
       {/* Confirmation Modal */}
       <Modal

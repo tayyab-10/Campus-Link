@@ -10,7 +10,8 @@ const BASE_URL =
 
 // Update all axios calls to use BASE_URL
 axios.defaults.withCredentials = true;
-export const updateMemberRole = (memberId, newRole,status) => async (dispatch) => {
+
+export const updateMemberRole = (memberId, newRole,teamId,status) => async (dispatch) => {
     try {
         dispatch({type: UPDATE_MEMBER_ROLE_REQUEST})
         const config = {
@@ -19,7 +20,7 @@ export const updateMemberRole = (memberId, newRole,status) => async (dispatch) =
             credentials: "include",
           };
       const { data } = await axios.put(`${BASE_URL}/api/member/updateMember/${memberId}`, 
-        {role: newRole,status},
+        {role: newRole,status,teamId},
         config
       );
       

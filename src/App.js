@@ -49,6 +49,7 @@ import FormComponent from "./Components/Societies/FormComponent";
 import ResponseSuccess from "./Components/Layout/ResponseSuccess";
 import TeamPerformance from "./Components/Admin/Leads/teamPerformance";
 import InviteConfirm from "./Components/Layout/inviteConfirm";
+import MemberManagement from "./Components/Societies/SocietyManagement";
 
 function App() {
 
@@ -82,11 +83,12 @@ function App() {
           <Route path='/president/dashboard' element={<AdminDashboard/>}/>
           <Route path='/president/profile' element={<AdminProfile/>}/>
           <Route path='/vice-president/profile' element={<AdminProfile/>}/>
-          <Route path='/vice-president/leads' element={<SocietyMembers/>}/>
+          <Route path='/leads' element={<SocietyMembers/>}/>
           <Route path='/vice-president/induction-form' element={<InductionForm/>} />
           <Route path='/induction-form' element={<InductionForm/>} />
           <Route path='/vice-president/events' element={<CreateEvent/>}/>
           <Route path='/teams' element={<CreateTeam/>}/>
+          <Route path='/addMember' element={<MemberManagement/>}/>
           <Route path='/president/settings' element={<AdminSettings/>}/>
           <Route path='/president/induction-responses' element={<ApproveRequest/>}/>
           {/* Temp routes */}
@@ -103,6 +105,7 @@ function App() {
            <Route path='/lead/performance' element={<TeamPerformance/>}/>
           <Route path='/lead/induction-responses' element={<ApproveRequest/>}/>
           <Route path='/lead/interview-calendar' element={<InterviewCalendar/>}/>
+          <Route path='/lead/settings' element={<UserSettings/>}/>
         </Route>
     {/* complete 15 8 */}
         {/* Creator routes */}

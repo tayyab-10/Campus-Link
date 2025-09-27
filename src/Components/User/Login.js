@@ -56,6 +56,7 @@ const Login = () => {
     setLoginTriggered(false);
     setNavigated(false);
   }
+     dispatch(getUserSocieties(user?._id));
 }, [isAuthenticated]);
 
 
@@ -102,10 +103,10 @@ const Login = () => {
         const societyId = societies[0].societyId?._id;
         setSelectedSociety(societyId);
         let path = "/";
-        if (user.role === "admin") path = `/president/profile`;
-        if (user.role === "vice-president") path = `/vice-president/profile`;
-        else if (user.role === "lead") path = `/lead/profile`;
-        else if (user.role === "user") path = `/Profile`;
+        if (societies[0].role === "admin") path = `/president/profile`;
+        if (societies[0].role === "vice-president") path = `/vice-president/profile`;
+        else if (societies[0].role === "lead") path = `/lead/profile`;
+        else if (societies[0].role === "member") path = `/Profile`;
         navigate(path, {
           state: { societyId },
           replace: true,

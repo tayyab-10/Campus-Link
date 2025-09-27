@@ -15,6 +15,7 @@ import { getuserRegisteredEvent } from "../../Actions/ChannelActions";
 import { EventFeedback } from "../../Actions/EventAction";
 import axios from 'axios'; // Add axios for API calls
 import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
+import { getSelectedSociety } from "../../Utils/societyStorage";
 
 const UserSettings = () => {
   const dispatch = useDispatch();
@@ -36,6 +37,8 @@ const UserSettings = () => {
   // For mobile sidebar drawer
   const [mobileDrawerVisible, setMobileDrawerVisible] = useState(false);
 
+  const SocietyId=getSelectedSociety()
+
   useEffect(() => {
     dispatch(getNotificationPreference());
   }, [dispatch]);
@@ -54,6 +57,11 @@ const UserSettings = () => {
       dispatch({ type: 'CLEAR_ERRORS' });
     }
   }, [userError, societiesError, userRegisteredEventsError, dispatch]);
+
+  const userSocietyRole =
+  societies?.find(
+    (soc) => soc.societyId?._id === SocietyId
+  )?.role || user?.role;
 
   const updateProfileSubmit = (e) => {
     e.preventDefault();
@@ -205,12 +213,12 @@ const handleNotificationToggle = (e) => {
       {/* Sidebar: hidden on mobile, visible on md+ */}
 
       <div className="lg:w-1/4">
-        <ReusableSidebar
-          items={user?.role === 'lead' ? leadSidebarItems : UserSidebarItems}
-          profilePath={user?.role === "lead" ? "/lead/profile" : "/Profile"}
-          settingsPath="/settings"
-        />
-      </div>
+  <ReusableSidebar
+    items={userSocietyRole === 'lead' ? leadSidebarItems : UserSidebarItems}
+    profilePath={userSocietyRole === "lead" ? "/lead/profile" : "/Profile"}
+    settingsPath={userSocietyRole === "lead" ? "/lead/settings" : "/settings"}
+  />
+</div>
 
       {/* Main content */}
       <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg mx-auto mt-5 px-2 mr-12 sm:px-4 md:ml-10 md:mt-5">

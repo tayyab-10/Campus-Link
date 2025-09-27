@@ -112,7 +112,6 @@ const AssignTasks = () => {
     return [];
   }, [mySocietyRole, societyMembers]);
 
-  console.log("Leads for assignment:", leads);
 
   // Process society tasks when they are loaded
   useEffect(() => {
@@ -122,7 +121,7 @@ const AssignTasks = () => {
       const tasksByMember = {};
       
       for (const member of leads) {
-        const memberTasks = SocietyTasks.filter(task => 
+        const memberTasks = SocietyTasks?.filter(task => 
           task.assignedMembers && 
           Array.isArray(task.assignedMembers) &&
           task.assignedMembers.some(teamMember => teamMember.user._id === member.userId._id), 
@@ -173,13 +172,13 @@ const AssignTasks = () => {
     } else {
       // Existing logic for leads
       if (teamTasks && user) {
-        const pendingTasks = teamTasks.filter(
+        const pendingTasks = teamTasks?.filter(
           (task) => task.assignedMembers.some((member) => member._id === user._id) && task.status === "pending"
         ).length;
-        const completedTasks = teamTasks.filter(
+        const completedTasks = teamTasks?.filter(
           (task) => task.assignedMembers.some((member) => member._id === user._id) && task.status === "completed"
         ).length;
-        const inProgressTasks = teamTasks.filter(
+        const inProgressTasks = teamTasks?.filter(
           (task) => task.assignedMembers.some((member) => member._id === user._id) && task.status === "in progress"
         ).length;
 
@@ -225,6 +224,7 @@ const AssignTasks = () => {
     }));
   };
 
+  console.log("Filtered Members:", filteredMembers);
   const handleTaskSubmit = async () => {
     if (!taskDetails.title || !taskDetails.description) {
       message.error("Title and Description are required.");
@@ -339,21 +339,22 @@ const getMemberTaskCount = (userId, status) => {
                 </thead>
                 <tbody>
   {(mySocietyRole === 'admin' || mySocietyRole === "vice-president" ? leads : teamMembers?.filter((memberObj) => memberObj.role !== "lead"))?.map((memberObj, index) => {
-    const member = memberObj.userId;
-     const userId = member?._id; 
+    // Safely handle missing userId object
+    const member = memberObj.userId || memberObj.user || {};
+    const userId = member?._id;
     return (
       <tr
-        key={member._id}
+        key={userId || index}
         className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t`}
       >
         <td className="px-4 py-3">
           <img
             src={member?.avatar?.url || "https://via.placeholder.com/150"}
-            alt={member?.name}
+            alt={member?.name || "No name"}
             className="w-10 h-10 rounded-full object-cover"
           />
         </td>
-        <td className="px-4 py-3 text-gray-800">{member?.name}</td>
+        <td className="px-4 py-3 text-gray-800">{member?.name || "Unknown"}</td>
         <td className="px-4 py-3 text-gray-600">{memberObj.role}</td>
         <td className="px-4 py-3 text-center">
           <ClockCircleOutlined className="text-yellow-500 mr-1" />
@@ -388,7 +389,7 @@ const getMemberTaskCount = (userId, status) => {
                 const member = memberObj.userId;
                  const userId = member?._id; 
                 return (
-                  <div key={member._id} className="bg-white border rounded-lg p-4 shadow-sm">
+                  <div key={member?._id} className="bg-white border rounded-lg p-4 shadow-sm">
                     <div className="flex items-center gap-3">
                       <img
                         src={member?.avatar?.url || "https://via.placeholder.com/150"}
@@ -396,8 +397,8 @@ const getMemberTaskCount = (userId, status) => {
                         className="w-12 h-12 rounded-full object-cover"
                       />
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-800">{member.name}</h3>
-                        <p className="text-gray-600 text-sm">{memberObj.role}</p>
+                        <h3 className="text-lg font-semibold text-gray-800">{member?.name}</h3>
+                        <p className="text-gray-600 text-sm">{memberObj?.role}</p>
                       </div>
                     </div>
                     <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -468,7 +469,7 @@ const getMemberTaskCount = (userId, status) => {
           // For admin/VP: Show all society tasks
           (SocietyTasks || []).map((task, index) => (
             <tr
-              key={task._id}
+              key={task?._id}
               className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} border-t cursor-pointer hover:bg-gray-100`}
               onClick={() => handleOpenDetailsModal(task)}
             >
@@ -535,7 +536,7 @@ const getMemberTaskCount = (userId, status) => {
       // For admin/VP: Show all society tasks
       (SocietyTasks || []).map((task) => (
         <div
-          key={task._id}
+          key={task?._id}
           className="bg-white border rounded-lg p-4 shadow-sm cursor-pointer"
           onClick={() => handleOpenDetailsModal(task)}
         >
@@ -568,7 +569,7 @@ const getMemberTaskCount = (userId, status) => {
       // For leads: Show team tasks
       (teamTasks || []).map((task) => (
         <div
-          key={task._id}
+          key={task?._id}
           className="bg-white border rounded-lg p-4 shadow-sm cursor-pointer"
           onClick={() => handleOpenDetailsModal(task)}
         >
@@ -707,7 +708,7 @@ const getMemberTaskCount = (userId, status) => {
                     const filename = attachment.url.split("/").pop();
                     const isImage = /\.(jpg|jpeg|png|gif)$/i.test(attachment.url);
                     const isPDF = /\.pdf$/i.test(attachment.url);
-                    const uploader = selectedTask.assignedMembers.find(
+                    const uploader = selectedTask.assignedMembers?.find(
                       (member) => member._id === attachment.uploadedBy
                     );
 

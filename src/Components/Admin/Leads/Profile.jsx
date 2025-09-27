@@ -173,8 +173,8 @@ const AdminProfile = () => {
                   className="border bg-white rounded-lg p-4 flex items-center gap-4 hover:scale-105 transition-transform duration-300 hover:bg-gray-300 hover:shadow-lg"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-gray-800 text-base truncate">{member.user.name}</div>
-                    <div className="text-xs text-gray-500 truncate">{member.user.email}</div>
+                    <div className="font-semibold text-gray-800 text-base truncate">{member.user?.name}</div>
+                    <div className="text-xs text-gray-500 truncate">{member.user?.email}</div>
                   </div>
                   <span className="text-xs text-blue-600 font-medium capitalize bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
                     {member.role || 'Member'}
@@ -293,7 +293,7 @@ const AdminProfile = () => {
           <ReusableSidebar
             items={leadSidebarItems}
             profilePath="/lead/profile"
-            settingsPath="/settings"
+            settingsPath="/lead/settings"
           />
         </div>
         <div className="flex-1 p-4 sm:p-6">

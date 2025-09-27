@@ -230,6 +230,33 @@ export const getsocietyById = (formId) => async (dispatch) => {
   }
 };
 
+
+export const addBulkMembers = (societyId, members) => async (dispatch) => {
+  try {
+    dispatch({ type: 'ADD_BULK_MEMBERS_REQUEST' });
+    
+    const { data } = await axios.post(`${BASE_URL}/api/societies/addMember`, {
+      societyId,
+      members
+    });
+    
+    dispatch({
+      type: 'ADD_BULK_MEMBERS_SUCCESS',
+      payload: data.members
+    });
+    
+    // Refresh members list
+    dispatch(getSocietyMembers(societyId));
+    
+  } catch (error) {
+    dispatch({
+      type: 'ADD_BULK_MEMBERS_FAIL',
+      payload: error.response?.data?.message || 'Failed to add members'
+    });
+    throw error;
+  }
+};
+
 export const getsocietyBySocietyId = (societyId) => async (dispatch) => {
   try {
     dispatch({ type: GET_SOCIETY_BY_ID_REQUEST });

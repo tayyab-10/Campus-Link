@@ -98,7 +98,7 @@ const TeamPerformance = () => {
           render: (text, record) => (
             <div className="flex items-center">
               <Avatar src={record.avatar} size="small" className="mr-2">
-                {record.name.charAt(0)}
+                {record?.name?.charAt(0)}
               </Avatar>
               <div>
                 <div className="font-medium text-sm">{text}</div>
@@ -217,15 +217,15 @@ const TeamPerformance = () => {
   const data = teamMembers
     ?.filter(member => member.role !== 'lead')
     .map(member => {
-      const stats = getMemberStats(member.userId._id);
+      const stats = getMemberStats(member.user?._id);
       const completionRate = stats.total > 0 
         ? Math.round((stats.completed / stats.total) * 100) 
         : 0;
       
       return {
-        key: member.userId._id,
-        name: member.userId.name,
-        avatar: member.userId.avatar?.url,
+        key: member.user?._id,
+        name: member.user?.name,
+        avatar: member.user?.avatar?.url,
         role: member.role,
         ...stats,
         completionRate,
@@ -302,8 +302,8 @@ const TeamPerformance = () => {
           onChange={setSelectedMember}
         >
           {teamMembers?.map(member => (
-            <Option key={member.userId._id} value={member.userId._id}>
-              {member.userId.name}
+            <Option key={member.user?._id} value={member.user?._id}>
+              {member.user?.name}
             </Option>
           ))}
         </Select>
@@ -343,8 +343,8 @@ const TeamPerformance = () => {
                 onChange={setSelectedMember}
               >
                 {teamMembers?.map(member => (
-                  <Option key={member.userId._id} value={member.userId._id}>
-                    {member.userId.name}
+                  <Option key={member.user?._id} value={member.user?._id}>
+                    {member.user?.name}
                   </Option>
                 ))}
               </Select>

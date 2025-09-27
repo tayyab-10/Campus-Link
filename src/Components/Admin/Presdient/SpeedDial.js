@@ -2,7 +2,7 @@ import * as React from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import SpeedDial from '@mui/material/SpeedDial';
 import SpeedDialAction from '@mui/material/SpeedDialAction';
-import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded, CreateRounded, CreateOutlined, TheaterComedySharp, Task } from '@mui/icons-material';
+import { ListAltRounded, Person2Rounded, ShoppingCart, ExitToAppRounded, CreateRounded, CreateOutlined, TheaterComedySharp, Task, AddComment } from '@mui/icons-material';
 import { Backdrop } from '@mui/material';
 import image from "../../../Assets/Images/ProfilePic.jpg";
 import { useNavigate } from 'react-router-dom';
@@ -136,7 +136,7 @@ export default function UserOptions() {
      ...(SocietyId && leads?.length < teams?.length ? [
       { icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }
     ] : []),
-    { icon: <Create />, name: 'Create Leads', func: CreateLeadsVP },
+    { icon: <Create />, name: 'Create Leads', func: CreateLeads },
     { icon: <TeamOutlined />, name: 'Create Teams', func: CreateTeams },
     { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasksVP },
     { icon: <EventAvailable />, name: 'Create Events', func: CreateEventVP },
@@ -150,10 +150,12 @@ export default function UserOptions() {
     ] : []),
     { icon: <AssignmentIndOutlined />, name: 'Assign Tasks', func: AssignTasks },
     { icon: <TeamOutlined />, name: 'Create Teams', func: CreateTeams },
+    { icon: <Create />, name: 'Create Leads', func: CreateLeads },
+    // { icon: <AddComment />, name: 'Add Members', func: AddMembers },
     { icon: <Announcement />, name: 'Create Induction Form', func: CreateInductionFormAdmin },
   ] : []),
   
-  // Common option for logout
+  // Common option for logouts
   { icon: <ExitToAppRounded />, name: 'Logout', func: logout },
 ].filter(option => option !== null && option !== undefined);
   function logout(){
@@ -162,8 +164,8 @@ export default function UserOptions() {
     navigate("/")
   }
   // Vice President navigation functions
-  function CreateLeadsVP(){
-    navigate("/vice-president/leads")
+  function CreateLeads(){
+    navigate("/leads")
   }
   function CreateTeams(){
     navigate("/teams")
@@ -182,6 +184,9 @@ export default function UserOptions() {
   function approveReq(){
     navigate("/president/induction-responses")
   }
+  // function AddMembers(){
+  //   navigate("/addMember")
+  // }
   function Profile(){
     navigate(`/profile-details`)
   }
