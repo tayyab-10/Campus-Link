@@ -6,9 +6,9 @@ const TeamMemberSchema = new mongoose.Schema({
     ref: "Team",
     required: true,
   },
-  userId: {
+  societyMemberId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    ref: "SocietyMember",
     required: true,
   },
   role: {
@@ -25,6 +25,7 @@ const TeamMemberSchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
 
 const TeamMember = mongoose.model("TeamMember", TeamMemberSchema);
 

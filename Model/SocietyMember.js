@@ -37,7 +37,7 @@ const societyMemberSchema = new mongoose.Schema({
 },
 status: {
   type: String,
-  enum: ['pending', 'interview', 'approved', 'rejected'],
+  enum: ['pending', 'interview', 'approved', 'rejected','active'],
   default: 'pending',
 },
 

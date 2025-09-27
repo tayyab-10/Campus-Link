@@ -13,23 +13,46 @@ const mongoose = require("mongoose");
         : process.env.REACT_APP_PROD_CLIENT_URL;
 
 const withTransaction = require("../utiles/withTransaction");
+const TeamMember = require("../Model/TeamMember");
 
 exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
         const { memberId } = req.params;
-        const { role,status } = req.body;
-        
+        const { role, status, teamId } = req.body;
+
+  
         // Update the member's role in the database
         const updatedMember = await Member.findByIdAndUpdate(
           memberId,
-          { role,status},
+          { role, status, teamId },
           { new: true }
         );
-    
+
+        // Find TeamMember record for this user and team
+        let teamMember = await TeamMember.findOne({
+          teamId: teamId,
+          societyMemberId: memberId
+        });
+   
+
+        if (teamMember) {
+          // Update role if record exists
+          teamMember.role = role;
+          await teamMember.save();
+        } else {
+          console.log("Creating new team member record");
+          // Create new TeamMember record
+          teamMember = await TeamMember.create({
+            teamId: teamId,
+            societyMemberId: memberId,
+            role: role
+          });
+        }
+
         if (!updatedMember) {
           return res.status(404).json({ message: 'Member not found' });
         }
 
-        res.status(200).json({ success: true, member: updatedMember });  
+        res.status(200).json({ success: true, member: updatedMember, teamMember });
 })
 
 exports.updateSocietyMemberByUserId = catchAsyncErrors(async (req, res, next) => {
@@ -98,6 +121,12 @@ exports.updateLeadWithTeamId = catchAsyncErrors(async (req, res, next) => {
     { new: true } 
   );
 
+  const teamMember = await TeamMember.create({
+    teamId: teamId,
+    userId: memberId,
+    role: 'lead'
+  });
+  
   if (!updatedMember) {
     return res.status(404).json({ message: 'Member not found' });
   }
@@ -144,50 +173,93 @@ exports.inviteLead = async (req, res) => {
       const teamName = team.name;
       const role = "Lead";
 
-      await sendEmail({
-        email: user.email,
-        subject: `You're Invited to Join ${societyName} as a Team Lead on CampusLink`,
-        html: `
-          <div style="font-family: Arial, sans-serif; line-height: 1.7; color: #333;">
-            <h2 style="color: #007bff;">Leadership Invitation to ${societyName}</h2>
-            <p>Dear <strong>${user.name}</strong>,</p>
-            <p>We are excited to extend to you an official invitation to join 
-              <strong>${societyName}</strong> on <strong>CampusLink</strong> as a 
-              <strong>Team Lead</strong>.
-            </p>
-            <p>After careful review of your application and background, we believe that you would be a 
-              perfect fit to lead the <strong>${teamName}</strong> team. This role offers a unique opportunity 
-              to demonstrate your leadership, organize impactful initiatives, and collaborate with like-minded individuals.
-            </p>
-            <p><strong>What to Expect:</strong><br/>
-              • You'll be responsible for guiding your team members<br/>
-              • You'll help shape the goals and events of the society<br/>
-              • You'll work closely with the President and other leads
-            </p>
-            <p style="margin: 20px 0;">
-              To confirm your participation and get started, please click the button below:
-            </p>
-            <a href="${inviteLink}" target="_blank"
-               style="display: inline-block; padding: 12px 24px; background-color: #007bff; color: white; 
-               text-decoration: none; border-radius: 5px; font-weight: bold;">
-               Accept Invitation
-            </a>
-            <p style="margin-top: 16px;">
-              If the button doesn’t work, you can copy and paste this link into your browser:<br/>
-              <a href="${inviteLink}" style="color: #007bff;">${inviteLink}</a>
-            </p>
-            <hr style="margin: 24px 0;" />
-            <p>We look forward to working with you and seeing the incredible impact you'll make on the <strong>${teamName}</strong> team.</p>
-            <p>Warm regards,<br/>
-              <strong>${presidentName}</strong><br/>
-              President, ${societyName}
-            </p>
-            <p style="font-size: 0.9em; color: gray; margin-top: 20px;">
-              This message was sent via CampusLink. If you have questions or need assistance, please contact support@campuslink.com.
-            </p>
-          </div>
-        `,
-      });
+     await sendEmail({
+  email: user.email,
+  subject: `🎯 Leadership Opportunity: Team Lead for ${teamName} at ${societyName} on CampusLink`,
+  html: `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Team Lead Invitation</title>
+    </head>
+    <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f7f9fc;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); padding: 30px; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 28px;">CampusLink</h1>
+                <p style="color: rgba(255,255,255,0.8); margin: 10px 0 0; font-size: 16px;">Connecting Campus Communities</p>
+            </div>
+            
+            <!-- Main Content -->
+            <div style="padding: 30px;">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h2 style="color: #28a745; margin-bottom: 10px; font-size: 24px;">Team Leadership Invitation</h2>
+                    <div style="background-color: #f0fff4; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745;">
+                        <p style="margin: 0; font-weight: bold; color: #28a745;">${societyName}</p>
+                        <p style="margin: 5px 0 0; color: #1e7e34;">${teamName} Team Lead Role</p>
+                    </div>
+                </div>
+                
+                <p>Dear <strong>${user.name}</strong>,</p>
+                
+                <p>On behalf of <strong>${societyName}</strong>, we are thrilled to invite you to join our leadership team as the <strong>Team Lead for ${teamName}</strong> on CampusLink.</p>
+                
+                <p>Your application and background have impressed us, and we believe you possess the perfect blend of skills and passion to lead the <strong>${teamName}</strong> team to new heights.</p>
+                
+                <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <h3 style="color: #28a745; margin-top: 0;">Your Role as Team Lead:</h3>
+                    <ul style="margin-bottom: 0;">
+                        <li>Guide and mentor your team members towards achieving collective goals</li>
+                        <li>Organize and oversee team projects and initiatives</li>
+                        <li>Collaborate with the President and other team leads</li>
+                        <li>Represent your team in society meetings and events</li>
+                        <li>Help shape the strategic direction of ${societyName}</li>
+                        <li>Foster a positive and productive team environment</li>
+                    </ul>
+                </div>
+                
+                <p>This is an excellent opportunity to develop your leadership skills while making a meaningful impact on our campus community.</p>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <p style="margin-bottom: 15px; font-weight: bold;">Ready to accept this exciting leadership role?</p>
+                    <a href="${inviteLink}" target="_blank"
+                       style="display: inline-block; padding: 14px 35px; background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); 
+                       color: white; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 16px; 
+                       box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);">
+                       Accept Team Lead Role
+                    </a>
+                </div>
+                
+                <div style="background-color: #fff8e6; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 25px 0;">
+                    <p style="margin: 0; color: #856404;"><strong>Note:</strong> This invitation will expire in 7 days. If you have any questions about the role, please don't hesitate to contact ${presidentName}.</p>
+                </div>
+                
+                <p>If the button doesn't work, copy and paste this URL into your browser:</p>
+                <p style="word-break: break-all; background-color: #f5f5f5; padding: 12px; border-radius: 4px;">
+                    <a href="${inviteLink}" style="color: #28a745;">${inviteLink}</a>
+                </p>
+                
+                <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
+                
+                <p>We're excited about the prospect of you bringing your unique talents and energy to lead the <strong>${teamName}</strong> team.</p>
+                
+                <p>Warm regards,<br>
+                <strong>${presidentName}</strong><br>
+                President, ${societyName}<br>
+                <a href="mailto:${president.email}" style="color: #28a745;">${president.email}</a></p>
+                
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eaeaea; text-align: center;">
+                    <p style="font-size: 14px; color: #666;">This invitation was sent via CampusLink — the platform for campus organizations and communities.</p>
+                    <p style="font-size: 12px; color: #999;">© ${new Date().getFullYear()} CampusLink. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+  `,
+});
 
       await Member.findOneAndUpdate(
         { userId: userId, societyId: societyId },

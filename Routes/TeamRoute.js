@@ -43,7 +43,7 @@ router
   .get(isAuthenticatedUser("admin"), getTeamById);
 router
   .route("/getMembersOfTeam")
-  .post(isAuthenticatedUser("admin"), getMembersOfTeam);
+  .post(isAuthenticatedUser("user"), getMembersOfTeam);
 router
   .route("/addMemberToTeam/:teamId/:userId")
   .post(isAuthenticatedUser("admin"), createTeamMember);

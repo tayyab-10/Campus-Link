@@ -109,10 +109,21 @@ exports.deleteTeam = catchAsyncErrors(async (req, res, next) => {
 // Create a new team member
 exports.createTeamMember = catchAsyncErrors(async (req, res, next) => {
   const { teamId, userId } = req.params;
-  const {role}=req.body;
+  const { role } = req.body;
+
+  // Find the SocietyMember record for this user and the team’s society
+  const team = await Team.findById(teamId);
+  if (!team) {
+    return next(new ErrorHandler("Team not found", 404));
+  }
+  const societyMember = await SocietyMember.findOne({ userId, societyId: team.societyId });
+  if (!societyMember) {
+    return next(new ErrorHandler("User is not a member of this society", 404));
+  }
+
   const existingTeamMember = await TeamMember.findOne({
     teamId,
-    userId,
+    societyMemberId: societyMember._id,
   });
 
   if (existingTeamMember) {
@@ -125,7 +136,7 @@ exports.createTeamMember = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Please provide team Id and member Id", 400));
   }
 
-  const data = { teamId, userId,role};
+  const data = { teamId, societyMemberId: societyMember._id, role };
 
   // Create a new team member
   const teamMember = await TeamMember.create(data);
@@ -144,11 +155,28 @@ exports.getMembersOfTeamById = catchAsyncErrors(async (req, res, next) => {
 
   // Find all members of the team
   const teamMembers = await TeamMember.find({ teamId })
-    .populate("userId", "name email avatar university");
+    .populate({
+      path: "societyMemberId",
+      populate: { path: "userId", select: "name email avatar university" }
+    });
+
+  // Format response to include user details
+  const formattedMembers = teamMembers.map(member => ({
+    _id: member._id,
+    role: member.role,
+    teamId: member.teamId,
+    user: member.societyMemberId?.userId ? {
+      _id: member.societyMemberId.userId._id,
+      name: member.societyMemberId.userId.name,
+      email: member.societyMemberId.userId.email,
+      avatar: member.societyMemberId.userId.avatar || null,
+      university: member.societyMemberId.userId.university || null,
+    } : null,
+  }));
 
   res.status(200).json({
     success: true,
-    teamMembers,
+    teamMembers: formattedMembers,
     message: "Team members fetched successfully",
   });
 });
@@ -178,9 +206,19 @@ exports.getMembersOfTeam = async (req, res, next) => {
 
     const teamIds = teams.map((team) => team._id);
 
-    // Step 2: Get all the teams this user is part of within the society
+    // Step 2: Get the user's SocietyMember record for this society
+    const societyMember = await SocietyMember.findOne({ userId, societyId });
+    if (!societyMember) {
+      return res.status(403).json({
+        success: false,
+        message: "User is not a member of this society",
+      });
+    }
+
+
+    // Step 3: Get all the teams this society member is part of within the society
     const userMemberships = await TeamMember.find({
-      userId,
+      societyMemberId: societyMember._id,
       teamId: { $in: teamIds },
     });
 
@@ -191,42 +229,55 @@ exports.getMembersOfTeam = async (req, res, next) => {
       });
     }
 
-    // Step 3: Check if the user is a lead in any of the teams
+    // Step 4: Check if the user is a lead in any of the teams
     const leadTeam = userMemberships.find((membership) => membership.role === "lead");
- 
+
     let teamMembers = [];
 
     if (leadTeam) {
       // Case 1: User is a lead — get members of *only* that team
       teamMembers = await TeamMember.find({ teamId: leadTeam.teamId })
-        .populate("userId")
+        .populate({
+          path: "societyMemberId",
+          populate: { path: "userId", select: "name email avatar university" }
+        })
         .populate("teamId");
     } else {
       // Case 2: User is not a lead — get members from all teams they are part of
       const userTeamIds = userMemberships.map((m) => m.teamId);
 
       teamMembers = await TeamMember.find({ teamId: { $in: userTeamIds } })
-        .populate("userId")
+        .populate({
+          path: "societyMemberId",
+          populate: { path: "userId", select: "name email avatar university" }
+        })
         .populate("teamId");
     }
 
-    // Step 4: Format the response
-    const members = teamMembers.map((member) => ({
-      _id: member._id,
-      role: member.role,
-      team: {
-        _id: member.teamId?._id,
-        name: member.teamId?.name,
-      },
-      user: {
-        _id: member.userId?._id,
-        name: member.userId?.name,
-        email: member.userId?.email,
-        avatar: member.userId?.avatar || null,
-      },
-    }));
+    // Debug: Log raw teamMembers array to inspect population
+    console.log("Raw teamMembers:", JSON.stringify(teamMembers, null, 2));
 
-    res.status(200).json({ success: true, members,leadTeam: leadTeam ? leadTeam.teamId : null });
+    // Step 5: Format the response
+    const members = teamMembers.map((member) => {
+      const userObj = member.societyMemberId?.userId;
+      return {
+        _id: member._id,
+        role: member.role,
+        team: {
+          _id: member.teamId?._id,
+          name: member.teamId?.name,
+        },
+        user: userObj ? {
+          _id: userObj._id,
+          name: userObj.name,
+          email: userObj.email,
+          avatar: userObj.avatar?.url || null,
+          university: userObj.university || null,
+        } : null,
+      };
+    });
+
+    res.status(200).json({ success: true, members, leadTeam: leadTeam ? leadTeam.teamId : null });
   } catch (error) {
     console.error("Error in getMembersOfTeam:", error.message);
     res.status(500).json({
@@ -245,7 +296,7 @@ exports.deleteTeamMember = catchAsyncErrors(async (req, res, next) => {
   const { teamId, memberId } = req.params;
   const teamMember = await TeamMember.findOneAndDelete({
     teamId,
-    userId: memberId,
+    societyMemberId: memberId,
   });
   if (!teamMember) return next(new ErrorHandler("Team Member not found", 404));
   res.status(200).json({
@@ -259,8 +310,12 @@ exports.getUserConnectedTeams = catchAsyncErrors(async (req, res, next) => {
 
   if (!userId) return next(new ErrorHandler("Please provide user ID", 400));
 
+  // Find all SocietyMember records for this user
+  const societyMembers = await SocietyMember.find({ userId });
+  const societyMemberIds = societyMembers.map(m => m._id);
+
   // Populate teamId and also populate societyId inside teamId
-  const teamMemberships = await TeamMember.find({ userId })
+  const teamMemberships = await TeamMember.find({ societyMemberId: { $in: societyMemberIds } })
     .populate({
       path: "teamId",
       populate: { path: "societyId" }
@@ -289,7 +344,11 @@ exports.getTotalTeamMembersForAllTeams = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    const userTeamMemberships = await TeamMember.find({ userId });
+    // Find all SocietyMember records for this user
+    const societyMembers = await SocietyMember.find({ userId });
+    const societyMemberIds = societyMembers.map(m => m._id);
+
+    const userTeamMemberships = await TeamMember.find({ societyMemberId: { $in: societyMemberIds } });
 
     if (userTeamMemberships.length === 0) {
       return res.status(404).json({ success: false, message: "User is not part of any team." });

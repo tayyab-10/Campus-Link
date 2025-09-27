@@ -13,6 +13,7 @@ const {
   getSocietiesOfUser,
   getSocietyByUserId,
   getAllSocietiesAdmin,
+  addMemberByEmail,
 } = require("../Controllers/SocietyController");
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
@@ -58,6 +59,9 @@ router
 router
   .route("/addMemberToSociety/:societyId/:userId")
   .post(isAuthenticatedUser("admin"), addMemberToSociety);
+
+router.post("/addMember", isAuthenticatedUser(["admin","vice-president"]), addMemberByEmail);
+
 router
   .route("/removeMemberFromSociety/:societyId/:userId")
   .delete(isAuthenticatedUser("admin"), removeMemberFromSociety);

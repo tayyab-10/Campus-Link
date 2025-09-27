@@ -27,24 +27,23 @@ exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
       return next(new ErrorHandler("Please provide team Id", 400));
     }
 
-    // Convert assignedMembers (userId array) to TeamMember _id array
+    // Convert assignedMembers (userId array) to TeamMember _id array using societyMemberId
     let assignedMembers = req.body.assignedMembers;
     if (Array.isArray(assignedMembers) && assignedMembers.length > 0) {
       // Find TeamMember _ids for each userId
       const teamMemberDocs = await Promise.all(
         assignedMembers.map(async (userId) => {
-          // Use the correct field names based on your TeamMember model
-          const member = await TeamMember.findOne({ 
-            teamId: teamId, 
-            userId: userId // or whatever the field name is in TeamMember model
-          });
+          // Find the SocietyMember for this user in the team's society
+          const team = await Team.findById(teamId);
+          if (!team) return null;
+          const societyMember = await SocietyMember.findOne({ userId, societyId: team.societyId });
+          if (!societyMember) return null;
+          // Find TeamMember by societyMemberId
+          const member = await TeamMember.findOne({ teamId, societyMemberId: societyMember._id });
           return member ? member._id : null;
         })
       );
-      
-      // Filter out null values and check if we found all members
       assignedMembers = teamMemberDocs.filter(Boolean);
-      
       if (assignedMembers.length === 0) {
         return next(new ErrorHandler("No valid team members found for the assigned user IDs", 400));
       }
@@ -63,15 +62,20 @@ exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
 
     // Populate the task to get member details for notification
     const populatedTask = await TeamTask.findById(teamTask._id)
-      .populate('assignedMembers', 'userId') // Populate to get userId from TeamMember
+      .populate({
+        path: 'assignedMembers',
+        populate: {
+          path: 'societyMemberId',
+          populate: { path: 'userId', select: 'name email avatar university' }
+        }
+      })
       .session(session);
 
     // Notify assigned members - extract user IDs from TeamMember documents
     if (populatedTask.assignedMembers && populatedTask.assignedMembers.length > 0) {
       const userIdsToNotify = populatedTask.assignedMembers.map(member => 
-        member.userId // Assuming TeamMember has a userId field
-      );
-      
+        member.societyMemberId?.userId?._id
+      ).filter(Boolean);
       await notifyUsers(userIdsToNotify, {
         type: "task",
         title: "New Task Assigned",
@@ -82,7 +86,7 @@ exports.createTeamTask = catchAsyncErrors(async (req, res, next) => {
 
     res.status(201).json({
       success: true,
-      teamTask,
+      teamTask: populatedTask,
       message: "Team Task created successfully",
     });
   });
@@ -145,11 +149,14 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
 
     // Populate assignedMembers with user details
     const members = await TeamMember.find({ _id: { $in: teamTask.assignedMembers } })
-      .populate('userId', 'name email avatar university');
+      .populate({
+        path: 'societyMemberId',
+        populate: { path: 'userId', select: 'name email avatar university' }
+      });
     const assignedMembers = members.map(member => ({
       memberId: member._id,
       role: member.role,
-      user: member.userId
+      user: member.societyMemberId?.userId || null
     }));
 
     // Notify assigned members about update
@@ -196,7 +203,6 @@ exports.getSocietyTasks = async (req, res) => {
         // VP tasks: assignedMembers contains User IDs
         const userDocs = await User.find({ _id: { $in: task.assignedMembers } })
           .select('name email avatar university');
-        
         const assignedMembers = userDocs.map(user => ({ user }));
         return {
           ...task.toObject(),
@@ -205,12 +211,14 @@ exports.getSocietyTasks = async (req, res) => {
       } else {
         // Regular tasks: assignedMembers contains TeamMember IDs
         const memberDocs = await TeamMember.find({ _id: { $in: task.assignedMembers } })
-          .populate('userId', 'name email avatar university');
-        
+          .populate({
+            path: 'societyMemberId',
+            populate: { path: 'userId', select: 'name email avatar university' }
+          });
         const assignedMembers = memberDocs.map(member => ({
           memberId: member._id,
           role: member.role,
-          user: member.userId
+          user: member.societyMemberId?.userId || null
         }));
         return {
           ...task.toObject(),
@@ -251,11 +259,14 @@ exports.getAllTeamTasks = catchAsyncErrors(async (req, res, next) => {
   // For each task, fetch assignedMembers' user details
   const teamTasksWithDetails = await Promise.all(teamTasks.map(async (task) => {
     const members = await TeamMember.find({ _id: { $in: task.assignedMembers } })
-      .populate('userId', 'name email avatar university');
+      .populate({
+        path: 'societyMemberId',
+        populate: { path: 'userId', select: 'name email avatar university' }
+      });
     const assignedMembers = members.map(member => ({
       memberId: member._id,
       role: member.role,
-      user: member.userId
+      user: member.societyMemberId?.userId || null
     }));
     return {
       ...task.toObject(),
@@ -278,7 +289,11 @@ exports.getUserTasks = catchAsyncErrors(async (req, res, next) => {
   }
 
   // Find all TeamMember records for this user
-  const memberDocs = await TeamMember.find({ userId });
+  // Find all SocietyMember records for this user
+  const societyMembers = await SocietyMember.find({ userId });
+  const societyMemberIds = societyMembers.map(m => m._id);
+  // Find all TeamMember records for this user's society memberships
+  const memberDocs = await TeamMember.find({ societyMemberId: { $in: societyMemberIds } });
   const memberIds = memberDocs.map(m => m._id);
 
   if (memberIds.length === 0) {
@@ -300,11 +315,14 @@ exports.getUserTasks = catchAsyncErrors(async (req, res, next) => {
   // For each task, fetch assignedMembers' user details
   const userTasksWithDetails = await Promise.all(userTasks.map(async (task) => {
     const members = await TeamMember.find({ _id: { $in: task.assignedMembers } })
-      .populate('userId', 'name email avatar university');
+      .populate({
+        path: 'societyMemberId',
+        populate: { path: 'userId', select: 'name email avatar university' }
+      });
     const assignedMembers = members.map(member => ({
       memberId: member._id,
       role: member.role,
-      user: member.userId
+      user: member.societyMemberId?.userId || null
     }));
     return {
       ...task.toObject(),
@@ -340,16 +358,19 @@ exports.changeTaskStatus = catchAsyncErrors(async (req, res, next) => {
 
     // Populate assignedMembers with user details
     const members = await TeamMember.find({ _id: { $in: updatedTask.assignedMembers } })
-      .populate('userId', 'name email avatar university');
+      .populate({
+        path: 'societyMemberId',
+        populate: { path: 'userId', select: 'name email avatar university' }
+      });
     const assignedMembers = members.map(member => ({
       memberId: member._id,
       role: member.role,
-      user: member.userId
+      user: member.societyMemberId?.userId || null
     }));
 
     // Notify assigned members about status change
     if (assignedMembers.length > 0) {
-      await notifyUsers(assignedMembers.map(m => m.user._id), {
+      await notifyUsers(assignedMembers.map(m => m.user?._id).filter(Boolean), {
         type: "task",
         title: "Task Status Changed",
         message: `The status of a task assigned to you has changed to: ${status}`,
@@ -551,25 +572,43 @@ exports.getCompletedTasksPerMember = async (req, res) => {
   { $unwind: "$assignedMembers" },
   {
     $group: {
-      _id: "$assignedMembers", // This is actually userId now
+  _id: "$assignedMembers", // This is actually TeamMemberId now
       count: { $sum: 1 },
     },
   },
   {
     $lookup: {
-      from: "users", 
-      localField: "_id",
-      foreignField: "_id",
-      as: "user",
+  from: "teammembers",
+  localField: "_id",
+  foreignField: "_id",
+  as: "teamMember",
     },
+  },
+  { $unwind: "$teamMember" },
+  {
+    $lookup: {
+      from: "societymembers",
+      localField: "teamMember.societyMemberId",
+      foreignField: "_id",
+      as: "societyMember"
+    }
+  },
+  { $unwind: "$societyMember" },
+  {
+    $lookup: {
+      from: "users",
+      localField: "societyMember.userId",
+      foreignField: "_id",
+      as: "user"
+    }
   },
   { $unwind: "$user" },
   {
     $project: {
       _id: 0,
-      userId: "$user._id",
-      name: "$user.name",
-      count: 1,
+  userId: "$user._id",
+  name: "$user.name",
+  count: 1,
     },
   },
 ]);
@@ -608,15 +647,31 @@ exports.getPendingTasksPerMember = async (req, res) => {
       },
       {
         $lookup: {
-          from: "users", // MongoDB collection name (must be lowercase plural of model)
+          from: "teammembers",
           localField: "_id",
+          foreignField: "_id",
+          as: "teamMember"
+        }
+      },
+      { $unwind: "$teamMember" },
+      {
+        $lookup: {
+          from: "societymembers",
+          localField: "teamMember.societyMemberId",
+          foreignField: "_id",
+          as: "societyMember"
+        }
+      },
+      { $unwind: "$societyMember" },
+      {
+        $lookup: {
+          from: "users",
+          localField: "societyMember.userId",
           foreignField: "_id",
           as: "user"
         }
       },
-      {
-        $unwind: "$user"
-      },
+      { $unwind: "$user" },
       {
         $project: {
           _id: 0,
@@ -646,7 +701,7 @@ exports.getUserTasksPerSociety = async (req, res, next) => {
     const userId = req.user._id; 
 
     // Step 1: Get societies the user is a member of
-    const memberships = await SocietyMember.find({ userId }).populate("societyId");
+  const memberships = await SocietyMember.find({ userId }).populate("societyId");
 
     // Step 2: For each society, count user's completed tasks
     const results = [];
@@ -660,9 +715,13 @@ exports.getUserTasksPerSociety = async (req, res, next) => {
       const teamIds = teamsInSociety.map(team => team._id);
 
       // Step 2b: Count tasks assigned to the user that are completed and belong to teams in this society
+      // Find TeamMember for this user in these teams
+      const societyMemberId = membership._id;
+      const teamMembers = await TeamMember.find({ teamId: { $in: teamIds }, societyMemberId });
+      const teamMemberIds = teamMembers.map(tm => tm._id);
       const completedTasksCount = await TeamTask.countDocuments({
         teamId: { $in: teamIds },
-        assignedMembers: userId,
+        assignedMembers: { $in: teamMemberIds },
         status: "completed",
       });
 

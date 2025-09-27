@@ -17,7 +17,7 @@ const channelSchema = new mongoose.Schema(
   type: String,
   enum: [
     "general",
-    "annoucements",
+    "announcements",
     "events",
     "random",
     "meeting-updates",
