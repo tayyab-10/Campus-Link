@@ -290,22 +290,8 @@ exports.addMemberToSociety = async (req, res) => {
 
     const newMember = new SocietyMember(memberData);
 
-    // Update user's role
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { role },
-      { new: true, runValidators: true }
-    );
-
-    if (!updatedUser) {
-      return res.status(404).json({ 
-        success: false,
-        message: "User not found" 
-      });
-    }
-
+    // Only manage role in SocietyMember collection
     await newMember.save();
-    
     res.status(201).json({
       success: true,
       message: "Member added to society successfully",

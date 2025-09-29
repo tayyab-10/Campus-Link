@@ -148,8 +148,6 @@ exports.approveSocietyRequest = async (req, res, next) => {
     request.status = "approved";
     await request.save();
 
-    presidentUser.role = "admin";
-    await presidentUser.save();
 
     await SocietyMember.create([
       {

@@ -2,14 +2,16 @@ const Post = require("../Model/PostModel");
 const catchAsyncErrors = require("../Middleware/catchAsyncErrors");
 const ErrorHandler = require("../utiles/Errorhandler");
 const Notification = require("../Model/NotificationModel");
+const { getSocket } = require("../socket");
 const User = require("../Model/userModel");
 const SocietyMember = require("../Model/SocietyMember");
 
 // Helper: Only allow admin or lead
-function checkRole(user) {
-  return user.role === "admin" || user.role === "lead";
+async function checkRole(user, societyId) {
+  if (!user || !societyId) return false;
+  const member = await SocietyMember.findOne({ userId: user._id, societyId });
+  return member && (member.role === "admin" || member.role === "lead" || member.role === "president" || member.role === "vice-president");
 }
-
 // Helper to notify all users of a society
 async function notifySocietyUsers(societyId, notification) {
   const members = await SocietyMember.find({ societyId });
@@ -28,11 +30,13 @@ async function notifyLeadsAndAdmins(societyId, notification) {
 
 // Create a new post
 exports.createPost = catchAsyncErrors(async (req, res, next) => {
-  if (!checkRole(req.user)) {
-    return next(new ErrorHandler("Not authorized", 403));
-  }
+
   const { societyId, content } = req.body;
   const userId = req.user._id;
+
+  if (!checkRole(req.user, societyId)) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
 
   const pictures = [];
   const threads = [];
@@ -123,6 +127,13 @@ exports.toggleLike = catchAsyncErrors(async (req, res, next) => {
     });
   }
 
+  // Emit socket event for real-time update
+  try {
+    const io = getSocket();
+    io.emit("postLikeUpdate", { postId, likes: post.likes });
+  } catch (err) {
+    // Socket not initialized, ignore
+  }
   res.status(200).json({
     success: true,
     likes: post.likes,
@@ -132,15 +143,19 @@ exports.toggleLike = catchAsyncErrors(async (req, res, next) => {
 
 // Delete a post
 exports.deletePost = catchAsyncErrors(async (req, res, next) => {
-  if (!checkRole(req.user)) {
-    return next(new ErrorHandler("Not authorized", 403));
-  }
   const { postId } = req.params;
   const userId = req.user._id;
-
   const post = await Post.findById(postId);
+
   if (!post) return next(new ErrorHandler("Post not found", 404));
-  if (post.userId.toString() !== userId.toString() && req.user.role !== "admin") {
+  if (!(await checkRole(req.user, post.societyId))) {
+    return next(new ErrorHandler("Not authorized", 403));
+  }
+
+  // Check if user is post owner or admin in society
+  const member = await SocietyMember.findOne({ userId: userId, societyId: post.societyId });
+  const isAdmin = member && (member.role === "admin" || member.role === "president");
+  if (post.userId.toString() !== userId.toString() && !isAdmin) {
     return next(new ErrorHandler("Not authorized", 403));
   }
 
@@ -175,6 +190,13 @@ exports.addComment = catchAsyncErrors(async (req, res, next) => {
     data: { postId: post._id },
   });
 
+  // Emit socket event for real-time update
+  try {
+    const io = getSocket();
+    io.emit("postCommentUpdate", { postId, comments: post.comments });
+  } catch (err) {
+    // Socket not initialized, ignore
+  }
   res.status(200).json({
     success: true,
     comments: post.comments,
@@ -195,7 +217,10 @@ exports.deleteComment = catchAsyncErrors(async (req, res, next) => {
   const commentIndex = post.comments.findIndex(c => c._id.toString() === commentId);
   if (commentIndex === -1) return next(new ErrorHandler("Comment not found", 404));
   const comment = post.comments[commentIndex];
-  if (comment.user.toString() !== userId.toString() && req.user.role !== "admin") {
+  // Check if user is comment owner or admin in society
+  const member = await SocietyMember.findOne({ userId: userId, societyId: post.societyId });
+  const isAdmin = member && (member.role === "admin" || member.role === "president");
+  if (comment.user.toString() !== userId.toString() && !isAdmin) {
     return next(new ErrorHandler("Not authorized", 403));
   }
 

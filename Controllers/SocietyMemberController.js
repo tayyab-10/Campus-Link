@@ -27,19 +27,17 @@ exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
           { new: true }
         );
 
-        // Find TeamMember record for this user and team
+        // Find TeamMember record for this member and team
         let teamMember = await TeamMember.findOne({
           teamId: teamId,
           societyMemberId: memberId
         });
-   
 
         if (teamMember) {
           // Update role if record exists
           teamMember.role = role;
           await teamMember.save();
         } else {
-          console.log("Creating new team member record");
           // Create new TeamMember record
           teamMember = await TeamMember.create({
             teamId: teamId,
@@ -123,7 +121,7 @@ exports.updateLeadWithTeamId = catchAsyncErrors(async (req, res, next) => {
 
   const teamMember = await TeamMember.create({
     teamId: teamId,
-    userId: memberId,
+    societyMemberId: memberId,
     role: 'lead'
   });
   
