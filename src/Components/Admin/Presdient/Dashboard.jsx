@@ -15,7 +15,7 @@ import { getAllSocietyEvents, getEventsPerYear } from '../../../Actions/EventAct
 import { GetAllSocietyTeams, getUserConnectedTeams } from '../../../Actions/TeamActions';
 import { useNavigate } from 'react-router-dom';
 import ReusableSidebar from '../../Reuseable Components/ReusableSidebar';
-import { AdminSidebarItems } from '../../../Constants/UserConstants';
+import { HomeRounded, Dashboard, Groups, MessageOutlined, Settings } from "@mui/icons-material";
 
 const AdminDashboard = () => {
    const dispatch=useDispatch()
@@ -202,9 +202,9 @@ const AdminDashboard = () => {
             (societyItem, idx) =>
               societyItem.societyId && (
                 <div
-                  key={societyItem.societyId._id || idx}
+                  key={societyItem.societyId?._id || idx}
                   className="flex items-center gap-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border border-blue-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
-                  onClick={() => handleSocietyClick(societyItem.societyId._id,societyItem.role)}
+                  onClick={() => handleSocietyClick(societyItem.societyId?._id,societyItem.role)}
                 >
                   <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-2xl font-bold text-blue-700">
                     <span className="material-icons">apartment</span>
@@ -319,6 +319,17 @@ const AdminDashboard = () => {
       </div>
     </div>
   )
+    const mySocietyMember = members?.find(soc => soc.userId?._id === user?._id);
+    const myRole = mySocietyMember?.role?.toLowerCase() || user?.role?.toLowerCase();
+    const rolePrefix = myRole === "vice-president" ? "/vice-president" : "/president";
+  
+    const sidebarItems = [
+      { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: `${rolePrefix}/profile` },
+      { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: `${rolePrefix}/dashboard` },
+      { label: "Societies", icon: <Groups className="mb-2" />, to: "/societies" },
+      { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
+      { label: "Settings", icon: <Settings className="mb-2" />, to: `${rolePrefix}/settings` }
+    ];
 
   return (
     <>
@@ -328,10 +339,10 @@ const AdminDashboard = () => {
         <div className="flex flex-col lg:flex-row bg-gray-100 min-h-screen">
           <div className="lg:w-1/4">
             <ReusableSidebar
-                          items={AdminSidebarItems}
-                          profilePath="/president/profile"
-                          settingsPath="/president/settings"
-                        />
+               items={sidebarItems}
+               profilePath={`${rolePrefix}/profile`}
+               settingsPath={`${rolePrefix}/settings`}
+             />
           </div>
 
         <div className="flex-1 p-4 lg:p-6 space-y-6 min-h-screen">

@@ -25,6 +25,7 @@ const LeadInductionResponses = () => {
   const { error, forms } = useSelector((state) => state.GetSingleSocietyUserResponses);
   const { form, error: formError } = useSelector((state) => state.GetForm);
   const { totalteams : teams, error: teamsError } = useSelector((state) => state.CreateTeams);
+  const { societies } = useSelector((state) => state.GetSocieties || {});
   // Error handling for all error slices
   useEffect(() => {
     if (error) {
@@ -74,7 +75,9 @@ const LeadInductionResponses = () => {
   const [selectedTeamId, setSelectedTeamId] = useState("");
   const [selectedRole, setSelectedRole] = useState("lead");
 
-  const SocietyId = getSelectedSociety();
+    const SocietyId = getSelectedSociety();
+    const userSociety = societies?.find(soc => soc.societyId?._id === SocietyId);
+    const userSocietyRole = userSociety?.role?.toLowerCase();
 
   // Fetch society and form data
   useEffect(() => {
@@ -100,13 +103,13 @@ const LeadInductionResponses = () => {
   }, [searchQuery, forms]);
 
   // Accept/Invite
-  const handleAcceptClick = (memberId) => {
-    if (user?.role === "admin" || user?.role === "vice-president") {
+  const handleAcceptClick = async(memberId) => {
+    if (userSocietyRole === "admin" || userSocietyRole === "vice-president") {
       setSelectedUserId(memberId);
       setSelectedRole("lead");
       dispatch(GetAllSocietyTeams(SocietyId));
       setIsModalOpen(true);
-    } else if (user?.role === "lead") {
+    } else if (userSocietyRole === "lead") {
       const details = interviewDetails[memberId];
       if (!details?.date || !details?.time) {
         return message.error(
@@ -123,12 +126,15 @@ const LeadInductionResponses = () => {
         meetingLink: details.meetingLink || ""
       };
 
-      dispatch(
-        sendInterviewInvite(SocietyId, memberId, interviewData)
-      );
-      dispatch(UpdateUserResponseStatus(memberId, form?._id, "interview"))
-        .then(() => message.success("Interview invite sent to member."))
-        .catch(() => message.error("Failed to send interview invite."));
+      const res = await dispatch(sendInterviewInvite(SocietyId, memberId, interviewData));
+      const result = res?.payload || res;
+      if (result && result.success) {
+        message.success(result.message || "Interview invite sent to member.");
+        dispatch(UpdateUserResponseStatus(memberId, form?._id, "interview"))
+          .catch(() => message.error("Failed to update interview status."));
+      } else {
+        message.error(result?.message || "Failed to send interview invite.");
+      }
     }
     dispatch(GetSingleSocietyResponses(form?._id));
   };
@@ -277,7 +283,7 @@ const LeadInductionResponses = () => {
                         </ul>
                       </td>
                       <td className="py-3 px-6 space-y-2">
-                        {user?.role === "lead" && (
+                        {userSocietyRole === "lead" && (
                           <div className="flex flex-col gap-2 mb-2">
                             <input
                               type="date"
@@ -361,7 +367,7 @@ const LeadInductionResponses = () => {
                             onClick={() => handleAcceptClick(form.userId)}
                             className="bg-green-600 hover:bg-green-700 text-white px-4 py-1.5 rounded text-sm"
                           >
-                            {user?.role === "lead"
+                            {userSocietyRole === "lead"
                               ? "Send Invite"
                               : "Accept"}
                           </button>
@@ -421,7 +427,7 @@ const LeadInductionResponses = () => {
                     </ul>
                   </details>
 
-                  {user?.role === "lead" && (
+                  {userSocietyRole === "lead" && (
                     <div className="flex flex-col gap-2 mb-3">
                       <input
                         type="date"
@@ -498,7 +504,7 @@ const LeadInductionResponses = () => {
                       onClick={() => handleAcceptClick(form.userId)}
                       className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm w-full"
                     >
-                      {user?.role === "lead" ? "Send Invite" : "Accept"}
+                      {userSocietyRole === "lead" ? "Send Invite" : "Accept"}
                     </button>
                     <button
                       onClick={() =>

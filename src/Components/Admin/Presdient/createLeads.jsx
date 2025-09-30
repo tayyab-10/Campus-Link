@@ -154,14 +154,24 @@ const SocietyMember = () => {
 
     try {
       setLoading(true);
-      await dispatch(addBulkMembers(societyId, newMembers));
-      message.success(`${newMembers.length} members invited successfully!`);
-      setNewMembers([]);
-      setAddMemberModalVisible(false);
-      
-      // Refresh members list
-      if (societyId) {
-        await dispatch(getSocietyMembers(societyId));
+      // Dispatch and get the response
+      const response = await dispatch(addBulkMembers(societyId, newMembers));
+      // If using redux-thunk, response may be in response?.payload
+      const res = response?.payload || response;
+      console.log("Response from addBulkMembers:", res); 
+      const invalids = res?.results?.invalidEmails;
+      if (Array.isArray(invalids) && invalids.length > 0) {
+        // Build error message
+        const errorList = invalids.map(e => `${e.email}: ${e.error}`).join('\n');
+        message.error(`Some emails failed to process:\n${errorList}`);
+      } else {
+        message.success(`${newMembers.length} members invited successfully!`);
+        setNewMembers([]);
+        setAddMemberModalVisible(false);
+        // Refresh members list
+        if (societyId) {
+          await dispatch(getSocietyMembers(societyId));
+        }
       }
     } catch (error) {
       message.error('Failed to add members. Please try again.');
@@ -245,6 +255,24 @@ const SocietyMember = () => {
                        leads.filter(l => l.status === 'active').length;
   const pendingMembers = members.filter(m => m.status === 'pending').length + 
                         leads.filter(l => l.status === 'pending').length;
+
+  const userSociety = societies?.find(soc => soc.societyId?._id === societyId);
+  const userSocietyRole = userSociety?.role?.toLowerCase();
+
+  // Helper to display role
+  const getDisplayRole = (role) => {
+    if (role === "admin") return "President";
+    if (role === "vice-president") return "Vice President";
+    if (role === "lead") return "Lead";
+    if (role === "member") return "Member";
+    return role?.charAt(0).toUpperCase() + role?.slice(1);
+  };
+
+  // Helper to check if user can change roles (replace all user.role checks)
+  const canChangeRole = (userObj, person) => {
+    // Only allow if user is admin/lead/president/vice-president in this society
+    return ["admin", "president", "lead", "vice-president"].includes(userSocietyRole);
+  };
 
   const renderCardLayout = (data, type) => (
     <div className="grid gap-4 sm:hidden">
@@ -359,28 +387,6 @@ const SocietyMember = () => {
       )}
     </div>
   );
-
-  // Helper to display role
-  const getDisplayRole = (role) => {
-    if (role === "admin") return "President";
-    if (role === "vice-president") return "Vice President";
-    if (role === "lead") return "Lead";
-    if (role === "member") return "Member";
-    return role?.charAt(0).toUpperCase() + role?.slice(1);
-  };
-
-  // Helper to check if current user can change a member's role
-  const canChangeRole = (currentUser, member) => {
-    // President (admin) can change all roles
-    if (currentUser?.role === "admin") return true;
-    // Vice President can change all except their own and president
-    if (currentUser?.role === "vice-president") {
-      if (member.userId?._id === currentUser._id) return false;
-      if (member.role === "admin" || member.userId?.role === "admin") return false;
-      return true;
-    }
-    return false;
-  };
 
   const renderTableLayout = (data, type) => (
     <div className="hidden sm:block overflow-x-auto">

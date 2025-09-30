@@ -12,6 +12,7 @@ import { BankOutlined, CalendarOutlined, DollarOutlined, ExclamationCircleOutlin
 import { getSelectedSociety } from "../../Utils/societyStorage";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { getsocietyById, getsocietyBySocietyId, getUserSocieties } from "../../Actions/societyactions";
 
 
 // Enhanced Attendees Section Component
@@ -246,6 +247,7 @@ const EventDetails = () => {
   const dispatch = useDispatch();
   const { event, loading, error } = useSelector((state) => state.SocietyEvents);
   const { user } = useSelector((state) => state.User);
+  const { societies, error: societiesError } = useSelector((state) => state.GetSocieties);
   const navigate = useNavigate();
 
     // Modal state for paid event registration
@@ -255,9 +257,19 @@ const EventDetails = () => {
     const [paymentDate, setPaymentDate] = useState(null);
      const [showAttendees, setShowAttendees] = useState(false);
 
+     const SocietyId = getSelectedSociety();
+
+     useEffect(() => {
+        if (societiesError) {
+          const errorMessage = typeof societiesError === "string" ? societiesError : societiesError.message || "Something went wrong (societies)";
+          window.message?.error ? window.message.error(errorMessage) : alert(errorMessage);
+        }
+      }, [societiesError]);
+
   useEffect(() => {
     if (eventId) {
       dispatch(getEventbyId(eventId));
+      dispatch(getUserSocieties(user?._id))
     }
   }, [dispatch, eventId]);
 
@@ -436,8 +448,6 @@ const EventDetails = () => {
   );
 };
 
-
-  const SocietyId=getSelectedSociety();
   // Start editing: copy event data
   const handleEdit = () => {
     setEditData({
@@ -497,7 +507,7 @@ const handleSave = async() => {
   formData.append("time", editData.time);
   formData.append("location", editData.location);
   formData.append("description", editData.description);
-  formData.append("societyId", editData.societyId._id);
+  formData.append("societyId", editData.societyId?._id);
 
   // Append speakers as JSON (excluding files)
   const speakersWithoutFiles = editData.speakers.map(({ pictureFile, ...rest }) => rest);
@@ -623,10 +633,10 @@ const handleSave = async() => {
     if(window.confirm("Are you sure you want to delete this event?")) {
      dispatch(deleteEvent(event._id));
      message.success("Event deleted successfully!");
-     if(user.role === "admin") {
-       navigate(`/${user.name}/${user.role}/AdminProfile`);
+     if(userSocietyRole === "admin") {
+       navigate(`/president/profile`);
      } else {
-       navigate(`/${user.name}/${user.role}/MyProfile`);
+       navigate(`/lead/profile`);
      }
     }
   };
@@ -650,8 +660,13 @@ const handleSave = async() => {
   const formattedDate = format(eventDate, "EEEE, MMMM do yyyy");
   const formattedTime = event.time || format(eventDate, "h:mm a");
 
-  // Check if user has admin/lead privileges
-  const isAdminOrLead = user?.role === "admin" || user?.role === "lead";
+  // Find the user's role in the currently logged-in society
+
+const userSociety = societies?.find(soc => soc.societyId?._id === SocietyId);
+
+const userSocietyRole = userSociety?.role?.toLowerCase();
+
+const isAdminOrLead = ["admin", "president", "lead", "vice-president"].includes(userSocietyRole);
     const formatRegistrationDate = (dateString) => {
     return format(new Date(dateString), "MMM dd, yyyy 'at' h:mm a");
   };
@@ -814,7 +829,7 @@ const handleSave = async() => {
   <h3 className="text-sm font-medium text-gray-500 mb-1">ATTENDEES</h3>
   <div className="flex items-center gap-2">
     <p className="text-gray-900 font-semibold">{event.attendees?.length || 0} registered</p>
-    {event.attendees?.length > 0 && user.role !== "user" && (
+    {event.attendees?.length > 0 && (userSocietyRole === "lead" || userSocietyRole === "admin" || userSocietyRole === "president" || userSocietyRole === "vice-president") && (
       <Button
         type="text"
         size="small"
@@ -994,7 +1009,10 @@ const handleSave = async() => {
                 onChange={e => handleGuestChange(idx, "designation", e.target.value)} />
             </div>
             <div className="flex flex-col items-start gap-2">
-              <label className="text-sm font-medium text-gray-700">Profile Picture</label>
+              <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                <IdcardOutlined className="mr-2 text-blue-500" />
+                Profile Picture
+              </label>
               <input
                 type="file"
                 accept="image/*"

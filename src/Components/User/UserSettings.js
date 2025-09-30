@@ -174,7 +174,7 @@ const UserSettings = () => {
       dispatch(LoadUser());
       setPassword("");
       setConfirmPassword("");
-      navigate(`/${user.name}/${user.role}/Profile`);
+      navigate(`/Profile`);
       dispatch({ type: UPDATE_PASSWORD_RESET });
     }
   }, [dispatch, error, user, isUpdated, navigate]);

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getsocietyBySocietyId, getSocietyMembers, getSocietyPhotos, likeSocietyPhoto, uploadSocietyPhoto } from "../../Actions/societyactions";
 import { GetAllSocietyTeams } from "../../Actions/TeamActions";
 import { getAllSocietyEvents } from "../../Actions/EventAction";
+import { getSocietyPosts, toggleLike, deletePost, addComment, deleteComment, sharePost, listenForPostUpdates } from "../../Actions/PostActions";
 import { now } from "moment";
 import PostCreateForm from "./PostCreateForm";
 import PostFeed from "./PostFeed";
@@ -40,6 +41,7 @@ const SocietyDetail = () => {
     dispatch(getSocietyMembers(id, "lead"));
     dispatch(GetAllSocietyTeams(id));
     dispatch(getAllSocietyEvents(id));
+    listenForPostUpdates(dispatch);
     // dispatch(getSocietyPhotos(id));
   }, [id, dispatch]);
 

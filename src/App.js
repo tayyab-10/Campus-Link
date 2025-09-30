@@ -44,6 +44,7 @@ import SocietyDetail from "./Components/Societies/SocietyDetail";
 import CardDetails from "./Components/Layout/CardDetails";
 import EventDetails from "./Components/Events/EventDetails";
 import TeamPage from "./Components/Team/TeamPage";
+import PostDetail from "./Components/Societies/PostDetail";
 import Pricing from "./Components/Layout/Pricing";
 import FormComponent from "./Components/Societies/FormComponent";
 import ResponseSuccess from "./Components/Layout/ResponseSuccess";
@@ -81,6 +82,7 @@ function App() {
         {/* Admin routes */}
         <Route element={<ProtectedRoute />}>
           <Route path='/president/dashboard' element={<AdminDashboard/>}/>
+          <Route path='/vice-president/dashboard' element={<AdminDashboard/>}/>
           <Route path='/president/profile' element={<AdminProfile/>}/>
           <Route path='/vice-president/profile' element={<AdminProfile/>}/>
           <Route path='/leads' element={<SocietyMembers/>}/>
@@ -90,6 +92,7 @@ function App() {
           <Route path='/teams' element={<CreateTeam/>}/>
           <Route path='/addMember' element={<MemberManagement/>}/>
           <Route path='/president/settings' element={<AdminSettings/>}/>
+          <Route path='/vice-president/settings' element={<AdminSettings/>}/>
           <Route path='/president/induction-responses' element={<ApproveRequest/>}/>
           {/* Temp routes */}
           <Route path='/vice-president/induction-responses' element={<ApproveRequest/>}/> 
@@ -114,9 +117,10 @@ function App() {
           <Route path='/SecurityLogs' element={<SecurityLogs/>}/>
         </Route>
 
-        {/* Event and team routes */}
-        <Route path='/event/:eventId' element={<EventDetails/>}/>
-        <Route path='/team/:teamId' element={<TeamPage/>}/>
+  {/* Event, team, and post detail routes */}
+  <Route path='/event/:eventId' element={<EventDetails/>}/>
+  <Route path='/team/:teamId' element={<TeamPage/>}/>
+  <Route path='/post/:postId' element={<PostDetail />} />
 
         {/* Miscellaneous and static pages */}
         <Route path='/select-society' element={<SocietySelector/>}/>

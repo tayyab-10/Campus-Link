@@ -14,8 +14,8 @@ const SocietiesList = ({ societies }) => {
               key={index}
               className="border bg-white rounded-lg p-4 hover:scale-105 transition-transform duration-300 hover:bg-gray-300 hover:shadow-lg cursor-pointer"
               onClick={() => {
-                if (societyItem.societyId && societyItem.societyId._id) {
-                  navigate(`/society/${societyItem.societyId._id}`);
+                if (societyItem.societyId && societyItem.societyId?._id) {
+                  navigate(`/society/${societyItem.societyId?._id}`);
                 }
               }}
             >

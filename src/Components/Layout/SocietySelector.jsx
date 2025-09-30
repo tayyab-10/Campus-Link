@@ -68,7 +68,7 @@ const SocietySelector = () => {
             {societies.map((society, index) => (
               <div
                 key={society.societyId?._id || index}
-                onClick={() => handleSocietySelect(society.societyId._id)}
+                onClick={() => handleSocietySelect(society.societyId?._id)}
                 className={`flex flex-col md:grid md:grid-cols-12 gap-4 p-4 md:p-6 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 transition ${
                   index !== societies.length - 1 ? "border-b" : ""
                 }`}

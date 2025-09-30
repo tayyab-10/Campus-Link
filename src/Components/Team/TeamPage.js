@@ -59,8 +59,8 @@ const TeamPage = () => {
     // Prepare FormData for multipart/form-data
     const formData = new FormData();
     // Always send societyId as a top-level field (string)
-    if (editedTeam.societyId && typeof editedTeam.societyId === 'object' && editedTeam.societyId._id) {
-      formData.append('societyId', editedTeam.societyId._id);
+    if (editedTeam.societyId && typeof editedTeam.societyId === 'object' && editedTeam.societyId?._id) {
+      formData.append('societyId', editedTeam.societyId?._id);
     } else if (editedTeam.societyId) {
       formData.append('societyId', editedTeam.societyId);
     }

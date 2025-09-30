@@ -37,10 +37,9 @@ const AssignTasks = () => {
   const { teamTasks, error: teamTasksError } = useSelector((state) => state.GetTeamTasks);
   const { tasks: SocietyTasks, error: tasksError, loading: tasksLoading } = useSelector((state) => state.SocietyTasks || {});
 
-  // Debug logs
-  console.log("SocietyTasks from Redux:", SocietyTasks);
-  console.log("Tasks loading:", tasksLoading);
-  console.log("Tasks error:", tasksError);
+  const { societies } = useSelector((state) => state.GetSocieties || {});
+  const SocietyId = getSelectedSociety();
+  // Remove userSocietyRole, always use mySocietyRole from societyMembers
 
   // Error handling for all error slices
   useEffect(() => {
@@ -80,10 +79,9 @@ const AssignTasks = () => {
   // Find the logged-in user's role in the societyMembers array
   const mySocietyMember = societyMembers?.find(m => m.userId?._id === user?._id);
   const mySocietyRole = mySocietyMember?.role;
-
+ 
   // Determine teamId based on society role
   const teamId = getAvailableTeamId();
-  const SocietyId = getSelectedSociety();
 
   // Always fetch society members when SocietyId changes
   useEffect(() => {
@@ -115,21 +113,24 @@ const AssignTasks = () => {
 
   // Process society tasks when they are loaded
   useEffect(() => {
-    if (SocietyTasks && SocietyTasks.length > 0 && (mySocietyRole === 'admin' || mySocietyRole === 'vice-president') && leads.length > 0) {
-      console.log('SocietyTasks loaded, updating member tasks:', SocietyTasks);
-      
+    if (SocietyTasks && SocietyTasks.length > 0 && (mySocietyRole === 'admin' || mySocietyRole === 'vice-president' || mySocietyRole === 'president') && leads.length > 0) {
+ 
+      // Aggregate all tasks assigned to each lead, regardless of who assigned them
       const tasksByMember = {};
-      
       for (const member of leads) {
-        const memberTasks = SocietyTasks?.filter(task => 
-          task.assignedMembers && 
+        // Find all tasks where this member is assigned
+        const memberTasks = SocietyTasks.filter(task =>
           Array.isArray(task.assignedMembers) &&
-          task.assignedMembers.some(teamMember => teamMember.user._id === member.userId._id), 
+          task.assignedMembers.some(teamMember => {
+            // Support both {user: {_id}} and {_id} structures
+            if (teamMember.user && teamMember.user._id) {
+              return teamMember.user._id === member.userId._id;
+            }
+            return teamMember._id === member.userId._id;
+          })
         );
-        
         tasksByMember[member.userId._id] = memberTasks;
       }
-      
       setMemberTasks(tasksByMember);
       hasFetchedTasksRef.current = true;
       previousLeadsRef.current = leads;
@@ -139,12 +140,10 @@ const AssignTasks = () => {
   // Fetch team members for selected team (admin/vice-president) or current team (lead)
   const leadsChanged = JSON.stringify(previousLeadsRef.current) !== JSON.stringify(leads);
   useEffect(() => {
-    if (mySocietyRole === 'admin' || mySocietyRole === 'vice-president') {
+    if (mySocietyRole === 'admin' || mySocietyRole === 'vice-president' || mySocietyRole==="president") {
       if ((!hasFetchedTasksRef.current || leadsChanged) && leads.length > 0) {
         // If we don't have society tasks yet, fetch them
-        console.log('Checking if we need to fetch society tasks...');
         if (!SocietyTasks || SocietyTasks.length === 0) {
-          console.log('Fetching society tasks...');
           dispatch(GetAllSocietyTasks(SocietyId));
         }
       }
@@ -158,7 +157,7 @@ const AssignTasks = () => {
 
   // Update task counts for admin/VP
   useEffect(() => {
-    if (mySocietyRole === 'admin' || mySocietyRole === 'vice-president') {
+    if (mySocietyRole === 'admin' || mySocietyRole === 'vice-president' || mySocietyRole==="president") {
       // Calculate counts from memberTasks for admin/VP
       let pending = 0, completed = 0, inprogress = 0;
       
@@ -224,7 +223,6 @@ const AssignTasks = () => {
     }));
   };
 
-  console.log("Filtered Members:", filteredMembers);
   const handleTaskSubmit = async () => {
     if (!taskDetails.title || !taskDetails.description) {
       message.error("Title and Description are required.");
@@ -239,30 +237,45 @@ const AssignTasks = () => {
       return;
     }
 
-    // For admin and vice-president, get the selected member's teamId
-    if (mySocietyRole === 'vice-president') {
-      // Find the selected member in filteredMembers
-      const member = filteredMembers?.find(m => m.userId?._id === selectedMember._id);
-      if (!member || !member.teamId || !member.teamId._id) {
+
+    // For admin, president, and vice-president, get the selected member's teamId
+    if (mySocietyRole === 'vice-president' || mySocietyRole === 'admin' || mySocietyRole === 'president') {
+      // Find the selected member in societyMembers
+      const member = societyMembers?.find(m => m.userId?._id === selectedMember._id);
+      // Edge case: If assigned member is VP and has no teamId, do not include teamId
+      const isVP = member?.role === 'vice-president';
+      const hasTeamId = member?.teamId && member.teamId._id;
+      let formData;
+      if (isVP && !hasTeamId) {
+        formData = {
+          title: taskDetails.title,
+          description: taskDetails.description,
+          deadline: moment(taskDetails.deadline).toISOString(),
+          priority: taskDetails.priority,
+          status: taskDetails.status,
+          assignedMembers: [selectedMember._id],
+          assignedBy: userId,
+        };
+      } else if (hasTeamId) {
+        assignTeamId = member.teamId._id;
+        formData = {
+          title: taskDetails.title,
+          description: taskDetails.description,
+          deadline: moment(taskDetails.deadline).toISOString(),
+          priority: taskDetails.priority,
+          status: taskDetails.status,
+          assignedMembers: [selectedMember._id],
+          assignedBy: userId,
+          teamId: assignTeamId,
+        };
+      } else {
         message.error("Selected member does not have a team assigned.");
         return;
       }
-      assignTeamId = member.teamId._id; // Use selected member's teamId
-    } else if (mySocietyRole === 'admin') {
-      // For admin, send assigned member userId and task details to CreateVPTask
-      const formData = {
-        title: taskDetails.title,
-        description: taskDetails.description,
-        deadline: moment(taskDetails.deadline).toISOString(),
-        priority: taskDetails.priority,
-        status: taskDetails.status,
-        assignedMembers: [selectedMember._id], // userId of assigned member
-        assignedBy: userId,
-      };
       await dispatch(CreateVPTask(selectedMember._id, formData));
       await dispatch(GetAllSocietyTasks(SocietyId)); // Real-time update
       handleCloseAssignModal();
-      message.success("VP Task assigned successfully!");
+      message.success("Task assigned successfully!");
       return;
     }
 
@@ -305,7 +318,7 @@ const getMemberTaskCount = (userId, status) => {
   return (
     <div className="min-h-screen bg-gradient-to-r from-gray-50 to-gray-100 px-4 sm:px-6 py-6">
       <h1 className="text-xl sm:text-3xl font-bold text-center text-gray-800 mb-6">
-        {(mySocietyRole === 'admin' || mySocietyRole === "vice-president") ? 'Assign Tasks to Team Leads & Vice President' : 'Assign Tasks to Team Members'}
+        {(mySocietyRole === 'admin' || mySocietyRole ==="president") ? 'Assign Tasks to Team Leads & Vice President' : (mySocietyRole === "vice-president") ? 'Assign Tasks to Team Leads' : 'Assign Tasks to Team Members'}
       </h1>
 
       {loading ? (
@@ -319,7 +332,7 @@ const getMemberTaskCount = (userId, status) => {
                 <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h7" />
                 </svg>
-                <h2 className="text-xl font-bold text-gray-800">{(user?.role === 'admin' || user?.role === 'vice-president') ? 'Team Leads & Vice President' : 'Team Members'}</h2>
+                <h2 className="text-xl font-bold text-gray-800">{(mySocietyRole === 'admin' || mySocietyRole === 'president') ? 'Team Leads & Vice President' :(mySocietyRole ==="vice-president") ? "Team Leads" : 'Team Members'}</h2>
               </div>
             </div>
             

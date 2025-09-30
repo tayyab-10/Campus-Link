@@ -1,4 +1,12 @@
+import {
+  // ...existing imports
+  GET_SINGLE_POST_REQUEST,
+  GET_SINGLE_POST_SUCCESS,
+  GET_SINGLE_POST_FAIL
+} from "../Constants/PostConstants";
+
 import axios from "axios";
+import { io } from "socket.io-client";
 import {
   CREATE_POST_REQUEST,
   CREATE_POST_SUCCESS,
@@ -23,6 +31,15 @@ import {
   SHARE_POST_FAIL
 } from "../Constants/PostConstants";
 
+let socket;
+if (!socket) {
+  socket = io(
+    process.env.REACT_APP_DEVELOPMENT === "development"
+      ? process.env.REACT_APP_LOCAL_DEV_URL
+      : process.env.REACT_APP_PROD_DEV_URL,
+    { withCredentials: true }
+  );
+}
 const BASE_URL =
   process.env.REACT_APP_DEVELOPMENT === "development"
     ? process.env.REACT_APP_LOCAL_DEV_URL
@@ -54,6 +71,8 @@ export const toggleLike = (postId) => async (dispatch) => {
     dispatch({ type: TOGGLE_LIKE_REQUEST });
     const { data } = await axios.patch(`${BASE_URL}/api/posts/${postId}/like`);
     dispatch({ type: TOGGLE_LIKE_SUCCESS, payload: { postId, likes: data.likes } });
+    // Emit socket event for real-time update
+    socket.emit("postLike", { postId, likes: data.likes });
   } catch (error) {
     dispatch({ type: TOGGLE_LIKE_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to toggle like." });
   }
@@ -74,10 +93,23 @@ export const addComment = (postId, text) => async (dispatch) => {
     dispatch({ type: ADD_COMMENT_REQUEST });
     const { data } = await axios.post(`${BASE_URL}/api/posts/${postId}/comment`, { text });
     dispatch({ type: ADD_COMMENT_SUCCESS, payload: { postId, comments: data.comments } });
+    // Emit socket event for real-time update
+    socket.emit("postComment", { postId, comments: data.comments });
   } catch (error) {
     dispatch({ type: ADD_COMMENT_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to add comment." });
   }
 };
+
+// Listen for real-time post updates
+export function listenForPostUpdates(dispatch) {
+  if (!socket) return;
+  socket.on("postLikeUpdate", ({ postId, likes }) => {
+    dispatch({ type: TOGGLE_LIKE_SUCCESS, payload: { postId, likes } });
+  });
+  socket.on("postCommentUpdate", ({ postId, comments }) => {
+    dispatch({ type: ADD_COMMENT_SUCCESS, payload: { postId, comments } });
+  });
+}
 
 export const deleteComment = (postId, commentId) => async (dispatch) => {
   try {
@@ -96,5 +128,15 @@ export const sharePost = (postId) => async (dispatch) => {
     dispatch({ type: SHARE_POST_SUCCESS, payload: { postId, shares: data.shares } });
   } catch (error) {
     dispatch({ type: SHARE_POST_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to share post." });
+  }
+};
+
+export const getSinglePost = (postId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_SINGLE_POST_REQUEST });
+    const { data } = await axios.get(`${BASE_URL}/api/posts/${postId}`);
+    dispatch({ type: GET_SINGLE_POST_SUCCESS, payload: data.post });
+  } catch (error) {
+    dispatch({ type: GET_SINGLE_POST_FAIL, payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to get post." });
   }
 };

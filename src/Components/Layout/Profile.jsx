@@ -12,7 +12,7 @@ import Sidebar from "../Admin/Leads/Sidebar";
 import { Message } from "@material-ui/icons";
 import { AdminSidebarItems, leadSidebarItems, UserSidebarItems } from "../../Constants/UserConstants"
 import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
-
+import { HomeRounded, Dashboard, Groups, Settings } from "@mui/icons-material";
 const { Title, Text } = Typography;
 
 const Profile = () => {
@@ -25,6 +25,9 @@ const Profile = () => {
   const { tasks } = useSelector((state) => state.GetUserTask);
   const { forms } = useSelector((state) => state.GetUserReponses);
   const { channels } = useSelector((state) => state.getChannels);
+  const {members: societyMembers,filteredMembers: Leads, error: societyMembersError } = useSelector(
+      (state) => state.GetSocietyMembers
+    );
 
   useEffect(() => {
     if (user?._id) {
@@ -40,30 +43,43 @@ const Profile = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
+   const mySocietyMember = societyMembers?.find(soc => soc.userId?._id === user?._id);
+  const myRole = mySocietyMember?.role?.toLowerCase() || user?.role?.toLowerCase();
+  const rolePrefix = myRole === "vice-president" ? "/vice-president" : "/president";
+
+  const sidebarItems = [
+    { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: `${rolePrefix}/profile` },
+    { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: `${rolePrefix}/dashboard` },
+    { label: "Societies", icon: <Groups className="mb-2" />, to: "/societies" },
+    { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
+    { label: "Settings", icon: <Settings className="mb-2" />, to: `${rolePrefix}/settings` }
+  ];
+
   const getSidebarConfig = (role) => {
     switch (role) {
       case "admin":
+      case "vice-president":
         return {
-          items: AdminSidebarItems,
-          profilePath: "/president/profile",
-          settingsPath: "/president/settings",
+          items: sidebarItems,
+          profilePath: `${rolePrefix}/profile`,
+          settingsPath: `${rolePrefix}/settings`
         };
       case "lead":
         return {
           items: leadSidebarItems,
           profilePath: "/lead/profile",
-          settingsPath: "/lead/settings",
+          settingsPath: "/lead/settings"
         };
       default:
         return {
           items: UserSidebarItems,
           profilePath: "/Profile",
-          settingsPath: "/settings",
+          settingsPath: "/settings"
         };
     }
   };
 
-  const { items, profilePath, settingsPath } = getSidebarConfig(user?.role);
+  const { items, profilePath, settingsPath } = getSidebarConfig(myRole);
 
   if (loading || !user) return <Loader />;
 

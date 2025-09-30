@@ -209,13 +209,15 @@ export const sendInterviewInvite = (societyId, userId, interviewDetails) => asyn
 
     dispatch({
       type: SEND_INTERVIEW_SUCCESS,
-      payload: data.message,
+      payload: data, // dispatch full response object
     });
+    return data; // return full response object for component
   } catch (error) {
     dispatch({
       type: SEND_INTERVIEW_FAIL,
       payload: error.response?.data?.message || error.message || error.response?.data?.error || "Failed to send interview invite.",
     });
+    throw error;
   }
 };
 

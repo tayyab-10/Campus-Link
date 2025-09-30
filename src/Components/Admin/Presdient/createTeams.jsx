@@ -68,7 +68,7 @@ const CreateTeam = ({ societyId }) => {
     teamData.append("societyId", societyId);
 
     if (societies && societies.length > 0) {
-      const societyId = societies[0]?.societyId._id;
+      const societyId = societies[0]?.societyId?._id;
       if (societyId) {
         dispatch(createTeam(societyId, teamData));
         message.success("Team created successfully!");

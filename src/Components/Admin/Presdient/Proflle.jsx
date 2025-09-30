@@ -12,13 +12,14 @@ import Loader from "../../Loader/Loader";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
 import ReusableSidebar from "../../Reuseable Components/ReusableSidebar";
 import { AdminSidebarItems } from "../../../Constants/UserConstants";
+import { HomeRounded, Dashboard, Groups, MessageOutlined, Settings } from "@mui/icons-material";
 
 const AdminProfile = () => {
   const dispatch=useDispatch()
   const { error, loading, societies } = useSelector((state) => state.GetSocieties);
   const { user, error: userError } = useSelector((state) => state.User);
   const { events, error: userEventsError } = useSelector((state) => state.getuserEvents);
-  const {filteredMembers: Leads, error: societyMembersError } = useSelector(
+  const {members: societyMembers,filteredMembers: Leads, error: societyMembersError } = useSelector(
     (state) => state.GetSocietyMembers
   );
   const societyId=getSelectedSociety()
@@ -73,7 +74,7 @@ const AdminProfile = () => {
                 {/* Top row - name and status badges */}
                 <div className="flex justify-between items-start w-full">
                   <div className="font-semibold text-gray-800 text-base truncate">
-                    {member.userId?.name}
+                    {typeof member.userId?.name === "string" ? member.userId.name : JSON.stringify(member.userId?.name)}
                   </div>
                   <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2 ml-2">
                     <span className="text-xs text-blue-600 font-medium capitalize bg-blue-50 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full border border-blue-200">
@@ -218,6 +219,18 @@ const AdminProfile = () => {
 </div>
   </div>
   );
+  // Determine role from societies or user context
+  const mySocietyMember = societyMembers?.find(soc => soc.userId?._id === user?._id);
+  const myRole = mySocietyMember?.role?.toLowerCase() || user?.role?.toLowerCase();
+  const rolePrefix = myRole === "vice-president" ? "/vice-president" : "/president";
+
+  const sidebarItems = [
+    { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: `${rolePrefix}/profile` },
+    { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: `${rolePrefix}/dashboard` },
+    { label: "Societies", icon: <Groups className="mb-2" />, to: "/societies" },
+    { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
+    { label: "Settings", icon: <Settings className="mb-2" />, to: `${rolePrefix}/settings` }
+  ];
   return (
     <>
       {loading ? (
@@ -225,13 +238,13 @@ const AdminProfile = () => {
       ) : (
         <div className="flex flex-col sm:flex-row bg-white min-h-screen">
           <UserOptions />
-          <div className="w-full sm:w-64 sm:h-max">
-            <ReusableSidebar
-              items={AdminSidebarItems}
-              profilePath="/president/profile"
-              settingsPath="/president/settings"
-            />
-          </div>
+           <div className="w-full sm:w-64 sm:h-max">
+             <ReusableSidebar
+               items={sidebarItems}
+               profilePath={`${rolePrefix}/profile`}
+               settingsPath={`${rolePrefix}/settings`}
+             />
+           </div>
           <div className="flex-1 p-4 sm:p-6">
             <div className="w-full bg-transparent sm:bg-white sm:rounded-2xl sm:shadow-lg sm:p-8 mb-6">
               <ReusableProfile

@@ -57,7 +57,7 @@ useEffect(() => {
   if (!societyId) return false;
 
   const currentUserSociety = userSocieties?.find(
-    (soc) => soc.societyId._id === societyId
+    (soc) => soc.societyId?._id === societyId
   );
 
   return currentUserSociety?.role !== "member";

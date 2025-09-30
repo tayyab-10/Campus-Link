@@ -37,6 +37,10 @@ export default function UserOptions() {
   const leads = members.filter(member => member.role === 'lead');
   const { notifications = [], error: notificationError } = useSelector((state) => state.Notification);
   const SocietyId = getSelectedSociety();
+  // Always use role from members array for current user
+  const mySocietyMember = members?.find(m => m.userId?._id === user?._id);
+  const mySocietyRole = mySocietyMember?.role?.toLowerCase();
+
   React.useEffect(() => {
     if (notificationError) {
       message.error(notificationError);
@@ -132,7 +136,7 @@ export default function UserOptions() {
   { icon: <ProfileFilled />, name: 'Profile', func: Profile },
   
   // Role-specific options
-  ...(user?.role === "vice-president" ? [
+  ...(mySocietyRole === "vice-president" ? [
      ...(SocietyId && leads?.length < teams?.length ? [
       { icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }
     ] : []),
@@ -144,7 +148,7 @@ export default function UserOptions() {
   ] : []),
   
   // Admin/President specific options
-  ...(user?.role === "admin" ? [
+  ...(mySocietyRole === "admin" ? [
     ...(SocietyId && (VicePresident?.length === 0 || leads?.length < teams?.length) ? [
       { icon: <TeamOutlined />, name: 'Approve Request', func: approveReq }
     ] : []),

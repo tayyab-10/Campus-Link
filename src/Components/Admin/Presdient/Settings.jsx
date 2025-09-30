@@ -11,7 +11,7 @@ import { AiOutlineDelete } from "react-icons/ai";
 import ReusableSidebar from "../../Reuseable Components/ReusableSidebar";
 import { getSelectedSociety } from "../../../Utils/societyStorage";
 import { updateMemberRole } from "../../../Actions/MemberAction";
-import { FiMenu, FiX } from "react-icons/fi";
+import { HomeRounded, Dashboard, Groups, MessageOutlined, Settings } from "@mui/icons-material";
 
 const AdminSettings = () => {
   const dispatch = useDispatch();
@@ -220,13 +220,21 @@ const AdminSettings = () => {
     }
   };
 
-  const handleDeleteMember=(memberId)=>{
-    if(societies){
-      const societyId = societies[0]?.societyId?._id;
-     dispatch(DeleteMemberFromSociety(societyId,memberId))
-     dispatch(getSocietyMembers(societyId))
+  const handleDeleteMember = async (memberId) => {
+    try {
+      const result = await dispatch(DeleteMemberFromSociety(societyId, memberId));
+      // If using redux-thunk, result may be in result?.payload
+      const res = result?.payload || result;
+      if (res && res.success) {
+        message.success("Member removed successfully");
+        dispatch(getSocietyMembers(societyId));
+      } else {
+        message.error(res?.message || "Failed to remove member");
+      }
+    } catch (error) {
+      message.error(error?.message || "Failed to remove member");
     }
-  }
+  };
 
   const handlePromoteToPresident = (leadUserId) => {
     if (!user || !user._id) return;
@@ -238,15 +246,27 @@ const AdminSettings = () => {
     message.success("Lead promoted to President. You are now a member.");
   };
 
+    const mySocietyMember = members?.find(soc => soc.userId?._id === user?._id);
+    const myRole = mySocietyMember?.role?.toLowerCase() || user?.role?.toLowerCase();
+    const rolePrefix = myRole === "vice-president" ? "/vice-president" : "/president";
+  
+    const sidebarItems = [
+      { label: "My Profile", icon: <HomeRounded className="text-blue-500 mb-2" />, to: `${rolePrefix}/profile` },
+      { label: "Dashboard", icon: <Dashboard className="mb-2" />, to: `${rolePrefix}/dashboard` },
+      { label: "Societies", icon: <Groups className="mb-2" />, to: "/societies" },
+      { label: "Chats", icon: <MessageOutlined className="mb-2" />, to: "/chat" },
+      { label: "Settings", icon: <Settings className="mb-2" />, to: `${rolePrefix}/settings` }
+    ];
+
   return (
     <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
       {/* Mobile Sidebar Toggle */}
       
-     <ReusableSidebar
-              items={AdminSidebarItems}
-              profilePath="/president/profile"
-              settingsPath="/president/settings"
-            />
+      <ReusableSidebar
+                    items={sidebarItems}
+                    profilePath={`${rolePrefix}/profile`}
+                    settingsPath={`${rolePrefix}/settings`}
+                  />
 
       <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg md:ml-10 mt-5 mx-4 md:mx-0 mb-6 md:mb-0">
         {/* Header */}

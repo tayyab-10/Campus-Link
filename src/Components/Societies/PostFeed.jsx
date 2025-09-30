@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getSocietyPosts, toggleLike, deletePost, addComment, deleteComment, sharePost } from "../../Actions/PostActions";
+import { getSocietyPosts, toggleLike, deletePost, addComment, deleteComment, sharePost, listenForPostUpdates } from "../../Actions/PostActions";
 import { Card, Avatar, Button, Input, Divider, Tooltip, Popconfirm, message, Space, Image, Modal, Dropdown, Menu } from "antd";
 import { 
   HeartOutlined, 
@@ -18,6 +18,7 @@ import {
   EllipsisOutlined
 } from "@ant-design/icons";
 import moment from "moment";
+import { getSelectedSociety } from "../../Utils/societyStorage";
 
 const { TextArea } = Input;
 
@@ -31,8 +32,14 @@ const PostFeed = ({ societyId }) => {
   const [modalPost, setModalPost] = useState(null);
   const [modalCommentText, setModalCommentText] = useState("");
 
+    const { societies } = useSelector((state) => state.GetSocieties || {});
+    const SocietyId = getSelectedSociety();
+    const userSociety = societies?.find(soc => soc.societyId?._id === SocietyId);
+    const userSocietyRole = userSociety?.role?.toLowerCase();
+
   useEffect(() => {
     dispatch(getSocietyPosts(societyId));
+    listenForPostUpdates(dispatch);
   }, [dispatch, societyId]);
 
   const handleLike = (postId) => {
@@ -45,6 +52,11 @@ const PostFeed = ({ societyId }) => {
 
   const handleSocialShare = (platform, post) => {
     const url = window.location.origin + "/post/" + post._id;
+    // Copy link to clipboard first
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url);
+      message.success("Post link copied to clipboard!");
+    }
     let shareUrl = "";
     const text = encodeURIComponent(post.content || "Check out this post on Campus Link!");
     switch (platform) {
@@ -75,8 +87,14 @@ const PostFeed = ({ societyId }) => {
         WhatsApp
       </Menu.Item>
       <Menu.Divider />
-      <Menu.Item key="internal" icon={<ShareAltOutlined />} onClick={() => { dispatch(sharePost(post._id)); message.success("Post shared internally!"); }}>
-        Share in Campus Link
+      <Menu.Item key="copy" icon={<ShareAltOutlined />} onClick={() => {
+        const url = window.location.origin + "/post/" + post._id;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url);
+          message.success("Post link copied to clipboard!");
+        }
+      }}>
+        Copy Link
       </Menu.Item>
     </Menu>
   );
@@ -157,8 +175,8 @@ const PostFeed = ({ societyId }) => {
                     </div>
                   </div>
                 </div>
-                
-                {(post.userId?._id === user?._id || user?.role === "admin") && (
+
+                {(post.userId?._id === user?._id || userSocietyRole === "admin" || userSocietyRole === "president") && (
                   <Popconfirm 
                     title="Delete this post?" 
                     onConfirm={() => handleDelete(post._id)}
@@ -299,7 +317,7 @@ const PostFeed = ({ societyId }) => {
                           </div>
                           <p className="text-sm text-gray-700">{comment.text}</p>
                         </div>
-                        {(comment.user === user?._id || user?.role === "admin") && (
+                        {(comment.user === user?._id || userSocietyRole ==="admin" || userSocietyRole === "president") && (
                           <Button 
                             type="text" 
                             size="small" 
@@ -408,7 +426,7 @@ const PostFeed = ({ societyId }) => {
                       </div>
                       <p className="text-sm text-gray-700 break-words">{comment.text}</p>
                     </div>
-                    {(comment.user === user?._id || user?.role === "admin") && (
+                    {(comment.user === user?._id || userSocietyRole === "admin" || userSocietyRole === "president") && (
                       <Button
                         type="text"
                         size="small"

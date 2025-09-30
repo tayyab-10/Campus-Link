@@ -13,6 +13,7 @@ import {
   DeleteOutlined
 } from "@ant-design/icons";
 import { useSelector, useDispatch } from "react-redux";
+import { getSelectedSociety } from "../../Utils/societyStorage";
 import { 
   approveJoinRequest, 
   getChannelJoinRequests, 
@@ -24,12 +25,7 @@ import {
   removeMemberFromChannel
 } from "../../Actions/ChannelMemberActions";
 
-const ChannelMenu = ({
-  channels,
-  onChannelSelect,
-  user,
-  userStatus
-}) => {
+const ChannelMenu = ({ channels, onChannelSelect, user, userStatus }) => {
   const [groupedChannels, setGroupedChannels] = useState({});
   const [selectedChannel, setSelectedChannel] = useState(null);
   const [joinModalVisible, setJoinModalVisible] = useState(false);
@@ -47,6 +43,12 @@ const ChannelMenu = ({
 
   // Track admin status for each channel: { [channelId]: true/false }
   const [adminStatusMap, setAdminStatusMap] = useState({});
+
+  // Get societies from Redux (assume GetSocieties reducer)
+  const { societies } = useSelector((state) => state.GetSocieties || {});
+  const SocietyId = getSelectedSociety();
+  const userSociety = societies?.find(soc => soc.societyId?._id === SocietyId);
+  const userSocietyRole = userSociety?.role?.toLowerCase();
 
   useEffect(() => {
     if (channels?.length > 0 && user?._id) {
@@ -106,7 +108,8 @@ const ChannelMenu = ({
         onChannelSelect(channel, true);
       }
     } else if (!isMember) {
-      if (user.role === "lead" && channel.isPrivate) {
+      // Use society role for access check
+      if (userSocietyRole === "lead" && channel.isPrivate) {
         return;
       } else {
         setJoinModalVisible(true);

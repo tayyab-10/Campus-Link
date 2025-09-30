@@ -126,7 +126,7 @@ const LeadDashboard = () => {
   // Determine the user's role in the selected society
   let userSocietyRole = null;
   if (societies && SocietyId) {
-    const found = societies.find(s => s.societyId && s.societyId._id === SocietyId);
+    const found = societies.find(s => s.societyId && s.societyId?._id === SocietyId);
     userSocietyRole = found?.role
   }
 
@@ -165,9 +165,9 @@ const LeadDashboard = () => {
             (societyItem, idx) =>
               societyItem.societyId && (
                 <div
-                  key={societyItem.societyId._id || idx}
+                  key={societyItem.societyId?._id || idx}
                   className="flex items-center gap-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border border-blue-200 rounded-lg px-4 py-3 shadow-sm cursor-pointer transition-all duration-200 group"
-                  onClick={() => handleSocietyClick(societyItem.societyId._id,societyItem.role)}
+                  onClick={() => handleSocietyClick(societyItem.societyId?._id,societyItem.role)}
                 >
                   <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-2xl font-bold text-blue-700">
                     <span className="material-icons">apartment</span>

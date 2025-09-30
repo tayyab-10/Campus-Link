@@ -234,20 +234,17 @@ export const getsocietyById = (formId) => async (dispatch) => {
 export const addBulkMembers = (societyId, members) => async (dispatch) => {
   try {
     dispatch({ type: 'ADD_BULK_MEMBERS_REQUEST' });
-    
     const { data } = await axios.post(`${BASE_URL}/api/societies/addMember`, {
       societyId,
       members
     });
-    
     dispatch({
       type: 'ADD_BULK_MEMBERS_SUCCESS',
-      payload: data.members
+      payload: data // dispatch full response for error handling
     });
-    
     // Refresh members list
     dispatch(getSocietyMembers(societyId));
-    
+    return data; // return full response for component
   } catch (error) {
     dispatch({
       type: 'ADD_BULK_MEMBERS_FAIL',

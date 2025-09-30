@@ -115,12 +115,12 @@ const InterviewCalendar = () => {
       try {
         if (userResponseFormId) {
           await dispatch(UpdateUserResponseStatus(candidateUserId, userResponseFormId, "approved"));
-          await dispatch(updateMemberRole(memberId, "member", "approved"));
-
+          
           const lead = members.find((member) => member.userId._id === userId);
           const leadTeamId = lead?.teamId?._id;
-
+          
           if (leadTeamId) {
+            await dispatch(updateMemberRole(memberId, "member", leadTeamId, "active"));
             await dispatch(AddMembertoTeam(leadTeamId, candidateUserId, "member"));
           }
           await dispatch(candidateAccept(SocietyId, candidateUserId));

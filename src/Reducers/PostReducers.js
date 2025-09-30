@@ -19,11 +19,18 @@ import {
   DELETE_COMMENT_FAIL,
   SHARE_POST_REQUEST,
   SHARE_POST_SUCCESS,
-  SHARE_POST_FAIL
+  SHARE_POST_FAIL,
+  GET_POST_REQUEST,
+  GET_POST_SUCCESS,
+  GET_POST_FAIL,
+  GET_SINGLE_POST_REQUEST,
+  GET_SINGLE_POST_SUCCESS,
+  GET_SINGLE_POST_FAIL
 } from "../Constants/PostConstants";
 
 const initialState = {
   posts: [],
+  singlePost: null,
   loading: false,
   error: null,
 };
@@ -37,7 +44,10 @@ export const PostReducer = (state = initialState, action) => {
     case ADD_COMMENT_REQUEST:
     case DELETE_COMMENT_REQUEST:
     case SHARE_POST_REQUEST:
+      case GET_POST_REQUEST:
       return { ...state, loading: true, error: null };
+    case GET_SINGLE_POST_REQUEST:
+      return { ...state, loading: true, error: null, singlePost: null };
 
     case CREATE_POST_SUCCESS:
       return { ...state, loading: false, posts: [action.payload, ...state.posts] };
@@ -52,6 +62,20 @@ export const PostReducer = (state = initialState, action) => {
             ? { ...post, likes: action.payload.likes }
             : post
         ),
+      };
+
+    case GET_SINGLE_POST_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        singlePost: action.payload
+      };
+    case GET_SINGLE_POST_FAIL:
+      return {
+        ...state,
+        loading: false,
+        error: action.payload,
+        singlePost: null
       };
     case DELETE_POST_SUCCESS:
       return {
@@ -96,6 +120,7 @@ export const PostReducer = (state = initialState, action) => {
     case ADD_COMMENT_FAIL:
     case DELETE_COMMENT_FAIL:
     case SHARE_POST_FAIL:
+      case GET_POST_FAIL:
       return { ...state, loading: false, error: action.payload };
     default:
       return state;
