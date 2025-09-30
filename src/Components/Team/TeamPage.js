@@ -6,6 +6,8 @@ import { Avatar, Input, Select, message, Button, Upload, TimePicker } from "antd
 import { EditOutlined, SaveOutlined, CloseOutlined, LinkOutlined, CalendarOutlined, TrophyOutlined, TagOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import Loader from "../Loader/Loader";
 import moment from "moment" 
+import { getSocietyMembers } from "../../Actions/societyactions";
+import { getSelectedSociety } from "../../Utils/societyStorage";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -22,17 +24,22 @@ const TeamPage = () => {
   const { team, loading, error } = useSelector((state) => state.CreateTeams || {});
   const { teamMembers: members } = useSelector((state) => state.getTeamMembers || {});
   const { user } = useSelector((state) => state.User || {});
-
-  // Check if current user is the team lead
-  const isTeamLead = members?.some(member => 
-    member.userId._id === user?._id && member.role === "lead"
+  const {members: societyMembers,filteredMembers: Leads, error: societyMembersError } = useSelector(
+      (state) => state.GetSocietyMembers
   );
+
+    const mySocietyMember = societyMembers?.find(soc => soc.userId?._id === user?._id);
+    const myRole = mySocietyMember?.role?.toLowerCase();
+    const allowedRoles=["admin","vice-president","lead","president"];
+    
+    const societyId=getSelectedSociety()
 
   useEffect(() => {
     if (teamId) {
       dispatch(getTeambyID(teamId));
       dispatch(getMembersofTeambyId(teamId));
     }
+    dispatch(getSocietyMembers(societyId))
   }, [dispatch, teamId]);
 
   useEffect(() => {
@@ -226,7 +233,7 @@ const TeamPage = () => {
                         {editedTeam.name?.charAt(0)}
                       </span>
                     )}
-                    {isEditing && isTeamLead && (
+                    {isEditing && allowedRoles.includes(myRole) && (
                       <Upload
                         showUploadList={false}
                         accept="image/*"
@@ -292,8 +299,8 @@ const TeamPage = () => {
                   </div>
                 </div>
               </div>
-              
-              {isTeamLead && (
+
+              {allowedRoles.includes(myRole) && (
                 <div className="flex gap-2">
                   {isEditing ? (
                     <>
