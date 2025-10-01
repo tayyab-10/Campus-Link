@@ -19,7 +19,7 @@ exports.updateSocietyMember=catchAsyncErrors(async(req,res,next)=>{
         const { memberId } = req.params;
         const { role, status, teamId } = req.body;
 
-  
+       console.log("The body", req.body)
         // Update the member's role in the database
         const updatedMember = await Member.findByIdAndUpdate(
           memberId,

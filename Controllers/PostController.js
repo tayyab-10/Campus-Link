@@ -259,3 +259,26 @@ exports.sharePost = catchAsyncErrors(async (req, res, next) => {
     message: "Post shared successfully",
   });
 });
+
+
+exports.getSinglePost = catchAsyncErrors(async (req, res, next) => {
+  const { postId } = req.params;
+
+  if (!postId) {
+    return res.status(400).json({ success: false, message: "Post ID is required" });
+  }
+
+  const post = await Post.findById(postId)
+    .populate("userId", "name email avatar university")
+    .lean();
+
+  if (!post) {
+    return res.status(404).json({ success: false, message: "Post not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    post,
+    message: "Post fetched successfully",
+  });
+});

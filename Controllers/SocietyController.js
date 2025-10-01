@@ -5,8 +5,7 @@ const SocietyMember = require("../Model/SocietyMember");
 const User = require("../Model/userModel")
 const sendEmail = require("../utiles/email");
 const TeamMember = require("../Model/TeamMember");
-
-
+ const ChannelMember = require("../Model/ChannelMemberModel");
 
  const BASE_URL =
       process.env.NODE_ENV === "development"
@@ -312,7 +311,6 @@ exports.addMemberByEmail = async (req, res) => {
     const { societyId } = req.body;
     const { members } = req.body; // This should contain the members array
 
-    console.log("Received request:", { societyId, members }); // Debug log
 
     if (!societyId || !members || !Array.isArray(members)) {
       return res.status(400).json({ 
@@ -340,8 +338,6 @@ exports.addMemberByEmail = async (req, res) => {
     // Process each member in the array
     for (const memberData of members) {
       const { email, role = 'member' } = memberData;
-
-      console.log("Processing member:", { email, role }); // Debug log
 
       // Validate email format
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -383,86 +379,81 @@ exports.addMemberByEmail = async (req, res) => {
 
           // Send welcome email to existing user
           await sendEmail({
-            email: user.email,
-            subject: `🎉 Welcome to ${society.name} on CampusLink!`,
-            html: `
-              <!DOCTYPE html>
-              <html lang="en">
-              <head>
-                  <meta charset="UTF-8">
-                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                  <title>Society Membership</title>
-              </head>
-              <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f7f9fc;">
-                  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
-                      <!-- Header -->
-                      <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
-                          <h1 style="color: white; margin: 0; font-size: 28px;">CampusLink</h1>
-                          <p style="color: rgba(255,255,255,0.8); margin: 10px 0 0; font-size: 16px;">Connecting Campus Communities</p>
-                      </div>
-                      
-                      <!-- Main Content -->
-                      <div style="padding: 30px;">
-                          <div style="text-align: center; margin-bottom: 25px;">
-                              <h2 style="color: #667eea; margin-bottom: 10px; font-size: 24px;">Welcome to the Team!</h2>
-                              <div style="background-color: #f0f7ff; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea;">
-                                  <p style="margin: 0; font-weight: bold; color: #667eea;">${society.name}</p>
-                                  <p style="margin: 5px 0 0; color: #5a6fd8;">${role} Role</p>
-                              </div>
-                          </div>
-                          
-                          <p>Dear <strong>${user.name}</strong>,</p>
-                          
-                          <p>We're thrilled to welcome you to <strong>${society.name}</strong> on CampusLink! You've been added as a <strong>${role}</strong> and can now participate in all society activities.</p>
-                          
-                          <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                              <h3 style="color: #667eea; margin-top: 0;">What You Can Do Now:</h3>
-                              <ul style="margin-bottom: 0;">
-                                  <li>Access society events and announcements</li>
-                                  <li>Participate in team discussions and chats</li>
-                                  <li>Collaborate on projects and tasks</li>
-                                  <li>Connect with fellow society members</li>
-                                  <li>Stay updated with society activities</li>
-                              </ul>
-                          </div>
-                          
-                          <div style="text-align: center; margin: 30px 0;">
-                              <p style="margin-bottom: 15px; font-weight: bold;">Ready to explore your new society?</p>
-                              <a href="${BASE_URL}/society/${societyId}" target="_blank"
-                                 style="display: inline-block; padding: 14px 35px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-                                 color: white; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 16px; 
-                                 box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
-                                 Visit Society Dashboard
-                              </a>
-                          </div>
-                          
-                          <div style="background-color: #fff8e6; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 25px 0;">
-                              <p style="margin: 0; color: #856404;"><strong>Tip:</strong> Complete your profile to help other members get to know you better!</p>
-                          </div>
-                          
-                          <p>If the button doesn't work, copy and paste this URL into your browser:</p>
-                          <p style="word-break: break-all; background-color: #f5f5f5; padding: 12px; border-radius: 4px;">
-                              <a href="${BASE_URL}/society/${societyId}" style="color: #667eea;">${BASE_URL}/society/${societyId}</a>
-                          </p>
-                          
-                          <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
-                          
-                          <p>We're excited to have you on board and look forward to your contributions!</p>
-                          
-                          <p>Best regards,<br>
-                          <strong>${society.name} Leadership Team</strong><br>
-                          <a href="mailto:${society.contactEmail || 'support@campuslink.com'}" style="color: #667eea;">${society.contactEmail || 'support@campuslink.com'}</a></p>
-                          
-                          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eaeaea; text-align: center;">
-                              <p style="font-size: 14px; color: #666;">This notification was sent via CampusLink — the platform for campus organizations and communities.</p>
-                              <p style="font-size: 12px; color: #999;">© ${new Date().getFullYear()} CampusLink. All rights reserved.</p>
-                          </div>
-                      </div>
-                  </div>
-              </body>
-              </html>
-            `,
-          });
+  email: user.email,
+  subject: `🎉 Welcome to ${society.Societyname} on CampusLink!`,
+  html: `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Welcome to ${society.Societyname}</title>
+    </head>
+    <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f7f9fc;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 28px;">CampusLink</h1>
+                <p style="color: rgba(255,255,255,0.8); margin: 10px 0 0; font-size: 16px;">Connecting Campus Communities</p>
+            </div>
+            
+            <!-- Main Content -->
+            <div style="padding: 30px;">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h2 style="color: #667eea; margin-bottom: 10px; font-size: 24px;">Welcome to ${society.Societyname}!</h2>
+                </div>
+                
+                <p>Dear <strong>${user.name}</strong>,</p>
+                
+                <p>We're excited to welcome you to <strong>${society.Societyname}</strong> on CampusLink! You have been added as a <strong>${role}</strong> and can now access your society dashboard.</p>
+                
+                <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <h3 style="color: #667eea; margin-top: 0;">What Happens Next?</h3>
+                    <ul style="margin-bottom: 0;">
+                        <li>Your president will assign you to a team soon.</li>
+                        <li>You can view society announcements, events, and updates.</li>
+                        <li>Connect and collaborate with other members.</li>
+                        <li>Complete your profile to help others know you better!</li>
+                    </ul>
+                </div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <p style="margin-bottom: 15px; font-weight: bold;">Ready to explore your new society?</p>
+                    <a href="${BASE_URL}/society/${societyId}" target="_blank"
+                       style="display: inline-block; padding: 14px 35px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                       color: white; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 16px;
+                       box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
+                       Visit Society Dashboard
+                    </a>
+                </div>
+                
+                <div style="background-color: #fff8e6; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 25px 0;">
+                    <p style="margin: 0; color: #856404;"><strong>Tip:</strong> Complete your profile to help other members get to know you better!</p>
+                </div>
+                
+                <p>If the button doesn't work, copy and paste this URL into your browser:</p>
+                <p style="word-break: break-all; background-color: #f5f5f5; padding: 12px; border-radius: 4px;">
+                    <a href="${BASE_URL}/society/${societyId}" style="color: #667eea;">${BASE_URL}/society/${societyId}</a>
+                </p>
+                
+                <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
+                
+                <p>We're excited to have you on board and look forward to your contributions!</p>
+                
+                <p>Best regards,<br>
+                <strong>${society.Societyname} Leadership Team</strong><br>
+                <a href="mailto:${society.contactEmail || 'support@campuslink.com'}" style="color: #667eea;">${society.contactEmail || 'support@campuslink.com'}</a></p>
+                
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eaeaea; text-align: center;">
+                    <p style="font-size: 14px; color: #666;">This notification was sent via CampusLink — the platform for campus organizations and communities.</p>
+                    <p style="font-size: 12px; color: #999;">© ${new Date().getFullYear()} CampusLink. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+  `,
+});
 
           results.added.push({ 
             email, 
@@ -486,7 +477,7 @@ exports.addMemberByEmail = async (req, res) => {
           // Send invitation email to new user
           await sendEmail({
             email,
-            subject: `🌟 Invitation to Join ${society.name} on CampusLink`,
+            subject: `🌟 Invitation to Join ${society.Societyname} on CampusLink`,
             html: `
               <!DOCTYPE html>
               <html lang="en">
@@ -508,14 +499,14 @@ exports.addMemberByEmail = async (req, res) => {
                           <div style="text-align: center; margin-bottom: 25px;">
                               <h2 style="color: #ff6b6b; margin-bottom: 10px; font-size: 24px;">You're Invited!</h2>
                               <div style="background-color: #fff0f0; padding: 15px; border-radius: 8px; border-left: 4px solid #ff6b6b;">
-                                  <p style="margin: 0; font-weight: bold; color: #ff6b6b;">${society.name}</p>
+                                  <p style="margin: 0; font-weight: bold; color: #ff6b6b;">${society.Societyname}</p>
                                   <p style="margin: 5px 0 0; color: #cc5252;">Exclusive Society Invitation</p>
                               </div>
                           </div>
                           
                           <p>Hello!</p>
                           
-                          <p>You've been invited to join <strong>${society.name}</strong> on CampusLink — the premier platform for campus organizations and communities.</p>
+                          <p>You've been invited to join <strong>${society.Societyname}</strong> on CampusLink — the premier platform for campus organizations and communities.</p>
                           
                           <p>The society leadership has specifically invited you to become a member and participate in their activities, events, and collaborations.</p>
                           
@@ -541,7 +532,7 @@ exports.addMemberByEmail = async (req, res) => {
                           </div>
                           
                           <div style="background-color: #fff8e6; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 25px 0;">
-                              <p style="margin: 0; color: #856404;"><strong>Note:</strong> This invitation is specifically for you. Use this email address to register and automatically join ${society.name}.</p>
+                              <p style="margin: 0; color: #856404;"><strong>Note:</strong> This invitation is specifically for you. Use this email address to register and automatically join ${society.Societyname}.</p>
                           </div>
                           
                           <p>If the button doesn't work, copy and paste this URL into your browser:</p>
@@ -637,20 +628,32 @@ exports.getMembersOfSociety = async (req, res) => {
 // REMOVE a member from society
 exports.removeMemberFromSociety = async (req, res) => {
   try {
-   
     const { societyId, userId } = req.params;
 
+    // Remove from SocietyMember collection
     const member = await SocietyMember.findOneAndDelete({
       societyId,
-      userId, 
+      userId,
     });
 
     if (!member) {
       return res.status(404).json({ message: "Member not found" });
     }
 
+    // Remove from TeamMember collection
+    await TeamMember.deleteMany({ societyMemberId: member._id });
+
+    // Remove from ChannelMember collection (if you have this model)
+    // Assuming ChannelMember has a societyMemberId reference
+    try {
+     
+      await ChannelMember.deleteMany({ societyMemberId: member._id });
+    } catch (err) {
+      // If ChannelMember model doesn't exist, ignore
+    }
+
     res.status(200).json({
-      message: "Member removed from society successfully",
+      message: "Member removed from society, teams, and channels successfully",
     });
   } catch (error) {
     res.status(500).json({

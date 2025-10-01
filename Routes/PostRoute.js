@@ -8,6 +8,7 @@ const {
   addComment,
   deleteComment,
   sharePost,
+  getSinglePost,
 } = require("../Controllers/PostController");
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
@@ -62,5 +63,7 @@ router.post(
   isAuthenticatedUser(["admin", "lead"]),
   sharePost
 );
+
+router.get("/:postId", isAuthenticatedUser(), getSinglePost);
 
 module.exports = router;
