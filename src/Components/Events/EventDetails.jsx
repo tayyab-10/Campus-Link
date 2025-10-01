@@ -532,13 +532,22 @@ const handleSave = async() => {
   });
 
   // Dispatch update
-  dispatch(updateEvent(event._id, formData));
-  message.success("Event updated Successfully");
-  setIsEditing(false);
-  setEditData(null);
-  await dispatch(getEventbyId(eventId));
+  try {
+    const result = await dispatch(updateEvent(event._id, formData));
+    
+    if (result.success || result.message || result.updatedEvent) {
+      message.success(result.message || "Event updated successfully");
+      setIsEditing(false);
+      setEditData(null);
+      await dispatch(getEventbyId(eventId));
+    } else {
+      message.error(result?.message || "Failed to update event");
+    }
+  } catch (error) {
+    console.error("Error updating event:", error);
+    message.error(error.message || "An error occurred while updating the event");
+  }
 };
-
 
   // Handle input changes
   const handleChange = (field, value) => {
