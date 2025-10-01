@@ -4,8 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "mocha --recursive",
-    "start": "nodemon --env-file=./Config/config.env index.js",
-    "build": "cd ../../frontend/Campus-Link/build && npm install && npm run build"
+    "start": "nodemon --env-file=./Config/config.env index.js"
   },
   "keywords": [],
   "author": "",

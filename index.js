@@ -22,15 +22,6 @@ const server = http.createServer(app);
 
 const allowedOrigins = process.env.FRONTEND_URL.split(",").map(url => url.trim());
 
-// If in production, serve frontend build
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../../frontend/Campus-Link/build")));
-
-  app.get("*", (req, res) => {
-    res.sendFile(path.resolve(__dirname, "../../frontend/Campus-Link/build", "index.html"));
-  });
-}
-
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(cookieParser());
