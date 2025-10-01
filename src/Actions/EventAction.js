@@ -118,14 +118,19 @@ export const updateEvent = (eventId, formData) => async (dispatch) => {
       type: UPDATE_EVENT_SUCCESS,
       payload: data,
     });
+
+    return data; // Return the response data
   } catch (error) {
+    const errorPayload = error.response?.data?.error ||
+      error.response?.data?.message ||
+      error.message || "Failed to update event.";
+
     dispatch({
       type: UPDATE_EVENT_FAIL,
-      payload:
-        error.response?.data?.error ||
-        error.response?.data?.message ||
-        error.message || "Failed to update event.",
+      payload: errorPayload,
     });
+
+    throw new Error(errorPayload); // Throw error for proper handling
   }
 };
 
