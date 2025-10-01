@@ -181,7 +181,7 @@ exports.updateEvent = catchAsyncErrors(async (req, res) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
-    return res.status(200).json({ message: "Event updated successfully", updatedEvent });
+    return res.status(200).json({ success: true, message: "Event updated successfully", updatedEvent });
   });
 });
 
