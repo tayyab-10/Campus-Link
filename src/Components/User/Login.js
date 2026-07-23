@@ -35,7 +35,7 @@ const Login = () => {
   const [loginTriggered, setLoginTriggered] = useState(false);
 
   const { error: loginError , isAuthenticated, user } = useSelector((state) => state.User);
-  const { societies, loading: societiesLoading } = useSelector(
+  const { societies, loading: societiesLoading, error: societiesError } = useSelector(
     (state) => state.GetSocieties
   );
 
@@ -52,13 +52,13 @@ const Login = () => {
   }, [dispatch]);
 
   useEffect(() => {
-  if (!isAuthenticated) {
-    setLoginTriggered(false);
-    setNavigated(false);
-  }
-     dispatch(getUserSocieties(user?._id));
-}, [isAuthenticated]);
-
+    if (!isAuthenticated) {
+      setLoginTriggered(false);
+      setNavigated(false);
+    }
+    // Do NOT fetch societies here with user?._id — on login user is often
+    // still undefined, which races with the real fetch and can leave societies=[].
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (loginError) {
@@ -67,61 +67,75 @@ const Login = () => {
     }
   }, [loginError, dispatch]);
 
-  // Navigate user after login and societies are loaded
-  // Only run navigation if user is authenticated and token exists
+  // Navigate after login once societies have finished loading.
+  // Platform User.role is only "user" | "creator". Society role (admin, lead, …)
+  // lives on SocietyMember — never gate empty-society handling on User.role === "user".
   useEffect(() => {
-    // Only run navigation after login, not on initial mount
     if (navigated || !loginTriggered) return;
-    if (!isAuthenticated) return;
-    if (user && user._id && !societiesLoading) {
-    // Navigate if: no societies, or all societies are pending
-    const allPending = societies && societies.length > 0 && societies.every(soc => soc.status === "pending");
-    if (((!societies || societies.length === 0) || allPending) && user.role !== "creator") {
-        if (user.role === "user") {
-          setNavigated(true);
-          setLoginTriggered(false);
-          navigate(`/Societies`, {
-            state: {
-              message:
-                "You are not part of any society yet. Join a society to get started.",
-            },
-            replace: true,
-          });
-        } else {
-          setNavigated(true);
-          setLoginTriggered(false);
-          console.log('[Login Debug] Showing warning for non-user role with no societies.');
-          message.warning("No societies assigned to your account yet.");
-        }
-      } else if (user.role === "creator") {
-        setNavigated(true);
-        setLoginTriggered(false);
-        navigate(`/creator/profile`, { replace: true });
-      } else if (societies.length === 1) {
-        setNavigated(true);
-        setLoginTriggered(false);
-        const societyId = societies[0].societyId?._id;
-        setSelectedSociety(societyId);
-        let path = "/";
-        if (societies[0].role === "admin") path = `/president/profile`;
-        if (societies[0].role === "vice-president") path = `/vice-president/profile`;
-        else if (societies[0].role === "lead") path = `/lead/profile`;
-        else if (societies[0].role === "member") path = `/Profile`;
-        navigate(path, {
-          state: { societyId },
-          replace: true,
-        });
-      } else if (societies.length > 1) {
-        setNavigated(true);
-        setLoginTriggered(false);
-        console.log('[Login Debug] Navigating to /select-Society for multiple societies.');
-        navigate(`/select-Society`, {
-          state: { user, societies },
-          replace: true,
-        });
-      }
+    if (!isAuthenticated || !user?._id || societiesLoading) return;
+
+    // Fetch failed (auth/CORS/network) — do not treat as "no societies"
+    if (societiesError) {
+      setLoginTriggered(false);
+      message.error(
+        typeof societiesError === "string"
+          ? societiesError
+          : "Could not load your societies. Please try again."
+      );
+      return;
     }
-  }, [user, societies, societiesLoading, isAuthenticated, navigate, navigated, loginTriggered]);
+
+    const memberships = Array.isArray(societies) ? societies : [];
+    const allPending =
+      memberships.length > 0 &&
+      memberships.every((soc) => soc.status === "pending");
+
+    const finish = () => {
+      setNavigated(true);
+      setLoginTriggered(false);
+    };
+
+    if (user.role === "creator") {
+      finish();
+      navigate(`/creator/profile`, { replace: true });
+      return;
+    }
+
+    if (memberships.length === 0 || allPending) {
+      finish();
+      navigate(`/societies`, {
+        state: {
+          message:
+            "You are not part of any society yet. Join a society to get started.",
+        },
+        replace: true,
+      });
+      return;
+    }
+
+    if (memberships.length === 1) {
+      finish();
+      const societyId = memberships[0].societyId?._id;
+      setSelectedSociety(societyId);
+      const societyRole = memberships[0].role;
+      let path = "/Profile";
+      if (societyRole === "admin") path = `/president/profile`;
+      else if (societyRole === "vice-president") path = `/vice-president/profile`;
+      else if (societyRole === "lead") path = `/lead/profile`;
+      else if (societyRole === "member") path = `/Profile`;
+      navigate(path, {
+        state: { societyId },
+        replace: true,
+      });
+      return;
+    }
+
+    finish();
+    navigate(`/select-society`, {
+      state: { user, societies: memberships },
+      replace: true,
+    });
+  }, [user, societies, societiesLoading, societiesError, isAuthenticated, navigate, navigated, loginTriggered]);
 
   // 1) Email/Password login
 // 1) Email/Password login

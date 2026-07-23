@@ -285,6 +285,14 @@ export const getsocietyBySocietyId = (societyId) => async (dispatch) => {
 };
 
 export const getUserSocieties = (userId) => async (dispatch) => {
+  if (!userId) {
+    dispatch({
+      type: GET_USER_SOCIETY_SUCCESS,
+      payload: [],
+    });
+    return;
+  }
+
   try {
     dispatch({ type: GET_USER_SOCIETY_REQUEST });
 
@@ -301,15 +309,25 @@ export const getUserSocieties = (userId) => async (dispatch) => {
 
     dispatch({
       type: GET_USER_SOCIETY_SUCCESS,
-      payload: data.societies,
+      payload: data.societies || [],
     });
   } catch (error) {
+    const status = error.response?.status;
+    if (status === 404) {
+      dispatch({
+        type: GET_USER_SOCIETY_SUCCESS,
+        payload: [],
+      });
+      return;
+    }
+
     dispatch({
       type: GET_USER_SOCIETY_FAIL,
       payload:
-        error.response && error.response.data
-          ? error.response.data.error
-          : error.message || "Failed to get user societies.",
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "Failed to get user societies.",
     });
   }
 };
