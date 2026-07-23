@@ -15,6 +15,11 @@ import { setSelectedSociety } from "../../Utils/societyStorage";
 import { motion, AnimatePresence } from "framer-motion";
 import MetaData from "../Layout/MetaData";
 
+const BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
+
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -179,7 +184,7 @@ const handleLogin = async (e) => {
     setOtpLoading(true);
     try {
       const { data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}/api/mfa/verify-OTP`,
+        `${BASE_URL}/api/mfa/verify-OTP`,
         { email, otp },
         { withCredentials: true }
       );

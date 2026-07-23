@@ -172,9 +172,9 @@ export const leaveChannel = (channelId, userId) => async (dispatch) => {
   try {
     dispatch({ type: LEAVE_CHANNEL_REQUEST });
 
-    const { data } = await axios.post(
+    const { data } = await axios.delete(
       `${BASE_URL}/api/channelMember/leave`,
-      { channelId, userId }
+      { data: { channelId, userId }, withCredentials: true }
     );
 
     dispatch({

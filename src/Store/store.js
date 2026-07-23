@@ -10,7 +10,7 @@ import {
 } from "../Reducers/FormReducers";
 import {
   AddMemberToSociety, createSocietyReducer, singleSocietyReducer,
-  societiesReducer, SocietyMembers, SocietyReducer, updateSocietyReducer
+  societiesReducer, SocietyMembers, updateSocietyReducer
 } from "../Reducers/SocietyReducer";
 import {
   GetResponseReducer, GetSingleSocietyResponses, ResponseReducer, Update_user_response
@@ -18,7 +18,7 @@ import {
 import {
   EventReducer, GetUserEventReducer, GetUserRegisterEvents, UserEventFeedback
 } from "../Reducers/EventReducer";
-import { GetSocietyleadsReducer, updateLeadReducer, userRoleInSocietyReducer, userStatusInSocietyReducer } from "../Reducers/MemberReducer";
+import { GetSocietyleadsReducer, updateLeadReducer, userStatusInSocietyReducer } from "../Reducers/MemberReducer";
 import {
   AddMemberTeamReducer, GetmemberofteamReducer, teamReducer,
   updateTeamReducer
@@ -28,7 +28,7 @@ import {
   CreateTaskReducer, GetAllSocietyTasksReducer, GetTeamTaskReducer, GetUserTaskReducer, tasksCompletedPerMemberReducer, uploadTaskFileReducer
 } from "../Reducers/TaskReducer";
 import { ChannelReducer, GetChannelReducer } from "../Reducers/ChannelReducers";
-import { RegisterSocietyReducer, societyReducer } from "../Reducers/RegisterSocietReducer";
+import { societyReducer } from "../Reducers/RegisterSocietReducer";
 import { notificationReducer } from "../Reducers/notificationReducer";
 import { reactionReducer } from "../Reducers/ReactionReducer";
 import { channelJoinReducer, channelJoinRequestReducer, channelLeaveReducer, channelMembersReducer } from "../Reducers/ChannelMemberReducer";

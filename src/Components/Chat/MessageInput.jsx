@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import * as ReactionActions from '../../Actions/ReactionActions';
 import { 
@@ -9,16 +9,17 @@ import {
 } from 'antd';
 import { 
   PaperClipOutlined, SendOutlined, SmileOutlined, 
-  AudioOutlined, MoreOutlined, CheckOutlined,
-  EditOutlined, DeleteOutlined, ClockCircleOutlined,
+  AudioOutlined, CheckOutlined,
+  EditOutlined, DeleteOutlined,
   ArrowDownOutlined, EyeOutlined
 } from '@ant-design/icons';
-import EmojiPicker from 'emoji-picker-react';
-import TimeAgo from 'timeago-react';
+import { formatDistanceToNow } from 'date-fns';
 import { CloseOutlined } from '@material-ui/icons';
 import VoiceMessagePlayer from './VoiceMessagePlayer';
 import FilePreview from './filePreview';
 import VoiceRecorder from './VoiceRecorder';
+
+const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
 const { TextArea } = Input;
 const { Text, Paragraph } = Typography;
@@ -99,6 +100,7 @@ const UltimateChat = ({
     if (!isScrolled) {
       scrollToBottom('auto');
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only scroll on message changes while near bottom
   }, [messages]);
 
   // Fetch reactions for all messages on mount or when messages change
@@ -205,13 +207,6 @@ const UltimateChat = ({
     } else {
       console.error('Dispatch or addReaction is not a function!', { dispatch, addReaction: ReactionActions.addReaction });
     }
-  };
-
-  // Remove reaction action
-  const handleRemoveReaction = (messageId, emoji) => {
-    // You can create a removeReaction action in ReactionActions.js if not present
-    // For now, call addReaction again to toggle (as per your backend logic)
-    dispatch(ReactionActions.addReaction(messageId, emoji));
   };
 
   // Render individual message
@@ -328,11 +323,11 @@ const UltimateChat = ({
               <div className={`flex items-center mt-1 justify-end space-x-1 ${
                 isSender ? 'text-blue-100' : 'text-gray-400'
               }`}>
-                <TimeAgo
-                  datetime={msg.createdAt}
-                  locale="en_US"
-                  className="text-xs"
-                />
+                <span className="text-xs">
+                  {msg.createdAt
+                    ? formatDistanceToNow(new Date(msg.createdAt), { addSuffix: true })
+                    : ""}
+                </span>
                 
                 {isSender && (
                   <div className="message-status">
@@ -465,14 +460,16 @@ const UltimateChat = ({
 
         {showEmojiPicker && (
           <div className="absolute bottom-16 left-2 z-10">
-            <EmojiPicker
-              onEmojiClick={(emoji) => {
-                setInputText(prev => prev + emoji.emoji);
-                setShowEmojiPicker(false);
-              }}
-              width={300}
-              height={350}
-            />
+            <Suspense fallback={<div className="p-4 bg-white rounded shadow text-sm">Loading…</div>}>
+              <EmojiPicker
+                onEmojiClick={(emoji) => {
+                  setInputText(prev => prev + emoji.emoji);
+                  setShowEmojiPicker(false);
+                }}
+                width={300}
+                height={350}
+              />
+            </Suspense>
           </div>
         )}
 
