@@ -124,7 +124,7 @@ export const deleteSocietyRequest = (id) => async (dispatch) => {
     dispatch({ type: DELETE_SOCIETY_REQUEST });
 
     const { data } = await axios.delete(
-      `${BASE_URL}/api/Society/deleteSocietyRequest/${id}`,
+      `${BASE_URL}/api/Society/delete/${id}`,
       { withCredentials: true }
     );
 

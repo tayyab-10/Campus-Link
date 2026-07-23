@@ -12,7 +12,6 @@ import {
   EVENTS_PER_YEAR_FAIL,
   EVENTS_PER_YEAR_REQUEST,
   EVENTS_PER_YEAR_SUCCESS,
-  FEEDBACK_EVENT_FAIL,
   FEEDBACK_EVENT_REQUEST,
   FEEDBACK_EVENT_SUCCESS,
   GET_ALL_SOCIETY_EVENT_FAIL,
@@ -284,7 +283,7 @@ export const EventFeedback = (eventId, userId) => async (dispatch) => {
     });
   } catch (error) {
     dispatch({
-      type: FEEDBACK_EVENT_FAIL,
+      type: REGISTER_EVENT_FAIL,
       payload:
         error.response && error.response.data
           ? error.response.data.error

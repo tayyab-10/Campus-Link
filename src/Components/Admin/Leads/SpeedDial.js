@@ -187,9 +187,9 @@ onMouseEnter={() => {
   }
 }}
       >
-          {showNotifications && unreadCount > 0 ? (
-  <Paper
-     sx={{
+        {showNotifications && unreadCount > 0 ? (
+          <Paper
+            sx={{
               position: 'absolute',
               top: { xs: '5vmax', sm: '4vmax' },
               right: '0',
@@ -214,145 +214,125 @@ onMouseEnter={() => {
                 borderTop: '1px solid rgba(0, 0, 0, 0.08)',
               }
             }}
-  >
-    {/* Header */}
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        p: 2,
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        color: 'white',
-        borderTopLeftRadius: '12px',
-        borderTopRightRadius: '12px',
-        position: 'sticky',
-        top: 0,
-        zIndex: 10,
-      }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <BellOutlined style={{ fontSize: '20px' }} />
-        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1.1rem' }}>
-          Notifications ({unreadCount})
-        </Typography>
-      </Box>
-      <IconButton 
-        onClick={closeNotifications}
-        sx={{ color: 'white', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}
-      >
-        <CloseIcon />
-      </IconButton>
-    </Box>
-
-    {/* Notifications List */}
-    <List sx={{ p: 1 }}>
-      {filteredNotifications.map((notification) => (
-        <ListItemButton
-          key={notification._id}
-          onClick={() => handleNotificationClick(notification)}
-          sx={{
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            py: 1.5,
-            px: 2,
-            borderRadius: '8px',
-            mb: 0.5,
-            transition: 'all 0.2s ease',
-            alignItems: 'flex-start',
-            display: 'flex',
-            minWidth: 0,
-            '&:hover': { 
-              bgcolor: 'primary.light',
-              transform: 'translateX(2px)',
-              '& .notification-content': {
-                color: 'white'
-              }
-            },
-            '&:last-child': {
-              borderBottom: 'none',
-              mb: 0
-            }
-          }}
-        >
-          <Avatar
-            sx={{
-              width: 40,
-              height: 40,
-              bgcolor: getNotificationColor(notification.type),
-              color: 'white',
-              fontWeight: 'bold',
-              fontSize: '14px',
-              mr: 2,
-              flexShrink: 0
-            }}
           >
-            {getNotificationIcon(notification.type)}
-          </Avatar>
-          <Box sx={{ 
-            flex: 1, 
-            minWidth: 0,
-            overflow: 'hidden' 
-          }}>
-            <Typography
-              variant="subtitle1"
-              className="notification-content"
+            {/* Header */}
+            <Box
               sx={{
-                fontWeight: 600,
-                fontSize: '14px',
-                color: 'text.primary',
-                mb: 0.5,
-                lineHeight: 1.3,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                width: '100%'
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                p: 2,
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                borderTopLeftRadius: '12px',
+                borderTopRightRadius: '12px',
               }}
             >
-              {notification.title}
-            </Typography>
-            <Typography
-              variant="body2"
-              className="notification-content"
-              sx={{
-                fontSize: '13px',
-                color: 'text.secondary',
-                lineHeight: 1.4,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                maxWidth: '100%'
-              }}
-            >
-              {notification.message}
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{
-                display: 'block',
-                mt: 0.5,
-                color: 'text.disabled',
-                fontSize: '11px'
-              }}
-            >
-              {new Date(notification.createdAt).toLocaleDateString()}
-            </Typography>
-          </Box>
-        </ListItemButton>
-      ))}
-    </List>
-    {filteredNotifications.length === 0 && (
-      <Box sx={{ p: 3, textAlign: 'center', color: 'text.secondary' }}>
-        <BellOutlined sx={{ fontSize: 48, opacity: 0.5, mb: 2 }} />
-        <Typography variant="body2">No unread notifications</Typography>
-      </Box>
-    )}
-  </Paper>
-)  : (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <BellOutlined style={{ fontSize: '20px' }} />
+                <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1.1rem' }}>
+                  Notifications ({unreadCount})
+                </Typography>
+              </Box>
+              <IconButton 
+                onClick={closeNotifications}
+                sx={{ color: 'white', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}
+              >
+                <CloseIcon />
+              </IconButton>
+            </Box>
+
+            {/* Notifications List */}
+            <List sx={{ p: 1 }}>
+              {filteredNotifications.map((notification) => (
+                <ListItemButton
+                  key={notification._id}
+                  onClick={() => handleNotificationClick(notification)}
+                  sx={{
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    py: 1.5,
+                    px: 2,
+                    borderRadius: '8px',
+                    mb: 0.5,
+                    transition: 'all 0.2s ease',
+                    alignItems: 'flex-start',
+                    '&:hover': { 
+                      bgcolor: 'primary.light',
+                      transform: 'translateX(2px)',
+                      '& .notification-content': {
+                        color: 'white'
+                      }
+                    },
+                    '&:last-child': {
+                      borderBottom: 'none',
+                      mb: 0
+                    }
+                  }}
+                >
+                  <Avatar
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      bgcolor: getNotificationColor(notification.type),
+                      color: 'white',
+                      fontWeight: 'bold',
+                      fontSize: '14px',
+                      mr: 2
+                    }}
+                  >
+                    {getNotificationIcon(notification.type)}
+                  </Avatar>
+                  <Box sx={{ flex: 1 }}>
+                    <Typography
+                      variant="subtitle1"
+                      className="notification-content"
+                      sx={{
+                        fontWeight: 600,
+                        fontSize: '14px',
+                        color: 'text.primary',
+                        mb: 0.5,
+                        lineHeight: 1.3
+                      }}
+                    >
+                      {notification.title}
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      className="notification-content"
+                      sx={{
+                        fontSize: '13px',
+                        color: 'text.secondary',
+                        lineHeight: 1.4
+                      }}
+                    >
+                      {notification.message}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        display: 'block',
+                        mt: 0.5,
+                        color: 'text.disabled',
+                        fontSize: '11px'
+                      }}
+                    >
+                      {new Date(notification.createdAt).toLocaleDateString()}
+                    </Typography>
+                  </Box>
+                </ListItemButton>
+              ))}
+            </List>
+            {filteredNotifications.length === 0 && (
+              <Box sx={{ p: 3, textAlign: 'center', color: 'text.secondary' }}>
+                <BellOutlined sx={{ fontSize: 48, opacity: 0.5, mb: 2 }} />
+                <Typography variant="body2">No unread notifications</Typography>
+              </Box>
+            )}
+          </Paper>
+        ) : (
           <SpeedDial
             ariaLabel="User SpeedDial"
             onClose={() => setOpen(false)}

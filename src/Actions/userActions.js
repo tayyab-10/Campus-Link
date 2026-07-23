@@ -268,7 +268,7 @@ export const resetPassword = (token, passwords) => async (dispatch) => {
 
 
 // Verify OTP
-export const verifyOtp = (email, otp) => async (dispatch) => {
+export const verifyOtp = (userId, otp) => async (dispatch) => {
   try {
     dispatch({ type: VERIFY_OTP_REQUEST });
 
@@ -277,10 +277,9 @@ export const verifyOtp = (email, otp) => async (dispatch) => {
       withCredentials: true,
     };
 
-    // Backend MFAController expects { email, otp }
     const { data } = await axios.post(
-      `${BASE_URL}/api/mfa/verify-OTP`,
-      { email, otp },
+      '/api/mfa/verify-OTP',
+      { userId, otp },
       config
     );
 
@@ -370,7 +369,7 @@ export const updateUserUniversity = (university) => async (dispatch) => {
       credentials: "include",
     };
     await axios.patch(
-      `${BASE_URL}/api/auth/updateUniversity`,
+      `${BASE_URL}/api/auth/update-university`,
       { university },
       config
     );

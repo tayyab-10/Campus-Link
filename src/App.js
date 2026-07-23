@@ -1,154 +1,154 @@
-import { Suspense, lazy } from "react";
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
-import "./App.css";
-import ProtectedRoute from "./Components/Route/ProtectedRoute";
-import Loader from "./Components/Loader/Loader";
-
-// Eager: first paint / auth entry
 import Login from "./Components/User/Login";
+import "./App.css";
 import Signup from "./Components/User/Signup";
 import Tump from "./Components/Layout/temp";
-
-// Lazy: everything else — splits the huge initial bundle
-const ForgotPassword = lazy(() => import("./Components/User/ForgotPassword"));
-const ResetPassword = lazy(() => import("./Components/User/ResetPassword"));
-const UserProfile = lazy(() => import("./Components/User/UserProfile"));
-const UserDashboard = lazy(() => import("./Components/User/UserDashboard"));
-const InductionForm = lazy(() => import("./Components/Societies/InductionForm"));
-const AdminProfile = lazy(() => import("./Components/Admin/Presdient/Proflle"));
-const AdminDashboard = lazy(() => import("./Components/Admin/Presdient/Dashboard"));
-const UserSettings = lazy(() => import("./Components/User/UserSettings"));
-const SocietyMembers = lazy(() => import("./Components/Admin/Presdient/createLeads"));
-const CreateEvent = lazy(() => import("./Components/Admin/Presdient/CreateEvent"));
-const LeadProfile = lazy(() => import("./Components/Admin/Leads/Profile"));
-const ApproveRequest = lazy(() => import("./Components/Admin/Leads/approveReq"));
-const LandingPage = lazy(() => import("./Components/Layout/Home"));
-const LeadDashboard = lazy(() => import("./Components/Admin/Leads/LeadDashboard"));
-const CreateTeam = lazy(() => import("./Components/Admin/Presdient/createTeams"));
-const TeamMemberTasks = lazy(() => import("./Components/Admin/Leads/AssignTask"));
-const AdminSettings = lazy(() => import("./Components/Admin/Presdient/Settings"));
-const Chatroom = lazy(() => import("./Components/Chat/Chat"));
-const ChatbotWidget = lazy(() => import("./Components/Chatbot/chatbotWidget"));
-const CreatorProfile = lazy(() => import("./Components/Admin/Creator/Profile"));
-const SecurityLogs = lazy(() => import("./Components/Admin/Creator/securityLogs"));
-const SocietySelector = lazy(() => import("./Components/Layout/SocietySelector"));
-const InterviewCalendar = lazy(() => import("./Components/Admin/Leads/interviewCalendar"));
-const Profile = lazy(() => import("./Components/Layout/Profile"));
-const SocietyDetail = lazy(() => import("./Components/Societies/SocietyDetail"));
-const CardDetails = lazy(() => import("./Components/Layout/CardDetails"));
-const EventDetails = lazy(() => import("./Components/Events/EventDetails"));
-const TeamPage = lazy(() => import("./Components/Team/TeamPage"));
-const PostDetail = lazy(() => import("./Components/Societies/PostDetail"));
-const Pricing = lazy(() => import("./Components/Layout/Pricing"));
-const FormComponent = lazy(() => import("./Components/Societies/FormComponent"));
-const ResponseSuccess = lazy(() => import("./Components/Layout/ResponseSuccess"));
-const TeamPerformance = lazy(() => import("./Components/Admin/Leads/teamPerformance"));
-const InviteConfirm = lazy(() => import("./Components/Layout/inviteConfirm"));
-const MemberManagement = lazy(() => import("./Components/Societies/SocietyManagement"));
-const Updates = lazy(() => import("./Components/Layout/Updates"));
-const Roadmap = lazy(() => import("./Components/Layout/Roadmap"));
-const Features = lazy(() => import("./Components/Layout/Features"));
-const Blog = lazy(() => import("./Components/Layout/Blog"));
-const HelpCenter = lazy(() => import("./Components/Layout/HelpCenter"));
-const Tutorials = lazy(() => import("./Components/Layout/Tutorials"));
-const Community = lazy(() => import("./Components/Layout/Community"));
-const About = lazy(() => import("./Components/Layout/About"));
-const Careers = lazy(() => import("./Components/Layout/Careers"));
-const GeneralApplication = lazy(() => import("./Components/Layout/GeneralApplication"));
-const Privacy = lazy(() => import("./Components/Layout/Privacy"));
-const Terms = lazy(() => import("./Components/Layout/Terms"));
+import Updates from "./Components/Layout/Updates";
+import Roadmap from "./Components/Layout/Roadmap";
+import Features from "./Components/Layout/Features";
+import Blog from "./Components/Layout/Blog";
+import HelpCenter from "./Components/Layout/HelpCenter";
+import Tutorials from "./Components/Layout/Tutorials";
+import Community from "./Components/Layout/Community";
+import About from "./Components/Layout/About";
+import Careers from "./Components/Layout/Careers";
+import GeneralApplication from "./Components/Layout/GeneralApplication";
+import Privacy from "./Components/Layout/Privacy";
+import Terms from "./Components/Layout/Terms";
+import ForgotPassword from "./Components/User/ForgotPassword";
+import ResetPassword from "./Components/User/ResetPassword";
+import UserProfile from "./Components/User/UserProfile";
+import ProtectedRoute from "./Components/Route/ProtectedRoute";
+import UserDashboard from "./Components/User/UserDashboard";
+import InductionForm from "./Components/Societies/InductionForm";
+import AdminProfile from "./Components/Admin/Presdient/Proflle";
+import AdminDashboard from "./Components/Admin/Presdient/Dashboard";
+import UserSettings from "./Components/User/UserSettings";
+import SocietyMembers from "./Components/Admin/Presdient/createLeads";
+import CreateEvent from "./Components/Admin/Presdient/CreateEvent";
+import LeadProfile from "./Components/Admin/Leads/Profile";
+import ApproveRequest from "./Components/Admin/Leads/approveReq";
+import LandingPage from "./Components/Layout/Home";
+import LeadDashboard from "./Components/Admin/Leads/LeadDashboard";
+import CreateTeam from "./Components/Admin/Presdient/createTeams";
+import TeamMemberTasks from "./Components/Admin/Leads/AssignTask";
+import AdminSettings from "./Components/Admin/Presdient/Settings";
+import Chatroom from "./Components/Chat/Chat";
+import ChatbotWidget from "./Components/Chatbot/chatbotWidget";
+import CreatorProfile from "./Components/Admin/Creator/Profile";
+import SecurityLogs from "./Components/Admin/Creator/securityLogs";
+import SocietySelector from "./Components/Layout/SocietySelector";
+import InterviewCalendar from "./Components/Admin/Leads/interviewCalendar";
+import Profile from "./Components/Layout/Profile";
+import SocietyDetail from "./Components/Societies/SocietyDetail";
+import CardDetails from "./Components/Layout/CardDetails";
+import EventDetails from "./Components/Events/EventDetails";
+import TeamPage from "./Components/Team/TeamPage";
+import PostDetail from "./Components/Societies/PostDetail";
+import Pricing from "./Components/Layout/Pricing";
+import FormComponent from "./Components/Societies/FormComponent";
+import ResponseSuccess from "./Components/Layout/ResponseSuccess";
+import TeamPerformance from "./Components/Admin/Leads/teamPerformance";
+import InviteConfirm from "./Components/Layout/inviteConfirm";
+import MemberManagement from "./Components/Societies/SocietyManagement";
 
 function App() {
+
+
   return (
     <Router>
-      <Suspense fallback={<Loader />}>
-        <ChatbotWidget />
-        <Routes>
-          {/* Public routes */}
-          <Route path="/" element={<Tump />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgotpassword" element={<ForgotPassword />} />
-          <Route path="/password/reset/:token" element={<ResetPassword />} />
+      <ChatbotWidget/>
+      <Routes>
+        {/* Public routes */}
+        <Route path='/' element={<Tump/>} />
+        <Route path='/login' element={<Login />} />
+        <Route path='/signup' element={<Signup />} />
+        <Route path='/forgotpassword' element={<ForgotPassword />} />
+        <Route path='/password/reset/:token' element={<ResetPassword />} />
 
-          {/* Unified user routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/Profile" element={<UserProfile />} />
-            <Route path="/dashboard" element={<UserDashboard />} />
-            <Route path="/settings" element={<UserSettings />} />
-            <Route path="/societies" element={<LandingPage />} />
-            <Route path="/society/:id" element={<SocietyDetail />} />
-            <Route path="/card-details" element={<CardDetails />} />
-            <Route path="/chat" element={<Chatroom />} />
-            <Route path="/chat/:channelId" element={<Chatroom />} />
-            <Route path="/profile-details" element={<Profile />} />
-          </Route>
+        {/* Unified user routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/Profile' element={<UserProfile/>}/>
+          <Route path='/dashboard' element={<UserDashboard/>} />
+          <Route path='/settings' element={<UserSettings/>}/>
+          <Route path='/societies' element={<LandingPage/>}/>
+          <Route path='/society/:id' element={<SocietyDetail/>}/>
+          <Route path='/card-details' element={<CardDetails/>} />
+          <Route path='/chat' element={<Chatroom/>} />
+          <Route path='/chat/:channelId' element={<Chatroom/>} />
+          <Route path='/profile-details' element={<Profile/>}/>
+        </Route>
 
-          {/* Admin routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/president/dashboard" element={<AdminDashboard />} />
-            <Route path="/vice-president/dashboard" element={<AdminDashboard />} />
-            <Route path="/president/profile" element={<AdminProfile />} />
-            <Route path="/vice-president/profile" element={<AdminProfile />} />
-            <Route path="/leads" element={<SocietyMembers />} />
-            <Route path="/vice-president/induction-form" element={<InductionForm />} />
-            <Route path="/induction-form" element={<InductionForm />} />
-            <Route path="/vice-president/events" element={<CreateEvent />} />
-            <Route path="/teams" element={<CreateTeam />} />
-            <Route path="/addMember" element={<MemberManagement />} />
-            <Route path="/president/settings" element={<AdminSettings />} />
-            <Route path="/vice-president/settings" element={<AdminSettings />} />
-            <Route path="/president/induction-responses" element={<ApproveRequest />} />
-            <Route path="/vice-president/induction-responses" element={<ApproveRequest />} />
-            <Route path="/president/assign-task" element={<TeamMemberTasks />} />
-            <Route path="/vice-president/assign-task" element={<TeamMemberTasks />} />
-            <Route path="/lead/assign-task" element={<TeamMemberTasks />} />
-          </Route>
+        {/* Admin routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/president/dashboard' element={<AdminDashboard/>}/>
+          <Route path='/vice-president/dashboard' element={<AdminDashboard/>}/>
+          <Route path='/president/profile' element={<AdminProfile/>}/>
+          <Route path='/vice-president/profile' element={<AdminProfile/>}/>
+          <Route path='/leads' element={<SocietyMembers/>}/>
+          <Route path='/vice-president/induction-form' element={<InductionForm/>} />
+          <Route path='/induction-form' element={<InductionForm/>} />
+          <Route path='/vice-president/events' element={<CreateEvent/>}/>
+          <Route path='/teams' element={<CreateTeam/>}/>
+          <Route path='/addMember' element={<MemberManagement/>}/>
+          <Route path='/president/settings' element={<AdminSettings/>}/>
+          <Route path='/vice-president/settings' element={<AdminSettings/>}/>
+          <Route path='/president/induction-responses' element={<ApproveRequest/>}/>
+          {/* Temp routes */}
+          <Route path='/vice-president/induction-responses' element={<ApproveRequest/>}/> 
+          <Route path='/president/assign-task' element={<TeamMemberTasks/>}/>
+          <Route path='/vice-president/assign-task' element={<TeamMemberTasks/>}/>
+          <Route path='/lead/assign-task' element={<TeamMemberTasks/>}/>
+        </Route>
 
-          {/* Lead routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/lead/dashboard" element={<LeadDashboard />} />
-            <Route path="/lead/profile" element={<LeadProfile />} />
-            <Route path="/lead/performance" element={<TeamPerformance />} />
-            <Route path="/lead/induction-responses" element={<ApproveRequest />} />
-            <Route path="/lead/interview-calendar" element={<InterviewCalendar />} />
-            <Route path="/lead/settings" element={<UserSettings />} />
-          </Route>
+        {/* Lead routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/lead/dashboard' element={<LeadDashboard/>}/>
+          <Route path='/lead/profile' element={<LeadProfile/>}/>
+           <Route path='/lead/performance' element={<TeamPerformance/>}/>
+          <Route path='/lead/induction-responses' element={<ApproveRequest/>}/>
+          <Route path='/lead/interview-calendar' element={<InterviewCalendar/>}/>
+          <Route path='/lead/settings' element={<UserSettings/>}/>
+        </Route>
+    {/* complete 15 8 */}
+        {/* Creator routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/creator/profile' element={<CreatorProfile/>}/>
+          <Route path='/SecurityLogs' element={<SecurityLogs/>}/>
+        </Route>
 
-          {/* Creator routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/creator/profile" element={<CreatorProfile />} />
-            <Route path="/SecurityLogs" element={<SecurityLogs />} />
-          </Route>
+  {/* Event, team, and post detail routes */}
+  <Route path='/event/:eventId' element={<EventDetails/>}/>
+  <Route path='/team/:teamId' element={<TeamPage/>}/>
+  <Route path='/post/:postId' element={<PostDetail />} />
 
-          <Route path="/event/:eventId" element={<EventDetails />} />
-          <Route path="/team/:teamId" element={<TeamPage />} />
-          <Route path="/post/:postId" element={<PostDetail />} />
+        {/* Miscellaneous and static pages */}
+        <Route path='/select-society' element={<SocietySelector/>}/>
+        <Route path='/card-details' element={<CardDetails/>}/>
+        <Route path='/accept-invite/:societyId/:userId/:teamId' element={<InviteConfirm/>}/>
+        <Route path='/accept-interview/:societyId/:userId' element={<InviteConfirm/>}/>
+        <Route path='/accept-invite/:societyId/:userId/:teamId' element={<InviteConfirm/>}/>
 
-          <Route path="/select-society" element={<SocietySelector />} />
-          <Route path="/accept-invite/:societyId/:userId/:teamId" element={<InviteConfirm />} />
-          <Route path="/accept-interview/:societyId/:userId" element={<InviteConfirm />} />
+        <Route element={<ProtectedRoute />}>
+        <Route path='/:formId' element={<FormComponent />} />
+        <Route path='/:formId/success' element={<ResponseSuccess />} />
+        </Route>
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/:formId" element={<FormComponent />} />
-            <Route path="/:formId/success" element={<ResponseSuccess />} />
-          </Route>
-
-          <Route path="/updates" element={<Updates />} />
-          <Route path="/roadmap" element={<Roadmap />} />
-          <Route path="/features" element={<Features />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/help" element={<HelpCenter />} />
-          <Route path="/tutorials" element={<Tutorials />} />
-          <Route path="/community" element={<Community />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/careers" element={<Careers />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/general-application" element={<GeneralApplication />} />
-        </Routes>
-      </Suspense>
+        {/* Footer/static pages */}
+        <Route path="/updates" element={<Updates />} />
+        <Route path="/roadmap" element={<Roadmap />} />
+        <Route path="/features" element={<Features />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/help" element={<HelpCenter />} />
+        <Route path="/tutorials" element={<Tutorials />} />
+        <Route path="/community" element={<Community />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/general-application" element={<GeneralApplication />} />
+      </Routes>
     </Router>
   );
 }

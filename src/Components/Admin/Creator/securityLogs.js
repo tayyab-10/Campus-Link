@@ -37,11 +37,6 @@ import axios from 'axios';
 import { formatDistanceToNow } from 'date-fns';
 import { useSelector } from 'react-redux';
 
-const BASE_URL =
-  process.env.REACT_APP_DEVELOPMENT === "development"
-    ? process.env.REACT_APP_LOCAL_DEV_URL
-    : process.env.REACT_APP_PROD_DEV_URL;
-
 const SecurityLogs = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -59,8 +54,8 @@ const SecurityLogs = () => {
     setLoading(true);
     try {
       const [logsRes, statsRes] = await Promise.all([
-        axios.get(`${BASE_URL}/api/admin/security-logs`, {
-          withCredentials: true,
+        axios.get('https://campus-link-hbro.onrender.com/api/admin/security-logs', {
+          headers: { Authorization: `Bearer ${user.token}` },
           params: {
             page,
             limit: rowsPerPage,
@@ -68,8 +63,8 @@ const SecurityLogs = () => {
             severity: severityFilter !== 'all' ? severityFilter : undefined
           }
         }),
-        axios.get(`${BASE_URL}/api/admin/security-logs/stats`, {
-          withCredentials: true
+        axios.get('https://campus-link-hbro.onrender.com/api/admin/security-logs/stats', {
+          headers: { Authorization: `Bearer ${user.token}` }
         })
       ]);
 

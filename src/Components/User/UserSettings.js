@@ -17,11 +17,6 @@ import axios from 'axios'; // Add axios for API calls
 import ReusableSidebar from "../Reuseable Components/ReusableSidebar";
 import { getSelectedSociety } from "../../Utils/societyStorage";
 
-const BASE_URL =
-  process.env.REACT_APP_DEVELOPMENT === "development"
-    ? process.env.REACT_APP_LOCAL_DEV_URL
-    : process.env.REACT_APP_PROD_DEV_URL;
-
 const UserSettings = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -113,7 +108,7 @@ const UserSettings = () => {
     try {
       // Send API request to update isMFAEnabled (using correct field name)
       const response = await axios.patch(
-        `${BASE_URL}/api/auth/updateUser`, 
+        `${process.env.REACT_APP_BACKEND_URL}/api/auth/updateUser`, 
         { isMFAEnabled: newTwoFactorState }, // Changed field name
         {
           headers: {
