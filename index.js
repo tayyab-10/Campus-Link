@@ -11,8 +11,15 @@ const notificationRoute = require("./Routes/NotificationRoute");
 const reactionRoutes = require("./Routes/ReactionRoutes");
 const postRoutes = require("./Routes/PostRoute");
 const path = require("path");
+const fs = require("fs");
 
-dotenv.config({ path: path.join(__dirname, "Config", "config.env") });
+// Local: load Config/config.env if present. On Render, use dashboard env vars.
+const envPath = path.join(__dirname, "Config", "config.env");
+if (fs.existsSync(envPath)) {
+  dotenv.config({ path: envPath });
+} else {
+  dotenv.config();
+}
 
 const port = process.env.PORT || 4000;
 
