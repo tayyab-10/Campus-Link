@@ -14,7 +14,7 @@ import {
   ArrowDownOutlined, EyeOutlined
 } from '@ant-design/icons';
 import EmojiPicker from 'emoji-picker-react';
-import TimeAgo from 'timeago-react';
+import { formatDistanceToNow } from 'date-fns';
 import { CloseOutlined } from '@material-ui/icons';
 import VoiceMessagePlayer from './VoiceMessagePlayer';
 import FilePreview from './filePreview';
@@ -328,11 +328,11 @@ const UltimateChat = ({
               <div className={`flex items-center mt-1 justify-end space-x-1 ${
                 isSender ? 'text-blue-100' : 'text-gray-400'
               }`}>
-                <TimeAgo
-                  datetime={msg.createdAt}
-                  locale="en_US"
-                  className="text-xs"
-                />
+                <span className="text-xs">
+                  {msg.createdAt
+                    ? formatDistanceToNow(new Date(msg.createdAt), { addSuffix: true })
+                    : ""}
+                </span>
                 
                 {isSender && (
                   <div className="message-status">
