@@ -34,7 +34,7 @@ exports.createPost = catchAsyncErrors(async (req, res, next) => {
   const { societyId, content } = req.body;
   const userId = req.user._id;
 
-  if (!(await checkRole(req.user, societyId))) {
+  if (!checkRole(req.user, societyId)) {
     return next(new ErrorHandler("Not authorized", 403));
   }
 

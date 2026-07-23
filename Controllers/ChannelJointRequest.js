@@ -58,7 +58,7 @@ exports.sendChannelJoinRequest = async (req, res) => {
       await notifyLeadsAndAdmins(channel.societyId, {
         type: "channel_join",
         title: "New Channel Join Request",
-        message: `${req.user.name} has requested to join the channel '${channel.channelName}'.`,
+        message: `${req.user.name} has requested to join the channel '${channel.name}'.`,
         data: { channelId: channel._id, userId }
       });
     }
@@ -125,7 +125,7 @@ exports.approveJoinRequest = async (req, res) => {
     const newChannelMember = new ChannelMember({
       userId: request.user,
       channelId: channel._id,
-      memberType: "member",
+      role: "member", // optional field, adjust as needed
     });
 
     await newChannelMember.save();
@@ -135,7 +135,7 @@ exports.approveJoinRequest = async (req, res) => {
       userId: request.user,
       type: "channel_join",
       title: "Channel Join Request Approved",
-      message: `Your request to join the channel '${channel.channelName}' has been approved!`,
+      message: `Your request to join the channel '${channel.name}' has been approved!`,
       data: { channelId: channel._id },
       societyId: channel.societyId || undefined
     });
@@ -171,7 +171,7 @@ exports.rejectJoinRequest = async (req, res, next) => {
         userId: joinRequest.user,
         type: "channel_join",
         title: "Channel Join Request Rejected",
-        message: `Your request to join the channel '${joinRequest.channel.channelName}' has been rejected.`,
+        message: `Your request to join the channel '${joinRequest.channel.name}' has been rejected.`,
         data: { channelId: joinRequest.channel._id },
         societyId: joinRequest.channel.societyId || undefined
       });

@@ -62,11 +62,10 @@ router
 
   router.get("/get-tasks-per-Member/pending/:societyId", getPendingTasksPerMember);
 
-  // Named routes before /:societyId
-  router.get("/get-usertasks-per-Society",  isAuthenticatedUser("user"),getUserTasksPerSociety);
+  router.get("/:societyId", isAuthenticatedUser(["admin","vice-president"]), getSocietyTasks);
 
   router.post("/VPTask/:userId", isAuthenticatedUser("admin"), CreateVPTask);
 
-  router.get("/:societyId", isAuthenticatedUser(["admin","vice-president"]), getSocietyTasks);
+  router.get("/get-usertasks-per-Society",  isAuthenticatedUser("user"),getUserTasksPerSociety);
 
 module.exports = router;

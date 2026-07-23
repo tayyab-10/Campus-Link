@@ -9,14 +9,6 @@ const errorMiddleware=(err,req,res,next)=>{
         const message=`Resource not Found. Invalid : ${err.path}`
         err=new ErrorHandler(message,400);
     }
-
-    // Mongoose validation errors should be 400, not 500
-    if (err.name === "ValidationError") {
-        const message = Object.values(err.errors)
-          .map((e) => e.message)
-          .join(", ");
-        err = new ErrorHandler(message || err.message, 400);
-    }
     
     // Mongoose duplicate key error
     if (err.code === 11000) {

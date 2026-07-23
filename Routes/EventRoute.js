@@ -18,10 +18,15 @@ const {
 const { isAuthenticatedUser } = require("../Middleware/auth");
 const { uploadFileToCloudinary } = require("../Middleware/cloudinary");
 
-// Static / named routes MUST come before /:eventId or they are treated as IDs
 router
   .route("/createEvent/:societyId")
   .post(isAuthenticatedUser("admin"), createEvent);
+router
+  .route("/:eventId")
+  .delete(isAuthenticatedUser("admin"), deleteEvent);
+router
+  .route("/:eventId")
+  .get(isAuthenticatedUser("user"), getEventbyId);
 router
   .route("/updateEvent/:eventId")
   .patch(
@@ -59,11 +64,5 @@ router.get(
   isAuthenticatedUser("user"),
   getEventsAttendedPerSociety
 );
-
-// Parametric routes last
-router
-  .route("/:eventId")
-  .delete(isAuthenticatedUser("admin"), deleteEvent)
-  .get(isAuthenticatedUser("user"), getEventbyId);
 
 module.exports = router;
