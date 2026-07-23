@@ -134,7 +134,7 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
     };
 
     if (req?.filesUploaded?.[0]?.url) {
-      updateData.attachments = req.filesUploaded.url;
+      updateData.attachments = req.filesUploaded[0].url;
     }
 
     const teamTask = await TeamTask.findByIdAndUpdate(taskId, updateData, {
@@ -161,7 +161,7 @@ exports.updateTeamTask = catchAsyncErrors(async (req, res, next) => {
 
     // Notify assigned members about update
     if (assignedMembers.length > 0) {
-      await notifyUsers(assignedMembers.map(m => m.user._id), {
+      await notifyUsers(assignedMembers.map(m => m.user?._id).filter(Boolean), {
         type: "task",
         title: "Task Updated",
         message: `A task assigned to you has been updated: ${teamTask.title || teamTask._id}`,

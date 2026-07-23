@@ -192,6 +192,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
     return res.status(200).json({
       success: true,
       isMFAEnabled: true,
+      userId: user._id,
       message: `OTP sent to ${user.email}`
     });
   }
@@ -221,7 +222,7 @@ exports.loginuser = catchAsyncError(async (req, res, next) => {
 
 // SignIn Using Google
 
-exports.signInUsingGoogle = async (req, res, next) => {
+exports.signInUsingGoogle = catchAsyncError(async (req, res, next) => {
   const { email, name, password, photoUrl, university } = req.body;
 
   if (!email || !password || !name || !photoUrl) {
@@ -246,7 +247,7 @@ exports.signInUsingGoogle = async (req, res, next) => {
   });
 
   sendToken(user, 200, res);
-};
+});
 //logout User
 exports.logout = catchAsyncError(async (req, res, next) => {
   res.cookie("token", null, {
@@ -342,13 +343,6 @@ exports.resetPassword = catchAsyncError(async (req, res, next) => {
   await user.save();
 
   sendToken(user, 200, res);
-
-  // Also return a message in the response
-  res.status(200).json({
-    success: true,
-    message: "Password has been reset successfully",
-    user
-  });
 });
 
 // Fetch All Users
@@ -414,6 +408,9 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
 exports.getNotificationPreference = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select('isNotificationsEnabled');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
     res.status(200).json({ success: true, isNotificationsEnabled: user.isNotificationsEnabled });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to get notification preference' });

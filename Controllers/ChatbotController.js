@@ -13,7 +13,7 @@ exports.chatbotResponse = async (req, res, next) => {
     const prompt = `You are an AI assistant for Campus Link. Answer based on the user's question: "${message}"`;
 
     // Get Gemini model
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     // Generate response
     const result = await model.generateContent(prompt);
@@ -24,6 +24,14 @@ exports.chatbotResponse = async (req, res, next) => {
 
   } catch (error) {
     console.error("Error in chatbot controller:", error);
-    next(error); // Pass to error-handling middleware
+    const msg = error?.message || "Chatbot unavailable";
+    // Quota / model / API key issues should not surface as opaque 500s
+    const status = /429|quota|rate limit/i.test(msg) ? 503
+      : /404|not found|API key/i.test(msg) ? 502
+      : 500;
+    return res.status(status).json({
+      error: "Chatbot temporarily unavailable",
+      message: msg,
+    });
   }
 };

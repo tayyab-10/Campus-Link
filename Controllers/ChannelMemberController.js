@@ -9,13 +9,12 @@ const ErrorHandler = require("../utiles/Errorhandler");
 exports.joinChannel = catchAsyncError(async (req, res, next) => {
   const { channelId, userId } = req.body;
 
+  const findMember = await ChannelMember.findOne({ channelId, userId });
+  if (findMember) {
+    return next(new ErrorHandler("User is already a member of this channel", 400));
+  }
+
   await withTransaction(async (session) => {
-    const findMember = await ChannelMember.findOne({ channelId, userId });
-
-    if (findMember) {
-      throw new Error("User is already a member of this channel");
-    }
-
     const channelMember = await ChannelMember.create(
       [
         {

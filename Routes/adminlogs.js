@@ -2,11 +2,10 @@
 const express = require('express');
 const router = express.Router();
 const SecurityLog = require('../Model/SecurityLog');
-// const { isAuthenticated, authorizeRoles } = require('../middleware/auth');
-
+const { isAuthenticatedUser } = require('../Middleware/auth');
 
 router.route('/security-logs')
-  .get(async (req, res) => {
+  .get(isAuthenticatedUser("creator"), async (req, res) => {
     try {
       const { 
         page = 1, 
@@ -77,8 +76,7 @@ router.route('/security-logs')
   });
 
   router.get('/security-logs/stats', 
-    // isAuthenticated,  // Uncomment when ready
-    // authorizeRoles('admin'),  // Uncomment when ready
+    isAuthenticatedUser("creator"),
     async (req, res) => {
       try {
         const stats = await SecurityLog.aggregate([

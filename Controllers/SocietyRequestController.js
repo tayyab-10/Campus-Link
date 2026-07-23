@@ -203,7 +203,7 @@ exports.approveSocietyRequest = async (req, res, next) => {
           <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
           <p style="font-size: 0.8em; color: #777;">
             Welcome to CampusLink! For guidance on managing your society, visit our 
-            <a href="${process.env.CLIENT_URL}/help" style="color: #777;">help center</a> or contact 
+            <a href="${process.env.REACT_APP_PROD_CLIENT_URL || process.env.REACT_APP_LOCAL_CLIENT_URL}/help" style="color: #777;">help center</a> or contact 
             <a href="mailto:support@campuslink.com" style="color: #777;">support@campuslink.com</a>.
           </p>
         </div>

@@ -15,7 +15,7 @@ exports.createChannel = catchAsyncError(async (req, res, next) => {
         {
           channelName,
           description,
-          channelType,
+          channelType: channelType || "general",
           societyId,
           isPrivate,
           dateOfCreation: Date.now(),

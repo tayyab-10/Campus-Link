@@ -24,7 +24,12 @@ exports.createForm = catchAsyncErrors(async (req, res, next) => {
       societyName,
       universityName,
       description,
-      societybanner,
+      societybanner: societybanner?.url
+        ? societybanner
+        : {
+            public_id: "default_form_banner",
+            url: "https://res.cloudinary.com/dqxcbdiro/image/upload/v1/defaults/form_banner.png",
+          },
       socialLinks,
       fields,
       sessionOptions,

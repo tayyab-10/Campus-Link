@@ -261,22 +261,4 @@ exports.updateMessage = catchAsyncError(async (req, res, next) => {
       updatedMessage: message,
     });
   });
-
-  // Emit updated message with complete data
-  const io = getSocket();
-  io.to(message.channelId.toString()).emit("messageUpdated", {
-    message: {
-      ...message.toObject(),
-      attachments: message.attachments.map((attachment) => ({
-        ...attachment.toObject(),
-        type: attachment.type || determineFileType(attachment),
-      })),
-    },
-  });
-
-  res.status(200).json({
-    success: true,
-    data: message,
-    message: "Message updated successfully",
-  });
 });

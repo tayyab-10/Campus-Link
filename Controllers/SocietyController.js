@@ -16,19 +16,34 @@ exports.createSociety = async (req, res) => {
 
   try {
     const { PresidentName,Societyname, email, description, social_links,university} = req.body;
-    const parsedSocialLinks = JSON.parse(social_links);
+    let parsedSocialLinks = [];
+    if (social_links) {
+      parsedSocialLinks = typeof social_links === "string" ? JSON.parse(social_links) : social_links;
+    }
     const foundSociety = await Society.findOne({ email });
     if (foundSociety) {
       return res
         .status(400)
         .json({ message: "Society with this email already exists" });
     }
+
+    const uploadedPicture = req?.filesUploaded?.[0] || req?.filesUploaded?.picture;
+    const picture = uploadedPicture?.url
+      ? {
+          public_id: uploadedPicture.public_id || "default_society",
+          url: uploadedPicture.url,
+        }
+      : {
+          public_id: "default_society",
+          url: "https://res.cloudinary.com/dqxcbdiro/image/upload/v1/defaults/society_placeholder.png",
+        };
+
     const newSociety = new Society({
       PresidentName,
       Societyname,
       email,
       description,
-      picture: req?.filesUploaded?.[0]?.url,
+      picture,
       social_links: parsedSocialLinks,
       university,
     });
@@ -38,7 +53,7 @@ exports.createSociety = async (req, res) => {
       .status(201)
       .json({ message: "Society created successfully", newSociety });
   } catch (error) {
-    res.status(500).json({ message: "Error creating society", error });
+    res.status(500).json({ message: "Error creating society", error: error.message });
   }
 };
 
@@ -71,20 +86,24 @@ exports.getSocietyById = async (req, res) => {
 
 //get Society by form iD
 exports.getSocietyByformId = async (req, res) => {
-  const { formId } = req.params;
-  const society = await Society.findOne({ formId })
-    .populate("PresidentName") // if the founder is linked to a user
-    .populate("social_links") // if social media links are in a separate model
-    .exec();
+  try {
+    const { formId } = req.params;
+    const Form = require("../Model/FormModel");
+    const form = await Form.findById(formId).select("societyId");
+    if (!form) {
+      return res.status(404).json({ message: "Form not found" });
+    }
 
-  if (!society) {
-    return res.status(404).json({ message: "Society not found" });
+    const society = await Society.findById(form.societyId).exec();
+
+    if (!society) {
+      return res.status(404).json({ message: "Society not found" });
+    }
+
+    res.status(200).json(society);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching society", error: error.message });
   }
-
-  res.status(200).json(society);
-  // } catch (error) {
-  //   res.status(500).json({ message: "Error fetching society", error });
-  // }
 };
 
 // Controller to fetch the society ID by user ID
@@ -643,13 +662,16 @@ exports.removeMemberFromSociety = async (req, res) => {
     // Remove from TeamMember collection
     await TeamMember.deleteMany({ societyMemberId: member._id });
 
-    // Remove from ChannelMember collection (if you have this model)
-    // Assuming ChannelMember has a societyMemberId reference
+    // Remove from ChannelMember for this user across society channels
     try {
-     
-      await ChannelMember.deleteMany({ societyMemberId: member._id });
+      const Channel = require("../Model/ChannelModel");
+      const societyChannels = await Channel.find({ societyId }).select("_id");
+      const channelIds = societyChannels.map((c) => c._id);
+      if (channelIds.length > 0) {
+        await ChannelMember.deleteMany({ userId: member.userId, channelId: { $in: channelIds } });
+      }
     } catch (err) {
-      // If ChannelMember model doesn't exist, ignore
+      // If ChannelMember cleanup fails, don't block member removal
     }
 
     res.status(200).json({
@@ -707,7 +729,7 @@ exports.approveMember = async (req, res) => {
   const { societyId, userId } = req.params;
   const member = await SocietyMember.findOne({ societyId, userId });
 
-  if (!member || !member.interview.accepted) {
+  if (!member || !member.interview?.accepted) {
     return res.status(403).json({ success: false, message: "Interview not accepted yet." });
   }
 

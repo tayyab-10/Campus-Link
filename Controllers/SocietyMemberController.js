@@ -261,7 +261,7 @@ exports.inviteLead = async (req, res) => {
 
       await Member.findOneAndUpdate(
         { userId: userId, societyId: societyId },
-        { status: 'accepted', teamId: teamId },
+        { status: 'approved', teamId: teamId },
         { session }
       );
 
@@ -378,7 +378,7 @@ exports.inviteVicePresident = async (req, res) => {
 
     await Member.findOneAndUpdate(
       { userId: userId, societyId: societyId },
-      { status: 'accepted', teamId: null, role: 'vice-president' }
+      { status: 'approved', teamId: null, role: 'vice-president' }
     );
 
     return res.status(200).json({ success: true, message: 'Vice President invitation sent successfully.' });
@@ -666,7 +666,7 @@ exports.sendAcceptanceEmail = async (req, res) => {
     });
     await Member.findOneAndUpdate(
       { userId: userId, societyId: societyId },
-      { status: 'accepted' },
+      { status: 'approved' },
       { session }
     );
 

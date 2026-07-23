@@ -12,115 +12,102 @@ const reactionRoutes = require('./Routes/ReactionRoutes');
 const postRoutes = require('./Routes/PostRoute');
 const path = require("path");
 
-connectToMongo();
+// Load env from Config relative to this file (works regardless of CWD)
+dotenv.config({ path: path.join(__dirname, "Config", "config.env") });
 
-dotenv.config({ path: "backend/Config/config.env" });
-const port = process.env.PORT;
+const port = process.env.PORT || 4000;
 
-const app = express();
-const server = http.createServer(app);
+const startServer = async () => {
+  // Fail fast if DB is unreachable — do not listen while mongoose buffers forever
+  await connectToMongo();
 
-const allowedOrigins = process.env.FRONTEND_URL.split(",").map(url => url.trim());
+  const app = express();
+  const server = http.createServer(app);
 
-app.use(express.json({ limit: '20mb' }));
-app.use(express.urlencoded({ extended: true, limit: '20mb' }));
-app.use(cookieParser());
+  const allowedOrigins = (process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean);
 
-app.get("/", async (req, res) => {
-  res.send("Hello World");
-  
-});
+  app.use(express.json({ limit: '20mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '20mb' }));
+  app.use(cookieParser());
 
-
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true); // allow Postman etc
-    if (allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
-    }
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
-}));
-
-
-
-// Explicitly respond to OPTIONS preflight
-app.options('*', (req, res) => {
-  const origin = req.headers.origin;
-  if (allowedOrigins.includes(origin)) {
-    res.header("Access-Control-Allow-Origin", origin);
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
-    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-    return res.sendStatus(200);
-  }
-  res.sendStatus(403);
-});
-
-app.use(
-  fileUpload({
-    useTempFiles: true,
-    tempFileDir: "/tmp/", 
-  })
-);
-
-//Available Routes
-
-app.use("/api/auth", require("./Routes/UserRoute"));
-
-app.use("/api/societies", require("./Routes/SocietyRoute"));
-
-app.use("/api/teams", require("./Routes/TeamRoute"));
-
-app.use("/api/tasks", require("./Routes/TaskRoute"));
-
-app.use("/api/events", require("./Routes/EventRoute"));
-
-app.use("/api/channels", require("./Routes/ChannelRoute"));
-
-app.use("/api/messages", require("./Routes/MessageRoute"));
-
-app.use("/api/form", require("./Routes/FormRoute"));
-
-app.use("/api/member", require("./Routes/MemberRoute"));
-
-app.use("/api/responses", require("./Routes/FormResponseRoute"));
-
-app.use("/api/Society", require("./Routes/SocietyReqRoute"));
-
-app.use("/api", require("./Routes/ChatbotRoute"));
-
-app.use("/api/mfa", require("./Routes/MfaRoute"));
-
-app.use("/api/admin", require("./Routes/adminlogs"));
-
-app.use("/api/notifications", notificationRoute);
-
-app.use("/api/channelMember", require("./Routes/ChannelMemberRoutes.js"));
-
-app.use("/api/channelJoinReq", require("./Routes/ChannelJoinRequest.js"));
-
-app.use('/api', reactionRoutes);
-
-app.use('/api/posts', postRoutes);
-
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../../frontend/Campus-Link/build')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../../frontend/Campus-Link/build', 'index.html'));
+  app.get("/", async (req, res) => {
+    res.send("Hello World");
   });
-}
 
-app.use(errorMiddleware);
-// Initialize Socket.IO
-initSocket(server);
-// server.listen(port,"localhost", () => {
-//   console.log(`Server is listening at http://localhost:${port}`);
-// })
-server.listen(port, () => {
-  console.log(`Server is listening at http://localhost:${port}`);
+  app.use(cors({
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true); // allow Postman etc
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
+  }));
+
+  // Explicitly respond to OPTIONS preflight
+  app.options('*', (req, res) => {
+    const origin = req.headers.origin;
+    if (allowedOrigins.includes(origin)) {
+      res.header("Access-Control-Allow-Origin", origin);
+      res.header("Access-Control-Allow-Credentials", "true");
+      res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
+      res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
+      return res.sendStatus(200);
+    }
+    res.sendStatus(403);
+  });
+
+  app.use(
+    fileUpload({
+      useTempFiles: true,
+      tempFileDir: "/tmp/",
+    })
+  );
+
+  // Available Routes
+  app.use("/api/auth", require("./Routes/UserRoute"));
+  app.use("/api/societies", require("./Routes/SocietyRoute"));
+  app.use("/api/teams", require("./Routes/TeamRoute"));
+  app.use("/api/tasks", require("./Routes/TaskRoute"));
+  app.use("/api/events", require("./Routes/EventRoute"));
+  app.use("/api/channels", require("./Routes/ChannelRoute"));
+  app.use("/api/messages", require("./Routes/MessageRoute"));
+  app.use("/api/form", require("./Routes/FormRoute"));
+  app.use("/api/member", require("./Routes/MemberRoute"));
+  app.use("/api/responses", require("./Routes/FormResponseRoute"));
+  app.use("/api/Society", require("./Routes/SocietyReqRoute"));
+  app.use("/api", require("./Routes/ChatbotRoute"));
+  app.use("/api/mfa", require("./Routes/MfaRoute"));
+  app.use("/api/admin", require("./Routes/adminlogs"));
+  app.use("/api/notifications", notificationRoute);
+  app.use("/api/channelMember", require("./Routes/ChannelMemberRoutes.js"));
+  app.use("/api/channelJoinReq", require("./Routes/ChannelJoinRequest.js"));
+  app.use('/api', reactionRoutes);
+  app.use('/api/posts', postRoutes);
+
+  if (process.env.NODE_ENV === 'production') {
+    app.use(express.static(path.join(__dirname, '../../frontend/Campus-Link/build')));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(__dirname, '../../frontend/Campus-Link/build', 'index.html'));
+    });
+  }
+
+  app.use(errorMiddleware);
+  initSocket(server);
+
+  server.listen(port, () => {
+    console.log(`Server is listening at http://localhost:${port}`);
+  });
+};
+
+startServer().catch((err) => {
+  console.error("Failed to start server:", err.message);
+  process.exit(1);
 });

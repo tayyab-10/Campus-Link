@@ -58,7 +58,7 @@ exports.processUserResponse = catchAsyncErrors(async (req, res, next) => {
   form.status = status;
 
   try {
-    await form.save();
+    await form.save({ session });
      res.status(200).json({
       message: `User response has been ${status} successfully`,
       form,

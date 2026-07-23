@@ -5,6 +5,7 @@ const SocietyMember = require("../Model/SocietyMember");
 const ErrorHandler = require("../utiles/Errorhandler");
 const { sendNotificationToUsers } = require('../utiles/notification');
 const withTransaction = require("../utiles/withTransaction");
+const mongoose = require("mongoose");
 
 exports.createEvent = catchAsyncErrors(async (req, res) => {
   await withTransaction(async (session) => {
@@ -24,6 +25,7 @@ exports.createEvent = catchAsyncErrors(async (req, res) => {
       guests,
       speakers
     } = req.body;
+    const seats = Number(totalSeats) || 0;
     const newEvent = await Event.create([
       {
         societyId,
@@ -35,8 +37,8 @@ exports.createEvent = catchAsyncErrors(async (req, res) => {
         description,
         paid: paid || false,
         ticketPrice: paid ? ticketPrice : 0,
-        totalSeats,
-        availableSeats,
+        totalSeats: seats,
+        availableSeats: availableSeats != null ? Number(availableSeats) : seats,
         bankDetails: paid ? bankDetails : undefined,
         guests,
         speakers
@@ -87,7 +89,7 @@ exports.getUserRegisteredSocietyEvents = async (req, res) => {
     const events = await Event.find({
       "attendees.userId": userId,
     })
-      .populate("societyId", "name")
+      .populate("societyId", "Societyname")
       .populate("attendees.userId", "name email");
 
     if (!events || events.length === 0) {
@@ -108,6 +110,9 @@ exports.getUserRegisteredSocietyEvents = async (req, res) => {
 exports.getEventbyId = async (req, res) => {
   try {
     const eventId = req.params.eventId;
+    if (!eventId || !/^[0-9a-fA-F]{24}$/.test(eventId)) {
+      return res.status(400).json({ message: "Invalid event ID" });
+    }
     const event = await Event.findById(eventId)
       .populate("societyId")
       .populate("attendees.userId", "name email");
@@ -120,7 +125,7 @@ exports.getEventbyId = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: "Error fetching event",
-      error,
+      error: error.message,
     });
   }
 };
@@ -310,7 +315,7 @@ exports.registerEvent = catchAsyncErrors(async (req, res, next) => {
 });
 // Cancel registration for an event
 
-exports.cancelRegistration = catchAsyncErrors(async (req, res) => {
+exports.cancelRegistration = catchAsyncErrors(async (req, res, next) => {
   await withTransaction(async (session) => {
     const userId = req.user.id;
     const { eventId } = req.params;
@@ -329,7 +334,7 @@ exports.cancelRegistration = catchAsyncErrors(async (req, res) => {
 });
 
 // Give feedback for an event
-exports.giveFeedback = catchAsyncErrors(async (req, res) => {
+exports.giveFeedback = catchAsyncErrors(async (req, res, next) => {
   await withTransaction(async (session) => {
     const userId = req.user.id;
     const { eventId } = req.params;
@@ -364,7 +369,7 @@ exports.giveFeedback = catchAsyncErrors(async (req, res) => {
 });
 
 // Get all feedback for an event
-exports.getAllFeedback = catchAsyncErrors(async (req, res) => {
+exports.getAllFeedback = catchAsyncErrors(async (req, res, next) => {
   const { eventId } = req.params;
   const event = await Event.findById(eventId).populate("feedback.userId");
   if (!event) return next(new ErrorHandler("Event not found", 404));
@@ -392,10 +397,9 @@ exports.getUpcomingEvents = catchAsyncErrors(async (req, res) => {
   const societyIds = member.map((m) => m.societyId);
   const events = await Event.find({
     societyId: { $in: societyIds },
-    attendees: { $nin: [{ userId }] },
+    attendees: { $not: { $elemMatch: { userId } } },
     date: { $gte: new Date() },
   }).populate("societyId").populate("attendees.userId");
-  console.log(events);
   if (!events || events.length === 0)
     return res
       .status(404)
@@ -483,7 +487,7 @@ exports.getEventsAttendedPerSociety = async (req, res) => {
       {
         $project: {
           societyId: "$_id",
-          societyName: "$society.name",
+          societyName: "$society.Societyname",
           attendedCount: 1,
           _id: 0
         }

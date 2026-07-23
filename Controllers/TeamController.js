@@ -14,9 +14,14 @@ exports.createTeam = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Please provide society Id", 400));
   const data = {
     ...req.body,
-    picture: req?.filesUploaded?.[0]?.url,
+    picture: req?.filesUploaded?.[0]?.url || req.body.picture || "default-team-avatar.png",
     societyId,
+    category: req.body.category || "other",
   };
+  // Auto-slug if missing (unique constraint)
+  if (!data.slug && data.name) {
+    data.slug = `${String(data.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}-${Date.now().toString(36)}`;
+  }
   const team = await Team.create(data);
   res.status(201).json({
     success: true,
