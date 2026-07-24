@@ -50,12 +50,19 @@ export const userReducer = (state = initialState, action) => {
   switch (action.type) {
     case LOGIN_REQUEST:
     case REGISTER_USER_REQUEST:
-    case LOAD_USER_REQUEST:
     case GOOGLE_SIGNIN_REQUEST:
       return {
         ...state,
         loading: true,
         isAuthenticated: false,
+        error: null,
+      };
+
+    // Do not clear the session while refreshing the profile (LoadUser after login).
+    case LOAD_USER_REQUEST:
+      return {
+        ...state,
+        loading: true,
         error: null,
       };
 
@@ -143,7 +150,6 @@ export const userReducer = (state = initialState, action) => {
 
     case LOGIN_FAIL:
     case REGISTER_USER_FAIL:
-    case LOAD_USER_FAIL:
     case GOOGLE_SIGNIN_FAIL:
       return {
         ...state,
@@ -151,6 +157,16 @@ export const userReducer = (state = initialState, action) => {
         isAuthenticated: false,
         user: null,
         error: action.payload,
+      };
+
+    // Keep existing user if LoadUser fails after a successful login (common when
+    // cross-origin cookies are blocked but login already returned the user).
+    case LOAD_USER_FAIL:
+      return {
+        ...state,
+        loading: false,
+        error: action.payload,
+        ...(state.user ? {} : { isAuthenticated: false, user: null }),
       };
 
     case CLEAR_ERRORS:

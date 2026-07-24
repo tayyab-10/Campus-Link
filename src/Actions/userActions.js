@@ -37,6 +37,7 @@ import {
 } from "../Constants/UserConstants";
 import { auth, googleProvider } from "../Config/firebase";
 import { signInWithPopup } from "firebase/auth";
+import { clearAuthToken, hydrateAuthToken, setAuthToken } from "../Utils/authToken";
 
 const BASE_URL =
   process.env.REACT_APP_DEVELOPMENT === "development"
@@ -44,6 +45,7 @@ const BASE_URL =
     : process.env.REACT_APP_PROD_DEV_URL;
 
 axios.defaults.withCredentials = true;
+hydrateAuthToken();
 
 // Login
 export const LoginUser = (email, password) => async (dispatch) => {
@@ -62,7 +64,8 @@ export const LoginUser = (email, password) => async (dispatch) => {
       config
     );
 
-  
+    // Cross-origin production: cookies often don't stick; use Bearer token instead.
+    if (data.token) setAuthToken(data.token);
 
     if (data.userId) {
       // MFA is enabled
@@ -126,12 +129,12 @@ export const googleSignIn = (formData = null) => async (dispatch) => {
       }
     );
 
+    if (data.token) setAuthToken(data.token);
+
     dispatch({
       type: LOGIN_SUCCESS,
       payload: data.user,
     });
-
-    localStorage.setItem("token", data.token);
   } catch (error) {
     dispatch({
       type: LOGIN_FAIL,
@@ -160,6 +163,7 @@ export const SignupUser = (formData) => async (dispatch) => {
     );
     
     localStorage.setItem("fromSignup", "true");
+    if (data.token) setAuthToken(data.token);
     dispatch({
       type: REGISTER_USER_SUCCESS,
       payload: data.user,
@@ -176,14 +180,15 @@ export const SignupUser = (formData) => async (dispatch) => {
 export const LoadUser = () => async (dispatch) => {
   try {
     dispatch({ type: LOAD_USER_REQUEST });
+    hydrateAuthToken();
 
-    const config = { withCredentials: true,credentials: "include",};
+    const config = { withCredentials: true, credentials: "include" };
     const { data } = await axios.get(
       `${BASE_URL}/api/auth/userdetail`,
       config
     );
 
-    dispatch({ type: LOAD_USER_SUCCESS, payload: data.user }); //becasue there is a token in the response
+    dispatch({ type: LOAD_USER_SUCCESS, payload: data.user });
   } catch (error) {
     dispatch({ type: LOAD_USER_FAIL, payload: error.response?.data?.error || error.response?.data?.message || error.message || "Failed to load user data." });
   }
@@ -192,25 +197,17 @@ export const LoadUser = () => async (dispatch) => {
 //Logout User
 export const LogoutUser = () => async (dispatch) => {
   try {
-    // Call the backend logout API
     await axios.get(`${BASE_URL}/api/auth/logout`, {
       withCredentials: true,
     });
 
-    // Clear all relevant local storage keys
-    localStorage.clear(); // or remove individual keys if you prefer
-
-    // Clear session storage if used
+    clearAuthToken();
+    localStorage.clear();
     sessionStorage.clear();
 
-    // Clear auth-related cookies
-    document.cookie = "token=; Max-Age=0; path=/;";
-    document.cookie = "connect.sid=; Max-Age=0; path=/;";
-    // Add more cookies here if your app sets additional ones
-
-    // Dispatch logout success
     dispatch({ type: LOGOUT_SUCCESS });
   } catch (error) {
+    clearAuthToken();
     dispatch({
       type: LOGOUT_FAIL,
       payload: error.response?.data?.error || error.response?.data?.message || error.message || "Logout failed",

@@ -12,8 +12,14 @@ import loginImage from "../../Assets/Images/login updated.png";
 import { getUserSocieties } from "../../Actions/societyactions";
 import { store } from "../../Store/store"; // adjust path as needed
 import { setSelectedSociety } from "../../Utils/societyStorage";
+import { clearAuthToken, setAuthToken } from "../../Utils/authToken";
 import { motion, AnimatePresence } from "framer-motion";
 import MetaData from "../Layout/MetaData";
+
+const API_BASE_URL =
+  process.env.REACT_APP_DEVELOPMENT === "development"
+    ? process.env.REACT_APP_LOCAL_DEV_URL
+    : process.env.REACT_APP_PROD_DEV_URL;
 
 /** Memberships that count as "joined" for post-login routing. */
 const JOINED_STATUSES = new Set(["approved", "active"]);
@@ -117,6 +123,7 @@ const Login = () => {
 
   // Fresh login page → clear stale auth/society state
   useEffect(() => {
+    clearAuthToken();
     dispatch({ type: "LOGOUT_USER" });
   }, [dispatch]);
 
@@ -192,6 +199,7 @@ const handleLogin = async (e) => {
 
   // Optionally clear stale auth state
   await dispatch({ type: 'LOGOUT_USER' });
+  clearAuthToken();
 
   try {
     const result = await dispatch(LoginUser(email, password));
@@ -204,9 +212,16 @@ const handleLogin = async (e) => {
     }
 
     if (result?.success) {
-      await dispatch(LoadUser());
+      // Prefer user from login body — LoadUser often 401s in production when
+      // cross-origin cookies are blocked (Bearer token is set in LoginUser).
+      if (result.token) setAuthToken(result.token);
 
-      const updatedUser = store.getState().User.user;
+      let updatedUser = result.user || store.getState().User.user;
+      if (!updatedUser?._id) {
+        await dispatch(LoadUser());
+        updatedUser = store.getState().User.user;
+      }
+
       if (!updatedUser?._id) {
         setLoginTriggered(false);
         message.error("Login succeeded but user profile could not be loaded.");
@@ -214,7 +229,6 @@ const handleLogin = async (e) => {
       }
 
       await dispatch(getUserSocieties(updatedUser._id));
-      // Allow the navigation effect to run with the latest Redux societies
       setLoginTriggered(true);
       return;
     }
@@ -238,13 +252,14 @@ const handleLogin = async (e) => {
     setOtpLoading(true);
     try {
       const { data } = await axios.post(
-        `${process.env.REACT_APP_BACKEND_URL}/api/mfa/verify-OTP`,
+        `${API_BASE_URL}/api/mfa/verify-OTP`,
         { email, otp },
         { withCredentials: true }
       );
+      if (data?.token) setAuthToken(data.token);
       setIsOtpModalVisible(false);
       await dispatch(LoadUser());
-      const updatedUser = store.getState().User.user;
+      const updatedUser = data?.user || store.getState().User.user;
       if (updatedUser?._id) {
         await dispatch(getUserSocieties(updatedUser._id));
       }
