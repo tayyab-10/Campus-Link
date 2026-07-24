@@ -249,10 +249,13 @@ exports.signInUsingGoogle = async (req, res, next) => {
 };
 //logout User
 exports.logout = catchAsyncError(async (req, res, next) => {
-  res.cookie("token", null, {
+  const { getCookieOptions } = require("../utiles/jwtToken");
+  const clearOpts = {
+    ...getCookieOptions(0),
     expires: new Date(Date.now()),
-    httpOnly: true,
-  });
+    maxAge: 0,
+  };
+  res.cookie("token", null, clearOpts);
   res.status(200).json({
     success: true,
     message: "Logged Out",

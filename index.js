@@ -29,6 +29,9 @@ const startServer = async () => {
   const app = express();
   const server = http.createServer(app);
 
+  // Required on Render so Secure cookies work behind the proxy
+  app.set("trust proxy", 1);
+
   const allowedOrigins = (process.env.FRONTEND_URL || "")
     .split(",")
     .map((url) => url.trim())

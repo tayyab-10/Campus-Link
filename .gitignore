@@ -3,5 +3,4 @@ node_modules/
 # Secrets / local env (do not commit)
 Config/config.env
 **/config.env
-.env
-.env.*
+config.bat

@@ -673,15 +673,10 @@ exports.getSocietiesOfUser = async (req, res) => {
       .populate("teamId")
       .exec();
 
-    if (!societies || societies.length === 0) {
-      return res
-        .status(404)
-        .json({ message: "No societies found for this user" });
-    }
-
+    // Empty is a valid state (new users / pending join) — do not 404.
     res.status(200).json({
       message: "Societies fetched successfully",
-      societies,
+      societies: societies || [],
     });
   } catch (error) {
     res.status(500).json({ message: "Error fetching societies", error });
