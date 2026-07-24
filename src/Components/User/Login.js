@@ -15,6 +15,74 @@ import { setSelectedSociety } from "../../Utils/societyStorage";
 import { motion, AnimatePresence } from "framer-motion";
 import MetaData from "../Layout/MetaData";
 
+/** Memberships that count as "joined" for post-login routing. */
+const JOINED_STATUSES = new Set(["approved", "active"]);
+const STAFF_ROLES = new Set(["admin", "vice-president", "lead"]);
+
+const pathForSocietyRole = (role) => {
+  switch (role) {
+    case "admin":
+      return "/president/profile";
+    case "vice-president":
+      return "/vice-president/profile";
+    case "lead":
+      return "/lead/profile";
+    case "member":
+    default:
+      return "/Profile";
+  }
+};
+
+/**
+ * Decide where to send the user after login.
+ * Platform User.role: "creator" | "user" (and legacy values like "admin" on User).
+ * Society role lives on SocietyMember.role — that drives president/VP/lead/member UI.
+ */
+const resolvePostLoginDestination = (user, societies) => {
+  if (!user?._id) return null;
+
+  if (user.role === "creator") {
+    return { path: "/creator/profile", state: undefined };
+  }
+
+  const list = Array.isArray(societies) ? societies : [];
+
+  // Usable memberships: joined, or staff roles (president etc. must never be blocked by status quirks)
+  const usable = list.filter((m) => {
+    if (!m?.societyId) return false;
+    if (m.status === "rejected") return false;
+    if (JOINED_STATUSES.has(m.status)) return true;
+    if (STAFF_ROLES.has(m.role)) return true;
+    return false;
+  });
+
+  if (usable.length === 0) {
+    return {
+      path: "/societies",
+      state: {
+        message:
+          "You are not part of any society yet. Join a society to get started.",
+      },
+    };
+  }
+
+  if (usable.length === 1) {
+    const membership = usable[0];
+    const societyId =
+      membership.societyId?._id || membership.societyId || null;
+    return {
+      path: pathForSocietyRole(membership.role),
+      state: { societyId },
+      societyId,
+    };
+  }
+
+  return {
+    path: "/select-society",
+    state: { user, societies: usable },
+  };
+};
+
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -35,9 +103,11 @@ const Login = () => {
   const [loginTriggered, setLoginTriggered] = useState(false);
 
   const { error: loginError , isAuthenticated, user } = useSelector((state) => state.User);
-  const { societies, loading: societiesLoading, error: societiesError } = useSelector(
-    (state) => state.GetSocieties
-  );
+  const {
+    societies,
+    loading: societiesLoading,
+    error: societiesError,
+  } = useSelector((state) => state.GetSocieties);
 
   // University selection for Google login (if missing)
   const [showUniversityModal, setShowUniversityModal] = useState(false);
@@ -45,19 +115,19 @@ const Login = () => {
   const [updatingUniversity, setUpdatingUniversity] = useState(false);
   const universityOptions = universities.map(u => ({ value: u, label: u }));
 
-    // Reset auth state on mount to avoid stale user data
-
-    useEffect(() => {
-    dispatch({ type: 'LOGOUT_USER' });
+  // Fresh login page → clear stale auth/society state
+  useEffect(() => {
+    dispatch({ type: "LOGOUT_USER" });
   }, [dispatch]);
 
+  // Reset navigation gates when the session ends (do NOT fetch societies here —
+  // user._id is often still undefined when isAuthenticated flips, which races
+  // the real fetch in handleLogin / OTP / Google and empties Redux in production).
   useEffect(() => {
     if (!isAuthenticated) {
       setLoginTriggered(false);
       setNavigated(false);
     }
-    // Do NOT fetch societies here with user?._id — on login user is often
-    // still undefined, which races with the real fetch and can leave societies=[].
   }, [isAuthenticated]);
 
   useEffect(() => {
@@ -67,14 +137,13 @@ const Login = () => {
     }
   }, [loginError, dispatch]);
 
-  // Navigate after login once societies have finished loading.
-  // Platform User.role is only "user" | "creator". Society role (admin, lead, …)
-  // lives on SocietyMember — never gate empty-society handling on User.role === "user".
+  // Post-login routing — runs only after handlers set loginTriggered=true
+  // and getUserSocieties has finished (loading === false).
   useEffect(() => {
     if (navigated || !loginTriggered) return;
-    if (!isAuthenticated || !user?._id || societiesLoading) return;
+    if (!isAuthenticated || !user?._id) return;
+    if (societiesLoading) return;
 
-    // Fetch failed (auth/CORS/network) — do not treat as "no societies"
     if (societiesError) {
       setLoginTriggered(false);
       message.error(
@@ -85,57 +154,30 @@ const Login = () => {
       return;
     }
 
-    const memberships = Array.isArray(societies) ? societies : [];
-    const allPending =
-      memberships.length > 0 &&
-      memberships.every((soc) => soc.status === "pending");
+    const destination = resolvePostLoginDestination(user, societies);
+    if (!destination) return;
 
-    const finish = () => {
-      setNavigated(true);
-      setLoginTriggered(false);
-    };
+    setNavigated(true);
+    setLoginTriggered(false);
 
-    if (user.role === "creator") {
-      finish();
-      navigate(`/creator/profile`, { replace: true });
-      return;
+    if (destination.societyId) {
+      setSelectedSociety(destination.societyId);
     }
 
-    if (memberships.length === 0 || allPending) {
-      finish();
-      navigate(`/societies`, {
-        state: {
-          message:
-            "You are not part of any society yet. Join a society to get started.",
-        },
-        replace: true,
-      });
-      return;
-    }
-
-    if (memberships.length === 1) {
-      finish();
-      const societyId = memberships[0].societyId?._id;
-      setSelectedSociety(societyId);
-      const societyRole = memberships[0].role;
-      let path = "/Profile";
-      if (societyRole === "admin") path = `/president/profile`;
-      else if (societyRole === "vice-president") path = `/vice-president/profile`;
-      else if (societyRole === "lead") path = `/lead/profile`;
-      else if (societyRole === "member") path = `/Profile`;
-      navigate(path, {
-        state: { societyId },
-        replace: true,
-      });
-      return;
-    }
-
-    finish();
-    navigate(`/select-society`, {
-      state: { user, societies: memberships },
+    navigate(destination.path, {
+      state: destination.state,
       replace: true,
     });
-  }, [user, societies, societiesLoading, societiesError, isAuthenticated, navigate, navigated, loginTriggered]);
+  }, [
+    navigated,
+    loginTriggered,
+    isAuthenticated,
+    user,
+    societies,
+    societiesLoading,
+    societiesError,
+    navigate,
+  ]);
 
   // 1) Email/Password login
 // 1) Email/Password login
@@ -165,11 +207,14 @@ const handleLogin = async (e) => {
       await dispatch(LoadUser());
 
       const updatedUser = store.getState().User.user;
-      if (updatedUser?._id) {
-        await dispatch(getUserSocieties(updatedUser._id));
+      if (!updatedUser?._id) {
+        setLoginTriggered(false);
+        message.error("Login succeeded but user profile could not be loaded.");
+        return;
       }
 
-      // ✅ Only now allow navigation to run
+      await dispatch(getUserSocieties(updatedUser._id));
+      // Allow the navigation effect to run with the latest Redux societies
       setLoginTriggered(true);
       return;
     }
